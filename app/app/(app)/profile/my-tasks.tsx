@@ -1,4 +1,5 @@
 import { View, Text, ScrollView, StyleSheet, ActivityIndicator } from 'react-native';
+import { taskTitle } from '../../../lib/task-title';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +35,7 @@ export default function MyTasksScreen() {
   const fmt = (iso: string) => dayLabel(iso, i18n.language, today);
 
   const titleOf = (task: ElderTask): string =>
-    task.kind ? t(`tasks.calendar.${task.kind}`) : task.title;
+    taskTitle(task, t, i18n.language);
 
   const when = (task: ElderTask): string => {
     if (!task.dueDate) return '';

@@ -5155,7 +5155,8 @@
       "possible_duplicate": "Möglicherweise dieselbe Karte",
       "assembly_screens": "Programm des Kreiskongresses auf den Bildschirmen",
       "campaign_part": "15 Minuten vor der Einladungsaktion zum regionalen Kongress",
-      "memorial_details": "Uhrzeit und Ort des Gedächtnismahls eintragen"
+      "memorial_details": "Uhrzeit und Ort des Gedächtnismahls eintragen",
+      "memorial_campaign": "Einladungskampagne zum Gedächtnismahl"
     },
     "mine": {
       "title": "Meine Aufgaben",
@@ -5189,6 +5190,11 @@
       "missingPlace": "Das Gedächtnismahl ist an einem anderen Ort — die Adresse fehlt noch.",
       "missingBoth": "Beim Gedächtnismahl fehlen noch Uhrzeit und Adresse.",
       "open": "Gedächtnismahl öffnen"
+    },
+    "memorialCampaign": {
+      "body": "Das Gedächtnismahl ist am {{day}}. Erstelle das Ereignis „Kampagne“: Alle sehen es, und am Tag vor dem Beginn kommt eine Erinnerung. Die Aufgabe schließt sich von selbst.",
+      "create": "Kampagne erstellen",
+      "eventTitle": "Einladungskampagne zum Gedächtnismahl"
     }
   },
   "pioneerSchool": {
@@ -6607,6 +6613,7 @@
       "ANNOUNCEMENT_WEEK_GONE": "Diese Woche liegt außerhalb der Aufbewahrungszeit.",
       "CLEANING_GENERAL_IS_EVENT": "Die Grundreinigung wird jetzt als Ereignis unter „Ereignisse“ geplant",
       "EVENT_GENERAL_CLEANING_ONLY": "Die Grundreinigung planen der Reinigungskoordinator, der Koordinator der Ältestenschaft und Administratoren",
+      "EVENT_CAMPAIGN_ONLY": "Der Dienstaufseher und sein Gehilfe planen nur Ereignisse der Art „Kampagne“; alle anderen der Koordinator der Ältestenschaft und Administratoren",
       "ANNOUNCEMENT_SUGGESTION_GONE": "Dieser Vorschlag wird nicht mehr angeboten — bitte aktualisieren Sie die Ansicht.",
       "ANNOUNCEMENT_SUGGESTION_MOVED": "Das Ereignis wurde in eine andere Woche verlegt — löschen Sie diese Bekanntmachung und fügen Sie den Vorschlag dort hinzu.",
       "ANNOUNCEMENT_TEMPLATE_TOKEN": "Die Worte enthalten einen Platzhalter, den diese Vorlage nicht kennt. Verwenden Sie die aufgeführten Platzhalter.",

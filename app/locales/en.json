@@ -5155,7 +5155,8 @@
       "possible_duplicate": "Possibly the same card",
       "assembly_screens": "Circuit assembly program on the screens",
       "campaign_part": "15 minutes before the regional convention campaign",
-      "memorial_details": "Add the Memorial’s time and place"
+      "memorial_details": "Add the Memorial’s time and place",
+      "memorial_campaign": "Memorial invitation campaign"
     },
     "mine": {
       "title": "My tasks",
@@ -5189,6 +5190,11 @@
       "missingPlace": "The Memorial is elsewhere — the address is not given yet.",
       "missingBoth": "The Memorial has neither a time nor an address yet.",
       "open": "Open the Memorial"
+    },
+    "memorialCampaign": {
+      "body": "The Memorial is on {{day}}. Create a “Campaign” event: everyone will see it, and a reminder comes the day before it starts. The task closes on its own.",
+      "create": "Create the campaign",
+      "eventTitle": "Memorial invitation campaign"
     }
   },
   "pioneerSchool": {
@@ -6607,6 +6613,7 @@
       "ANNOUNCEMENT_WEEK_GONE": "That week is past the time announcements are kept.",
       "CLEANING_GENERAL_IS_EVENT": "The general cleaning is now planned as an event under Events",
       "EVENT_GENERAL_CLEANING_ONLY": "The general cleaning is kept by the cleaning coordinator, the body coordinator and administrators",
+      "EVENT_CAMPAIGN_ONLY": "The service overseer and his assistant keep campaign events only; everything else is kept by the body coordinator and administrators",
       "ANNOUNCEMENT_SUGGESTION_GONE": "This suggestion is no longer offered — refresh the screen.",
       "ANNOUNCEMENT_SUGGESTION_MOVED": "The event moved to another week — delete this announcement and add the suggestion there.",
       "ANNOUNCEMENT_TEMPLATE_TOKEN": "The words use a placeholder this template does not have. Use the placeholders listed.",

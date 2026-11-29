@@ -78,7 +78,7 @@ export const ACCESS_RULES: Record<
   events: (p) => p.canManageEvents,
   // A new event: the events' keepers, and the cleaning coordinator for the
   // general cleaning (R-09).
-  eventsOrCleaning: (p) => p.canManageEvents || p.canKeepGeneralCleaning,
+  eventsOrCleaning: (p) => p.canManageEvents || p.canKeepGeneralCleaning || p.canKeepCampaign,
   publisherCards: (p) => p.canEditPublishers,
   publicTalks: (p) => p.canCoordinatePublicTalks,
   // Setting talks aside and bringing them back. The letter that says so

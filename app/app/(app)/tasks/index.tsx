@@ -3,6 +3,7 @@ import { ScreensLine } from "../../../components/announcements/ScreensLine";
 import { PossibleDuplicateLines } from "../../../components/PossibleDuplicateLines";
 import { AdminNotElderLine } from "../../../components/AdminNotElderLine";
 import { MemorialDetailsLine } from "../../../components/MemorialDetailsLine";
+import { MemorialCampaignLine } from "../../../components/MemorialCampaignLine";
 import { InactiveHoldsLines } from "../../../components/InactiveHoldsLines";
 import { useMemo, useState } from "react";
 import {
@@ -37,6 +38,7 @@ import { AREA_BG, AREA_FG, AREAS, quarterLabel } from "../../../lib/task-areas";
 import { UndoBar } from "../../../components/UndoBar";
 import { useAllPublishers } from "../../../lib/useAllPublishers";
 import { dayLabel } from "../../../lib/day-label";
+import { taskTitle } from "../../../lib/task-title";
 import { failsScreen } from "../../../lib/screen-failure";
 
 /** One colour per area — the glance before the reading. */
@@ -201,31 +203,8 @@ export default function TasksScreen() {
    * would have been wrong for them and unfixable afterwards, so what is stored
    * is the KIND and the reader's own app writes the words.
    */
-  const titleOf = (task: ElderTask): string => {
-    if (!task.kind) return task.title;
-    const name = t(`tasks.calendar.${task.kind}`);
-    // «Проверить месяц» names its month: the period is «2026-11».
-    if (task.kind === "field_service_month" && task.kindPeriod) {
-      const m = dayjs(`${task.kindPeriod}-01`)
-        .locale(i18n.language)
-        .format("MMMM YYYY");
-      return `${name} · ${m}`;
-    }
-    // Before a convention: the period is the convention's date.
-    if (
-      (task.kind === "assembly_screens" ||
-        task.kind === "campaign_part" ||
-        task.kind === "memorial_details") &&
-      task.kindPeriod
-    ) {
-      const d = dayjs(task.kindPeriod).locale(i18n.language).format("D MMMM");
-      return `${name} · ${d}`;
-    }
-    // Two audits can stand open at once, and «Проверка счетов» twice over says
-    // nothing about which quarter is which. The period is part of the name.
-    const quarter = quarterLabel(task.kindPeriod, t);
-    return quarter ? `${name} · ${quarter}` : name;
-  };
+  const titleOf = (task: ElderTask): string =>
+    taskTitle(task, t, i18n.language);
 
   const row = (task: ElderTask) => {
     const late =
@@ -294,7 +273,8 @@ export default function TasksScreen() {
           // One convention, one task: it comes with the event, not the calendar.
           task.kind !== "assembly_screens" &&
           task.kind !== "campaign_part" &&
-          task.kind !== "memorial_details"
+          task.kind !== "memorial_details" &&
+          task.kind !== "memorial_campaign"
             ? chip(t("tasks.recurring"), "#f1f5f9", "#475569", "kind")
             : null}
         </View>
@@ -401,6 +381,13 @@ export default function TasksScreen() {
         {/* «Указать время и место Вечери»: what is missing, and its page. */}
         {task.kind === "memorial_details" && task.kindPeriod ? (
           <MemorialDetailsLine date={task.kindPeriod} />
+        ) : null}
+
+        {/* «Кампания приглашения на Вечерю»: what it does, and the door. */}
+        {task.kind === "memorial_campaign" &&
+        task.kindPeriod &&
+        task.status === "open" ? (
+          <MemorialCampaignLine date={task.kindPeriod} />
         ) : null}
 
         {/* «Администратор не старейшина»: whose account. */}
@@ -649,7 +636,7 @@ function TaskForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const editing = target && target !== "new" ? target : null;
   const visible = target !== null;
 
@@ -764,7 +751,7 @@ function TaskForm({
              fact it is. */
           <View style={styles.lockedTitle}>
             <Text style={styles.lockedTitleText}>
-              {t(`tasks.calendar.${editing.kind}`)}
+              {taskTitle(editing, t, i18n.language)}
             </Text>
             <Text style={styles.lockedTitleHint}>
               {t("tasks.form.calendarTitleLocked")}

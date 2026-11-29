@@ -36,14 +36,33 @@ export default function NewSpecialEventScreen() {
   const choices = CHOICES.filter((k) => mayKeepEvent(perms, k));
   // A door may name the kind and the day — the cleaning week opens the
   // general cleaning on its own Saturday. Read only when these rights may make it.
-  const params = useLocalSearchParams<{ kind?: string; date?: string }>();
+  // The Memorial's campaign task (R-40) also names the last day and the title;
+  // each is only a start, the form keeps every field editable.
+  const params = useLocalSearchParams<{
+    kind?: string;
+    date?: string;
+    endDate?: string;
+    title?: string;
+  }>();
   const asked = choices.find((k) => k === params.kind) ?? null;
   const only = asked ?? (choices.length === 1 ? choices[0] : null);
-  const askedDate =
-    typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : '';
-  const [form, setForm] = useState<EventFormValue>(() =>
-    only ? { ...startForm(only, t), date: askedDate } : emptyEventForm(),
-  );
+  const isDay = (v: unknown): v is string =>
+    typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const askedDate = isDay(params.date) ? params.date : '';
+  const askedEnd =
+    askedDate && isDay(params.endDate) && params.endDate >= askedDate ? params.endDate : '';
+  const askedTitle =
+    typeof params.title === 'string' ? params.title.trim().slice(0, 200) : '';
+  const [form, setForm] = useState<EventFormValue>(() => {
+    if (!only) return emptyEventForm();
+    const start = startForm(only, t);
+    return {
+      ...start,
+      date: askedDate,
+      endDate: askedEnd,
+      title: askedTitle || start.title,
+    };
+  });
   // The kind first (27 September): what follows depends on it, and a form
   // that asked everything of everyone made the visit and the convention look
   // alike.
