@@ -4741,7 +4741,8 @@
       "redacted": "Der Inhalt dieses Eintrags wurde auf Wunsch gelöscht; es gibt nichts zurückzusetzen.",
       "entityNotSupported": "Diese Art von Eintrag lässt sich nicht zurücksetzen. Öffnen Sie ihn und korrigieren Sie ihn von Hand.",
       "nothingRevertable": "Dieser Eintrag enthält kein Feld, das zurückgesetzt werden kann.",
-      "programmeFrozen": "Diese Zusammenkunft liegt mehr als eine Woche zurück — ihr Programm ist Teil der Aufzeichnungen. Es kann nur nachträglich in der Programmplanung korrigiert werden."
+      "programmeFrozen": "Diese Zusammenkunft liegt mehr als eine Woche zurück — ihr Programm ist Teil der Aufzeichnungen. Es kann nur nachträglich in der Programmplanung korrigiert werden.",
+      "gone": "Dieser Eintrag wurde gelöscht, daher kann die Änderung nicht zurückgesetzt werden."
     },
     "goneRecord": "Eintrag nicht mehr vorhanden",
     "taskStatus": {

@@ -4741,7 +4741,8 @@
       "redacted": "The contents of this entry were erased at a person’s request; there is nothing to revert.",
       "entityNotSupported": "This kind of record cannot be reverted. Open it and correct it manually.",
       "nothingRevertable": "This entry has no fields that can be reverted.",
-      "programmeFrozen": "This meeting was more than a week ago — its program is locked as a record. It can only be corrected after the fact, in the program editor."
+      "programmeFrozen": "This meeting was more than a week ago — its program is locked as a record. It can only be corrected after the fact, in the program editor.",
+      "gone": "This record has been deleted, so the change cannot be put back."
     },
     "goneRecord": "record no longer exists",
     "taskStatus": {
