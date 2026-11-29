@@ -19,6 +19,9 @@ const MUST_ASK = [
   'app/(app)/tasks/index.tsx',
   'app/(app)/profile/my-tasks.tsx',
   'app/(app)/home/index.tsx',
+  // The elders' agenda and its printed sheet list open tasks too — the app's
+  // own among them (review of 29 November: «memorial_campaign» raw).
+  'app/(app)/tasks/agenda.tsx',
 ];
 
 const files = [];
@@ -44,6 +47,17 @@ for (const rel of MUST_ASK) {
   const src = readFileSync(join(ROOT, rel), 'utf8');
   if (!/from ["']\.\.\/\.\.\/\.\.\/lib\/task-title["']/.test(src)) {
     bad.push(`${rel}: не берёт название задачи из lib/task-title.ts`);
+  }
+  // Importing it is not enough: the stored title must not be shown raw.
+  if (/\{\s*task\.title\s*\}/.test(src)) {
+    bad.push(`${rel}: показывает {task.title} как есть — спросите taskTitle(…)`);
+  }
+}
+// The printed agenda gets the name handed in; it must not print the stored one.
+{
+  const pdf = readFileSync(join(ROOT, 'lib/agendaPdf.ts'), 'utf8');
+  if (/esc\(task\.title\)/.test(pdf) || !/titleOf\(task\)/.test(pdf)) {
+    bad.push('lib/agendaPdf.ts: печатает task.title — берите opts.titleOf(task)');
   }
 }
 if (bad.length) {

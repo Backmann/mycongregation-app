@@ -41,6 +41,11 @@ export function buildAgendaHtml(opts: {
   openingPrayerName?: string | null;
   closingPrayerName?: string | null;
   onAgenda: ElderTask[];
+  /**
+   * What a task is called — lib/task-title.ts. A task the app raised stores
+   * only its kind as the title; printed raw it read «memorial_campaign».
+   */
+  titleOf: (task: ElderTask) => string;
   overdue: ElderTask[];
   dueSoon: ElderTask[];
   congregationName: string;
@@ -101,7 +106,7 @@ export function buildAgendaHtml(opts: {
     if (task.dueDate) bits.push(`${labels.due} ${formatDate(task.dueDate)}`);
     if (who) bits.push(who);
     return `<li>
-      <div class="t">${esc(task.title)}</div>
+      <div class="t">${esc(opts.titleOf(task))}</div>
       <div class="m">${esc(bits.join(' · '))}</div>
       ${task.details ? `<div class="d">${esc(task.details)}</div>` : ''}
       <div class="box"></div>

@@ -45,14 +45,19 @@ export default function NewSpecialEventScreen() {
     title?: string;
   }>();
   const asked = choices.find((k) => k === params.kind) ?? null;
-  const only = asked ?? (choices.length === 1 ? choices[0] : null);
+  // A door that names a kind these rights may NOT make carries nothing over:
+  // not the kind, not its day, not its title. Before, the one kind left was
+  // taken instead — the cleaning week's door opened a CAMPAIGN on the
+  // cleaning Saturday for the service overseer (review of 29 November).
+  const refused = typeof params.kind === 'string' && params.kind !== '' && !asked;
+  const only = asked ?? (!refused && choices.length === 1 ? choices[0] : null);
   const isDay = (v: unknown): v is string =>
     typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-  const askedDate = isDay(params.date) ? params.date : '';
+  const askedDate = !refused && isDay(params.date) ? params.date : '';
   const askedEnd =
     askedDate && isDay(params.endDate) && params.endDate >= askedDate ? params.endDate : '';
   const askedTitle =
-    typeof params.title === 'string' ? params.title.trim().slice(0, 200) : '';
+    !refused && typeof params.title === 'string' ? params.title.trim().slice(0, 200) : '';
   const [form, setForm] = useState<EventFormValue>(() => {
     if (!only) return emptyEventForm();
     const start = startForm(only, t);
