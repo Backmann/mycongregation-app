@@ -9586,7 +9586,7 @@
     "absenceRemoved": "Absence deleted",
     "eventRemoved": "Event deleted",
     "groupRemoved": "Group deleted",
-    "reportRemoved": "Report deleted",
+    "reportRemoved": "Report removed",
     "partRemoved": "Assignment deleted"
   }
 }
