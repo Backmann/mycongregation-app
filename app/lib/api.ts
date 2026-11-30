@@ -2552,6 +2552,20 @@ export const fieldServiceApi = {
     );
     return data;
   },
+  /**
+   * «Отменить» after a delete (30 November 2026): the same meeting comes
+   * back — not `restore`, which brings back a CANCELLED one.
+   */
+  async undelete(
+    id: string,
+    input: { confirmConflicts?: boolean } = {},
+  ): Promise<FieldServiceMeeting> {
+    const { data } = await api.post<FieldServiceMeeting>(
+      `/field-service-meetings/${id}/undelete`,
+      input,
+    );
+    return data;
+  },
   /** Announce a month: its drafts become meetings, each person told once. */
   async publish(input: {
     year: number;
@@ -6590,6 +6604,10 @@ export const auxiliaryPioneersApi = {
   },
   async remove(id: string): Promise<void> {
     await api.delete(`/auxiliary-pioneers/${id}`);
+  },
+  /** «Отменить» after a delete: the same period comes back (30 November 2026). */
+  async restore(id: string): Promise<void> {
+    await api.post(`/auxiliary-pioneers/${id}/restore`);
   },
 };
 

@@ -36,6 +36,7 @@ import {
   serviceGroupsApi,
 } from '../../../lib/api';
 import { usePermissions } from '../../../lib/permissions';
+import { useUndo } from '../../../lib/undo';
 import { useFieldListViewer } from '../../../components/FieldListBits';
 import { FieldMeetingRow } from '../../../components/FieldMeetingRow';
 import { attentionText, needingAttention } from '../../../lib/field-attention';
@@ -138,6 +139,12 @@ type MonthBlock = {
   days: DayBlock[];
   drafts: FieldServiceMeeting[];
 };
+
+/** The server's «same meeting there already» (FS_CONFLICT), with its lines. */
+interface FsConflictRefusal {
+  code?: string;
+  conflicts?: { kind: 'duplicate' | 'conductor_busy'; time: string }[];
+}
 
 export default function FieldServiceMeetingsScreen() {
   const { t, i18n } = useTranslation();
@@ -402,9 +409,42 @@ export default function FieldServiceMeetingsScreen() {
       setTarget(null);
     },
   });
+  const offerUndo = useUndo();
   const removeM = useMutation({
     mutationFn: (id: string) => fieldServiceApi.remove(id),
-    onSuccess: () => invalidate(),
+    onSuccess: (_void, id) => {
+      invalidate();
+      // The same meeting comes back; those told it was called off hear it
+      // stands again (lib/undo.tsx; 30 November 2026).
+      offerUndo({
+        message: t('undo.fsMeetingRemoved'),
+        undo: async () => {
+          try {
+            await fieldServiceApi.undelete(id);
+          } catch (e) {
+            // The same meeting that day, or its conductor busy at another
+            // hour: said, and brought back only when the planner says so —
+            // as when one is made (FieldServiceMeetingSheet «Всё равно»).
+            const data = (e as { response?: { data?: FsConflictRefusal } })
+              .response?.data;
+            if (data?.code !== 'FS_CONFLICT') throw e;
+            const lines = (data.conflicts ?? []).map((c) =>
+              c.kind === 'duplicate'
+                ? t('fieldService.conflict.duplicate', { time: c.time })
+                : t('undo.fsConductorBusy', { time: c.time }),
+            );
+            const ok = await confirm({
+              title: t('undo.fsConflictTitle'),
+              body: lines.join('\n'),
+              confirmLabel: t('undo.fsConflictConfirm'),
+            });
+            if (!ok) return;
+            await fieldServiceApi.undelete(id, { confirmConflicts: true });
+          }
+          invalidate();
+        },
+      });
+    },
   });
   const publishM = useMutation({
     mutationFn: (vars: { year: number; month: number }) =>

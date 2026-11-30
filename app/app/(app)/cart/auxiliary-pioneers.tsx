@@ -25,6 +25,7 @@ import {
   type AuxReducedReason,
 } from '../../../lib/api';
 import { usePermissions } from '../../../lib/permissions';
+import { useUndo } from '../../../lib/undo';
 import { router } from 'expo-router';
 import { auxApplicationsApi } from '../../../lib/api';
 import { monthsLabel, capitalize } from '../../../lib/aux-application';
@@ -234,11 +235,21 @@ export default function AuxiliaryPioneersScreen() {
       auxiliaryPioneersApi.setNorm(v.id, monthParam, v.hours),
     onSuccess: invalidate,
   });
+  const offerUndo = useUndo();
   const removeMutation = useMutation({
     mutationFn: (id: string) => auxiliaryPioneersApi.remove(id),
-    onSuccess: () => {
+    onSuccess: (_void, id) => {
       invalidate();
       setRemoveFor(null);
+      // The server keeps the period and brings the same one back, by the
+      // rules a new one is made by (lib/undo.tsx; 30 November 2026).
+      offerUndo({
+        message: t('undo.auxPeriodRemoved'),
+        undo: async () => {
+          await auxiliaryPioneersApi.restore(id);
+          invalidate();
+        },
+      });
     },
   });
   const mayRemove = (r: AuxPioneerMonthRow) =>
