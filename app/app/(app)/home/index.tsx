@@ -109,7 +109,7 @@ import {
 } from "../../../lib/parts";
 import { isCongressEvent } from "../../../lib/week-rules";
 import { ConductLiveCard } from "../../../components/ConductEntry";
-import { AnnouncementsHomeCard, AnnouncementsWriterLine } from "../../../components/announcements/HomeCard";
+import { AnnouncementsHomeCard, useAnnouncementsToDecide } from "../../../components/announcements/HomeCard";
 import { movedDayLabel, withMoveStandIns } from "../../../lib/field-moves";
 import { formatDayList, formatDayRange } from "../../../lib/date-range";
 import { groupInSentence } from "../../../lib/group-name";
@@ -521,6 +521,7 @@ function TodoSection() {
     (n, m) => n + (m.canParts ? m.parts.length : 0) + (m.canDuties ? m.duties.length : 0),
     0,
   );
+  const toDecide = useAnnouncementsToDecide();
   const [allDuty, setAllDuty] = useState(false);
   // Not once the secretary has closed the month: the report is refused then,
   // and the Reports screen sends the person to the secretary instead.
@@ -532,7 +533,8 @@ function TodoSection() {
     !attendance &&
     !attention &&
     !nudge.show &&
-    notHeldCount === 0
+    notHeldCount === 0 &&
+    !toDecide
   )
     return null;
 
@@ -551,6 +553,27 @@ function TodoSection() {
   // first; three on the screen, the rest one tap away (9 November 2026), so
   // a busy elder's list does not push his own things off Home.
   const duty: ReactNode[] = [];
+  // Announcements to decide — FIRST, so the top three always hold it: the
+  // section is still barely used (30 November 2026: no announcement entered
+  // since it went live), and a line under «ещё N» would not be seen.
+  if (toDecide && mayOpen("/announcements")) {
+    duty.push(
+      <Strip
+        key="announcements"
+        icon="megaphone-outline"
+        text={t("announcements.home.writerTitle")}
+        sub={[
+          toDecide.stale ? t("announcements.home.stale", { n: toDecide.stale }) : null,
+          toDecide.suggestions
+            ? t("announcements.home.suggestions", { n: toDecide.suggestions })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        onPress={() => router.push("/announcements" as never)}
+      />,
+    );
+  }
   if (notHeldCount > 0) {
     const first = notHeld[0];
     duty.push(
@@ -3394,7 +3417,6 @@ export default function HomeScreen() {
                 <ConductLiveCard />
                 <ConductLiveCard kind="weekend" />
                 <AnnouncementsHomeCard />
-                <AnnouncementsWriterLine />
                 {next}
                 {removedBlock}
                 <HoursCard onSaved={logUndo.saved} />
@@ -3414,7 +3436,6 @@ export default function HomeScreen() {
               <ConductLiveCard />
               <ConductLiveCard kind="weekend" />
               <AnnouncementsHomeCard />
-                <AnnouncementsWriterLine />
               {next}
               {removedBlock}
               <HoursCard onSaved={logUndo.saved} />

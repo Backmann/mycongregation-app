@@ -81,14 +81,16 @@ export function AnnouncementsHomeCard() {
 }
 
 /**
- * «Объявления: подсказок 3 · устарело 1» for the writers (announcements R-09):
- * shown only when there is something to decide this week or next — a
- * suggestion not yet added or let go, or a taken text whose event changed.
- * Nothing to decide, no line. Built first in step 2 because the section was
- * not yet used two days after it went live (26 November 2026).
+ * What the writers have to decide (announcements R-09): suggestions not yet
+ * added or let go, and taken texts whose event changed — this week or next.
+ * Null when there is nothing, or the person does not write announcements.
+ *
+ * A line of «Нужно сделать» on Home since 30 November 2026 (Lionel): it was a
+ * card of its own above «Ваше ближайшее», built first in step 2 because the
+ * section was not yet used (26 November 2026), and it crowded the top of the
+ * screen. The line stands first among the duties, so «ещё N» never hides it.
  */
-export function AnnouncementsWriterLine() {
-  const { t } = useTranslation();
+export function useAnnouncementsToDecide(): { suggestions: number; stale: number } | null {
   const mayOpen = useMayOpen();
   const writer = mayOpen('/announcements');
   const q = useQuery({
@@ -100,40 +102,8 @@ export function AnnouncementsWriterLine() {
   });
   const d = q.data;
   if (!writer || !d || (!d.suggestions && !d.stale)) return null;
-  const parts = [
-    d.suggestions ? t('announcements.home.suggestions', { n: d.suggestions }) : null,
-    d.stale ? t('announcements.home.stale', { n: d.stale }) : null,
-  ].filter(Boolean);
-  return (
-    <Pressable style={w.card} onPress={() => router.push('/announcements' as never)} accessibilityRole="button">
-      <View style={w.icon}>
-        <Ionicons name="megaphone-outline" size={22} color={ANN.fg} />
-      </View>
-      <View style={{ flex: 1, gap: 3 }}>
-        <Text style={w.title}>{t('announcements.home.writerTitle')}</Text>
-        <Text style={w.sub}>{parts.join(' · ')}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color="#64748b" />
-    </Pressable>
-  );
+  return { suggestions: d.suggestions ?? 0, stale: d.stale ?? 0 };
 }
-
-const w = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    borderRadius: 18,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: ANN.bg,
-    marginBottom: 12,
-  },
-  icon: { width: 44, height: 44, borderRadius: 12, backgroundColor: ANN.bg, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: '#0f172a' },
-  sub: { fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: ANN.fg },
-});
 
 const s = StyleSheet.create({
   card: {

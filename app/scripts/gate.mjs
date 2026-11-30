@@ -119,6 +119,7 @@ const STEPS = [
   ['Дверь к форме события — по праву на вид', 'node', ['scripts/check-event-doors.mjs']],
   ['Учёт часов: очередь на телефоне', 'node', ['scripts/check-hours-queue.mjs']],
   ['Главная: «изменено»', 'node', ['scripts/check-home-changes.mjs']],
+  ['Главная: дела по обязанностям одним списком', 'node', ['scripts/check-home-duties.mjs']],
   // The lines under the «Собрание» doors: which are amber, whose absences
   // (27 September).
   ['Строки «Собрания»', 'node', ['scripts/check-congregation-lines.mjs']],
