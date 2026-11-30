@@ -9,6 +9,9 @@
  *    FIRST one, so the top three always hold it (the section is barely used;
  *    under «ещё N» it would not be seen).
  *  - No card of its own comes back between the greeting and «Ваше ближайшее».
+ *  - The chairman's announcements are a line INSIDE the meeting he chairs, in
+ *    both places a meeting is drawn: the «Ваше ближайшее» card (NextBody) and
+ *    its row of the two weeks (30 November 2026; «Важно» went the same way).
  */
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -34,9 +37,19 @@ if (/AnnouncementsWriterLine/.test(home)) {
   bad.push('отдельная карточка AnnouncementsWriterLine снова на Главной');
 }
 
+if (/AnnouncementsHomeCard/.test(home)) {
+  bad.push('отдельная карточка председателя AnnouncementsHomeCard снова на Главной');
+}
+const nextBody = home.slice(home.indexOf('function NextBody('), home.indexOf('function MineLine('));
+if (!/<ChairAnnouncementsLine\b/.test(nextBody)) {
+  bad.push('в карточке «Ваше ближайшее» нет строки объявлений председателя');
+}
+const rows = (home.match(/<ChairAnnouncementsLine\b/g) ?? []).length;
+if (rows < 2) bad.push('строка объявлений председателя есть не в обоих местах, где рисуется встреча');
+
 if (bad.length) {
   console.error(`✗ Главная: дела по обязанностям — одним списком (${bad.length}):`);
   for (const b of bad) console.error(`  • ${b}`);
   process.exit(1);
 }
-console.log('OK: объявления — первой строкой «Нужно сделать», отдельной карточки нет.');
+console.log('OK: объявления — первой строкой «Нужно сделать»; у председателя — внутри его встречи; отдельных карточек нет.');

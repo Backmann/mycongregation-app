@@ -109,7 +109,7 @@ import {
 } from "../../../lib/parts";
 import { isCongressEvent } from "../../../lib/week-rules";
 import { ConductLiveCard } from "../../../components/ConductEntry";
-import { AnnouncementsHomeCard, useAnnouncementsToDecide } from "../../../components/announcements/HomeCard";
+import { ChairAnnouncementsLine, useAnnouncementsToDecide } from "../../../components/announcements/HomeCard";
 import { movedDayLabel, withMoveStandIns } from "../../../lib/field-moves";
 import { formatDayList, formatDayRange } from "../../../lib/date-range";
 import { groupInSentence } from "../../../lib/group-name";
@@ -1421,6 +1421,9 @@ function NextBody({
           {entry.movedFrom ? (
             <MovedMark mode="from" dateISO={entry.movedFrom} time={entry.movedFromTime} />
           ) : null}
+          {/* The chairman's announcements, in the meeting they are read at
+              (30 November 2026) — not a card above it. */}
+          <ChairAnnouncementsLine kind={entry.kind} dateISO={entry.dateISO} />
         </View>
         <View style={s.nextFoot}>
           <View style={{ flex: 1, gap: 1 }}>
@@ -1972,6 +1975,9 @@ function EntryBody({
           <MineBlock entry={en} title={title} />
         ) : null}
         {!compact && mine ? <MineLine text={mine} /> : null}
+        {/* The chairman's announcements in their meeting's row — unless the
+            meeting is «Ваше ближайшее», whose card says it already. */}
+        {!isNext ? <ChairAnnouncementsLine kind={en.kind} dateISO={en.dateISO} /> : null}
         {compact && isNext ? (
           <Text style={s.upNext}>{t("home.list.upNext")}</Text>
         ) : null}
@@ -3416,7 +3422,6 @@ export default function HomeScreen() {
                 <ReportDone />
                 <ConductLiveCard />
                 <ConductLiveCard kind="weekend" />
-                <AnnouncementsHomeCard />
                 {next}
                 {removedBlock}
                 <HoursCard onSaved={logUndo.saved} />
@@ -3435,7 +3440,6 @@ export default function HomeScreen() {
               <ReportDone />
               <ConductLiveCard />
               <ConductLiveCard kind="weekend" />
-              <AnnouncementsHomeCard />
               {next}
               {removedBlock}
               <HoursCard onSaved={logUndo.saved} />

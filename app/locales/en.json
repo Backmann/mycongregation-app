@@ -9418,8 +9418,8 @@
       "title_one": "Announcements · {{count}}",
       "title_other": "Announcements · {{count}}",
       "where": {
-        "midweek": "{{day}} · in the concluding comments",
-        "weekend": "{{day}} · after the talk"
+        "midweek": "in the concluding comments",
+        "weekend": "after the talk"
       },
       "letters_one": "{{count}} branch letter",
       "letters_other": "{{count}} branch letters",

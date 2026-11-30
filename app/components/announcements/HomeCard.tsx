@@ -5,23 +5,28 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { announcementsApi, meApi } from '../../lib/api';
 import { firstLine } from '../../lib/announcements';
-import { parseISODate } from '../../lib/dates';
 import { useMayOpen } from '../../lib/useMayOpen';
 import { ANN } from './ReadList';
 
-/** Shown from this many days before the meeting. */
-const SHOWN_DAYS_AHEAD = 7;
-
 /**
- * «Объявления · 3» on the chairman's home screen (R-01): the announcements of
- * the meeting he chairs, to read ahead; a tap opens the list.
+ * «Объявления · 3 · 1 письмо» for the chairman (R-01), INSIDE the meeting he
+ * chairs — in «Ваше ближайшее» when it is his next thing, else in its row of
+ * the two weeks (30 November 2026, Lionel: the card of its own above «Ваше
+ * ближайшее» crowded Home; «Важно» went into its meeting the same way, R-13).
  *
  * Asked only by whoever holds a chairman's part in his own assignments — the
  * same list home already loads — so nobody else sends a request at all. A
- * meeting with nothing to announce shows nothing.
+ * meeting with nothing to announce shows nothing. The evening reminder with
+ * the count (R-11) and the large list in «Ведение встречи» stay as they are.
  */
-export function AnnouncementsHomeCard() {
-  const { t, i18n } = useTranslation();
+export function ChairAnnouncementsLine({
+  kind,
+  dateISO,
+}: {
+  kind: string;
+  dateISO: string;
+}) {
+  const { t } = useTranslation();
   const mine = useQuery({ queryKey: ['me', 'assignments'], queryFn: () => meApi.assignments(), retry: false });
   const chairs = (mine.data?.items ?? []).some(
     (it) => it.kind === 'meeting' && (it.partKey === 'midweek_chairman' || it.partKey === 'weekend_chairman'),
@@ -33,50 +38,37 @@ export function AnnouncementsHomeCard() {
     retry: false,
     staleTime: 60 * 1000,
   });
-  const today = new Date();
-  const soon = (q.data ?? []).filter((m) => {
-    if (!m.date || !m.items.length) return false;
-    const days = (parseISODate(m.date).getTime() - new Date(today.toDateString()).getTime()) / 86_400_000;
-    return days <= SHOWN_DAYS_AHEAD;
-  });
-  if (!soon.length) return null;
+  const m = (q.data ?? []).find((x) => x.kind === kind && x.date === dateISO && x.items.length > 0);
+  if (!m) return null;
+  const letters = m.items.filter((a) => a.isLetter).length;
   return (
-    <View style={{ gap: 10 }}>
-      {soon.map((m) => {
-        const day = parseISODate(m.date!).toLocaleDateString(i18n.language, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-        });
-        const letters = m.items.filter((a) => a.isLetter).length;
-        return (
-          <Pressable
-            key={`${m.weekStartDate}-${m.kind}`}
-            style={s.card}
-            onPress={() =>
-              router.push(`/announcements/meeting?week=${m.weekStartDate}&kind=${m.kind}` as never)
-            }
-            accessibilityRole="button"
-          >
-            <View style={s.icon}>
-              <Ionicons name="megaphone-outline" size={24} color="#fff" />
-            </View>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={s.title}>{t('announcements.home.title', { count: m.items.length })}</Text>
-              <Text style={s.sub}>
-                {[t(`announcements.home.where.${m.kind}`, { day }), letters ? t('announcements.home.letters', { count: letters }) : null]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-              <Text style={s.first} numberOfLines={1}>
-                {m.items[0].isLetter ? firstLine(m.items[0].text) : m.items[0].text}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#fff" />
-          </Pressable>
-        );
-      })}
-    </View>
+    <Pressable
+      style={({ pressed }) => [s.line, pressed && { opacity: 0.7 }]}
+      onPress={() =>
+        router.push(`/announcements/meeting?week=${m.weekStartDate}&kind=${m.kind}` as never)
+      }
+      accessibilityRole="button"
+    >
+      <View style={s.icon}>
+        <Ionicons name="megaphone-outline" size={16} color={ANN.fg} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={s.title}>
+          {[
+            t('announcements.home.title', { count: m.items.length }),
+            // When in the meeting he reads them.
+            t(`announcements.home.where.${m.kind}`),
+            letters ? t('announcements.home.letters', { count: letters }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+        <Text style={s.first} numberOfLines={1}>
+          {m.items[0].isLetter ? firstLine(m.items[0].text) : m.items[0].text}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={16} color={ANN.fg} />
+    </Pressable>
   );
 }
 
@@ -106,24 +98,24 @@ export function useAnnouncementsToDecide(): { suggestions: number; stale: number
 }
 
 const s = StyleSheet.create({
-  card: {
+  line: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    borderRadius: 18,
-    backgroundColor: ANN.fg,
-    marginBottom: 12,
+    gap: 10,
+    marginTop: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    backgroundColor: ANN.bg,
   },
   icon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    backgroundColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: 'Manrope_800ExtraBold', fontSize: 17, color: '#fff' },
-  sub: { fontFamily: 'Manrope_500Medium', fontSize: 13, color: '#dbeafe' },
-  first: { fontFamily: 'Manrope_500Medium', fontSize: 13, color: '#e0ecfa' },
+  title: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: ANN.fg },
+  first: { fontFamily: 'Manrope_500Medium', fontSize: 13, color: '#334155' },
 });

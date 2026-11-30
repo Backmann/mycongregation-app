@@ -9418,8 +9418,8 @@
       "title_one": "Bekanntmachungen · {{count}}",
       "title_other": "Bekanntmachungen · {{count}}",
       "where": {
-        "midweek": "{{day}} · in den Schlussworten",
-        "weekend": "{{day}} · nach dem Vortrag"
+        "midweek": "in den Schlussworten",
+        "weekend": "nach dem Vortrag"
       },
       "letters_one": "{{count}} Brief",
       "letters_other": "{{count}} Briefe",
