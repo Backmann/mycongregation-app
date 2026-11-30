@@ -2001,6 +2001,11 @@ export const visitingSpeakersApi = {
   async remove(id: string): Promise<void> {
     await api.delete(`/visiting-speakers/${id}`);
   },
+  /** «Отменить» after a deletion: the server brings it back with what went with it. */
+  async restore(id: string): Promise<void> {
+    await api.post(`/visiting-speakers/${id}/restore`);
+  },
+
 };
 
 // ---- Public talk exchange log (incoming + outgoing) ----
@@ -2251,6 +2256,12 @@ export const talkExchangeApi = {
   async remove(id: string): Promise<void> {
     await api.delete(`/talk-exchange/${id}`);
   },
+  /** «Отменить» after a deletion: the server brings it back with what went with it. */
+  async restore(id: string): Promise<TalkExchange> {
+    const { data } = await api.post<TalkExchange>(`/talk-exchange/${id}/restore`);
+    return data;
+  },
+
 };
 
 export const dutiesApi = {

@@ -25,7 +25,16 @@ const PLACES = [
   ['app/(app)/service-groups/[id].tsx', 'serviceGroupsApi.restore'],
   ['app/(app)/service-reports/new.tsx', 'serviceReportsApi.restore'],
   ['components/AssignmentSheet.tsx', 'assignmentsApi.restore'],
+  ['app/(app)/talk-coordinator/log.tsx', 'talkExchangeApi.restore'],
+  ['app/(app)/talk-coordinator/speakers.tsx', 'visitingSpeakersApi.restore'],
 ];
+// Undone by writing a copy instead of restoring: a new id, the history lost.
+{
+  const log = read('app/(app)/talk-coordinator/log.tsx');
+  if (/stamp\([\s\S]{0,200}talkExchangeApi\.create\(/.test(log)) {
+    bad.push('talk-coordinator/log.tsx: «Отменить» удаления в таблице пишет копию — возвращайте talkExchangeApi.restore');
+  }
+}
 for (const [rel, restore] of PLACES) {
   const src = read(rel);
   const offer = src.indexOf('offerUndo({');

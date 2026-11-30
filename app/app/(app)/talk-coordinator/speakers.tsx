@@ -1,4 +1,5 @@
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
+import { useUndo } from '../../../lib/undo';
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -298,9 +299,19 @@ export default function SpeakersScreen() {
     onSuccess: invalidate,
     onError: showError,
   });
+  const offerUndo = useUndo();
   const removeMutation = useMutation({
     mutationFn: (id: string) => visitingSpeakersApi.remove(id),
-    onSuccess: invalidate,
+    onSuccess: (_void, id) => {
+      invalidate();
+      offerUndo({
+        message: t('undo.speakerRemoved'),
+        undo: async () => {
+          await visitingSpeakersApi.restore(id);
+          invalidate();
+        },
+      });
+    },
     onError: showError,
   });
 

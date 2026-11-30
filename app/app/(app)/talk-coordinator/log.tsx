@@ -1,4 +1,6 @@
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
+import { reportError } from "../../../lib/error-bus";
+import { useUndo } from "../../../lib/undo";
 import { breakable } from "../../../lib/breakable";
 import { Fragment, useMemo, useRef, useState, useEffect } from "react";
 import type { SetAsideGuest, TalkAttentionItem } from "../../../lib/api";
@@ -902,9 +904,24 @@ export default function TalkExchangeYearScreen() {
     onSuccess: invalidate,
     onError: showError,
   });
+  const offerUndo = useUndo();
   const removeMutation = useMutation({
     mutationFn: (id: string) => talkExchangeApi.remove(id),
-    onSuccess: invalidate,
+    onSuccess: (_void, id) => {
+      invalidate();
+      // The server brings the entry back with its absence, its place in the
+      // programme, and a word to those told of the deletion (lib/undo.tsx).
+      offerUndo({
+        message: t("undo.talkEntryRemoved"),
+        undo: async () => {
+          const back = await talkExchangeApi.restore(id);
+          invalidate();
+          // Back in the journal, but not in the programme: said, not hidden.
+          if (back.programConflict) reportError(t("talkCoordinator.table.conflictLeft"));
+          else if (back.programmeFrozen) reportError(t("talkCoordinator.log.programmeFrozenBody"));
+        },
+      });
+    },
     onError: showError,
   });
   const ackMutation = useMutation({
@@ -2105,20 +2122,6 @@ export default function TalkExchangeYearScreen() {
       invalidate();
       return staleNote;
     }
-    const again: TalkExchangeInput = {
-      direction: "incoming",
-      date: e.date.slice(0, 10),
-      note: e.note ?? null,
-      publicTalkId: e.publicTalkId ?? null,
-      specialTheme: e.specialTheme ?? null,
-      visitingSpeakerId: e.visitingSpeakerId ?? null,
-      speakerName: e.visitingSpeakerId ? null : (e.speakerName ?? null),
-      speakerCongregation: e.visitingSpeakerId ? null : (e.speakerCongregation ?? null),
-      hospitalityPublisherId: e.hospitalityPublisherId ?? null,
-      publisherId: e.publisherId ?? null,
-      hostCongregationId: null,
-      openingSong: e.openingSong ?? null,
-    };
     try {
       await talkExchangeApi.remove(e.id);
     } catch (err) {
@@ -2126,8 +2129,12 @@ export default function TalkExchangeYearScreen() {
     }
     invalidate();
     stamp(t("talkCoordinator.table.removedWhat", { name: incomingName(e) ?? "", day: rowDay(r) }), async () => {
-      await talkExchangeApi.create(again);
+      // The same entry back, not a copy: its history and its place in the
+      // programme come with it (30 November 2026).
+      const back = await talkExchangeApi.restore(e.id);
       invalidate();
+      if (back.programConflict) reportError(t("talkCoordinator.table.conflictLeft"));
+      else if (back.programmeFrozen) reportError(t("talkCoordinator.log.programmeFrozenBody"));
     });
     return { ok: true };
   };
