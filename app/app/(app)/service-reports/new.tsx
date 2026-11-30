@@ -1,4 +1,5 @@
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
+import { useUndo } from '../../../lib/undo';
 import { goBack } from '../../../components/NavHistory';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -72,6 +73,7 @@ function toYearMonth(s: string): string {
 
 export default function NewOrEditServiceReportScreen() {
   const { t, i18n: i18nInstance } = useTranslation();
+  const offerUndo = useUndo();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const params = useLocalSearchParams<{
@@ -972,8 +974,17 @@ export default function NewOrEditServiceReportScreen() {
                 confirmLabel: t('reports.remove.confirm'),
               });
               if (!ok) return;
-              await serviceReportsApi.remove(editingReport.id);
+              const removedId = editingReport.id;
+              await serviceReportsApi.remove(removedId);
               refreshAfterReport();
+              // The strip outlives this screen, which closes now (lib/undo.tsx).
+              offerUndo({
+                message: t('undo.reportRemoved'),
+                undo: async () => {
+                  await serviceReportsApi.restore(removedId);
+                  refreshAfterReport();
+                },
+              });
               goBack('/service-reports');
             }}
             style={styles.removeBtn}

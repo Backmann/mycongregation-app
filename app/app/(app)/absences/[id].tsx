@@ -1,4 +1,5 @@
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
+import { useUndo } from "../../../lib/undo";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -59,10 +60,19 @@ export default function AbsenceDetailScreen() {
     },
   });
 
+  const offerUndo = useUndo();
   const remove = useMutation({
     mutationFn: () => absencesApi.remove(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["absences"] });
+      // The strip outlives this screen, which closes now (lib/undo.tsx).
+      offerUndo({
+        message: t("undo.absenceRemoved"),
+        undo: async () => {
+          await absencesApi.restore(id);
+          await qc.invalidateQueries({ queryKey: ["absences"] });
+        },
+      });
       router.replace("/absences" as any);
     },
   });

@@ -1,4 +1,5 @@
 import { useBottomRoom } from '../../../components/Sheet';
+import { useUndo } from '../../../lib/undo';
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
 import { goBack } from '../../../components/NavHistory';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -161,10 +162,20 @@ export function GroupDetail({
     },
   });
 
+  const offerUndo = useUndo();
   const removeMutation = useMutation({
     mutationFn: () => serviceGroupsApi.remove(id!),
     onSuccess: () => {
       invalidateGroups();
+      // The strip outlives this screen, which closes now (lib/undo.tsx).
+      const removedId = id!;
+      offerUndo({
+        message: t('undo.groupRemoved'),
+        undo: async () => {
+          await serviceGroupsApi.restore(removedId);
+          invalidateGroups();
+        },
+      });
       if (onRemoved) onRemoved();
       else goBack('/service-groups');
     },
