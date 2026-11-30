@@ -212,8 +212,12 @@ export function listItems(events: SpecialEvent[], talks: SpecialTalkItem[]): Eve
  * cleaning only. The server asks the same (assertKeeps).
  */
 export function mayKeepEvent(
-  p: { canManageEvents: boolean; canKeepGeneralCleaning: boolean },
+  p: { canManageEvents: boolean; canKeepGeneralCleaning: boolean; canKeepCampaign: boolean },
   type: string | null | undefined,
 ): boolean {
-  return p.canManageEvents || (p.canKeepGeneralCleaning && type === 'general_cleaning');
+  return (
+    p.canManageEvents ||
+    (p.canKeepGeneralCleaning && type === 'general_cleaning') ||
+    (p.canKeepCampaign && type === 'campaign')
+  );
 }

@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMyPublisher } from '../lib/useMyPublisher';
 import { useMayOpen } from '../lib/useMayOpen';
+import { usePermissions } from '../lib/permissions';
+import { mayKeepEvent } from '../lib/event-view';
 import { addDays, formatDateISO, parseISODate } from '../lib/dates';
 import { HallPlan } from './HallPlan';
 import { TimeField } from './TimeField';
@@ -224,6 +226,11 @@ export function CleaningSection({
 function GeneralCleaningLine({ weekStart }: { weekStart: string }) {
   const { t, i18n } = useTranslation();
   const mayOpen = useMayOpen();
+  const perms = usePermissions();
+  // Whoever may keep a GENERAL CLEANING — not whoever reaches the form: the
+  // service overseer reaches it for campaigns and, offered «назначить» here,
+  // got a campaign form on the cleaning Saturday (review of 29 November).
+  const mayPlan = mayOpen('/special-events/new') && mayKeepEvent(perms, 'general_cleaning');
   const eventsQ = useQuery({
     queryKey: ['special-events', 'all'],
     queryFn: () => specialEventsApi.list({ all: true }),
@@ -237,7 +244,7 @@ function GeneralCleaningLine({ weekStart }: { weekStart: string }) {
       e.date.slice(0, 10) >= weekStart &&
       e.date.slice(0, 10) <= weekEnd,
   );
-  if (!ev && !mayOpen('/special-events/new')) return null;
+  if (!ev && !mayPlan) return null;
   const when = ev
     ? [
         parseISODate(ev.date.slice(0, 10)).toLocaleDateString(i18n.language, {

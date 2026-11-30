@@ -125,6 +125,13 @@ export interface Permissions {
    */
   canKeepGeneralCleaning: boolean;
 
+  /**
+   * The campaign is kept by the service overseer and his assistant too —
+   * that kind only (29 November 2026, Memorial R-40: the Memorial's
+   * campaign task is theirs). The server holds them to it (assertKeeps).
+   */
+  canKeepCampaign: boolean;
+
   /** Absences — admin OR body coordinator / midweek overseer / secretary. */
   canManageAbsences: boolean;
 
@@ -273,6 +280,11 @@ export function usePermissions(): Permissions {
         isAdmin || holds("body_coordinator") || holds("body_coordinator_assistant"),
       canKeepGeneralCleaning:
         isAdmin || holds("body_coordinator") || holds("cleaning_coordinator"),
+      canKeepCampaign:
+        isAdmin ||
+        holds("body_coordinator") ||
+        holds("service_overseer") ||
+        holds("service_overseer_assistant"),
       canManageAbsences:
         isAdmin ||
         holds("body_coordinator") ||

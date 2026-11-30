@@ -1,4 +1,5 @@
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
+import { taskTitle as nameOfTask } from "../../../lib/task-title";
 import { HoursCard } from "../../../components/hours/HoursCard";
 import { useLogUndo } from "../../../components/hours/useLogUndo";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -754,11 +755,27 @@ function TodoSection() {
                   ? "home.pending.taskOverdue"
                   : "home.pending.taskDue",
                 {
-                  title: item.title ?? "",
+                  title: nameOfTask(
+                    {
+                      title: item.title,
+                      kind: item.taskKind,
+                      kindPeriod: item.taskPeriod,
+                    },
+                    t,
+                    i18n.language,
+                  ),
                   date: dayMonth(item.dueOn),
                 },
               )
-            : (item.title ?? "")
+            : nameOfTask(
+                {
+                  title: item.title,
+                  kind: item.taskKind,
+                  kindPeriod: item.taskPeriod,
+                },
+                t,
+                i18n.language,
+              )
           : t("home.pending.contacts");
         return (
           <Strip

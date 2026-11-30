@@ -2854,6 +2854,7 @@
       "midweekHeld": "Die Zusammenkunft unter der Woche ({{day}}) ist schon vorbei – ihr Programm bleibt unverändert.",
       "auxTitle": "Hilfspioniere",
       "auxReduced": "Hilfspioniere können 15 Stunden wählen",
+      "auxEldersOnly": "Das schalten die Ältesten ein oder aus.",
       "auxMonths": "Betroffene Monate: {{months}} — ein bereits gewähltes Ziel ändert sich nicht.",
       "auxHint": "Wählen Sie die Tage der Kampagne – hier erscheinen dann die betroffenen Monate.",
       "wifeComes": "Kommt mit seiner Frau",
@@ -4699,6 +4700,7 @@
       "visitPublished": "Besuchsplan veröffentlicht",
       "toldPeople": "Benachrichtigte Personen",
       "coWifeComes": "Kommt mit seiner Frau",
+      "auxReducedHours": "Hilfspioniere können 15 Stunden wählen",
       "wifeCleared": "Einträge der Frau entfernt",
       "removed": "Entfernt",
       "unjoined": "Wurden seine Dienste",
@@ -5155,7 +5157,8 @@
       "possible_duplicate": "Möglicherweise dieselbe Karte",
       "assembly_screens": "Programm des Kreiskongresses auf den Bildschirmen",
       "campaign_part": "15 Minuten vor der Einladungsaktion zum regionalen Kongress",
-      "memorial_details": "Uhrzeit und Ort des Gedächtnismahls eintragen"
+      "memorial_details": "Uhrzeit und Ort des Gedächtnismahls eintragen",
+      "memorial_campaign": "Einladungskampagne zum Gedächtnismahl"
     },
     "mine": {
       "title": "Meine Aufgaben",
@@ -5189,6 +5192,11 @@
       "missingPlace": "Das Gedächtnismahl ist an einem anderen Ort — die Adresse fehlt noch.",
       "missingBoth": "Beim Gedächtnismahl fehlen noch Uhrzeit und Adresse.",
       "open": "Gedächtnismahl öffnen"
+    },
+    "memorialCampaign": {
+      "body": "Das Gedächtnismahl ist am {{day}}. Erstelle das Ereignis „Kampagne“: Alle sehen es, und am Tag vor dem Beginn kommt eine Erinnerung. Die Aufgabe schließt sich von selbst.",
+      "create": "Kampagne erstellen",
+      "eventTitle": "Einladungskampagne zum Gedächtnismahl"
     }
   },
   "pioneerSchool": {
@@ -6607,6 +6615,8 @@
       "ANNOUNCEMENT_WEEK_GONE": "Diese Woche liegt außerhalb der Aufbewahrungszeit.",
       "CLEANING_GENERAL_IS_EVENT": "Die Grundreinigung wird jetzt als Ereignis unter „Ereignisse“ geplant",
       "EVENT_GENERAL_CLEANING_ONLY": "Die Grundreinigung planen der Reinigungskoordinator, der Koordinator der Ältestenschaft und Administratoren",
+      "EVENT_CAMPAIGN_ONLY": "Der Dienstaufseher und sein Gehilfe planen nur Ereignisse der Art „Kampagne“; alle anderen der Koordinator der Ältestenschaft und Administratoren",
+      "EVENT_REDUCED_HOURS_ELDERS": "Nur ein Ältester oder ein Administrator kann die 15 Stunden für Hilfspioniere ein- oder ausschalten",
       "ANNOUNCEMENT_SUGGESTION_GONE": "Dieser Vorschlag wird nicht mehr angeboten — bitte aktualisieren Sie die Ansicht.",
       "ANNOUNCEMENT_SUGGESTION_MOVED": "Das Ereignis wurde in eine andere Woche verlegt — löschen Sie diese Bekanntmachung und fügen Sie den Vorschlag dort hinzu.",
       "ANNOUNCEMENT_TEMPLATE_TOKEN": "Die Worte enthalten einen Platzhalter, den diese Vorlage nicht kennt. Verwenden Sie die aufgeführten Platzhalter.",

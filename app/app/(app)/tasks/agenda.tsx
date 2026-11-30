@@ -29,6 +29,7 @@ import {
   type EldersMeeting,
 } from '../../../lib/api';
 import { buildAgendaHtml } from '../../../lib/agendaPdf';
+import { taskTitle } from '../../../lib/task-title';
 import { exportHtmlAsPdf, openPrintWindow } from '../../../lib/pdf';
 import { Sheet } from '../../../components/Sheet';
 import { PublisherSelector } from '../../../components/PublisherSelector';
@@ -287,6 +288,7 @@ export default function AgendaScreen() {
     const preopened = openPrintWindow();
     const html = buildAgendaHtml({
       meeting: agenda.meeting,
+      titleOf: (task) => taskTitle(task, t, i18n.language),
       // Flattened for the sheet: it prints, it does not look anything up.
       place: meetingPlace,
       minuteTakerName: agenda.meeting?.minuteTakerPublisherId
@@ -349,7 +351,7 @@ export default function AgendaScreen() {
       ) : (
         rows.map((task) => (
           <View key={task.id} style={styles.item}>
-            <Text style={styles.itemTitle}>{task.title}</Text>
+            <Text style={styles.itemTitle}>{taskTitle(task, t, i18n.language)}</Text>
             <Text style={styles.itemMeta}>
               {[
                 t(`tasks.areas.${task.area}`),

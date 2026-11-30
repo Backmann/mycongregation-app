@@ -4542,6 +4542,9 @@ export interface MePendingItem {
   kind: "contacts" | "task" | "aux_application" | "territory" | "territory_review";
   id?: string;
   title?: string;
+  /** A task the app raised: its kind and period, from which its name is written. */
+  taskKind?: string | null;
+  taskPeriod?: string | null;
   dueOn: string | null;
   overdue: boolean;
 }
@@ -7566,6 +7569,7 @@ export interface ElderTask {
     | "campaign_part"
     /** A Memorial still without its hour or, elsewhere, its address (period: its date). */
     | "memorial_details"
+    | "memorial_campaign"
     | null;
   /** Which turn of it — «2026-Q3», «2026». Two audits a year need telling apart. */
   kindPeriod: string | null;
