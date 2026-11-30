@@ -9828,8 +9828,8 @@
       "title_many": "Объявления · {{count}}",
       "title_other": "Объявления · {{count}}",
       "where": {
-        "midweek": "{{day}} · в заключительных словах",
-        "weekend": "{{day}} · после речи"
+        "midweek": "в заключительных словах",
+        "weekend": "после речи"
       },
       "letters_one": "{{count}} письмо",
       "letters_few": "{{count}} письма",
