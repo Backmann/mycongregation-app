@@ -6386,6 +6386,10 @@
       "TALK_SLOT_NOBODY": "Für diese Woche ist niemand angegeben – bitte einen Redner wählen.",
       "TALK_WEEK_TAKEN": "Für dieses Wochenende ist im Vortragsplan bereits ein Redner eingetragen. Bitte diesen Eintrag öffnen und ändern.",
       "TALK_NOT_RESTORABLE": "Diesen Eintrag hat die App selbst entfernt (Besuch des Kreisaufsehers, verschobene Woche), nicht gelöscht – er kann nicht von Hand zurückgeholt werden.",
+      "AUX_NOT_RESTORABLE": "Diesen Zeitraum hat die App selbst entfernt (allgemeiner Pionier geworden oder Bericht nicht angenommen), nicht gelöscht – er kann nicht von Hand zurückgeholt werden.",
+      "AUX_RESTORE_STARTED": "Dieser Zeitraum hat schon begonnen. Zurückholen können ihn nur der Administrator und der Sekretär.",
+      "AUX_PUBLISHER_GONE": "Diese Person gehört nicht mehr zur Versammlung – der Zeitraum kann nicht zurückgeholt werden.",
+      "FS_NOT_RESTORABLE": "Diese Zusammenkunft wurde nicht von Hand gelöscht – sie kann nicht zurückgeholt werden.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Vorträge absetzen können die Ältesten und der Vortragskoordinator.",
       "TALK_NUMBER_TAKEN": "Vortrag Nr. {{number}} ist schon im Katalog.",
       "LOCAL_NEEDS_FOR_ELDERS": "Die örtlichen Bedürfnisse sehen die Ältesten.",
@@ -9590,6 +9594,11 @@
     "reportRemoved": "Bericht entfernt",
     "partRemoved": "Zuteilung gelöscht",
     "talkEntryRemoved": "Eintrag im Verzeichnis gelöscht",
-    "speakerRemoved": "Rednerkarte gelöscht"
+    "speakerRemoved": "Rednerkarte gelöscht",
+    "auxPeriodRemoved": "Zeitraum als Hilfspionier gelöscht",
+    "fsMeetingRemoved": "Predigtdienst-Zusammenkunft gelöscht",
+    "fsConflictTitle": "Zusammenkunft zurückholen?",
+    "fsConductorBusy": "Ihr Leiter leitet an diesem Tag schon eine Zusammenkunft um {{time}}.",
+    "fsConflictConfirm": "Trotzdem zurückholen"
   }
 }

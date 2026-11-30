@@ -27,6 +27,9 @@ const PLACES = [
   ['components/AssignmentSheet.tsx', 'assignmentsApi.restore'],
   ['app/(app)/talk-coordinator/log.tsx', 'talkExchangeApi.restore'],
   ['app/(app)/talk-coordinator/speakers.tsx', 'visitingSpeakersApi.restore'],
+  ['app/(app)/cart/auxiliary-pioneers.tsx', 'auxiliaryPioneersApi.restore'],
+  // undelete, not restore: fieldServiceApi.restore brings back a CANCELLED one.
+  ['app/(app)/cart/field-service.tsx', 'fieldServiceApi.undelete'],
 ];
 // Undone by writing a copy instead of restoring: a new id, the history lost.
 {
