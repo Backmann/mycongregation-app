@@ -9587,6 +9587,8 @@
     "eventRemoved": "Event deleted",
     "groupRemoved": "Group deleted",
     "reportRemoved": "Report removed",
-    "partRemoved": "Assignment deleted"
+    "partRemoved": "Assignment deleted",
+    "talkEntryRemoved": "Journal entry deleted",
+    "speakerRemoved": "Speaker card deleted"
   }
 }

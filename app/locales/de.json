@@ -9587,6 +9587,8 @@
     "eventRemoved": "Ereignis gelöscht",
     "groupRemoved": "Gruppe gelöscht",
     "reportRemoved": "Bericht entfernt",
-    "partRemoved": "Zuteilung gelöscht"
+    "partRemoved": "Zuteilung gelöscht",
+    "talkEntryRemoved": "Eintrag im Verzeichnis gelöscht",
+    "speakerRemoved": "Rednerkarte gelöscht"
   }
 }

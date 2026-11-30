@@ -1,4 +1,5 @@
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
+import { useUndo } from "../../../lib/undo";
 import { breakable } from "../../../lib/breakable";
 import { Fragment, useMemo, useRef, useState, useEffect } from "react";
 import type { SetAsideGuest, TalkAttentionItem } from "../../../lib/api";
@@ -902,9 +903,21 @@ export default function TalkExchangeYearScreen() {
     onSuccess: invalidate,
     onError: showError,
   });
+  const offerUndo = useUndo();
   const removeMutation = useMutation({
     mutationFn: (id: string) => talkExchangeApi.remove(id),
-    onSuccess: invalidate,
+    onSuccess: (_void, id) => {
+      invalidate();
+      // The server brings the entry back with its absence, its place in the
+      // programme, and a word to those told of the deletion (lib/undo.tsx).
+      offerUndo({
+        message: t("undo.talkEntryRemoved"),
+        undo: async () => {
+          await talkExchangeApi.restore(id);
+          invalidate();
+        },
+      });
+    },
     onError: showError,
   });
   const ackMutation = useMutation({
@@ -2105,20 +2118,6 @@ export default function TalkExchangeYearScreen() {
       invalidate();
       return staleNote;
     }
-    const again: TalkExchangeInput = {
-      direction: "incoming",
-      date: e.date.slice(0, 10),
-      note: e.note ?? null,
-      publicTalkId: e.publicTalkId ?? null,
-      specialTheme: e.specialTheme ?? null,
-      visitingSpeakerId: e.visitingSpeakerId ?? null,
-      speakerName: e.visitingSpeakerId ? null : (e.speakerName ?? null),
-      speakerCongregation: e.visitingSpeakerId ? null : (e.speakerCongregation ?? null),
-      hospitalityPublisherId: e.hospitalityPublisherId ?? null,
-      publisherId: e.publisherId ?? null,
-      hostCongregationId: null,
-      openingSong: e.openingSong ?? null,
-    };
     try {
       await talkExchangeApi.remove(e.id);
     } catch (err) {
@@ -2126,7 +2125,9 @@ export default function TalkExchangeYearScreen() {
     }
     invalidate();
     stamp(t("talkCoordinator.table.removedWhat", { name: incomingName(e) ?? "", day: rowDay(r) }), async () => {
-      await talkExchangeApi.create(again);
+      // The same entry back, not a copy: its history and its place in the
+      // programme come with it (30 November 2026).
+      await talkExchangeApi.restore(e.id);
       invalidate();
     });
     return { ok: true };
