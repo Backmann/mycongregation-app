@@ -2257,8 +2257,9 @@ export const talkExchangeApi = {
     await api.delete(`/talk-exchange/${id}`);
   },
   /** «Отменить» after a deletion: the server brings it back with what went with it. */
-  async restore(id: string): Promise<void> {
-    await api.post(`/talk-exchange/${id}/restore`);
+  async restore(id: string): Promise<TalkExchange> {
+    const { data } = await api.post<TalkExchange>(`/talk-exchange/${id}/restore`);
+    return data;
   },
 
 };

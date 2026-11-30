@@ -1,4 +1,5 @@
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
+import { reportError } from "../../../lib/error-bus";
 import { useUndo } from "../../../lib/undo";
 import { breakable } from "../../../lib/breakable";
 import { Fragment, useMemo, useRef, useState, useEffect } from "react";
@@ -913,8 +914,11 @@ export default function TalkExchangeYearScreen() {
       offerUndo({
         message: t("undo.talkEntryRemoved"),
         undo: async () => {
-          await talkExchangeApi.restore(id);
+          const back = await talkExchangeApi.restore(id);
           invalidate();
+          // Back in the journal, but not in the programme: said, not hidden.
+          if (back.programConflict) reportError(t("talkCoordinator.table.conflictLeft"));
+          else if (back.programmeFrozen) reportError(t("talkCoordinator.log.programmeFrozenBody"));
         },
       });
     },
@@ -2127,8 +2131,9 @@ export default function TalkExchangeYearScreen() {
     stamp(t("talkCoordinator.table.removedWhat", { name: incomingName(e) ?? "", day: rowDay(r) }), async () => {
       // The same entry back, not a copy: its history and its place in the
       // programme come with it (30 November 2026).
-      await talkExchangeApi.restore(e.id);
+      const back = await talkExchangeApi.restore(e.id);
       invalidate();
+      if (back.programConflict) reportError(t("talkCoordinator.table.conflictLeft"));
     });
     return { ok: true };
   };
