@@ -2134,6 +2134,7 @@ export default function TalkExchangeYearScreen() {
       const back = await talkExchangeApi.restore(e.id);
       invalidate();
       if (back.programConflict) reportError(t("talkCoordinator.table.conflictLeft"));
+      else if (back.programmeFrozen) reportError(t("talkCoordinator.log.programmeFrozenBody"));
     });
     return { ok: true };
   };
