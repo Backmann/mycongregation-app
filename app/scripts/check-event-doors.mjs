@@ -40,6 +40,17 @@ for (const f of files) {
     }
   }
 }
+// «15 часов подсобным» on a campaign is an elder's decision (30 November
+// 2026): the switch is turned only by an elder or an administrator — the
+// service overseer's assistant may be a ministerial servant.
+{
+  const form = readFileSync(join(ROOT, 'components/SpecialEventForm.tsx'), 'utf8');
+  const rule = /maySetReducedHours\s*=\s*perms\.isAdmin\s*\|\|\s*perms\.isElder/.test(form);
+  const used = /disabled=\{[^}]*!maySetReducedHours[^}]*\}/.test(form);
+  if (!rule || !used) {
+    bad.push('components/SpecialEventForm.tsx: переключатель «15 часов» не закрыт для не-старейшин');
+  }
+}
 if (doors === 0) {
   console.error('✗ Не найдено ни одной ссылки на форму события с видом — проверка ослепла.');
   process.exit(1);

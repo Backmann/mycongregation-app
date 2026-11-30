@@ -420,6 +420,9 @@ export function SpecialEventForm({
   // The kinds these rights may give an event: the cleaning coordinator the
   // general cleaning only (R-09).
   const perms = usePermissions();
+  // «15 часов подсобным» opens a month for every auxiliary pioneer: an elder
+  // or an administrator turns it (server: assertSetsReducedHours).
+  const maySetReducedHours = perms.isAdmin || perms.isElder;
   const kindsHere = EVENT_TYPES.filter(
     (key) => (isNew || !inviteesOf(key)) && mayKeepEvent(perms, key),
   );
@@ -1000,10 +1003,16 @@ export function SpecialEventForm({
             </Text>
             <Switch
               value={value.auxReducedHours}
-              disabled={pastLocked}
+              disabled={pastLocked || !maySetReducedHours}
               onValueChange={(on) => set({ auxReducedHours: on })}
             />
           </View>
+          {/* An elder's decision (30 November 2026): the service overseer's
+              assistant may be a ministerial servant — he keeps the campaign,
+              not the 15 hours. The server refuses the same. */}
+          {!maySetReducedHours ? (
+            <Text style={styles.calendarHint}>{t('specialEvents.form.auxEldersOnly')}</Text>
+          ) : null}
           <Text style={styles.calendarHint}>
             {value.date
               ? t('specialEvents.form.auxMonths', {
