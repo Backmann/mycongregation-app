@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { UndoProvider } from "../../lib/undo";
 import { Redirect, Tabs, usePathname } from "expo-router";
 import { returnPath } from "../../lib/return-path";
 import {
@@ -124,6 +125,7 @@ export default function AppLayout() {
       <UpdateBanner />
       <ContactsCheckPrompt />
       <NavHistoryTracker parentTab={PARENT_TAB} />
+      <UndoProvider>
       <Tabs
         tabBar={(props) => <TabBar {...props} side={side} />}
         // A section whose screen on top was opened from another section opens
@@ -281,6 +283,7 @@ export default function AppLayout() {
         <Tabs.Screen name="talk-coordinator" options={{ href: null }} />
         <Tabs.Screen name="cleaning" options={{ href: null }} />
       </Tabs>
+      </UndoProvider>
       <ConnectionPill />
     </AppLock>
   );

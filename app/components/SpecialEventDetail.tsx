@@ -1,4 +1,5 @@
 import { VisitFolderCard } from './co-folder/VisitFolderCard';
+import { useUndo } from '../lib/undo';
 import { KeyboardScroll } from './KeyboardScroll';
 import { goBack } from './NavHistory';
 import { useEffect, useState } from 'react';
@@ -161,10 +162,20 @@ export function SpecialEventDetail({
     },
   });
 
+  const offerUndo = useUndo();
   const removeM = useMutation({
     mutationFn: () => specialEventsApi.remove(id!),
     onSuccess: () => {
       invalidateAfterEventChange(qc);
+      // The strip outlives this screen, which closes now (lib/undo.tsx).
+      const removedId = id!;
+      offerUndo({
+        message: t('undo.eventRemoved'),
+        undo: async () => {
+          await specialEventsApi.restore(removedId);
+          invalidateAfterEventChange(qc);
+        },
+      });
       if (onRemoved) onRemoved();
       else goBack('/special-events');
     },

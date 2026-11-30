@@ -9992,5 +9992,13 @@
         "program": "программа"
       }
     }
+  },
+  "undo": {
+    "failed": "Не удалось вернуть",
+    "absenceRemoved": "Отсутствие удалено",
+    "eventRemoved": "Событие удалено",
+    "groupRemoved": "Группа удалена",
+    "reportRemoved": "Отчёт удалён",
+    "partRemoved": "Назначение удалено"
   }
 }

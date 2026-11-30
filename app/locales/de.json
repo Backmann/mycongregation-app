@@ -9580,5 +9580,13 @@
         "program": "Programm"
       }
     }
+  },
+  "undo": {
+    "failed": "Konnte nicht zurückgeholt werden",
+    "absenceRemoved": "Abwesenheit gelöscht",
+    "eventRemoved": "Ereignis gelöscht",
+    "groupRemoved": "Gruppe gelöscht",
+    "reportRemoved": "Bericht gelöscht",
+    "partRemoved": "Zuteilung gelöscht"
   }
 }

@@ -6,6 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { useUndo } from "../lib/undo";
 import { readerTitle } from "../lib/reader-titles";
 import { partFullText } from "../lib/part-text";
 import { useProgrammeRetro } from "./ProgrammeLockNote";
@@ -218,10 +219,22 @@ export function AssignmentSheet({
   // Manually added Christian-Life parts can be removed entirely (imported
   // workbook parts cannot — they have no delete affordance).
   const isExtraPart = !!active && active.partKey === "living_christians_extra";
+  const offerUndo = useUndo();
   const removeMutation = useMutation({
     mutationFn: () => assignmentsApi.remove(assignment!.id, { retroactive: retro }),
     onSuccess: () => {
       void refreshProgramme(queryClient);
+      // The sheet closes; the strip stays (lib/undo.tsx). Brought back the way
+      // it went: a past week again «задним числом».
+      const removedId = assignment!.id;
+      const back = retro;
+      offerUndo({
+        message: t("undo.partRemoved"),
+        undo: async () => {
+          await assignmentsApi.restore(removedId, { retroactive: back });
+          await refreshProgramme(queryClient);
+        },
+      });
       onClose();
     },
   });
