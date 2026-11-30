@@ -6616,6 +6616,7 @@
       "CLEANING_GENERAL_IS_EVENT": "Die Grundreinigung wird jetzt als Ereignis unter „Ereignisse“ geplant",
       "EVENT_GENERAL_CLEANING_ONLY": "Die Grundreinigung planen der Reinigungskoordinator, der Koordinator der Ältestenschaft und Administratoren",
       "EVENT_CAMPAIGN_ONLY": "Der Dienstaufseher und sein Gehilfe planen nur Ereignisse der Art „Kampagne“; alle anderen der Koordinator der Ältestenschaft und Administratoren",
+      "EVENT_KINDS_ONLY": "Sie planen nur Ereignisse dieser Arten: {{kinds}}; alle anderen der Koordinator der Ältestenschaft und Administratoren",
       "EVENT_REDUCED_HOURS_ELDERS": "Nur ein Ältester oder ein Administrator kann die 15 Stunden für Hilfspioniere ein- oder ausschalten",
       "ANNOUNCEMENT_SUGGESTION_GONE": "Dieser Vorschlag wird nicht mehr angeboten — bitte aktualisieren Sie die Ansicht.",
       "ANNOUNCEMENT_SUGGESTION_MOVED": "Das Ereignis wurde in eine andere Woche verlegt — löschen Sie diese Bekanntmachung und fügen Sie den Vorschlag dort hinzu.",

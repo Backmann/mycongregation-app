@@ -6616,6 +6616,7 @@
       "CLEANING_GENERAL_IS_EVENT": "The general cleaning is now planned as an event under Events",
       "EVENT_GENERAL_CLEANING_ONLY": "The general cleaning is kept by the cleaning coordinator, the body coordinator and administrators",
       "EVENT_CAMPAIGN_ONLY": "The service overseer and his assistant keep campaign events only; everything else is kept by the body coordinator and administrators",
+      "EVENT_KINDS_ONLY": "You keep only these kinds of event: {{kinds}}; everything else is kept by the body coordinator and administrators",
       "EVENT_REDUCED_HOURS_ELDERS": "Only an elder or an administrator can turn 15 hours for auxiliary pioneers on or off",
       "ANNOUNCEMENT_SUGGESTION_GONE": "This suggestion is no longer offered — refresh the screen.",
       "ANNOUNCEMENT_SUGGESTION_MOVED": "The event moved to another week — delete this announcement and add the suggestion there.",

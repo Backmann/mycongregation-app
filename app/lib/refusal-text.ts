@@ -121,6 +121,16 @@ export function refusalText(
     return t.say("serverError.codes.NEEDS_ROLE", { who: names.join(", ") });
   }
 
+  // Two narrow rights at once (30 November 2026): the kinds HE keeps, by
+  // their own names — «генеральная уборка, кампания».
+  if (code === "EVENT_KINDS_ONLY" && Array.isArray(body.kinds)) {
+    const names = body.kinds.map((k) => {
+      const key = `specialEvents.types.${String(k)}`;
+      return inList(t.has(key) ? t.say(key) : String(k), t.lang);
+    });
+    return t.say("serverError.codes.EVENT_KINDS_ONLY", { kinds: names.join(", ") });
+  }
+
   // A journal entry that cannot be undone says why in the journal's own
   // words — the same reasons its preview already shows.
   if (code === 'NOT_REVERTABLE' && typeof body.reason === 'string') {
