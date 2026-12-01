@@ -6389,6 +6389,11 @@
       "AUX_NOT_RESTORABLE": "The app took this period away itself (a regular pioneer appointment or a refused report); it was not deleted and cannot be brought back by hand.",
       "AUX_RESTORE_STARTED": "This period has already begun. Only the administrator and the secretary can bring it back.",
       "AUX_PUBLISHER_GONE": "This person is no longer in the congregation; the period cannot be brought back.",
+      "DUTY_NOT_RESTORABLE": "This duty cannot be brought back.",
+      "DUTY_SLOT_TAKEN": "That place has been filled since; nothing was brought back or overwritten.",
+      "DUTY_SHEET_CHANGED": "The duty sheet has changed since; nothing was brought back.",
+      "DUTY_UNDO_EXPIRED": "Too late to bring it back; please add the duty again.",
+      "AGENDA_NOT_RESTORABLE": "This item cannot be brought back.",
       "FS_NOT_RESTORABLE": "This meeting was not deleted by hand; it cannot be brought back.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Talks can be retired by the elders and the public talk coordinator.",
       "TALK_NUMBER_TAKEN": "Talk no. {{number}} is already in the catalog.",
@@ -9599,6 +9604,9 @@
     "fsMeetingRemoved": "Field service meeting deleted",
     "fsConflictTitle": "Bring the meeting back?",
     "fsConductorBusy": "Its conductor is already conducting a meeting at {{time}} that day.",
-    "fsConflictConfirm": "Bring back anyway"
+    "fsConflictConfirm": "Bring back anyway",
+    "agendaItemRemoved": "Item removed from the agenda",
+    "dutyRemoved": "Duty deleted",
+    "dutyPlaceRemoved": "Place deleted"
   }
 }

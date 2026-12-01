@@ -41,6 +41,7 @@ import { AREA_BG, AREA_FG, AREAS } from '../../../lib/task-areas';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAllPublishers } from '../../../lib/useAllPublishers';
 import { failsScreen } from '../../../lib/screen-failure';
+import { useUndo } from '../../../lib/undo';
 
 /**
  * The agenda of an elders' meeting.
@@ -132,9 +133,21 @@ export default function AgendaScreen() {
       agendaApi.update(v.id, { outcome: v.outcome }),
     onSuccess: invalidateItems,
   });
+  const offerUndo = useUndo();
   const removeItemMut = useMutation({
     mutationFn: (id: string) => agendaApi.remove(id),
-    onSuccess: invalidateItems,
+    onSuccess: (_void, id) => {
+      invalidateItems();
+      // The trash asks nothing; one tap too many is taken back here — the
+      // server keeps the question, words and all (1 December 2026).
+      offerUndo({
+        message: t('undo.agendaItemRemoved'),
+        undo: async () => {
+          await agendaApi.restore(id);
+          invalidateItems();
+        },
+      });
+    },
   });
   const approveMut = useMutation({
     mutationFn: (id: string) => agendaApi.approve(id),

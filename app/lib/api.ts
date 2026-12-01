@@ -2308,6 +2308,18 @@ export const dutiesApi = {
     await api.delete(`/duties/${id}`);
   },
   /**
+   * «Отменить» after the bin or «remove place» (1 December 2026): the very
+   * rows come back, with the warnings an assignment would give.
+   */
+  async restore(
+    id: string,
+  ): Promise<{ duties: Duty[]; warnings: DutyWarning[] }> {
+    const { data } = await api.post<{ duties: Duty[]; warnings: DutyWarning[] }>(
+      `/duties/${id}/restore`,
+    );
+    return data;
+  },
+  /**
    * Rename a PLACE — every row of it.
    *
    * «Стоянка» is three rows sharing a label; renaming one would split the
@@ -7011,6 +7023,10 @@ export const agendaApi = {
   },
   async remove(itemId: string): Promise<void> {
     await api.delete(`/tasks/items/${itemId}`);
+  },
+  /** «Отменить» after a delete: the same question, in its place (1 December 2026). */
+  async restore(itemId: string): Promise<void> {
+    await api.post(`/tasks/items/${itemId}/restore`);
   },
   /** Opens the items to the body and sends word — once, however often called. */
   async approve(meetingId: string): Promise<EldersMeeting> {
