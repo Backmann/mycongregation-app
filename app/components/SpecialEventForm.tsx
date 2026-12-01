@@ -1,3 +1,4 @@
+import { suggestKind } from '../lib/event-kind-hint';
 import { useEffect, useState, useRef } from 'react';
 import {
   Pressable,
@@ -426,6 +427,8 @@ export function SpecialEventForm({
   const kindsHere = EVENT_TYPES.filter(
     (key) => (isNew || !inviteesOf(key)) && mayKeepEvent(perms, key),
   );
+  const hinted =
+    isOther && !pastLocked ? suggestKind(value.title, kindsHere) : null;
 
   const settingsQ = useQuery({
     queryKey: ['meeting-settings'],
@@ -730,6 +733,21 @@ export function SpecialEventForm({
             }
             placeholderTextColor="#94a3b8"
           />
+          {/* «Другое» whose title names a kind: offered in one tap, the
+              title kept (lib/event-kind-hint.ts, 1 December 2026). */}
+          {hinted ? (
+            <Pressable
+              onPress={() => selectType(hinted)}
+              accessibilityRole="button"
+              hitSlop={6}
+            >
+              <Text style={styles.kindHint}>
+                {t('specialEvents.form.kindHint', {
+                  kind: t(`specialEvents.types.${hinted}`, hinted),
+                })}
+              </Text>
+            </Pressable>
+          ) : null}
         </Section>
       ) : isCongress ? (
         <Section label={t('specialEvents.form.theme')}>
@@ -1570,6 +1588,13 @@ const styles = StyleSheet.create({
   },
   kindChange: {
     fontSize: 13,
+    fontFamily: 'Manrope_700Bold',
+    color: '#0369a1',
+  },
+  kindHint: {
+    marginTop: 8,
+    fontSize: 13,
+    lineHeight: 18,
     fontFamily: 'Manrope_700Bold',
     color: '#0369a1',
   },

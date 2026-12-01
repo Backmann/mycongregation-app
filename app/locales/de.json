@@ -2800,6 +2800,7 @@
         "visitTaken": "Für diese Woche ist schon ein Besuch eingetragen — {{when}}"
       },
       "changeKind": "Art ändern",
+      "kindHint": "Sieht aus wie „{{kind}}“ – diese Art wählen?",
       "theme": "Motto",
       "themePlaceholder": "Kongressmotto — kann später ergänzt werden",
       "who": "Wer kommt",

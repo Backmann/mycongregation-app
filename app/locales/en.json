@@ -2800,6 +2800,7 @@
         "visitTaken": "A visit is already recorded for this week — {{when}}"
       },
       "changeKind": "Change type",
+      "kindHint": "Looks like “{{kind}}” — choose this kind?",
       "theme": "Theme",
       "themePlaceholder": "Convention theme — can be added later",
       "who": "Who is coming",
