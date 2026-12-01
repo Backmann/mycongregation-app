@@ -6350,7 +6350,6 @@
       "DUTY_SLOT_TAKEN": "Dieser Platz ist inzwischen besetzt – nichts wurde zurückgeholt, nichts überschrieben.",
       "DUTY_SHEET_CHANGED": "Der Aufgabenplan hat sich inzwischen geändert – nichts wurde zurückgeholt.",
       "DUTY_UNDO_EXPIRED": "Zum Zurückholen ist es zu spät – bitte die Aufgabe neu anlegen.",
-      "AGENDA_NOT_RESTORABLE": "Dieser Punkt kann nicht zurückgeholt werden.",
       "FS_NOT_RESTORABLE": "Diese Zusammenkunft wurde nicht von Hand gelöscht – sie kann nicht zurückgeholt werden.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Vorträge absetzen können die Ältesten und der Vortragskoordinator.",
       "TALK_NUMBER_TAKEN": "Vortrag Nr. {{number}} ist schon im Katalog.",

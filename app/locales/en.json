@@ -6350,7 +6350,6 @@
       "DUTY_SLOT_TAKEN": "That place has been filled since; nothing was brought back or overwritten.",
       "DUTY_SHEET_CHANGED": "The duty sheet has changed since; nothing was brought back.",
       "DUTY_UNDO_EXPIRED": "Too late to bring it back; please add the duty again.",
-      "AGENDA_NOT_RESTORABLE": "This item cannot be brought back.",
       "FS_NOT_RESTORABLE": "This meeting was not deleted by hand; it cannot be brought back.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Talks can be retired by the elders and the public talk coordinator.",
       "TALK_NUMBER_TAKEN": "Talk no. {{number}} is already in the catalog.",

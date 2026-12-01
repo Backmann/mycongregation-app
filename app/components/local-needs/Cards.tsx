@@ -47,7 +47,7 @@ export function WeekCard({
             week={week}
             slot={slot}
             manage={manage}
-                        onChoose={onChoose}
+            onChoose={onChoose}
             onPlacePlanned={onPlacePlanned}
             t={t}
           />

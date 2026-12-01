@@ -6942,8 +6942,6 @@ export const taskRulesApi = {
   },
 };
 
-/** What became of an item once it was discussed. */
-
 /** Whether THIS person arranges the elders' meeting (coordinator, assistant, admin). */
 export interface AgendaRights {
   mayBuild: boolean;
@@ -7554,7 +7552,6 @@ export interface EldersMeeting {
   /** A hall from the list, OR a line of one's own — often it is somebody's home. */
   hallId: string | null;
   placeText: string | null;
-  /** Who keeps the record — the secretary unless another is named. */
   /** Who prays, so nobody is asked at the door. */
   openingPrayerPublisherId: string | null;
   closingPrayerPublisherId: string | null;
