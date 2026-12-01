@@ -5106,6 +5106,10 @@ export const pioneerSchoolApi = {
   async removeCustomDuty(id: string, dutyId: string): Promise<void> {
     await api.delete(`/pioneer-school/${id}/duties/${dutyId}`);
   },
+  /** «Отменить» right after removing a school's own role (10 minutes). */
+  async restoreCustomDuty(id: string, dutyId: string): Promise<void> {
+    await api.post(`/pioneer-school/${id}/duties/${dutyId}/restore`);
+  },
   async load(id: string): Promise<Record<string, number>> {
     const { data } = await api.get<Record<string, number>>(
       `/pioneer-school/${id}/load`,
