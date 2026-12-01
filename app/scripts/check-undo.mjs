@@ -30,6 +30,9 @@ const PLACES = [
   ['app/(app)/cart/auxiliary-pioneers.tsx', 'auxiliaryPioneersApi.restore'],
   // undelete, not restore: fieldServiceApi.restore brings back a CANCELLED one.
   ['app/(app)/cart/field-service.tsx', 'fieldServiceApi.undelete'],
+  ['app/(app)/tasks/agenda.tsx', 'agendaApi.restore'],
+  // Both the bin and «remove place» go through undoDuty.
+  ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
 ];
 // Undone by writing a copy instead of restoring: a new id, the history lost.
 {

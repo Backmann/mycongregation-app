@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { dutiesApi, EventType, publisherActivityApi, PublisherActivity } from "./api";
 import { parseVirtualDuty } from "./duty-places";
 import { failsScreen } from "./screen-failure";
+import { useUndo } from "./undo";
 
 /**
  * The duties of one week: the query, the helpers' activity, and every edit the
@@ -52,9 +53,23 @@ export function useDutiesWeek(weekStartISO: string, nextWeekISO: string) {
       queryClient.invalidateQueries({ queryKey: ["duties", weekStartISO] });
     },
   });
+  const offerUndo = useUndo();
+  // The very rows come back from the server's snapshot; whatever an
+  // assignment would warn about is said again (1 December 2026).
+  const undoDuty = (message: string) => (_void: void, id: string) => {
+    invalidateDuties();
+    offerUndo({
+      message,
+      undo: async () => {
+        const back = await dutiesApi.restore(id);
+        invalidateDuties();
+        showDutyWarnings(back.warnings);
+      },
+    });
+  };
   const removePlaceMutation = useMutation({
     mutationFn: (id: string) => dutiesApi.removePlace(id),
-    onSuccess: () => invalidateDuties(),
+    onSuccess: undoDuty(t("undo.dutyPlaceRemoved")),
   });
   const generateDutiesMutation = useMutation({
     mutationFn: (eventType: EventType) =>
@@ -127,7 +142,7 @@ export function useDutiesWeek(weekStartISO: string, nextWeekISO: string) {
   });
   const removeDutyMutation = useMutation({
     mutationFn: (id: string) => dutiesApi.removeDuty(id),
-    onSuccess: () => invalidateDuties(),
+    onSuccess: undoDuty(t("undo.dutyRemoved")),
   });
 
   return {
