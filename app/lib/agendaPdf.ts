@@ -1,7 +1,9 @@
 import type { ElderTask, EldersMeeting } from './api';
 
 /**
- * The agenda of an elders' meeting, laid out to be read aloud from paper.
+ * The tasks before an elders' meeting, laid out to be read from paper. (The
+ * questions of the agenda left the application on 1 December 2026; they are
+ * the coordinator's own.)
  *
  * Three sections, and their order is the order a body actually works in: what
  * was put down on purpose, then what has quietly gone past its date, then what
@@ -13,31 +15,10 @@ import type { ElderTask, EldersMeeting } from './api';
  * heading that vanished says only that something is missing, and the reader
  * cannot tell which.
  */
-/** One question, flattened for the sheet — names resolved, nothing to look up. */
-export interface AgendaPrintItem {
-  title: string;
-  presenterName: string | null;
-  sourceText: string | null;
-  minutes: number;
-  outcome: string | null;
-  outcomeNote: string | null;
-}
-
 export function buildAgendaHtml(opts: {
   meeting: EldersMeeting | null;
-  /**
-   * The questions brought to the meeting.
-   *
-   * They print in one of TWO shapes, and the sheet chooses by itself: while
-   * nothing has an outcome it is a sheet for the table, with a line to write
-   * on under each question; once outcomes exist it is a record of what was
-   * decided, and the lines give way to the decisions. Nobody has to pick a
-   * mode — the state of the meeting already says which it is.
-   */
-  items?: AgendaPrintItem[];
   /** Where it is held, in full — the hall's address when the hall is known. */
   place?: string | null;
-  minuteTakerName?: string | null;
   openingPrayerName?: string | null;
   closingPrayerName?: string | null;
   onAgenda: ElderTask[];
@@ -54,12 +35,8 @@ export function buildAgendaHtml(opts: {
   formatDate: (iso: string) => string;
   labels: {
     title: string;
-    items: string;
-    minuteTaker: string;
     openingPrayer: string;
     closingPrayer: string;
-    presenter: string;
-    outcomes: Record<string, string>;
     onAgenda: string;
     overdue: string;
     dueSoon: string;
@@ -71,9 +48,7 @@ export function buildAgendaHtml(opts: {
 }): string {
   const {
     meeting,
-    items = [],
     place = null,
-    minuteTakerName = null,
     openingPrayerName = null,
     closingPrayerName = null,
     onAgenda,
@@ -113,42 +88,6 @@ export function buildAgendaHtml(opts: {
     </li>`;
   };
 
-  /**
-   * The questions, numbered, with room to write or with what was decided.
-   *
-   * `dotted` is the whole difference between a sheet taken TO a meeting and a
-   * record kept OF one.
-   */
-  const itemsSection = (rows: AgendaPrintItem[]): string => {
-    if (rows.length === 0) return '';
-    const settled = rows.some((r) => r.outcome);
-    return `
-    <div class="sect">
-      <div class="sh">${esc(labels.items)}</div>
-      <ol>${rows
-        .map((r) => {
-          const meta = [
-            r.presenterName ? `${esc(labels.presenter)}: ${esc(r.presenterName)}` : '',
-            r.sourceText ? esc(r.sourceText) : '',
-            r.minutes ? `${r.minutes}′` : '',
-          ]
-            .filter(Boolean)
-            .join(' · ');
-          const decided = r.outcome
-            ? `<div class="d">${esc(labels.outcomes[r.outcome] ?? r.outcome)}${
-                r.outcomeNote ? ` — ${esc(r.outcomeNote)}` : ''
-              }</div>`
-            : '';
-          // Two lines to write on, but only while there is nothing written.
-          const room = settled ? '' : '<div class="box"></div><div class="box"></div>';
-          return `<li><div class="t">${esc(r.title)}</div>${
-            meta ? `<div class="m">${meta}</div>` : ''
-          }${decided}${room}</li>`;
-        })
-        .join('')}</ol>
-    </div>`;
-  };
-
   const section = (heading: string, rows: ElderTask[]) => `
     <div class="sect">
       <div class="sh">${esc(heading)}</div>
@@ -164,7 +103,7 @@ export function buildAgendaHtml(opts: {
     : '';
 
   /**
-   * The three facts under the date: where, who keeps the record, who prays.
+   * The facts under the date: where, and who prays.
    *
    * The address is spelled out rather than the hall merely named — a sheet
    * carried by somebody who has not been there should not need a second
@@ -172,7 +111,6 @@ export function buildAgendaHtml(opts: {
    */
   const whoWhere = [
     place,
-    minuteTakerName ? `${labels.minuteTaker}: ${minuteTakerName}` : '',
     openingPrayerName ? `${labels.openingPrayer}: ${openingPrayerName}` : '',
     closingPrayerName ? `${labels.closingPrayer}: ${closingPrayerName}` : '',
   ]
@@ -220,7 +158,6 @@ export function buildAgendaHtml(opts: {
       <div class="sub">${esc(congregationName)}${when ? ` · ${esc(when)}` : ''}</div>
       ${whoWhereHtml}
     </div>
-    ${itemsSection(items)}
     ${section(labels.onAgenda, onAgenda)}
     ${section(labels.overdue, overdue)}
     ${section(labels.dueSoon, dueSoon)}

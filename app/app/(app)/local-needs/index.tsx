@@ -14,26 +14,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  agendaApi,
-  localNeedsApi,
-  tasksApi,
-  type LocalNeedsTopic,
-} from '../../../lib/api';
+import { localNeedsApi, type LocalNeedsTopic } from '../../../lib/api';
 import { usePermissions } from '../../../lib/permissions';
 import { failsScreen } from '../../../lib/screen-failure';
-import { reportError, reportSuccess } from '../../../lib/error-bus';
 import { HEADER_ICON, BRAND } from '../../../lib/header';
 import { UndoBar } from '../../../components/UndoBar';
 import { WeekCard, TopicCard } from '../../../components/local-needs/Cards';
 import { PlaceSheet } from '../../../components/local-needs/PlaceSheet';
 import { TopicForm } from '../../../components/local-needs/TopicForm';
-import {
-  buildBoard,
-  normalise,
-  shortDayLabel,
-  type BoardWeek,
-} from '../../../lib/local-needs';
+import { buildBoard, normalise } from '../../../lib/local-needs';
 
 /** Two columns from this width of the screen's own room. */
 const TWO_COLUMNS_FROM = 900;
@@ -51,8 +40,7 @@ const TWO_COLUMNS_FROM = 900;
  * body of elders' coordinator; every elder reads.
  */
 export default function LocalNeedsScreen() {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language;
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const navigation = useNavigation();
   const { width } = useWindowDimensions();
@@ -70,46 +58,6 @@ export default function LocalNeedsScreen() {
     queryKey: ['local-needs', 'weeks'],
     queryFn: () => localNeedsApi.weeks(),
     enabled: perms.canViewLocalNeeds,
-  });
-
-  /**
-   * «Вынести на совет» — for whoever may build the next meeting's agenda.
-   * The rights are the server's answer for that meeting; without a meeting
-   * the coordinator (and an administrator) still sees the button, and is told
-   * to set the meeting first.
-   */
-  const agendaQ = useQuery({
-    queryKey: ['tasks', 'agenda', 'next'],
-    queryFn: () => tasksApi.agenda(),
-    enabled: perms.canViewLocalNeeds,
-    staleTime: 60 * 1000,
-  });
-  const nextMeeting = agendaQ.data?.meeting ?? null;
-  const rightsQ = useQuery({
-    queryKey: ['agenda-rights', nextMeeting?.id],
-    queryFn: () => agendaApi.rights(nextMeeting!.id),
-    enabled: !!nextMeeting,
-  });
-  // Without a meeting: admin or the coordinator, as canManageEvents says.
-  const toCouncil = nextMeeting ? !!rightsQ.data?.mayBuild : agendaQ.isSuccess && perms.canManageEvents;
-
-  const councilMut = useMutation({
-    mutationFn: async (week: BoardWeek) => {
-      if (!nextMeeting) return null;
-      await agendaApi.create(nextMeeting.id, {
-        title: t('localNeeds.toCouncil.itemTitle', { day: shortDayLabel(week.day, lang) }),
-        area: 'teaching',
-      });
-      return nextMeeting;
-    },
-    onSuccess: (meeting) => {
-      if (!meeting) {
-        reportError(t('localNeeds.toCouncil.noMeeting'));
-        return;
-      }
-      void qc.invalidateQueries({ queryKey: ['agenda-items', meeting.id] });
-      reportSuccess(t('localNeeds.toCouncil.done', { day: shortDayLabel(meeting.date, lang) }));
-    },
   });
 
   const [search, setSearch] = useState('');
@@ -201,10 +149,8 @@ export default function LocalNeedsScreen() {
             key={w.weekStartDate}
             week={w}
             manage={manage}
-            toCouncil={toCouncil}
             onChoose={(wk, slot) => setPlace({ topic: null, week: wk.weekStartDate, partId: slot.part?.id })}
             onPlacePlanned={(wk, topic) => setPlace({ topic, week: wk.weekStartDate })}
-            onCouncil={(wk) => councilMut.mutate(wk)}
           />
         ))
       )}

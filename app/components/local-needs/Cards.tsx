@@ -24,18 +24,13 @@ const LIFE = '#9b2c2c';
 export function WeekCard({
   week,
   manage,
-  toCouncil,
   onChoose,
   onPlacePlanned,
-  onCouncil,
 }: {
   week: BoardWeek;
   manage: boolean;
-  /** May bring the week to the elders' meeting. */
-  toCouncil: boolean;
   onChoose: (week: BoardWeek, slot: BoardSlot) => void;
   onPlacePlanned: (week: BoardWeek, topic: LocalNeedsTopic) => void;
-  onCouncil: (week: BoardWeek) => void;
 }) {
   const { t, i18n } = useTranslation();
   const box = dayBox(week.day, i18n.language);
@@ -52,10 +47,8 @@ export function WeekCard({
             week={week}
             slot={slot}
             manage={manage}
-            toCouncil={toCouncil}
             onChoose={onChoose}
             onPlacePlanned={onPlacePlanned}
-            onCouncil={onCouncil}
             t={t}
           />
         ))}
@@ -68,19 +61,15 @@ function Slot({
   week,
   slot,
   manage,
-  toCouncil,
   onChoose,
   onPlacePlanned,
-  onCouncil,
   t,
 }: {
   week: BoardWeek;
   slot: BoardSlot;
   manage: boolean;
-  toCouncil: boolean;
   onChoose: (week: BoardWeek, slot: BoardSlot) => void;
   onPlacePlanned: (week: BoardWeek, topic: LocalNeedsTopic) => void;
-  onCouncil: (week: BoardWeek) => void;
   t: (k: string, o?: Record<string, unknown>) => string;
 }) {
   const { part, topic, planned } = slot;
@@ -134,12 +123,6 @@ function Slot({
           {manage ? (
             <Pressable style={styles.primaryBtn} onPress={() => onChoose(week, slot)} accessibilityRole="button">
               <Text style={styles.primaryBtnText}>{t('localNeeds.board.choose')}</Text>
-            </Pressable>
-          ) : null}
-          {toCouncil ? (
-            <Pressable style={styles.ghostBtn} onPress={() => onCouncil(week)} accessibilityRole="button">
-              <Ionicons name="people-outline" size={14} color={BRAND} />
-              <Text style={styles.ghostBtnText}>{t('localNeeds.toCouncil.cta')}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -287,15 +270,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryBtnText: { color: '#fff', fontFamily: 'Manrope_700Bold', fontSize: 13.5 },
-  ghostBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginTop: 8,
-  },
-  ghostBtnText: { color: BRAND, fontFamily: 'Manrope_600SemiBold', fontSize: 13 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',

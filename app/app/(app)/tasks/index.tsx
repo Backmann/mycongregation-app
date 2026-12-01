@@ -45,7 +45,6 @@ import { failsScreen } from "../../../lib/screen-failure";
 const AREA_TINT: Record<TaskArea, string> = {
   ministry: "#1D9E75",
   teaching: "#BA7517",
-  care: "#7F77DD",
   organisation: "#185FA5",
   announcements: "#378ADD",
   accounts: "#0e7490",

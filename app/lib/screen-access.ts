@@ -189,7 +189,6 @@ export const SCREEN_ACCESS: Record<string, AccessRule> = {
   '/talk-coordinator/log': 'publicTalks',
   '/tasks': 'elders',
   '/tasks/agenda': 'elders',
-  '/tasks/archive': 'elders',
   '/pioneer-school': 'pioneerSchool',
   '/pioneer-school/[id]': 'pioneerSchool',
   '/pioneer-school/helpers': 'pioneerSchool',
