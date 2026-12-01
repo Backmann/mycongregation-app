@@ -121,6 +121,7 @@ const STEPS = [
   ['Главная: «изменено»', 'node', ['scripts/check-home-changes.mjs']],
   ['Главная: дела по обязанностям одним списком', 'node', ['scripts/check-home-duties.mjs']],
   ['«Отменить» после удаления', 'node', ['scripts/check-undo.mjs']],
+  ['Повестка совета — вне приложения', 'node', ['scripts/check-agenda-out.mjs']],
   // The lines under the «Собрание» doors: which are amber, whose absences
   // (27 September).
   ['Строки «Собрания»', 'node', ['scripts/check-congregation-lines.mjs']],

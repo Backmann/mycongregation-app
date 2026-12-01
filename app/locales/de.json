@@ -434,7 +434,6 @@
         "co_visit_items": "Punkte des Kreisaufseherbesuchs",
         "duties": "Dienste",
         "elder_task_assignees": "Aufgaben der Ältestenschaft",
-        "elders_meeting_items": "Tagesordnungspunkte",
         "elders_meetings": "Ältestenversammlungen",
         "field_service_meetings": "Zusammenkünfte für den Predigtdienst",
         "local_needs_topics": "Themen für örtliche Bedürfnisse",
@@ -3517,12 +3516,6 @@
       "choose": "Thema wählen",
       "replace": "Thema ersetzen"
     },
-    "toCouncil": {
-      "cta": "Zur Ältestenbesprechung",
-      "itemTitle": "Örtliche Bedürfnisse — Thema für {{day}}",
-      "noMeeting": "Legen Sie zuerst eine Ältestenbesprechung fest",
-      "done": "Zur Tagesordnung vom {{day}} hinzugefügt"
-    },
     "card": {
       "proposedBy": "vorgeschlagen von {{name}}",
       "speaker": "Redner: {{name}}",
@@ -5082,8 +5075,8 @@
       "calendarTitleLocked": "Diese Aufgabe benennt die App und übersetzt sie für jeden Leser — hier gibt es nichts zu ändern."
     },
     "agenda": {
-      "title": "Tagesordnung",
-      "open": "Tagesordnung",
+      "title": "Ältestenzusammenkunft",
+      "open": "Ältestenzusammenkunft",
       "onAgenda": "Für diese Zusammenkunft",
       "overdue": "Überfällig",
       "dueSoon": "Wird vor der nächsten fällig",
@@ -5092,7 +5085,7 @@
       "schedule": "Zusammenkunft ansetzen",
       "openLast": "Letzte öffnen — {{date}}",
       "heldOn": "Stattgefundene Zusammenkunft, {{date}}",
-      "print": "Tagesordnung drucken",
+      "print": "Aufgaben zur Zusammenkunft drucken",
       "dueShort": "Frist"
     },
     "meeting": {
@@ -5103,14 +5096,7 @@
       "note": "Notiz",
       "deleteBody": "Zugeordnete Aufgaben bleiben bestehen — nur die Zuordnung entfällt.",
       "deleteAction": "Zusammenkunft löschen",
-      "deleteTitleDated": "Zusammenkunft vom {{date}} löschen?",
-      "deleteNoItems": "Sie hat keine Tagesordnungspunkte.",
-      "deleteItems": "Mit ihr werden die Tagesordnungspunkte gelöscht: {{total}}.",
-      "deleteItemsOutcomes": "Mit ihr werden die Tagesordnungspunkte gelöscht: {{total}}, davon mit festgehaltenem Ergebnis: {{withOutcome}}.",
-      "deleteForGood": "Das lässt sich nicht rückgängig machen.",
-      "deleteHeldTitle": "Das ist die Aufzeichnung einer Zusammenkunft, die stattgefunden hat",
-      "deleteHeldBody": "Die Zusammenkunft vom {{date}} ist vorbei. Die Ergebnisse der Punkte ({{withOutcome}}) gehen für immer verloren. Endgültig löschen?",
-      "deleteHeldConfirm": "Aufzeichnung löschen"
+      "deleteTitleDated": "Zusammenkunft vom {{date}} löschen?"
     },
     "newShort": "Aufgabe",
     "recurring": "Wiederkehrend",
@@ -5294,55 +5280,26 @@
     "retryCode": "Code eingeben"
   },
   "agenda": {
-    "approve": "Tagesordnung freigeben",
-    "approved": "Freigegeben — alle Ältesten sehen sie",
+    "approve": "Den Ältesten mitteilen",
+    "approved": "Den Ältesten ist die Zusammenkunft mitgeteilt",
     "items": {
-      "title": "Zu besprechende Fragen",
-      "add": "Frage hinzufügen",
-      "none": "Noch keine Fragen",
-      "notYet": "Die Tagesordnung wird noch erstellt",
-      "source": "Quelle",
       "outcome": {
         "reviewed": "Besprochen",
         "carried": "Verschoben",
         "task": "Als Aufgabe übernommen"
-      },
-      "form": {
-        "new": "Neue Frage",
-        "edit": "Frage",
-        "titleLabel": "Worum es geht",
-        "sourceText": "Quelle (z. B. km 3/24, S. 5)",
-        "sourceUrl": "Link",
-        "presenter": "Wer sie vorstellt",
-        "minutes": "Wie viele Minuten",
-        "sourceHint": "km 3/24, S. 5",
-        "titlePlaceholder": "Kurz, in einer Zeile"
-      },
-      "makeTask": "Aufgabe erstellen",
-      "totalShort": "Insgesamt",
-      "minShort": "Min."
+      }
     },
     "homeRow": "Ältestenzusammenkunft",
     "meeting": {
       "place": "Wo sie stattfindet",
       "placeHint": "Oder eine Adresse eintragen",
-      "minuteTaker": "Protokollführer",
       "openingPrayer": "Anfangsgebet",
       "closingPrayer": "Schlussgebet",
-      "minuteTakerShort": "Protokoll",
       "prayerShort": "Gebet"
     },
     "approveConfirm": {
-      "title": "Tagesordnung freigeben?",
-      "message": "Alle Ältesten sehen die Fragen und werden über die Zusammenkunft benachrichtigt. Ändern können Sie sie danach weiterhin."
-    },
-    "archive": {
-      "title": "Archiv der Tagesordnungen",
-      "open": "Vergangene Zusammenkünfte",
-      "empty": "Noch keine vergangenen Zusammenkünfte",
-      "noPlace": "Ort nicht angegeben",
-      "count_one": "{{count}} Zusammenkunft",
-      "count_other": "{{count}} Zusammenkünfte"
+      "title": "Den Ältesten die Zusammenkunft mitteilen?",
+      "message": "Alle Ältesten werden benachrichtigt: Tag, Uhrzeit und Ort der Zusammenkunft."
     }
   },
   "password": {
@@ -5909,7 +5866,7 @@
       "programme": "Das Programm Woche für Woche",
       "programmeImport": "Programm importieren",
       "talks": "Gastredner und unsere eigenen",
-      "tasks": "Aufgaben und Tagesordnung der Ältestenzusammenkunft",
+      "tasks": "Aufgaben und Ältestenzusammenkünfte",
       "school": "Plan der Pionierdienstschule und eingeteilte Brüder",
       "cleaning": "Reinigungsplan und wie man reinigt",
       "duties": "Wer bei den nächsten Zusammenkünften welchen Platz hat",
@@ -6398,7 +6355,7 @@
       "TALKS_SET_ASIDE_FORBIDDEN": "Vorträge absetzen können die Ältesten und der Vortragskoordinator.",
       "TALK_NUMBER_TAKEN": "Vortrag Nr. {{number}} ist schon im Katalog.",
       "LOCAL_NEEDS_FOR_ELDERS": "Die örtlichen Bedürfnisse sehen die Ältesten.",
-      "AGENDA_FORBIDDEN": "Die Tagesordnung führen der Koordinator der Ältestenschaft und sein Assistent; während der Zusammenkunft darf auch der Sekretär eintragen.",
+      "AGENDA_FORBIDDEN": "Die Ältestenzusammenkunft setzen der Koordinator der Ältestenschaft und sein Gehilfe an.",
       "ATTENDANCE_FORBIDDEN": "Die Anwesenheit sehen die Ältesten und die, die sie erfassen.",
       "ATTENDANCE_NEEDS_FIGURE": "Für eine Zusammenkunft, die stattgefunden hat, bitte die Zahl der Anwesenden angeben.",
       "ATTENDANCE_NEGATIVE": "Die Zahl der Anwesenden kann nicht negativ sein.",
@@ -9605,7 +9562,6 @@
     "fsConflictTitle": "Zusammenkunft zurückholen?",
     "fsConductorBusy": "Ihr Leiter leitet an diesem Tag schon eine Zusammenkunft um {{time}}.",
     "fsConflictConfirm": "Trotzdem zurückholen",
-    "agendaItemRemoved": "Punkt von der Tagesordnung entfernt",
     "dutyRemoved": "Aufgabe gelöscht",
     "dutyPlaceRemoved": "Platz gelöscht"
   }

@@ -45,7 +45,7 @@ const ROUTES = [
   '/publishers/admin-users', '/publishers/journal', '/publishers/backups', '/publishers/public-talks',
   '/publishers/public-talks-retire', '/publishers/circuit-overseer',
   '/talk-coordinator', '/talk-coordinator/speakers', '/talk-coordinator/our-speakers', '/talk-coordinator/congregations', '/talk-coordinator/log',
-  '/tasks', '/tasks/agenda', '/tasks/archive', '/pioneer-school',
+  '/tasks', '/tasks/agenda', '/pioneer-school',
   '/cart', '/cart/field-service', '/cart/witnessing', '/cart/locations', '/cart/co-schedule', '/cart/service-overseer', '/cart/auxiliary-pioneers', '/cart/auxiliary-pioneers-month',
   '/service-reports', '/service-reports/group', '/service-reports/summary', '/service-reports/annual',
   '/service-reports/attendance', '/service-reports/activity', '/service-reports/publisher-history',

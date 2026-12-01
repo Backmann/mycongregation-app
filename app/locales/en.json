@@ -434,7 +434,6 @@
         "co_visit_items": "circuit overseer visit items",
         "duties": "duties",
         "elder_task_assignees": "body of elders tasks",
-        "elders_meeting_items": "agenda items",
         "elders_meetings": "elders meetings",
         "field_service_meetings": "field service meetings",
         "local_needs_topics": "local needs topics",
@@ -3517,12 +3516,6 @@
       "choose": "Choose a topic",
       "replace": "Replace topic"
     },
-    "toCouncil": {
-      "cta": "Bring to the elders",
-      "itemTitle": "Local needs — topic for {{day}}",
-      "noMeeting": "Set an elders’ meeting first",
-      "done": "Added to the agenda of {{day}}"
-    },
     "card": {
       "proposedBy": "proposed by {{name}}",
       "speaker": "Speaker: {{name}}",
@@ -5082,9 +5075,9 @@
       "calendarTitleLocked": "The app sets this task’s title and translates it for each reader — it cannot be changed here."
     },
     "agenda": {
-      "title": "Agenda",
-      "open": "Agenda",
-      "onAgenda": "On this meeting’s agenda",
+      "title": "Elders meeting",
+      "open": "Elders meeting",
+      "onAgenda": "Brought to this meeting",
       "overdue": "Overdue",
       "dueSoon": "Falls due before the next meeting",
       "nothing": "Nothing",
@@ -5092,7 +5085,7 @@
       "schedule": "Set a meeting",
       "openLast": "Open the last one — {{date}}",
       "heldOn": "Past meeting, {{date}}",
-      "print": "Print the agenda",
+      "print": "Print the tasks for the meeting",
       "dueShort": "due"
     },
     "meeting": {
@@ -5103,14 +5096,7 @@
       "note": "Note",
       "deleteBody": "Tasks put on its agenda remain — they are simply no longer linked to it.",
       "deleteAction": "Delete the meeting",
-      "deleteTitleDated": "Delete the meeting of {{date}}?",
-      "deleteNoItems": "It has no agenda items.",
-      "deleteItems": "Its agenda items will be deleted too: {{total}}.",
-      "deleteItemsOutcomes": "Its agenda items will be deleted too: {{total}}, including {{withOutcome}} with a recorded outcome.",
-      "deleteForGood": "This cannot be undone.",
-      "deleteHeldTitle": "This is the record of a meeting that was held",
-      "deleteHeldBody": "The meeting of {{date}} is over. The outcomes of its items ({{withOutcome}}) will be lost permanently. Delete it permanently?",
-      "deleteHeldConfirm": "Delete the record"
+      "deleteTitleDated": "Delete the meeting of {{date}}?"
     },
     "newShort": "Task",
     "recurring": "Recurring",
@@ -5294,55 +5280,26 @@
     "retryCode": "Enter code"
   },
   "agenda": {
-    "approve": "Approve the agenda",
-    "approved": "Approved — every elder can see it",
+    "approve": "Tell the elders",
+    "approved": "The elders have been told about the meeting",
     "items": {
-      "title": "Questions to discuss",
-      "add": "Add a question",
-      "none": "No questions yet",
-      "notYet": "The agenda is still being put together",
-      "source": "Source",
       "outcome": {
         "reviewed": "Reviewed",
         "carried": "Carried over",
         "task": "Became a task"
-      },
-      "form": {
-        "new": "New question",
-        "edit": "Question",
-        "titleLabel": "What it is about",
-        "sourceText": "Source (e.g. km 3/24, p. 5)",
-        "sourceUrl": "Link",
-        "presenter": "Who presents it",
-        "minutes": "How many minutes",
-        "sourceHint": "km 3/24, p. 5",
-        "titlePlaceholder": "Briefly, in one line"
-      },
-      "makeTask": "Create the task",
-      "totalShort": "Total",
-      "minShort": "min"
+      }
     },
     "homeRow": "Elders’ meeting",
     "meeting": {
       "place": "Location",
       "placeHint": "Or write an address",
-      "minuteTaker": "Note-taker",
       "openingPrayer": "Opening prayer",
       "closingPrayer": "Closing prayer",
-      "minuteTakerShort": "notes",
       "prayerShort": "prayer"
     },
     "approveConfirm": {
-      "title": "Approve the agenda?",
-      "message": "Every elder will see the questions and be notified about the meeting. You can still edit it afterwards."
-    },
-    "archive": {
-      "title": "Agenda archive",
-      "open": "Past meetings",
-      "empty": "No past meetings yet",
-      "noPlace": "place not given",
-      "count_one": "{{count}} meeting",
-      "count_other": "{{count}} meetings"
+      "title": "Tell the elders about the meeting?",
+      "message": "Every elder will be notified of the day, time and place of the meeting."
     }
   },
   "password": {
@@ -5909,7 +5866,7 @@
       "programme": "The meeting program week by week",
       "programmeImport": "Import the program",
       "talks": "Visiting speakers and our own",
-      "tasks": "Tasks and the elders' meeting agenda",
+      "tasks": "Tasks and elders meetings",
       "school": "School schedule and the brothers serving there",
       "cleaning": "Cleaning schedule and how to clean",
       "duties": "Who serves where at the upcoming meetings",
@@ -6398,7 +6355,7 @@
       "TALKS_SET_ASIDE_FORBIDDEN": "Talks can be retired by the elders and the public talk coordinator.",
       "TALK_NUMBER_TAKEN": "Talk no. {{number}} is already in the catalog.",
       "LOCAL_NEEDS_FOR_ELDERS": "Local needs are for the elders.",
-      "AGENDA_FORBIDDEN": "The agenda is managed by the coordinator of the body of elders and his assistant; during the meeting the secretary can also make entries.",
+      "AGENDA_FORBIDDEN": "The elders meeting is arranged by the coordinator of the body of elders and his assistant.",
       "ATTENDANCE_FORBIDDEN": "Attendance is seen by the elders and those who record it.",
       "ATTENDANCE_NEEDS_FIGURE": "For a meeting that was held, please give the number present.",
       "ATTENDANCE_NEGATIVE": "The number present cannot be negative.",
@@ -9605,7 +9562,6 @@
     "fsConflictTitle": "Bring the meeting back?",
     "fsConductorBusy": "Its conductor is already conducting a meeting at {{time}} that day.",
     "fsConflictConfirm": "Bring back anyway",
-    "agendaItemRemoved": "Item removed from the agenda",
     "dutyRemoved": "Duty deleted",
     "dutyPlaceRemoved": "Place deleted"
   }

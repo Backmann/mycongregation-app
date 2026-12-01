@@ -6943,123 +6943,24 @@ export const taskRulesApi = {
 };
 
 /** What became of an item once it was discussed. */
-export type ItemOutcome = "reviewed" | "carried" | "task";
 
-export interface AgendaItem {
-  id: string;
-  meetingId: string | null;
-  position: number;
-  title: string;
-  /** What it is about — and what the task inherits when it becomes one. */
-  area: TaskArea;
-  /** «km 3/24, стр. 5» — as written. */
-  sourceText: string | null;
-  sourceUrl: string | null;
-  presenterPublisherId: string | null;
-  minutes: number;
-  outcome: ItemOutcome | null;
-  outcomeNote: string | null;
-  /** The task it became; deleting that task does not erase this record. */
-  taskId: string | null;
-}
-
-export interface UpsertAgendaItem {
-  title?: string;
-  area?: TaskArea;
-  sourceText?: string | null;
-  sourceUrl?: string | null;
-  presenterPublisherId?: string | null;
-  minutes?: number;
-  outcome?: ItemOutcome | null;
-  outcomeNote?: string | null;
-  taskId?: string | null;
-}
-
-/**
- * Whether THIS person may build the agenda or record what was decided.
- *
- * Asked once per meeting so the screen shows only the buttons that will work.
- * Three different rights live behind it: building is the coordinator's,
- * recording belongs to the brother the meeting names, and reading is every
- * elder's once it has been approved.
- */
+/** Whether THIS person arranges the elders' meeting (coordinator, assistant, admin). */
 export interface AgendaRights {
   mayBuild: boolean;
-  mayRecord: boolean;
 }
 
 export const agendaApi = {
-  async items(meetingId: string): Promise<AgendaItem[]> {
-    const { data } = await api.get<AgendaItem[]>(
-      `/tasks/meetings/${meetingId}/items`,
-    );
-    return data;
-  },
   async rights(meetingId: string): Promise<AgendaRights> {
     const { data } = await api.get<AgendaRights>(
       `/tasks/meetings/${meetingId}/rights`,
     );
     return data;
   },
-  async create(
-    meetingId: string,
-    input: UpsertAgendaItem,
-  ): Promise<AgendaItem> {
-    const { data } = await api.post<AgendaItem>(
-      `/tasks/meetings/${meetingId}/items`,
-      input,
-    );
-    return data;
-  },
-  async update(itemId: string, input: UpsertAgendaItem): Promise<AgendaItem> {
-    const { data } = await api.patch<AgendaItem>(
-      `/tasks/items/${itemId}`,
-      input,
-    );
-    return data;
-  },
-  async move(itemId: string, direction: "up" | "down"): Promise<void> {
-    await api.post(`/tasks/items/${itemId}/move`, { direction });
-  },
-  async remove(itemId: string): Promise<void> {
-    await api.delete(`/tasks/items/${itemId}`);
-  },
-  /** «Отменить» after a delete: the same question, in its place (1 December 2026). */
-  async restore(itemId: string): Promise<void> {
-    await api.post(`/tasks/items/${itemId}/restore`);
-  },
-  /** Opens the items to the body and sends word — once, however often called. */
   async approve(meetingId: string): Promise<EldersMeeting> {
     const { data } = await api.post<EldersMeeting>(
       `/tasks/meetings/${meetingId}/approve`,
     );
     return data;
-  },
-  /**
-   * Turn a question into work.
-   *
-   * Title, details and area come from the question itself; only «whom» and
-   * «by when» are asked, because those are the two facts a question does not
-   * carry.
-   */
-  async makeTask(
-    itemId: string,
-    input: {
-      assigneePublisherIds?: string[];
-      assigneeKind?: TaskAssigneeKind;
-      dueDate?: string | null;
-      details?: string | null;
-    },
-  ): Promise<AgendaItem> {
-    const { data } = await api.post<AgendaItem>(
-      `/tasks/items/${itemId}/make-task`,
-      input,
-    );
-    return data;
-  },
-  /** Closes it: whatever has no outcome travels to the next meeting. */
-  async close(meetingId: string, toMeetingId?: string | null): Promise<void> {
-    await api.post(`/tasks/meetings/${meetingId}/close`, { toMeetingId });
   },
 };
 
@@ -7558,7 +7459,6 @@ export interface AnnualSentView {
 export type TaskArea =
   | "ministry"
   | "teaching"
-  | "care"
   | "organisation"
   | "announcements"
   | "accounts"
@@ -7655,7 +7555,6 @@ export interface EldersMeeting {
   hallId: string | null;
   placeText: string | null;
   /** Who keeps the record — the secretary unless another is named. */
-  minuteTakerPublisherId: string | null;
   /** Who prays, so nobody is asked at the door. */
   openingPrayerPublisherId: string | null;
   closingPrayerPublisherId: string | null;
@@ -7747,7 +7646,6 @@ export const tasksApi = {
     note?: string | null;
     hallId?: string | null;
     placeText?: string | null;
-    minuteTakerPublisherId?: string | null;
   }) {
     const { data } = await api.post<EldersMeeting>("/tasks/meetings", input);
     return data;
@@ -7760,7 +7658,6 @@ export const tasksApi = {
       note?: string | null;
       hallId?: string | null;
       placeText?: string | null;
-      minuteTakerPublisherId?: string | null;
       openingPrayerPublisherId?: string | null;
       closingPrayerPublisherId?: string | null;
     },

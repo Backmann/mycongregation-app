@@ -39,14 +39,6 @@ export default function TasksLayout() {
         }}
       />
       <Stack.Screen
-        name="archive"
-        // A way back even when opened straight by its address (28.09).
-        options={{
-          title: t('agenda.archive.title'),
-          headerLeft: () => <BackButton fallback="/tasks/agenda" toParent />,
-        }}
-      />
-      <Stack.Screen
         name="agenda"
         options={{
           title: t('tasks.agenda.title'),

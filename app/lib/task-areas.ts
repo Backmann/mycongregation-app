@@ -3,7 +3,8 @@ import { TaskArea } from './api';
 /**
  * The colours an area is shown in — one set, read from two screens.
  *
- * They began on the tasks screen and the agenda needed the same seven. Copying
+ * They began on the tasks screen and the agenda needed the same ones (the
+ * agenda and the area «care» left the app on 1 December 2026). Copying
  * them would have made a fourth list of areas to keep in step, and the three
  * that already exist have caught us out once: «Объявления» was added to the
  * type and to the form and not to the database's own check, and a task with it
@@ -12,7 +13,6 @@ import { TaskArea } from './api';
 export const AREA_BG: Record<TaskArea, string> = {
   ministry: '#E1F5EE',
   teaching: '#EEEDFE',
-  care: '#FBEAF0',
   organisation: '#FAEEDA',
   announcements: '#E6F1FB',
   accounts: '#EAF3DE',
@@ -22,7 +22,6 @@ export const AREA_BG: Record<TaskArea, string> = {
 export const AREA_FG: Record<TaskArea, string> = {
   ministry: '#0F6E56',
   teaching: '#534AB7',
-  care: '#993556',
   organisation: '#854F0B',
   announcements: '#0C447C',
   accounts: '#3B6D11',
@@ -33,7 +32,6 @@ export const AREA_FG: Record<TaskArea, string> = {
 export const AREAS: TaskArea[] = [
   'ministry',
   'teaching',
-  'care',
   'organisation',
   'announcements',
   'accounts',
