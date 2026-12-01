@@ -3621,10 +3621,7 @@
       "noHistory": "War noch nicht da",
       "noTalk": "Kein Vortrag angegeben",
       "tentative": "vorläufig",
-      "repertoire": "Repertoire",
-      "repertoireLegend": "✓ — schon gehalten · hervorgehoben — noch nicht ({{fresh}})",
-      "edit": "Redner bearbeiten",
-      "retiredInRepertoire": "Nicht mehr verwendet: {{numbers}} — damit sollte er nicht eingeladen werden."
+      "edit": "Redner bearbeiten"
     },
     "ourSpeakerProfile": {
       "title": "Unser Redner",
@@ -3641,10 +3638,7 @@
       "here": "bei uns",
       "noTalk": "Kein Vortrag gewählt",
       "tentative": "vorläufig",
-      "repertoire": "Repertoire",
-      "repertoireHint": "Vorträge im Repertoire: {{n}} — gehaltene und geplante",
-      "sameTalkThere": "Diesen Vortrag hat er dort schon gehalten",
-      "plannedMark": "· geplant"
+      "sameTalkThere": "Diesen Vortrag hat er dort schon gehalten"
     },
     "ourSpeakers": {
       "title": "Unsere Redner",
@@ -3704,7 +3698,7 @@
     "speakers": {
       "title": "Gastredner",
       "subtitle": "Redner aus anderen Versammlungen und ihre Vorträge",
-      "hint": "Verzeichnis der Gastredner. Repertoire = die Vortragsnummern, die er hält.",
+      "hint": "Verzeichnis der Gastredner. Repertoire = die Vorträge, die er hält.",
       "empty": "Noch keine Redner.",
       "add": "Redner hinzufügen",
       "deleteTitle": "Redner löschen?",
@@ -3714,8 +3708,7 @@
       "noCongregation": "Keine Versammlung",
       "phone": "Telefon",
       "note": "Notiz",
-      "repertoire": "Repertoire (Vortragsnummern)",
-      "talkNumberPlaceholder": "Vortrag-Nr.",
+      "repertoire": "Repertoire",
       "newCongregation": "Neu",
       "newCongregationPlaceholder": "Versammlungsname",
       "searchPlaceholder": "Nach Name oder Versammlung suchen",
@@ -4169,6 +4162,37 @@
       "noTalk": "Vortrag entfernt",
       "noSong": "Lied entfernt",
       "lockCancelledEmpty": "Zusammenkunft abgesagt."
+    },
+    "repertoire": {
+      "title": "Vorträge · {{count}}",
+      "edit": "Ändern",
+      "fill": "Ausfüllen",
+      "empty": "Noch keine Vorträge eingetragen. Tippen Sie auf „Ausfüllen“ und geben Sie die Nummern seiner Vorträge ein.",
+      "fromJournal": "Laut Journal hielt er außerdem: {{numbers}} –",
+      "addThem": "hinzufügen",
+      "saveFailed": "Speichern war nicht möglich. Bitte versuchen Sie es erneut.",
+      "editorTitle": "Vorträge",
+      "save": "Speichern",
+      "given_one": "{{count}}-mal gehalten",
+      "given_other": "{{count}}-mal gehalten",
+      "givenHere_one": "bei uns {{count}}-mal gehalten",
+      "givenHere_other": "bei uns {{count}}-mal gehalten",
+      "planned": "geplant am {{date}}",
+      "plannedNoDate": "geplant",
+      "fresh": "noch nicht gehalten",
+      "freshHere": "bei uns noch nicht gehalten",
+      "retired": "aus dem Katalog genommen",
+      "unknown": "nicht im Katalog",
+      "more": "{{count}} weitere",
+      "less": "weniger",
+      "searchPlaceholder": "12, 48 … oder Wörter des Themas",
+      "noMatch": "Nichts gefunden",
+      "addAll": "Alle hinzufügen ({{count}})",
+      "notInCatalogue": "Nicht im Katalog: {{numbers}}",
+      "addAnyway": "trotzdem hinzufügen",
+      "inList": "Ausgewählt · {{count}}",
+      "removeOne": "Vortrag Nr. {{n}} entfernen",
+      "pickerEmpty": "Noch kein Vortrag"
     }
   },
   "rules": {
@@ -4704,7 +4728,8 @@
       "emptySeats": "Leere Plätze",
       "letter": "Brief",
       "carried": "Verschoben",
-      "elsewhere": "An einem anderen Ort"
+      "elsewhere": "An einem anderen Ort",
+      "publicTalkNumbers": "Vorträge (Repertoire)"
     },
     "noValue": "leer",
     "changedNoValues": "geändert (Werte werden nicht gespeichert)",

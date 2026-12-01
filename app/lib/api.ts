@@ -424,6 +424,11 @@ export interface Publisher {
   pioneerMonthGoal?: number | null;
   notes: string | null;
   capabilities: Capabilities;
+  /**
+   * The public talks this brother gives, by outline number — kept by the talk
+   * coordinator (ourSpeakersApi.setTalks). Old servers may leave it out.
+   */
+  publicTalkNumbers?: number[];
   removalReason: RemovalReason | null;
   removedAt: string | null;
   removedNote: string | null;
@@ -1917,6 +1922,24 @@ export const externalCongregationsApi = {
   },
   async remove(id: string): Promise<void> {
     await api.delete(`/external-congregations/${id}`);
+  },
+};
+
+/** Our own brothers who give public talks (1 December 2026). */
+export const ourSpeakersApi = {
+  /**
+   * His whole repertoire, as the coordinator keeps it: the list replaces the
+   * one before. The server keeps each number once, in order, and journals it.
+   */
+  async setTalks(
+    publisherId: string,
+    talkNumbers: number[],
+  ): Promise<{ publisherId: string; talkNumbers: number[] }> {
+    const { data } = await api.put<{ publisherId: string; talkNumbers: number[] }>(
+      `/our-speakers/${publisherId}/talks`,
+      { talkNumbers },
+    );
+    return data;
   },
 };
 

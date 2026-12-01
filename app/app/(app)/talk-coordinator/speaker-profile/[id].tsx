@@ -1,3 +1,5 @@
+import { RepertoireList } from "../../../../components/RepertoireList";
+import { repertoireRows, type TalkHistory } from "../../../../lib/talk-repertoire";
 import { KeyboardScroll } from "../../../../components/KeyboardScroll";
 import { usePermissions } from "../../../../lib/permissions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -164,24 +166,6 @@ export default function SpeakerProfileScreen() {
       void qc.invalidateQueries({ queryKey: ["talk-exchange"] });
     },
   });
-
-  /**
-   * Which of his talks are no longer to be given — from the query this screen
-   * already makes, rather than a second one for the same rows.
-   *
-   * His repertoire is a list of bare numbers, so a retired talk looked exactly
-   * like any other, and inviting a brother with a talk that must not be given
-   * is a telephone call nobody wants to make twice.
-   */
-  const retired = useMemo(
-    () =>
-      new Map(
-        (talksQuery.data?.data ?? [])
-          .filter((tk) => !tk.isActive)
-          .map((tk) => [tk.number, tk.retiredFrom ?? null]),
-      ),
-    [talksQuery.data],
-  );
 
   const talkById = useMemo(() => {
     const m = new Map<string, PublicTalk>();
@@ -402,69 +386,29 @@ export default function SpeakerProfileScreen() {
         </>
       ) : null}
 
-      {/* Repertoire */}
+      {/* Repertoire — number and title, and what each means here
+          (1 December 2026): given here (how many times), coming, or not yet
+          heard in our hall; a withdrawn talk is said in words. */}
       {speaker.talkNumbers.length > 0 ? (
         <>
           <Text style={styles.sectionTitle}>
-            {t("talkCoordinator.speakerProfile.repertoire")}
+            {t("talkCoordinator.repertoire.title", {
+              count: speaker.talkNumbers.length,
+            })}
           </Text>
           <View style={styles.card}>
-            <View style={styles.chipWrap}>
-              {[...speaker.talkNumbers]
-                .sort((a, b) => a - b)
-                .map((n) => {
-                  const given = stats.givenTalkNumbers.has(n);
-                  const isRetired = retired.has(n);
-                  return (
-                    <View
-                      key={n}
-                      style={[
-                        styles.talkChip,
-                        given && styles.talkChipGiven,
-                        isRetired && styles.talkChipRetired,
-                      ]}
-                    >
-                      {isRetired ? (
-                        <Ionicons
-                          name="close-circle"
-                          size={12}
-                          color="#b45309"
-                        />
-                      ) : null}
-                      {given ? (
-                        <Ionicons name="checkmark" size={12} color="#94a3b8" />
-                      ) : null}
-                      <Text
-                        style={[
-                          styles.talkChipText,
-                          given && styles.talkChipTextGiven,
-                          isRetired && styles.talkChipTextRetired,
-                        ]}
-                      >
-                        №{n}
-                      </Text>
-                    </View>
-                  );
-                })}
-            </View>
-            <Text style={styles.repertoireLegend}>
-              {t("talkCoordinator.speakerProfile.repertoireLegend", {
-                fresh: stats.freshTalkNumbers.length,
-              })}
-            </Text>
-            {/* Named, not merely coloured: colour is for the glance, words for
-                whoever reads colour poorly — and for whoever is about to ring
-                this brother up. */}
-            {[...speaker.talkNumbers].some((n) => retired.has(n)) ? (
-              <Text style={styles.retiredLegend}>
-                {t("talkCoordinator.speakerProfile.retiredInRepertoire", {
-                  numbers: [...speaker.talkNumbers]
-                    .filter((n) => retired.has(n))
-                    .sort((a, b) => a - b)
-                    .join(", "),
-                })}
-              </Text>
-            ) : null}
+            <RepertoireList
+              rows={repertoireRows(
+                speaker.talkNumbers,
+                (talksQuery.data?.data ?? []).map((tk) => ({
+                  number: tk.number,
+                  title: tk.title,
+                  isActive: tk.isActive,
+                })),
+                guestHistory(stats),
+              )}
+              variant="guest"
+            />
           </View>
         </>
       ) : null}
@@ -880,3 +824,25 @@ const styles = StyleSheet.create({
     color: "#0369a1",
   },
 });
+
+/** What our hall has heard from this guest, talk by talk. */
+function guestHistory(stats: {
+  pastVisits: { talkNumber: number | null; date: string }[];
+  futureVisits: { talkNumber: number | null; date: string }[];
+}): Map<number, TalkHistory> {
+  const m = new Map<number, TalkHistory>();
+  for (const v of stats.pastVisits) {
+    if (v.talkNumber == null) continue;
+    const h = m.get(v.talkNumber) ?? { given: 0, planned: 0, nextDate: null };
+    h.given += 1;
+    m.set(v.talkNumber, h);
+  }
+  for (const v of [...stats.futureVisits].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (v.talkNumber == null) continue;
+    const h = m.get(v.talkNumber) ?? { given: 0, planned: 0, nextDate: null };
+    h.planned += 1;
+    h.nextDate = h.nextDate ?? v.date;
+    m.set(v.talkNumber, h);
+  }
+  return m;
+}

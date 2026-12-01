@@ -1,3 +1,5 @@
+import { RepertoirePicker } from "../../../components/RepertoirePicker";
+import type { CatalogueTalk } from "../../../lib/talk-repertoire";
 import { KeyboardScroll } from "../../../components/KeyboardScroll";
 import { useUndo } from '../../../lib/undo';
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -59,7 +61,6 @@ export default function SpeakersScreen() {
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const [talks, setTalks] = useState<number[]>([]);
-  const [talkInput, setTalkInput] = useState("");
   const [overseer, setOverseer] = useState(false);
 
   const listQuery = useQuery({
@@ -85,11 +86,16 @@ export default function SpeakersScreen() {
     queryFn: () => visitingSpeakersApi.distinctPairs(),
   });
 
-  const titleByNumber = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const pt of talksQuery.data?.data ?? []) map.set(pt.number, pt.title);
-    return map;
-  }, [talksQuery.data]);
+  /** The catalogue the repertoire is chosen from — numbers with titles. */
+  const catalogue = useMemo<CatalogueTalk[]>(
+    () =>
+      (talksQuery.data?.data ?? []).map((pt) => ({
+        number: pt.number,
+        title: pt.title,
+        isActive: pt.isActive,
+      })),
+    [talksQuery.data],
+  );
 
   const [search, setSearch] = useState("");
   /**
@@ -336,7 +342,6 @@ export default function SpeakersScreen() {
     setPhone("");
     setNote("");
     setTalks([]);
-    setTalkInput("");
     setOverseer(false);
   };
 
@@ -354,7 +359,6 @@ export default function SpeakersScreen() {
     setPhone(s.phone ?? "");
     setNote(s.note ?? "");
     setTalks([...s.talkNumbers].sort((a, b) => a - b));
-    setTalkInput("");
     setOverseer(!!s.circuitOverseer);
     setEditingId(s.id);
   };
@@ -382,20 +386,12 @@ export default function SpeakersScreen() {
     setPhone("");
     setNote("");
     setTalks([]);
-    setTalkInput("");
     setOverseer(false);
     setEditingId("new");
   }, [congParam]);
 
   const cancel = () => setEditingId(null);
 
-  const addTalk = () => {
-    const n = parseInt(talkInput.trim(), 10);
-    if (!Number.isFinite(n) || n < 1 || n > 300) return;
-    if (!talks.includes(n)) setTalks([...talks, n].sort((a, b) => a - b));
-    setTalkInput("");
-  };
-  const removeTalk = (n: number) => setTalks(talks.filter((x) => x !== n));
 
   const canSave = firstName.trim().length > 0;
 
@@ -657,37 +653,9 @@ export default function SpeakersScreen() {
       <Text style={styles.fieldLabel}>
         {t("talkCoordinator.speakers.repertoire")}
       </Text>
-      <View style={styles.talkAddRow}>
-        <TextInput
-          style={[styles.input, { flex: 1 }]}
-          value={talkInput}
-          onChangeText={setTalkInput}
-          keyboardType="number-pad"
-          placeholder={t("talkCoordinator.speakers.talkNumberPlaceholder")}
-          placeholderTextColor="#94a3b8"
-          onSubmitEditing={addTalk}
-        />
-        <Pressable style={styles.talkAddBtn} onPress={addTalk}>
-          <Ionicons name="add" size={20} color="#0369a1" />
-        </Pressable>
-      </View>
-      {talks.length > 0 && (
-        <View style={styles.chipWrap}>
-          {talks.map((n) => (
-            <Pressable
-              key={n}
-              style={styles.talkChip}
-              onPress={() => removeTalk(n)}
-            >
-              <Text style={styles.talkChipText}>
-                №{n}
-                {titleByNumber.get(n) ? ` · ${titleByNumber.get(n)}` : ""}
-              </Text>
-              <Ionicons name="close" size={14} color="#6d28d9" />
-            </Pressable>
-          ))}
-        </View>
-      )}
+      {/* The same choosing as for our own brothers: a number, several at
+          once, or words of a title (1 December 2026). */}
+      <RepertoirePicker value={talks} onChange={setTalks} catalogue={catalogue} />
 
       <Text style={styles.fieldLabel}>
         {t("talkCoordinator.speakers.note")}
