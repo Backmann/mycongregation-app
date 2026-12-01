@@ -32,6 +32,7 @@ const PLACES = [
   ['app/(app)/cart/field-service.tsx', 'fieldServiceApi.undelete'],
   // Both the bin and «remove place» go through undoDuty.
   ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
+  ['app/(app)/pioneer-school/[id].tsx', 'pioneerSchoolApi.restoreCustomDuty'],
 ];
 // Undone by writing a copy instead of restoring: a new id, the history lost.
 {

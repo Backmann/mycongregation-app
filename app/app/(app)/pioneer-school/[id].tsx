@@ -25,6 +25,7 @@ import {
   pioneerSchoolApi,
 } from '../../../lib/api';
 import { usePermissions } from '../../../lib/permissions';
+import { useUndo } from '../../../lib/undo';
 import { LoadFailure } from '../../../components/LoadFailure';
 import { RichNote } from '../../../components/RichNote';
 import { Sheet } from '../../../components/Sheet';
@@ -121,9 +122,21 @@ export default function PioneerSchoolScreen() {
       setCustomLabel('');
     },
   });
+  const offerUndo = useUndo();
   const removeCustomMut = useMutation({
     mutationFn: (dutyId: string) => pioneerSchoolApi.removeCustomDuty(id, dutyId),
-    onSuccess: invalidate,
+    onSuccess: (_void, dutyId) => {
+      invalidate();
+      // The server keeps the role for ten minutes and brings the same one
+      // back, with its helper (lib/undo.tsx; 1 December 2026).
+      offerUndo({
+        message: t('undo.schoolRoleRemoved'),
+        undo: async () => {
+          await pioneerSchoolApi.restoreCustomDuty(id, dutyId);
+          invalidate();
+        },
+      });
+    },
   });
 
   const roleLabel = (d: PioneerSchoolDuty): string => {
