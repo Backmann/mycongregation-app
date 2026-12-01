@@ -21,10 +21,10 @@ import {
   talkExchangeApi,
 } from "../../../../lib/api";
 import {
-  missingFromJournal,
+  historyOf,
+  journalOffer,
   repertoireRows,
   type CatalogueTalk,
-  type TalkHistory,
 } from "../../../../lib/talk-repertoire";
 import { RepertoireList } from "../../../../components/RepertoireList";
 import { RepertoirePicker } from "../../../../components/RepertoirePicker";
@@ -96,38 +96,85 @@ export default function OurSpeakerProfileScreen() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<number[]>([]);
+  /** The list the sheet opened from — sent as «previous» with the save. */
+  const [base, setBase] = useState<number[]>([]);
+  const [changedMeanwhile, setChangedMeanwhile] = useState(false);
+  const catalogueReady = talksQuery.isSuccess;
   const catalogue = useMemo<CatalogueTalk[]>(
     () =>
       (talksQuery.data?.data ?? []).map((tk) => ({
         number: tk.number,
         title: tk.title,
         isActive: tk.isActive,
+        retiredUntil: tk.retiredUntil ?? null,
       })),
     [talksQuery.data],
   );
-  const history = useMemo(() => {
-    const m = new Map<number, TalkHistory>();
-    for (const r of stats?.repertoire ?? []) {
-      const next = (stats?.futureVisits ?? []).find(
-        (v) => v.talkNumber === r.talkNumber,
-      );
-      m.set(r.talkNumber, {
-        given: r.given,
-        planned: r.planned,
-        nextDate: next?.date ?? null,
-      });
-    }
-    return m;
-  }, [stats]);
+  const history = useMemo(
+    () =>
+      historyOf([...(stats?.pastVisits ?? []), ...(stats?.futureVisits ?? [])], today),
+    [stats, today],
+  );
   const kept = publisher?.publicTalkNumbers ?? [];
+  const offer = journalOffer(kept, history);
   const saveTalks = useMutation({
-    mutationFn: (numbers: number[]) =>
-      ourSpeakersApi.setTalks(publisher!.id, numbers),
-    onSuccess: () => {
+    mutationFn: (v: { numbers: number[]; previous: number[] }) =>
+      ourSpeakersApi.setTalks(publisher!.id, v.numbers, v.previous),
+    onSuccess: (saved) => {
+      // The card shows the saved list at once, not the old one until the
+      // list comes back (independent review, 1 December 2026).
+      queryClient.setQueriesData<{ data: { id: string }[] }>(
+        { queryKey: ALL_PUBLISHERS_KEY },
+        (old) =>
+          old
+            ? {
+                ...old,
+                data: old.data.map((p) =>
+                  p.id === saved.publisherId
+                    ? { ...p, publicTalkNumbers: saved.talkNumbers }
+                    : p,
+                ),
+              }
+            : old,
+      );
       queryClient.invalidateQueries({ queryKey: ALL_PUBLISHERS_KEY });
       setEditing(false);
     },
+    onError: (err) => {
+      const data = (
+        err as { response?: { data?: { code?: string; talkNumbers?: number[] } } }
+      )?.response?.data;
+      if (data?.code === "REPERTOIRE_CHANGED") {
+        // Someone saved a moment ago: what is stored now becomes the base,
+        // and the coordinator looks before saving again.
+        setChangedMeanwhile(true);
+        if (Array.isArray(data.talkNumbers)) {
+          // What the other device changed is carried into this draft (added
+          // there — added here, removed there — removed here), so saving
+          // again keeps both people's work instead of laying one over the
+          // other.
+          const stored = data.talkNumbers;
+          setDraft((d) => {
+            const was = new Set(base);
+            const now = new Set(stored);
+            const next = new Set(d);
+            for (const n of stored) if (!was.has(n)) next.add(n);
+            for (const n of base) if (!now.has(n)) next.delete(n);
+            return [...next].sort((a, b) => a - b);
+          });
+          setBase(stored);
+        }
+        queryClient.invalidateQueries({ queryKey: ALL_PUBLISHERS_KEY });
+      }
+    },
   });
+  const openEditor = () => {
+    saveTalks.reset();
+    setChangedMeanwhile(false);
+    setBase([...kept]);
+    setDraft([...kept].sort((a, b) => a - b));
+    setEditing(true);
+  };
 
   const loading =
     publishersQuery.isLoading ||
@@ -341,10 +388,7 @@ export default function OurSpeakerProfileScreen() {
           {t("talkCoordinator.repertoire.title", { count: kept.length })}
         </Text>
         <Pressable
-          onPress={() => {
-            setDraft([...kept].sort((a, b) => a - b));
-            setEditing(true);
-          }}
+          onPress={openEditor}
           accessibilityRole="button"
           hitSlop={8}
           style={styles.repEdit}
@@ -362,27 +406,33 @@ export default function OurSpeakerProfileScreen() {
           <RepertoireList
             rows={repertoireRows(kept, catalogue, history)}
             variant="ours"
+            catalogueReady={catalogueReady}
           />
         ) : (
           <Text style={styles.repEmpty}>
             {t("talkCoordinator.repertoire.empty")}
           </Text>
         )}
-        {missingFromJournal(kept, history).length > 0 ? (
+        {offer ? (
           <Pressable
-            onPress={() =>
-              saveTalks.mutate([...kept, ...missingFromJournal(kept, history)])
-            }
+            onPress={() => {
+              saveTalks.reset();
+              saveTalks.mutate({
+                numbers: [...kept, ...offer.numbers],
+                previous: kept,
+              });
+            }}
             disabled={saveTalks.isPending}
             accessibilityRole="button"
             style={styles.repJournal}
           >
             <Text style={styles.repJournalText}>
-              {t("talkCoordinator.repertoire.fromJournal", {
-                numbers: missingFromJournal(kept, history)
-                  .map((n) => `№${n}`)
-                  .join(", "),
-              })}{" "}
+              {t(
+                offer.kind === "first"
+                  ? "talkCoordinator.repertoire.fromJournal"
+                  : "talkCoordinator.repertoire.plannedNotListed",
+                { numbers: offer.numbers.map((n) => `№${n}`).join(", ") },
+              )}{" "}
               <Text style={styles.repJournalAdd}>
                 {t("talkCoordinator.repertoire.addThem")}
               </Text>
@@ -391,7 +441,9 @@ export default function OurSpeakerProfileScreen() {
         ) : null}
         {saveTalks.isError && !editing ? (
           <Text style={styles.repError}>
-            {t("talkCoordinator.repertoire.saveFailed")}
+            {changedMeanwhile
+              ? t("talkCoordinator.repertoire.changedMeanwhile")
+              : t("talkCoordinator.repertoire.saveFailed")}
           </Text>
         ) : null}
       </View>
@@ -406,11 +458,16 @@ export default function OurSpeakerProfileScreen() {
           <View>
             {saveTalks.isError ? (
               <Text style={styles.repError}>
-                {t("talkCoordinator.repertoire.saveFailed")}
+                {changedMeanwhile
+                  ? t("talkCoordinator.repertoire.changedMeanwhile")
+                  : t("talkCoordinator.repertoire.saveFailed")}
               </Text>
             ) : null}
             <Pressable
-              onPress={() => saveTalks.mutate(draft)}
+              onPress={() => {
+                setChangedMeanwhile(false);
+                saveTalks.mutate({ numbers: draft, previous: base });
+              }}
               disabled={saveTalks.isPending}
               accessibilityRole="button"
               style={[styles.repSave, saveTalks.isPending && { opacity: 0.6 }]}
@@ -426,6 +483,7 @@ export default function OurSpeakerProfileScreen() {
           value={draft}
           onChange={setDraft}
           catalogue={catalogue}
+          catalogueReady={catalogueReady}
         />
       </Sheet>
     </ScrollView>

@@ -21,9 +21,15 @@ import {
 export function RepertoireList({
   rows,
   variant,
+  catalogueReady = true,
 }: {
   rows: RepertoireRow[];
   variant: "ours" | "guest";
+  /**
+   * False while the catalogue has not come (or failed): a number then shows
+   * without its title, not as «нет в каталоге» — which would be untrue.
+   */
+  catalogueReady?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -73,18 +79,23 @@ export function RepertoireList({
             <Text style={styles.title}>
               <Text style={styles.number}>№{r.number}</Text>
               {"  "}
-              {r.title ?? (
-                <Text style={styles.noTitle}>
-                  {t("talkCoordinator.repertoire.unknown")}
-                </Text>
-              )}
+              {r.title ??
+                (catalogueReady ? (
+                  <Text style={styles.noTitle}>
+                    {t("talkCoordinator.repertoire.unknown")}
+                  </Text>
+                ) : null)}
             </Text>
             <Text style={[styles.state, { color: state.color }]}>
               {state.text}
               {r.retired ? (
                 <Text style={styles.retired}>
                   {"  ·  "}
-                  {t("talkCoordinator.repertoire.retired")}
+                  {r.pausedUntil
+                    ? t("talkCoordinator.repertoire.pausedUntil", {
+                        date: day(r.pausedUntil.slice(0, 10)),
+                      })
+                    : t("talkCoordinator.repertoire.retired")}
                 </Text>
               ) : null}
             </Text>

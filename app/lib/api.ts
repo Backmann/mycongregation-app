@@ -1934,10 +1934,12 @@ export const ourSpeakersApi = {
   async setTalks(
     publisherId: string,
     talkNumbers: number[],
+    /** The list the screen started from: a changed one refuses the save. */
+    previous?: number[],
   ): Promise<{ publisherId: string; talkNumbers: number[] }> {
     const { data } = await api.put<{ publisherId: string; talkNumbers: number[] }>(
       `/our-speakers/${publisherId}/talks`,
-      { talkNumbers },
+      { talkNumbers, previous },
     );
     return data;
   },

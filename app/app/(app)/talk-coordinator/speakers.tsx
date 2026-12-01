@@ -93,6 +93,7 @@ export default function SpeakersScreen() {
         number: pt.number,
         title: pt.title,
         isActive: pt.isActive,
+        retiredUntil: pt.retiredUntil ?? null,
       })),
     [talksQuery.data],
   );
@@ -655,7 +656,12 @@ export default function SpeakersScreen() {
       </Text>
       {/* The same choosing as for our own brothers: a number, several at
           once, or words of a title (1 December 2026). */}
-      <RepertoirePicker value={talks} onChange={setTalks} catalogue={catalogue} />
+      <RepertoirePicker
+        value={talks}
+        onChange={setTalks}
+        catalogue={catalogue}
+        catalogueReady={talksQuery.isSuccess}
+      />
 
       <Text style={styles.fieldLabel}>
         {t("talkCoordinator.speakers.note")}

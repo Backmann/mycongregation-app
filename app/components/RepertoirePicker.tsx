@@ -24,10 +24,13 @@ export function RepertoirePicker({
   value,
   onChange,
   catalogue,
+  catalogueReady = true,
 }: {
   value: number[];
   onChange: (numbers: number[]) => void;
   catalogue: CatalogueTalk[];
+  /** False while the catalogue has not come: said, and numbers still go in. */
+  catalogueReady?: boolean;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
@@ -44,6 +47,8 @@ export function RepertoirePicker({
   const unknownAllowed = found.unknown.filter(
     (n) => n <= MAX_TALK_NUMBER && !have.has(n),
   );
+  // Without the catalogue every number is «unknown»: they are added as typed.
+  const asTyped = !catalogueReady && found.numbers;
 
   return (
     <View>
@@ -57,9 +62,16 @@ export function RepertoirePicker({
         accessibilityLabel={t("talkCoordinator.repertoire.searchPlaceholder")}
       />
 
+      {!catalogueReady ? (
+        <Text style={styles.noCatalogue}>
+          {t("talkCoordinator.repertoire.noCatalogue")}
+        </Text>
+      ) : null}
       {query.trim() ? (
         <View style={styles.results}>
-          {found.talks.length === 0 && found.unknown.length === 0 ? (
+          {found.talks.length === 0 &&
+          found.unknown.length === 0 &&
+          found.impossible.length === 0 ? (
             <Text style={styles.nothing}>
               {t("talkCoordinator.repertoire.noMatch")}
             </Text>
@@ -107,12 +119,30 @@ export function RepertoirePicker({
               </Text>
             </Pressable>
           ) : null}
+          {found.more > 0 ? (
+            <Text style={styles.nothing}>
+              {t("talkCoordinator.repertoire.moreFound", { count: found.more })}
+            </Text>
+          ) : null}
+          {found.impossible.length > 0 ? (
+            <View style={styles.unknown}>
+              <Text style={styles.unknownText}>
+                {t("talkCoordinator.repertoire.noSuchNumber", {
+                  numbers: found.impossible.map((n) => `№${n}`).join(", "),
+                })}
+              </Text>
+            </View>
+          ) : null}
           {found.unknown.length > 0 ? (
             <View style={styles.unknown}>
               <Text style={styles.unknownText}>
-                {t("talkCoordinator.repertoire.notInCatalogue", {
-                  numbers: found.unknown.map((n) => `№${n}`).join(", "),
-                })}
+                {asTyped
+                  ? t("talkCoordinator.repertoire.asTyped", {
+                      numbers: found.unknown.map((n) => `№${n}`).join(", "),
+                    })
+                  : t("talkCoordinator.repertoire.notInCatalogue", {
+                      numbers: found.unknown.map((n) => `№${n}`).join(", "),
+                    })}
               </Text>
               {unknownAllowed.length > 0 ? (
                 <Pressable
@@ -121,7 +151,11 @@ export function RepertoirePicker({
                   hitSlop={6}
                 >
                   <Text style={styles.unknownAdd}>
-                    {t("talkCoordinator.repertoire.addAnyway")}
+                    {asTyped
+                      ? t("talkCoordinator.repertoire.addAll", {
+                          count: unknownAllowed.length,
+                        })
+                      : t("talkCoordinator.repertoire.addAnyway")}
                   </Text>
                 </Pressable>
               ) : null}
@@ -173,6 +207,13 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_400Regular",
     color: "#0f172a",
     backgroundColor: "#fff",
+  },
+  noCatalogue: {
+    marginTop: 6,
+    fontSize: 12,
+    lineHeight: 17,
+    fontFamily: "Manrope_500Medium",
+    color: "#92400e",
   },
   results: {
     marginTop: 6,

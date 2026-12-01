@@ -1,5 +1,5 @@
 import { RepertoireList } from "../../../../components/RepertoireList";
-import { repertoireRows, type TalkHistory } from "../../../../lib/talk-repertoire";
+import { historyOf, repertoireRows } from "../../../../lib/talk-repertoire";
 import { KeyboardScroll } from "../../../../components/KeyboardScroll";
 import { usePermissions } from "../../../../lib/permissions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -404,10 +404,15 @@ export default function SpeakerProfileScreen() {
                   number: tk.number,
                   title: tk.title,
                   isActive: tk.isActive,
+                  retiredUntil: tk.retiredUntil ?? null,
                 })),
-                guestHistory(stats),
+                historyOf(
+                  [...stats.pastVisits, ...stats.futureVisits],
+                  todayISO(),
+                ),
               )}
               variant="guest"
+              catalogueReady={talksQuery.isSuccess}
             />
           </View>
         </>
@@ -824,25 +829,3 @@ const styles = StyleSheet.create({
     color: "#0369a1",
   },
 });
-
-/** What our hall has heard from this guest, talk by talk. */
-function guestHistory(stats: {
-  pastVisits: { talkNumber: number | null; date: string }[];
-  futureVisits: { talkNumber: number | null; date: string }[];
-}): Map<number, TalkHistory> {
-  const m = new Map<number, TalkHistory>();
-  for (const v of stats.pastVisits) {
-    if (v.talkNumber == null) continue;
-    const h = m.get(v.talkNumber) ?? { given: 0, planned: 0, nextDate: null };
-    h.given += 1;
-    m.set(v.talkNumber, h);
-  }
-  for (const v of [...stats.futureVisits].sort((a, b) => a.date.localeCompare(b.date))) {
-    if (v.talkNumber == null) continue;
-    const h = m.get(v.talkNumber) ?? { given: 0, planned: 0, nextDate: null };
-    h.planned += 1;
-    h.nextDate = h.nextDate ?? v.date;
-    m.set(v.talkNumber, h);
-  }
-  return m;
-}

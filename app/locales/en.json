@@ -4168,7 +4168,7 @@
       "edit": "Edit",
       "fill": "Fill in",
       "empty": "No talks listed yet. Tap “Fill in” and enter his talk numbers.",
-      "fromJournal": "The journal shows him also giving: {{numbers}} —",
+      "fromJournal": "The journal lists for him: {{numbers}} —",
       "addThem": "add",
       "saveFailed": "Couldn't save. Try again.",
       "editorTitle": "Talks",
@@ -4192,7 +4192,14 @@
       "addAnyway": "add anyway",
       "inList": "Chosen · {{count}}",
       "removeOne": "Remove talk {{n}}",
-      "pickerEmpty": "No talks yet"
+      "pickerEmpty": "No talks yet",
+      "plannedNotListed": "A talk is planned that is not in his list: {{numbers}} —",
+      "changedMeanwhile": "The list was just changed on another device — that change is already taken in here. Look at it and save again.",
+      "pausedUntil": "withdrawn until {{date}}",
+      "noCatalogue": "The talk catalog didn't load: no titles, numbers are saved as typed.",
+      "moreFound": "…and {{count}} more — narrow the search",
+      "noSuchNumber": "No such number: {{numbers}}",
+      "asTyped": "Without the catalog: {{numbers}}"
     }
   },
   "rules": {

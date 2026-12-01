@@ -36,7 +36,7 @@ try {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
     }).outputText,
   );
-  const { searchTalks, repertoireRows, missingFromJournal } = await import(
+  const { searchTalks, repertoireRows, journalOffer, historyOf } = await import(
     pathToFileURL(join(out, 'rep.mjs'))
   );
 
@@ -46,12 +46,21 @@ try {
     { number: 64, title: 'Семья и её счастье', isActive: true },
     { number: 103, title: 'Мудрость для семьи', isActive: true },
     { number: 7, title: 'Как справиться с тревогой', isActive: false },
+    { number: 9, title: 'Мир в сердце', isActive: false, retiredUntil: '2027-06-30' },
+    { number: 13, title: 'Ещё одна речь', isActive: true },
+    { number: 14, title: 'И ещё одна', isActive: true },
   ];
 
   let r = searchTalks('12, 48 103', CAT);
   check('несколько номеров сразу', r.numbers && same(r.talks.map((t) => t.number), [12, 48, 103]), JSON.stringify(r));
-  r = searchTalks('№48; 999 ,12 12', CAT);
-  check('номер не из каталога назван, повтор — один раз', same(r.talks.map((t) => t.number), [12, 48]) && same(r.unknown, [999]), JSON.stringify(r));
+  r = searchTalks('№48; 999 ,12 12 1200', CAT);
+  check('номер не из каталога назван, повтор — один раз, невозможный — отдельно', same(r.talks.map((t) => t.number), [12, 48]) && same(r.unknown, [999]) && same(r.impossible, [1200]), JSON.stringify(r));
+  r = searchTalks('12-14', CAT);
+  check('«12-14» — это 12, 13 и 14', same(r.talks.map((t) => t.number), [12, 13, 14]), JSON.stringify(r));
+  r = searchTalks('ее счастье', CAT);
+  check('«е» находит «ё»', same(r.talks.map((t) => t.number), [64]), JSON.stringify(r));
+  r = searchTalks('речь', [...Array(12)].map((_, i) => ({ number: i + 1, title: `Речь ${i + 1}`, isActive: true })));
+  check('найдено больше, чем показано — сказано', r.talks.length === 8 && r.more === 4, JSON.stringify({ n: r.talks.length, more: r.more }));
   r = searchTalks('семь', CAT);
   check('слово названия', same(r.talks.map((t) => t.number), [64, 103]) && !r.numbers, JSON.stringify(r));
   r = searchTalks('СЧАСТЬЕ семья', CAT);
@@ -60,25 +69,39 @@ try {
   check('нужны ВСЕ слова, а не любое', r.talks.length === 0, JSON.stringify(r));
   check('пустой поиск — ничего', searchTalks('   ', CAT).talks.length === 0);
 
-  const history = new Map([
-    [12, { given: 2, planned: 1, nextDate: '2026-12-14' }],
-    [48, { given: 0, planned: 1, nextDate: '2026-12-14' }],
-    [55, { given: 1, planned: 0, nextDate: null }],
-  ]);
-  const rows = repertoireRows([103, 48, 12, 7, 250, 12], CAT, history);
-  check('по номеру, каждая раз', same(rows.map((x) => x.number), [7, 12, 48, 103, 250]));
+  const TODAY = '2026-12-01';
+  const history = historyOf(
+    [
+      { talkNumber: 12, date: '2026-10-01', tentative: false },
+      { talkNumber: 12, date: '2026-11-01', tentative: false },
+      { talkNumber: 12, date: '2026-12-14', tentative: false },
+      { talkNumber: 48, date: '2026-12-14', tentative: true },
+      { talkNumber: 55, date: '2026-09-01', tentative: false },
+      { talkNumber: 77, date: '2026-09-01', tentative: true },
+    ],
+    TODAY,
+  );
+  check('предварительная прошедшая поездка — не «говорил»', !history.has(77));
+  check('предварительная будущая — назначена', history.get(48)?.planned === 1 && history.get(48)?.nextDate === '2026-12-14');
+  const rows = repertoireRows([103, 48, 12, 7, 9, 250, 12], CAT, history);
+  check('по номеру, каждая раз', same(rows.map((x) => x.number), [7, 9, 12, 48, 103, 250]));
   check('говорил — важнее назначенной', same(rows.find((x) => x.number === 12).state, { kind: 'given', times: 2 }));
   check('назначена — с датой', same(rows.find((x) => x.number === 48).state, { kind: 'planned', date: '2026-12-14' }));
   check('ещё не говорил', rows.find((x) => x.number === 103).state.kind === 'fresh');
-  check('снятая — помечена, не выброшена', rows.find((x) => x.number === 7).retired === true);
+  check('снятая — помечена, не выброшена', rows.find((x) => x.number === 7).retired === true && rows.find((x) => x.number === 7).pausedUntil === null);
+  check('снятая на время — с датой', rows.find((x) => x.number === 9).pausedUntil === '2027-06-30');
   check('нет в каталоге — без названия, помечена', rows.find((x) => x.number === 250).unknown && rows.find((x) => x.number === 250).title === null);
-  check('название из каталога', rows.find((x) => x.number === 64) === undefined && rows.find((x) => x.number === 103).title === 'Мудрость для семьи');
-  check('из журнала — то, чего нет в списке', same(missingFromJournal([12, 103], history), [48, 55]));
+  check('название из каталога', rows.find((x) => x.number === 103).title === 'Мудрость для семьи');
+  check('пустой репертуар: из журнала всё', same(journalOffer([], history), { kind: 'first', numbers: [12, 48, 55] }));
+  check('заведённый: только назначенные, которых нет', same(journalOffer([12], history), { kind: 'planned', numbers: [48] }));
+  check('снятую нарочно не предлагает снова', journalOffer([12, 48], history) === null);
 
   const profile = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'our-speaker-profile', '[id].tsx'), 'utf8');
   check('карточка нашего брата сохраняет через узкий маршрут', /ourSpeakersApi\.setTalks\(/.test(profile));
   check('карточка нашего брата показывает номер и название', /<RepertoireList[\s\S]*?variant="ours"/.test(profile));
-  check('карточка нашего брата предлагает добавить из журнала', /missingFromJournal\(kept, history\)/.test(profile));
+  check('карточка нашего брата предлагает добавить из журнала', /journalOffer\(kept, history\)/.test(profile));
+  check('сохранение называет список, с которого начали', /previous: base/.test(profile) && /previous: kept/.test(profile));
+  check('правка с другого устройства переносится в черновик', /for \(const n of stored\) if \(!was\.has\(n\)\) next\.add\(n\);/.test(profile) && /for \(const n of base\) if \(!now\.has\(n\)\) next\.delete\(n\);/.test(profile));
   const guest = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speakers.tsx'), 'utf8');
   check('приезжий: тот же выбор речей', /<RepertoirePicker[^>]*value=\{talks\}/.test(guest));
   const guestCard = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speaker-profile', '[id].tsx'), 'utf8');

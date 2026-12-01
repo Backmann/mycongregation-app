@@ -19,22 +19,32 @@ export interface CatalogueTalk {
   title: string;
   /** False when the talk is withdrawn from the catalogue (for now or for good). */
   isActive: boolean;
+  /** Withdrawn only until this day (YYYY-MM-DD): paused, not gone. */
+  retiredUntil?: string | null;
 }
 
-/** The highest outline number the server accepts. */
-export const MAX_TALK_NUMBER = 300;
+/** The highest outline number the catalogue (and so a repertoire) takes. */
+export const MAX_TALK_NUMBER = 999;
 
 export interface TalkSearch {
   /** Talks the query names, in catalogue order (by number). */
   talks: CatalogueTalk[];
   /**
-   * Numbers typed that the catalogue does not hold: said aloud, never dropped
-   * in silence. A number above MAX_TALK_NUMBER is here too.
+   * Numbers typed that the catalogue does not hold (1..MAX_TALK_NUMBER):
+   * said aloud, never dropped in silence; they may still be added.
    */
   unknown: number[];
-  /** True when the query was a list of numbers («12, 48 103»). */
+  /** Numbers no talk can have (above MAX_TALK_NUMBER): said, not offered. */
+  impossible: number[];
+  /** True when the query was a list of numbers («12, 48 103», «12-14»). */
   numbers: boolean;
+  /** Talks the words found beyond those shown. */
+  more: number;
 }
+
+/** Case and «ё» folded: «ее счастье» finds «её счастье». */
+// cyrillic-ok: the letter «ё» read as «е» in a search, not text shown.
+const fold = (x: string) => x.toLocaleLowerCase().replace(/ё/g, "е");
 
 /**
  * Reads what the coordinator typed: several numbers at once («12, 48, 103»
@@ -47,41 +57,60 @@ export function searchTalks(
   catalogue: readonly CatalogueTalk[],
   limit = 8,
 ): TalkSearch {
+  const none = { talks: [], unknown: [], impossible: [], numbers: false, more: 0 };
   const q = query.trim();
-  if (!q) return { talks: [], unknown: [], numbers: false };
+  if (!q) return none;
   const byNumber = new Map(catalogue.map((t) => [t.number, t]));
-  if (/^[\d\s,;.№#-]+$/.test(q)) {
-    const typed = [
-      ...new Set(
-        (q.match(/\d+/g) ?? []).map((d) => parseInt(d, 10)).filter((n) => n > 0),
-      ),
-    ];
+  if (/^[\d\s,;№#–-]+$/.test(q)) {
+    // «12-14» is a range (up to fifty talks), not two numbers: №13 is not
+    // dropped in silence (independent review, 1 December 2026).
+    const typed: number[] = [];
+    for (const part of q.split(/[\s,;]+/)) {
+      const range = /^[№#]?(\d+)\s*[–-]\s*(\d+)$/.exec(part);
+      if (range) {
+        const a = parseInt(range[1], 10);
+        const b = parseInt(range[2], 10);
+        if (b >= a && b - a <= 50) {
+          for (let n = a; n <= b; n++) typed.push(n);
+          continue;
+        }
+      }
+      for (const d of part.match(/\d+/g) ?? []) typed.push(parseInt(d, 10));
+    }
+    const all = [...new Set(typed.filter((n) => n > 0))];
     return {
-      talks: typed
+      talks: all
         .map((n) => byNumber.get(n))
         .filter((t): t is CatalogueTalk => !!t)
         .sort((a, b) => a.number - b.number),
-      unknown: typed.filter((n) => !byNumber.has(n)).sort((a, b) => a - b),
+      unknown: all
+        .filter((n) => !byNumber.has(n) && n <= MAX_TALK_NUMBER)
+        .sort((a, b) => a - b),
+      impossible: all.filter((n) => n > MAX_TALK_NUMBER).sort((a, b) => a - b),
       numbers: true,
+      more: 0,
     };
   }
-  const words = q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  const hits = catalogue
+    .filter((t) => {
+      const title = fold(t.title);
+      return words.every((w) => title.includes(w));
+    })
+    .sort((a, b) => a.number - b.number);
   return {
-    talks: catalogue
-      .filter((t) => {
-        const title = t.title.toLocaleLowerCase();
-        return words.every((w) => title.includes(w));
-      })
-      .sort((a, b) => a.number - b.number)
-      .slice(0, limit),
-    unknown: [],
-    numbers: false,
+    ...none,
+    talks: hits.slice(0, limit),
+    more: Math.max(0, hits.length - limit),
   };
 }
 
 /** What the journal says of one talk of this brother. */
 export interface TalkHistory {
-  /** Times given (here or on a trip), in the past. */
+  /**
+   * Times given (here or on a trip), in the past — CONFIRMED only: a trip
+   * that stayed «предварительно» is not a talk given.
+   */
   given: number;
   /** Times it stands ahead (a trip or a weekend to come). */
   planned: number;
@@ -101,6 +130,8 @@ export interface RepertoireRow {
   state: RepertoireState;
   /** Withdrawn from the catalogue: kept, and said, so the coordinator decides. */
   retired: boolean;
+  /** Withdrawn only until this day: paused, and said so with its date. */
+  pausedUntil: string | null;
   /** Not in the catalogue at all. */
   unknown: boolean;
 }
@@ -133,21 +164,61 @@ export function repertoireRows(
         title: talk?.title ?? null,
         state,
         retired: !!talk && !talk.isActive,
+        pausedUntil: talk && !talk.isActive ? (talk.retiredUntil ?? null) : null,
         unknown: !talk,
       };
     });
 }
 
 /**
- * Talks the journal shows him giving (or going to give) that the repertoire
- * does not list — offered in one tap, so the first filling is mostly done.
+ * Talks the journal holds that the repertoire does not list, offered in one
+ * tap (independent review, 1 December 2026):
+ *
+ * - with nothing listed yet — everything the journal has, given or planned:
+ *   the first filling is mostly done for the coordinator;
+ * - once there is a list — only talks he is GOING to give and that the list
+ *   lacks: a talk taken off on purpose is not offered back for ever, but a
+ *   trip ahead with a talk not in his list is worth a word.
  */
-export function missingFromJournal(
+export function journalOffer(
   numbers: readonly number[],
   history: ReadonlyMap<number, TalkHistory>,
-): number[] {
+): { kind: "first" | "planned"; numbers: number[] } | null {
   const have = new Set(numbers);
-  return [...history.keys()].filter((n) => !have.has(n)).sort((a, b) => a - b);
+  const missing = [...history.entries()]
+    .filter(([n, h]) =>
+      have.has(n) ? false : numbers.length === 0 ? h.given > 0 || h.planned > 0 : h.planned > 0,
+    )
+    .map(([n]) => n)
+    .sort((a, b) => a - b);
+  if (missing.length === 0) return null;
+  return { kind: numbers.length === 0 ? "first" : "planned", numbers: missing };
+}
+
+/**
+ * A speaker's journal, talk by talk: given — past and confirmed; planned —
+ * ahead (a trip still «предварительно» counts here: it is planned), with the
+ * nearest date.
+ */
+export function historyOf(
+  visits: readonly { talkNumber: number | null; date: string; tentative: boolean }[],
+  todayISO: string,
+): Map<number, TalkHistory> {
+  const m = new Map<number, TalkHistory>();
+  for (const v of [...visits].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (v.talkNumber == null) continue;
+    const h = m.get(v.talkNumber) ?? { given: 0, planned: 0, nextDate: null };
+    if (v.date >= todayISO) {
+      h.planned += 1;
+      h.nextDate = h.nextDate ?? v.date;
+    } else if (!v.tentative) {
+      h.given += 1;
+    } else {
+      continue;
+    }
+    m.set(v.talkNumber, h);
+  }
+  return m;
 }
 
 /** How many rows a card shows before «ещё N». */

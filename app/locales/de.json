@@ -4168,7 +4168,7 @@
       "edit": "Ändern",
       "fill": "Ausfüllen",
       "empty": "Noch keine Vorträge eingetragen. Tippen Sie auf „Ausfüllen“ und geben Sie die Nummern seiner Vorträge ein.",
-      "fromJournal": "Laut Journal hielt er außerdem: {{numbers}} –",
+      "fromJournal": "Im Journal steht bei ihm: {{numbers}} –",
       "addThem": "hinzufügen",
       "saveFailed": "Speichern war nicht möglich. Bitte versuchen Sie es erneut.",
       "editorTitle": "Vorträge",
@@ -4192,7 +4192,14 @@
       "addAnyway": "trotzdem hinzufügen",
       "inList": "Ausgewählt · {{count}}",
       "removeOne": "Vortrag Nr. {{n}} entfernen",
-      "pickerEmpty": "Noch kein Vortrag"
+      "pickerEmpty": "Noch kein Vortrag",
+      "plannedNotListed": "Geplant ist ein Vortrag, der nicht in der Liste steht: {{numbers}} –",
+      "changedMeanwhile": "Die Liste wurde gerade auf einem anderen Gerät geändert – diese Änderung ist hier schon übernommen. Bitte sehen Sie sie an und speichern Sie erneut.",
+      "pausedUntil": "zurückgestellt bis {{date}}",
+      "noCatalogue": "Der Vortragskatalog wurde nicht geladen: Themen fehlen, Nummern werden wie eingegeben gespeichert.",
+      "moreFound": "… und {{count}} weitere – bitte genauer suchen",
+      "noSuchNumber": "Diese Nummer gibt es nicht: {{numbers}}",
+      "asTyped": "Ohne Katalog: {{numbers}}"
     }
   },
   "rules": {
