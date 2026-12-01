@@ -216,6 +216,9 @@ const STEPS = [
   // A failed request is said in words; contents screens say when lines are missing.
   ['Ошибка — словами', 'node', ['scripts/check-error-text.mjs']],
   ['Отказы сервера словами', 'node', ['scripts/check-server-refusals.mjs']],
+  // Which meetings a week holds: the app and the server give one answer
+  // (1 December 2026; three disagreements were found on 25 August).
+  ['Правила недели = сервер', 'node', ['scripts/check-week-rules-parity.mjs']],
   // German speaks with «Sie»: no «du» slips back in.
   ['Немецкий на «Sie»', 'node', ['scripts/check-german-sie.mjs']],
   // One typeface: no weight beside a Manrope face (Android drew Roboto), and
