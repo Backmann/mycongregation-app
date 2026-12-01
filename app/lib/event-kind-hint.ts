@@ -11,35 +11,54 @@
  * So the form reads the title of an «Другое» and, when it names a kind, offers
  * that kind in one tap. A hint, never a change: the person decides.
  *
- * ORDER MATTERS. A title can name two things — «Уборка перед Вечерей» is a
- * cleaning, «Кампания приглашений на Вечерю» a campaign — so what is done
- * comes before the occasion it is done for. Things that sound like a kind but
- * live elsewhere give no hint: the Pioneer Service School has its own
- * section, the yearly meeting of the elders with the pioneers (S-211) too.
+ * Only a title that BEGINS with a kind's name gets a hint (below): «Уборка
+ * перед Вечерей» begins as a cleaning, «Кампания приглашений на Вечерю» as a
+ * campaign. Things that sound like a kind but live elsewhere give no hint:
+ * the Pioneer Service School has its own section, the yearly meeting of the
+ * elders with the pioneers (S-211) too.
  */
 
-/** Letters of a word: a pattern must not stop inside one («вечер» ≠ «вечеря»). */
-// cyrillic-ok: the letters of a word in the three languages, not text.
-const END = '(?![a-zа-яёäöüß])';
+/**
+ * A title BEGINS with the kind's name, in any of the three languages — it
+ * does not merely mention it. «Приглашения на Вечерю», «Добровольцы на
+ * региональный конгресс», «Brief vom Zweigbüro» or «Redaktion» name no kind
+ * of event (independent review, 1 December 2026): one tap on such a hint
+ * would turn a note into a convention that calls off the week's meetings.
+ * The words that may come before the name: «Генеральная» and the like, kept
+ * in each pattern.
+ */
+const at = (body: string) => new RegExp(`^\\s*(?:${body})`, 'i');
 
 const RULES: readonly [kind: string, pattern: RegExp][] = [
-  ['general_cleaning', /уборк|grundreinigung|reinigung|cleaning/i],
-  ['campaign', /кампани|aktion|campaign/i],
+  // cyrillic-ok: the kinds' names, read at the start of a title.
+  ['general_cleaning', at('(генеральн[а-яё]* )?уборк|grundreinigung|reinigung|(general )?cleaning')],
+  // cyrillic-ok: as above.
+  ['campaign', at('кампани|kampagne|einladungsaktion|aktion|(invitation )?campaign')],
   [
     'kingdom_ministry_school_elders',
-    /(школ[а-яё]* священного служения|königreichsdienstschule|kingdom ministry school)[^]*(старейшин|ältest|elder)/i,
+    // cyrillic-ok: as above.
+    at('(школ[а-яё]* священного служения|königreichsdienstschule|kingdom ministry school)[^]*(старейшин|ältest|elder)'),
   ],
   [
     'kingdom_ministry_school_servants',
-    /(школ[а-яё]* священного служения|königreichsdienstschule|kingdom ministry school)[^]*(помощник|dienstamtgehilf|servant)/i,
+    // cyrillic-ok: as above.
+    at('(школ[а-яё]* священного служения|königreichsdienstschule|kingdom ministry school)[^]*(помощник|dienstamtgehilf|servant)'),
   ],
-  ['pioneer_special_meeting', /специальн[а-яё]* встреч[а-яё]* с пионерами|pioneer[a-z ]*special meeting|sonderzusammenkunft[a-zäöüß ]*pionier/i],
-  ['regional_convention', /региональн[а-яё]* конгресс|regionalkongress|regional convention/i],
-  ['circuit_assembly', /районн[а-яё]* конгресс|kreiskongress|circuit assembly/i],
-  ['circuit_overseer_visit', /(визит|посещени[а-яё]*) районного|besuch des kreisaufsehers|circuit overseer/i],
-  ['branch_representative_visit', /представител[а-яё]* филиала|zweigbüro|branch representative/i],
-  // cyrillic-ok: the Russian name of the Memorial, read in a title.
-  ['memorial', new RegExp(`вечер(я|и|ю|ей)${END}|gedächtnismahl|memorial`, 'i')],
+  // cyrillic-ok: as above.
+  ['pioneer_special_meeting', at('специальн[а-яё]* встреч[а-яё]* с пионерами|sonderzusammenkunft mit (den )?pionieren|special meeting with (the )?pioneers')],
+  // cyrillic-ok: as above.
+  ['regional_convention', at('региональн[а-яё]* конгресс|regionale?r? ?kongress|regional convention')],
+  // cyrillic-ok: as above.
+  ['circuit_assembly', at('районн[а-яё]* конгресс|kreiskongress|circuit assembly')],
+  // cyrillic-ok: as above.
+  ['circuit_overseer_visit', at('(визит|посещени[а-яё]*) районного|besuch des kreisaufsehers|kreisaufseherbesuch|circuit overseer(.s)? visit|visit of the circuit overseer')],
+  // cyrillic-ok: as above.
+  ['branch_representative_visit', at('(визит|посещени[а-яё]*) представител[а-яё]* филиала|besuch des zweigvertreters|branch representative(.s)? visit')],
+  // cyrillic-ok: as above.
+  // The Memorial's own name — not its campaign («Gedächtnismahl-Aktion»,
+  // «Memorial invitation campaign»), which is a campaign.
+  // cyrillic-ok: as above.
+  ['memorial', at('(вечер(я|и|ю|ей)(?![-a-zа-яёäöüß])|gedächtnismahl(?![-a-zäöüß])|memorial(?![-a-z]))(?![^]*(campaign|aktion|kampagne|кампани))')],
 ];
 
 /**
