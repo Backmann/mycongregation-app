@@ -8106,6 +8106,7 @@ export type TerritoryHistoryKind =
   | "extended"
   | "corrected"
   | "removed"
+  | "restored"
   | "territory";
 
 export interface TerritoryHistoryItem {
@@ -8786,6 +8787,9 @@ export const territoriesApi = {
     ).data,
   removeAssignment: async (assignmentId: string) =>
     (await api.delete(`/territories/assignments/${assignmentId}`)).data,
+  /** «Отменить» after removing a line, within minutes: the same line. */
+  restoreAssignment: async (assignmentId: string) =>
+    (await api.post(`/territories/assignments/${assignmentId}/restore`)).data,
   /** A two-hour link to open the map in the phone's browser. */
   viewLink: async (assignmentId: string) =>
     (

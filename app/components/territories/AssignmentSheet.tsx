@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../lib/undo';
 import { Sheet } from '../Sheet';
 import { DateField } from '../DateField';
 import {
@@ -52,6 +53,7 @@ export function AssignmentSheet({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const { width } = useWindowDimensions();
   const today = formatDateISO(new Date());
   const [day, setDay] = useState(today);
@@ -124,8 +126,19 @@ export function AssignmentSheet({
     onError: (e) => setError(extractErrorMessage(e)),
   });
   const remove = useMutation({
-    mutationFn: () => territoriesApi.removeAssignment(assignment!.id),
-    onSuccess: done,
+    mutationFn: (id: string) => territoriesApi.removeAssignment(id).then(() => id),
+    onSuccess: (id) => {
+      done();
+      // The same line comes back with its walk marks, and a meeting that
+      // lost the territory gets it again (lib/undo.tsx; 2 December 2026).
+      offerUndo({
+        message: t('undo.lineRemoved'),
+        undo: async () => {
+          await territoriesApi.restoreAssignment(id);
+          await qc.invalidateQueries({ queryKey: ['territories'] });
+        },
+      });
+    },
     onError: (e) => setError(extractErrorMessage(e)),
   });
 
@@ -158,7 +171,7 @@ export function AssignmentSheet({
           </Pressable>
           {action === 'edit' && keeps ? (
             <Pressable
-              onPress={() => (sure ? remove.mutate() : setSure(true))}
+              onPress={() => (sure ? remove.mutate(assignment.id) : setSure(true))}
               disabled={busy}
               style={[s.remove, sure && s.removeSure]}
               accessibilityRole="button"
