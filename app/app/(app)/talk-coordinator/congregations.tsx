@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { CongregationProfile } from '../../../components/talk-coordinator/CongregationProfile';
+import { SplitView, splitPicked, useSplit } from '../../../components/talk-coordinator/SplitView';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
@@ -161,6 +163,9 @@ export default function CongregationsScreen() {
       removeMutation.mutate(c.id);
     }
   };
+  // Wide window: hooks before the loading return.
+  const split = useSplit();
+  const [picked, setPicked] = useState<string | null>(null);
   if (listQuery.isLoading) {
     return (
       <View style={styles.center}>
@@ -171,8 +176,9 @@ export default function CongregationsScreen() {
 
   const rows = listQuery.data ?? [];
 
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#f1f5f9' }}>
+  // Wide window: the list keeps its column, the card stands beside it.
+  const shown = split ? picked ?? rows[0]?.id ?? null : null;
+  const listView = (
       <KeyboardScroll contentContainerStyle={styles.container}>
         <Text style={styles.hint}>{t('talkCoordinator.congregations.hint')}</Text>
 
@@ -181,14 +187,14 @@ export default function CongregationsScreen() {
             <Text style={styles.empty}>{t('talkCoordinator.congregations.empty')}</Text>
           ) : (
             rows.map((c) => (
-              <View key={c.id} style={styles.row}>
+              <View key={c.id} style={[styles.row, shown === c.id && { backgroundColor: splitPicked.backgroundColor }]}>
                 <Pressable
                   style={({ pressed }) => [
                     { flex: 1 },
                     pressed && styles.rowPressed,
                   ]}
                   onPress={() =>
-                    router.push(
+                    split ? setPicked(c.id) : router.push(
                       `/talk-coordinator/congregation-profile/${c.id}` as never,
                     )
                   }
@@ -236,6 +242,19 @@ export default function CongregationsScreen() {
           <Text style={styles.addBtnText}>{t('talkCoordinator.congregations.add')}</Text>
         </Pressable>
       </KeyboardScroll>
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#f1f5f9' }}>
+      {split ? (
+        <SplitView
+          list={listView}
+          detail={shown ? <CongregationProfile key={shown} id={shown} /> : null}
+          emptyText={t("talkCoordinator.split.pickCongregation")}
+        />
+      ) : (
+        listView
+      )}
 
       <Dialog
         visible={modalOpen}

@@ -124,7 +124,7 @@ try {
   const ours = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'our-speakers.tsx'), 'utf8');
   check('«Наши докладчики»: поиск по речи', /searchTalks\(q, catalogue/.test(ours) && /if \(givesOf\(p\)\.length > 0\) return true;/.test(ours));
 
-  const profile = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'our-speaker-profile', '[id].tsx'), 'utf8');
+  const profile = readFileSync(join(ROOT, 'components', 'talk-coordinator', 'OurSpeakerProfile.tsx'), 'utf8');
   check('карточка нашего брата сохраняет через узкий маршрут', /ourSpeakersApi\.setTalks\(/.test(profile));
   check('карточка нашего брата показывает номер и название', /<RepertoireList[\s\S]*?variant="ours"/.test(profile));
   check('карточка нашего брата предлагает добавить из журнала', /journalOffer\(kept, history\)/.test(profile));
@@ -141,7 +141,7 @@ try {
   check('снятые — в конце, свёрнуты', /useState\(false\)/.test(picker) && /sections\.retired\.map/.test(picker) && /aria-expanded=\{showRetired\}/.test(picker));
   check('выбор речей: строки — флажки, у листа есть отступы', /accessibilityRole="checkbox"/.test(picker) && /sheetBody: \{ paddingHorizontal: 16/.test(profile));
   check('приезжий: тот же выбор речей', /<RepertoirePicker[^>]*value=\{talks\}/.test(guest));
-  const guestCard = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speaker-profile', '[id].tsx'), 'utf8');
+  const guestCard = readFileSync(join(ROOT, 'components', 'talk-coordinator', 'SpeakerProfile.tsx'), 'utf8');
   check('приезжий: номер и название на карточке', /<RepertoireList[\s\S]*?variant="guest"/.test(guestCard));
 } finally {
   rmSync(out, { recursive: true, force: true });

@@ -15,6 +15,8 @@ import {
 import { router, useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { SpeakerProfile } from "../../../components/talk-coordinator/SpeakerProfile";
+import { SplitView, splitPicked, useSplit } from "../../../components/talk-coordinator/SplitView";
 import { Ionicons } from "@expo/vector-icons";
 import {
   VisitingSpeaker,
@@ -495,6 +497,9 @@ export default function SpeakersScreen() {
       removeMutation.mutate(s.id);
     }
   };
+  // Wide window: hooks before the loading return.
+  const split = useSplit();
+  const [picked, setPicked] = useState<string | null>(null);
   if (listQuery.isLoading) {
     return (
       <View style={styles.center}>
@@ -706,8 +711,9 @@ export default function SpeakersScreen() {
     </View>
   );
 
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#f1f5f9" }}>
+  // Wide window: the list keeps its column, the card stands beside it.
+  const shown = split ? picked ?? rows[0]?.id ?? null : null;
+  const listView = (
       <KeyboardScroll
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
@@ -872,11 +878,11 @@ export default function SpeakersScreen() {
                 {headingFor(index) ? (
                   <Text style={styles.sectionHeading}>{headingFor(index)}</Text>
                 ) : null}
-                <View style={styles.row}>
+                <View style={[styles.row, shown === s.id && splitPicked]}>
                   <Pressable
                     style={{ flex: 1 }}
                     onPress={() =>
-                      router.push(
+                      split ? setPicked(s.id) : router.push(
                         `/talk-coordinator/speaker-profile/${s.id}` as any,
                       )
                     }
@@ -976,6 +982,19 @@ export default function SpeakersScreen() {
           )
         )}
       </KeyboardScroll>
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#f1f5f9" }}>
+      {split ? (
+        <SplitView
+          list={listView}
+          detail={shown ? <SpeakerProfile key={shown} id={shown} onEdit={() => { const sp = (listQuery.data ?? []).find((x) => x.id === shown); if (sp) startEdit(sp); }} /> : null}
+          emptyText={t("talkCoordinator.split.pickSpeaker")}
+        />
+      ) : (
+        listView
+      )}
     </SafeAreaView>
   );
 }

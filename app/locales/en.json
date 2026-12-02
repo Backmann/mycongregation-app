@@ -4227,6 +4227,18 @@
       "removeTalk": "Remove No. {{number}} {{title}}",
       "retiredGroup": "Retired · {{count}}",
       "chosenNone": "Nothing yet — tick talks below"
+    },
+    "split": {
+      "pickSpeaker": "Choose a speaker in the list — his card opens here",
+      "pickCongregation": "Choose a congregation in the list — its card opens here"
+    },
+    "board": {
+      "title": "Next meetings",
+      "allLog": "Whole journal",
+      "date": "Date",
+      "toUs": "To us",
+      "fromUs": "From us",
+      "invite": "Invite"
     }
   },
   "rules": {

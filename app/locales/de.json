@@ -4227,6 +4227,18 @@
       "removeTalk": "Nr. {{number}} {{title}} entfernen",
       "retiredGroup": "Zurückgezogen · {{count}}",
       "chosenNone": "Noch nichts – unten Vorträge markieren"
+    },
+    "split": {
+      "pickSpeaker": "Einen Redner in der Liste wählen — seine Karte erscheint hier",
+      "pickCongregation": "Eine Versammlung in der Liste wählen — ihre Karte erscheint hier"
+    },
+    "board": {
+      "title": "Nächste Zusammenkünfte",
+      "allLog": "Ganzes Journal",
+      "date": "Datum",
+      "toUs": "Zu uns",
+      "fromUs": "Von uns",
+      "invite": "Einladen"
     }
   },
   "rules": {

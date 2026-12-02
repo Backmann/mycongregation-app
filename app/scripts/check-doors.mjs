@@ -105,7 +105,19 @@ const SKIP = new Set(['lib/screen-access.ts', 'lib/api.ts', 'lib/screen-width.ts
 // and the question itself.
 const NOT_A_DOOR = /(fallback=\{?|screenGate\(|encodeURIComponent\(|mayOpen\()\s*$/;
 
+/**
+ * The body of a screen that lives in components so that a list can show it
+ * beside itself on a wide window (2 December 2026). It is drawn only on its
+ * own screen and on lists under the same rule, so it stands where that
+ * screen stands.
+ */
+const BODY_OF = new Map([
+  ['components/talk-coordinator/SpeakerProfile.tsx', '/talk-coordinator/speaker-profile/[id]'],
+  ['components/talk-coordinator/OurSpeakerProfile.tsx', '/talk-coordinator/our-speaker-profile/[id]'],
+  ['components/talk-coordinator/CongregationProfile.tsx', '/talk-coordinator/congregation-profile/[id]'],
+]);
 const ownRoute = (file) => {
+  if (BODY_OF.has(file)) return BODY_OF.get(file);
   if (!file.startsWith('app/(app)/') || file.endsWith('_layout.tsx')) return null;
   return file.slice('app/(app)'.length).replace(/\.tsx$/, '').replace(/\/index$/, '');
 };

@@ -12,6 +12,8 @@ import {
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { OurSpeakerProfile } from "../../../components/talk-coordinator/OurSpeakerProfile";
+import { SplitView, splitPicked, useSplit } from "../../../components/talk-coordinator/SplitView";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ExternalCongregation,
@@ -259,8 +261,11 @@ export default function OurSpeakersScreen() {
       ? t(`publishers.appointment.${p.appointment}`)
       : null;
 
-  return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#f1f5f9" }}>
+  // Wide window: the list keeps its column, the card stands beside it.
+  const split = useSplit();
+  const [picked, setPicked] = useState<string | null>(null);
+  const shown = split ? picked ?? rows[0]?.id ?? null : null;
+  const listView = (
       <KeyboardScroll
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
@@ -324,9 +329,10 @@ export default function OurSpeakersScreen() {
                 style={({ pressed }) => [
                   styles.row,
                   pressed && styles.rowPressed,
+                  shown === p.id && splitPicked,
                 ]}
                 onPress={() =>
-                  router.push(
+                  split ? setPicked(p.id) : router.push(
                     `/talk-coordinator/our-speaker-profile/${p.id}` as any,
                   )
                 }
@@ -503,6 +509,19 @@ export default function OurSpeakersScreen() {
           })
         )}
       </KeyboardScroll>
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#f1f5f9" }}>
+      {split ? (
+        <SplitView
+          list={listView}
+          detail={shown ? <OurSpeakerProfile key={shown} id={shown} /> : null}
+          emptyText={t("talkCoordinator.split.pickSpeaker")}
+        />
+      ) : (
+        listView
+      )}
     </SafeAreaView>
   );
 }

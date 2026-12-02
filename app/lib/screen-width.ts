@@ -41,6 +41,12 @@ const OVERVIEW = new Set<string>([
   // Three cards side by side (30 October 2026).
   '/service-reports/s21-totals',
   '/talk-coordinator/log',
+  // The coordinator's own page in two columns; its lists with the card beside
+  // them (2 December 2026).
+  '/talk-coordinator',
+  '/talk-coordinator/speakers',
+  '/talk-coordinator/our-speakers',
+  '/talk-coordinator/congregations',
   // A list beside the chosen item's detail: two panes need the room.
   '/publishers/duties',
   '/publishers/cleaning',
