@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { confirm } from '../ConfirmHost';
+import { useUndo } from '../../lib/undo';
 import { extractErrorMessage, territoriesApi, type TerritoryNoCallReview } from '../../lib/api';
 import { formatDateISO } from '../../lib/dates';
 import { formatDayShort } from '../../lib/territory-view';
@@ -18,6 +19,7 @@ import { BRAND, INK, LINE, MUTED, cardStyles } from '../reports/ReportBits';
 export function NoCallReview() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const today = formatDateISO(new Date());
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +47,18 @@ export function NoCallReview() {
       else await territoriesApi.removeNoCall(n.id);
       await qc.invalidateQueries({ queryKey: ['territories'] });
       await qc.invalidateQueries({ queryKey: ['me', 'pending'] });
+      if (how === 'remove') {
+        // A review is a decision; a slip of the finger comes back within
+        // minutes (lib/undo.tsx; undo stage 1).
+        offerUndo({
+          message: t('undo.noCallRemoved'),
+          undo: async () => {
+            await territoriesApi.restoreNoCall(n.id);
+            await qc.invalidateQueries({ queryKey: ['territories'] });
+            await qc.invalidateQueries({ queryKey: ['me', 'pending'] });
+          },
+        });
+      }
     } catch (e) {
       setError(extractErrorMessage(e));
     } finally {

@@ -16,6 +16,7 @@ import { LoadFailure } from '../../../components/LoadFailure';
 import { failsScreen } from '../../../lib/screen-failure';
 import { formatDay } from '../../../lib/date-range';
 import { confirm } from '../../../components/ConfirmHost';
+import { useUndo } from '../../../lib/undo';
 import { PioneerMeetingForm } from '../../../components/PioneerMeetingForm';
 
 const INK = '#0f172a';
@@ -34,6 +35,7 @@ export default function PioneerMeetingScreen() {
   const lang = i18n.language;
   const { id } = useLocalSearchParams<{ id: string }>();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const q = useQuery({
     queryKey: ['pioneer-meeting', id],
     queryFn: () => pioneerMeetingsApi.get(id!),
@@ -65,6 +67,17 @@ export default function PioneerMeetingScreen() {
     try {
       await pioneerMeetingsApi.remove(m.id);
       await qc.invalidateQueries({ queryKey: ['pioneer-meetings'] });
+      const id = m.id;
+      // The strip outlives this screen, which closes now; those told it was
+      // cancelled hear it is on after all (lib/undo.tsx; undo stage 1).
+      offerUndo({
+        message: t('undo.pioneerMeetingRemoved'),
+        undo: async () => {
+          await pioneerMeetingsApi.restore(id);
+          await qc.invalidateQueries({ queryKey: ['pioneer-meetings'] });
+          await qc.invalidateQueries({ queryKey: ['pioneer-meeting', id] });
+        },
+      });
       goBack(mayOpen('/service-reports/pioneer-meetings') ? '/service-reports/pioneer-meetings' : '/service-reports');
     } catch (e) {
       setError(extractErrorMessage(e));

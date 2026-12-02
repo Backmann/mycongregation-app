@@ -28,6 +28,7 @@ import {
 import { Dialog } from '../../../components/Dialog';
 import { notify } from '../../../lib/error-bus';
 import { confirm } from '../../../components/ConfirmHost';
+import { useUndo } from '../../../lib/undo';
 import { failsScreen } from '../../../lib/screen-failure';
 
 const QK = ['external-congregations'] as const;
@@ -35,6 +36,7 @@ const QK = ['external-congregations'] as const;
 export default function CongregationsScreen() {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ExternalCongregation | null>(null);
@@ -83,8 +85,20 @@ export default function CongregationsScreen() {
     onError: showError,
   });
   const removeMutation = useMutation({
-    mutationFn: (id: string) => externalCongregationsApi.remove(id),
-    onSuccess: invalidate,
+    mutationFn: (id: string) =>
+      externalCongregationsApi.remove(id).then(() => id),
+    onSuccess: (id) => {
+      void invalidate();
+      // Its speakers, talks and visits still point at it: «Отменить» brings
+      // the same congregation back (lib/undo.tsx; undo stage 1).
+      offerUndo({
+        message: t('undo.congregationRemoved'),
+        undo: async () => {
+          await externalCongregationsApi.restore(id);
+          await invalidate();
+        },
+      });
+    },
     onError: showError,
   });
 

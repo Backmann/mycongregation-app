@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Sheet } from '../Sheet';
 import { DateField } from '../DateField';
 import { confirm } from '../ConfirmHost';
+import { useUndo } from '../../lib/undo';
 import { extractErrorMessage, territoriesApi, type TerritoryNoCallRow } from '../../lib/api';
 import { formatDateISO } from '../../lib/dates';
 import { streetIsInside, streetSuggestions } from '../../lib/no-call';
@@ -45,6 +46,7 @@ export function NoCallSheet({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const { width } = useWindowDimensions();
   const today = formatDateISO(new Date());
   const [address, setAddress] = useState('');
@@ -102,6 +104,15 @@ export function NoCallSheet({
     try {
       await territoriesApi.removeNoCall(row.id);
       await done();
+      const id = row.id;
+      // The address comes back within minutes (lib/undo.tsx; undo stage 1).
+      offerUndo({
+        message: t('undo.noCallRemoved'),
+        undo: async () => {
+          await territoriesApi.restoreNoCall(id);
+          await qc.invalidateQueries({ queryKey: ['territories'] });
+        },
+      });
     } catch (e) {
       setError(extractErrorMessage(e));
     } finally {

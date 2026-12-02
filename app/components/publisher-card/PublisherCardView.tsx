@@ -3,6 +3,7 @@ import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../lib/undo';
 import { Ionicons } from '@expo/vector-icons';
 import {
   absencesApi,
@@ -570,6 +571,7 @@ function PioneerHistoryBlock({ publisherId, baptised }: { publisherId: string; b
   const [endBusy, setEndBusy] = useState(false);
   const [endError, setEndError] = useState<string | null>(null);
   const [noQuotaOpen, setNoQuotaOpen] = useState(false);
+  const offerUndo = useUndo();
   const thisMonth = formatDateISO(new Date()).slice(0, 7);
   const d = q.data;
   const canEdit = canEditPublishers && baptised;
@@ -603,7 +605,16 @@ function PioneerHistoryBlock({ publisherId, baptised }: { publisherId: string; b
   };
   const remove = async (spell: PioneerHistorySpell) => {
     try {
-      return done(await publishersApi.removePastPioneerSpell(publisherId, spell.id));
+      const left = done(await publishersApi.removePastPioneerSpell(publisherId, spell.id));
+      // Months copied in from paper cannot be retyped from memory: «Отменить»
+      // brings the same spell back (lib/undo.tsx; undo stage 1).
+      offerUndo({
+        message: t('undo.spellRemoved'),
+        undo: async () => {
+          done(await publishersApi.restorePastPioneerSpell(publisherId, spell.id));
+        },
+      });
+      return left;
     } catch (e) {
       return extractErrorMessage(e);
     }

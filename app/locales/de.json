@@ -5144,7 +5144,7 @@
       "assignee": "Zugewiesen an",
       "due": "Bis wann",
       "deleteTitle": "Aufgabe löschen?",
-      "deleteBody": "Der Eintrag wird entfernt und kann nicht wiederhergestellt werden.",
+      "deleteBody": "Sie lässt sich direkt nach dem Löschen zurückholen.",
       "meeting": "Für welche Ältestenzusammenkunft",
       "noMeeting": "Noch keine",
       "assigneePeople": "Brüder",
@@ -6436,6 +6436,8 @@
       "DUTY_SLOT_TAKEN": "Dieser Platz ist inzwischen besetzt – nichts wurde zurückgeholt, nichts überschrieben.",
       "DUTY_SHEET_CHANGED": "Der Aufgabenplan hat sich inzwischen geändert – nichts wurde zurückgeholt.",
       "DUTY_UNDO_EXPIRED": "Zum Zurückholen ist es zu spät – bitte die Aufgabe neu anlegen.",
+      "TASK_RAISED_AGAIN": "Die App hat diese Aufgabe bereits neu angelegt; die neue gilt.",
+      "NO_CALL_UNDO_EXPIRED": "Zum Zurückholen ist es zu spät – bitte die Adresse neu eintragen.",
       "SCHOOL_ROLE_NOT_RESTORABLE": "Die Aufgabe kann nicht mehr zurückgeholt werden – bitte neu anlegen.",
       "FS_NOT_RESTORABLE": "Diese Zusammenkunft wurde nicht von Hand gelöscht – sie kann nicht zurückgeholt werden.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Vorträge absetzen können die Ältesten und der Vortragskoordinator.",
@@ -8048,7 +8050,7 @@
       "add": "Adresse hinzufügen",
       "remove": "Entfernen",
       "removeTitle": "Adresse «nicht besuchen» entfernen?",
-      "removeBody": "{{address}} wird wieder besucht. Das lässt sich nicht rückgängig machen.",
+      "removeBody": "{{address}} wird wieder besucht. Direkt danach lässt es sich zurückholen.",
       "onDoor": "Klingel: {{surname}}",
       "noted": "vermerkt {{date}}",
       "reviewOn": "Prüfung {{date}}",
@@ -9665,6 +9667,11 @@
     "fsConductorBusy": "Ihr Leiter leitet an diesem Tag schon eine Zusammenkunft um {{time}}.",
     "fsConflictConfirm": "Trotzdem zurückholen",
     "dutyRemoved": "Aufgabe gelöscht",
-    "dutyPlaceRemoved": "Platz gelöscht"
+    "dutyPlaceRemoved": "Platz gelöscht",
+    "taskRemoved": "Aufgabe gelöscht",
+    "spellRemoved": "Pionierzeitraum gelöscht",
+    "noCallRemoved": "Adresse gelöscht",
+    "pioneerMeetingRemoved": "Treffen mit den Pionieren abgesagt",
+    "congregationRemoved": "Versammlung gelöscht"
   }
 }
