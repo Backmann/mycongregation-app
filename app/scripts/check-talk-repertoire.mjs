@@ -36,7 +36,7 @@ try {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
     }).outputText,
   );
-  const { searchTalks, repertoireRows, journalOffer, historyOf, orderHisTalks } = await import(
+  const { searchTalks, repertoireRows, journalOffer, historyOf, orderHisTalks, catalogueSections } = await import(
     pathToFileURL(join(out, 'rep.mjs'))
   );
 
@@ -67,6 +67,10 @@ try {
   check('все слова, любой порядок и регистр', same(r.talks.map((t) => t.number), [64]), JSON.stringify(r));
   r = searchTalks('радость семья', CAT);
   check('нужны ВСЕ слова, а не любое', r.talks.length === 0, JSON.stringify(r));
+  {
+    const sec = catalogueSections(CAT);
+    check('каталог листа: действующие по номеру, снятые отдельно', same(sec.active.map((x) => x.number), [12, 13, 14, 48, 64, 103]) && same(sec.retired.map((x) => x.number), [7, 9]), JSON.stringify(sec));
+  }
   check('пустой поиск — ничего', searchTalks('   ', CAT).talks.length === 0);
 
   const TODAY = '2026-12-01';
@@ -128,8 +132,13 @@ try {
   check('правка с другого устройства переносится в черновик', /for \(const n of stored\) if \(!was\.has\(n\)\) next\.add\(n\);/.test(profile) && /for \(const n of base\) if \(!now\.has\(n\)\) next\.delete\(n\);/.test(profile));
   const guest = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speakers.tsx'), 'utf8');
   check('лист репертуара: каталог с отметками и подсказка из журнала', /<RepertoirePicker[\s\S]*?\bbrowse\b[\s\S]*?suggest=\{journalOffer\(\[\], history\)/.test(profile));
+  check('лист репертуара прокручивается (свой KeyboardScroll, окно fills)', /<KeyboardScroll[\s\S]{0,300}?<RepertoirePicker/.test(profile) && /\n\s*fills\n/.test(profile));
   check('лист репертуара: без изменений кнопка только закрывает', /if \(!draftChanged\) \{\s*setEditing\(false\);\s*return;/.test(profile) && /repertoire\.saveCount/.test(profile));
   const picker = readFileSync(join(ROOT, 'components', 'RepertoirePicker.tsx'), 'utf8');
+  check('отмеченная строка остаётся на месте (каталог и найденное)', (picker.match(/row\(tk\.number, have\.has\(tk\.number\)\)/g) ?? []).length === 2);
+  check('в своём листе «Выбрано» — строка номеров, а не строки', /browse \? \(\s*<View style=\{styles\.chips\}>/.test(picker));
+  check('первая отметка и последняя снятая не двигают список', /useState\(value\.length === 0\)/.test(picker) && /offerHere && offer\.length > 0/.test(picker) && /value\.length > 0 \|\| browse/.test(picker));
+  check('снятые — в конце, свёрнуты', /useState\(false\)/.test(picker) && /sections\.retired\.map/.test(picker) && /aria-expanded=\{showRetired\}/.test(picker));
   check('выбор речей: строки — флажки, у листа есть отступы', /accessibilityRole="checkbox"/.test(picker) && /sheetBody: \{ paddingHorizontal: 16/.test(profile));
   check('приезжий: тот же выбор речей', /<RepertoirePicker[^>]*value=\{talks\}/.test(guest));
   const guestCard = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speaker-profile', '[id].tsx'), 'utf8');

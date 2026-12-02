@@ -257,3 +257,20 @@ export function orderHisTalks<T extends PickableTalk>(
 
 /** How many rows a card shows before «ещё N». */
 export const REPERTOIRE_FOLD = 8;
+
+/**
+ * The catalogue as the repertoire sheet lists it (2 December 2026): talks
+ * that can be given, by number; the retired ones apart, in a folded group at
+ * the end — 31 of 190 live talks are retired, and mixed in among the rest
+ * they made the list longer without being anything one can choose.
+ */
+export function catalogueSections(catalogue: CatalogueTalk[]): {
+  active: CatalogueTalk[];
+  retired: CatalogueTalk[];
+} {
+  const sorted = [...catalogue].sort((a, b) => a.number - b.number);
+  return {
+    active: sorted.filter((c) => c.isActive),
+    retired: sorted.filter((c) => !c.isActive),
+  };
+}

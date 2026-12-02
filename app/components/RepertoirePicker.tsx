@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import {
   MAX_TALK_NUMBER,
+  catalogueSections,
   searchTalks,
   type CatalogueTalk,
 } from "../lib/talk-repertoire";
@@ -15,10 +16,15 @@ import {
  * One list with a tick for each talk — tap to take, tap again to leave — so
  * nobody needs to know a number by heart:
  *
- * - «Выбрано · N» on top: what his repertoire holds, in full titles;
  * - «Из журнала» while the list is empty: what he has given or is going to
  *   give, added in one tap;
- * - the catalogue below («Каталог · 190»), or what the search found.
+ * - «Выбрано · N»: in its own sheet a short line of numbers, each with a
+ *   cross; inside a form, full rows (there is no catalogue to tick in);
+ * - the catalogue below («Каталог · 159»), or what the search found. A row
+ *   STAYS where it is when ticked — only its circle turns into a tick. On
+ *   a phone a row that jumped up to «Выбрано» moved the list under the
+ *   finger, and the next tap landed on the wrong talk (2 December 2026);
+ * - the retired talks last, folded («Снятые · 31»).
  *
  * The one field takes a number, several at once («12, 48»), a range
  * («12-14») or words of a title. A number the catalogue does not hold is
@@ -67,20 +73,20 @@ export function RepertoirePicker({
     (n) => n <= MAX_TALK_NUMBER && !have.has(n),
   );
   const offer = suggest.filter((n) => !have.has(n));
-  const sortedCatalogue = useMemo(
-    () => [...catalogue].sort((a, b) => a.number - b.number),
-    [catalogue],
-  );
-  /** Below «Выбрано»: what was found, or the whole catalogue — not repeated. */
-  const listed = (
-    searching ? found.talks : browse ? sortedCatalogue : []
-  ).filter((tk) => !have.has(tk.number));
+  // The journal card is offered once per opening, while the list starts
+  // empty — and it STAYS for that opening: had it vanished on the first
+  // tick below it, the list would jump under the finger.
+  const [offerHere] = useState(value.length === 0);
+  const sections = useMemo(() => catalogueSections(catalogue), [catalogue]);
+  const [showRetired, setShowRetired] = useState(false);
+  /** What was found, or the whole catalogue — every row in its own place. */
+  const listed = searching ? found.talks : browse ? sections.active : [];
 
   const row = (n: number, on: boolean) => {
     const talk = byNumber.get(n);
     return (
       <Pressable
-        key={`${on ? "on" : "off"}-${n}`}
+        key={n}
         onPress={() => toggle(n)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
@@ -198,7 +204,7 @@ export function RepertoirePicker({
       ) : null}
 
       {/* The journal, while nothing is chosen yet: the first filling is a tap. */}
-      {!searching && value.length === 0 && offer.length > 0 ? (
+      {!searching && offerHere && offer.length > 0 ? (
         <View style={styles.offer}>
           <Text style={styles.offerHead}>
             {t("talkCoordinator.repertoire.offerHead", { count: offer.length })}
@@ -219,12 +225,39 @@ export function RepertoirePicker({
         </View>
       ) : null}
 
-      {value.length > 0 ? (
+      {/* In its own sheet the line is always there, the same height empty
+          or not: the first tick or the last untick does not move the list. */}
+      {value.length > 0 || browse ? (
         <>
           <Text style={styles.group}>
             {t("talkCoordinator.repertoire.chosen", { count: value.length })}
           </Text>
-          <View style={styles.card}>{value.map((n) => row(n, true))}</View>
+          {browse && value.length === 0 ? (
+            <Text style={styles.chipsEmpty}>
+              {t("talkCoordinator.repertoire.chosenNone")}
+            </Text>
+          ) : browse ? (
+            <View style={styles.chips}>
+              {value.map((n) => (
+                <Pressable
+                  key={n}
+                  onPress={() => toggle(n)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("talkCoordinator.repertoire.removeTalk", {
+                    number: n,
+                    title: byNumber.get(n)?.title ?? "",
+                  })}
+                  hitSlop={4}
+                  style={({ pressed }) => [styles.chip, pressed && styles.rowPressed]}
+                >
+                  <Text style={styles.chipText}>{n}</Text>
+                  <Ionicons name="close" size={14} color="#15803d" />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.card}>{value.map((n) => row(n, true))}</View>
+          )}
         </>
       ) : null}
 
@@ -236,11 +269,15 @@ export function RepertoirePicker({
         </Text>
       ) : browse && listed.length > 0 ? (
         <Text style={styles.group}>
-          {t("talkCoordinator.repertoire.catalogue", { count: catalogue.length })}
+          {t("talkCoordinator.repertoire.catalogue", {
+            count: sections.active.length,
+          })}
         </Text>
       ) : null}
       {listed.length > 0 ? (
-        <View style={styles.card}>{listed.map((tk) => row(tk.number, false))}</View>
+        <View style={styles.card}>
+          {listed.map((tk) => row(tk.number, have.has(tk.number)))}
+        </View>
       ) : searching &&
         found.talks.length === 0 &&
         found.unknown.length === 0 &&
@@ -252,6 +289,33 @@ export function RepertoirePicker({
           {t("talkCoordinator.repertoire.moreFound", { count: found.more })}
         </Text>
       ) : null}
+      {browse && !searching && sections.retired.length > 0 ? (
+        <>
+          <Pressable
+            onPress={() => setShowRetired((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showRetired }}
+            aria-expanded={showRetired}
+            style={styles.foldHead}
+          >
+            <Text style={[styles.group, styles.foldText]}>
+              {t("talkCoordinator.repertoire.retiredGroup", {
+                count: sections.retired.length,
+              })}
+            </Text>
+            <Ionicons
+              name={showRetired ? "chevron-up" : "chevron-down"}
+              size={16}
+              color="#64748b"
+            />
+          </Pressable>
+          {showRetired ? (
+            <View style={styles.card}>
+              {sections.retired.map((tk) => row(tk.number, have.has(tk.number)))}
+            </View>
+          ) : null}
+        </>
+      ) : null}
       {!browse && !searching && value.length === 0 && offer.length === 0 ? (
         <Text style={styles.nothing}>
           {t("talkCoordinator.repertoire.pickerEmpty")}
@@ -261,7 +325,37 @@ export function RepertoirePicker({
   );
 }
 
+/** One line of chosen numbers; the empty line keeps the same height. */
+const CHIP_H = 32;
+
 const styles = StyleSheet.create({
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: CHIP_H },
+  chipsEmpty: {
+    height: CHIP_H,
+    lineHeight: CHIP_H,
+    fontSize: 13,
+    fontFamily: "Manrope_400Regular",
+    color: "#94a3b8",
+  },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingLeft: 12,
+    paddingRight: 8,
+    height: CHIP_H,
+    borderRadius: 999,
+    backgroundColor: "#dcfce7",
+  },
+  chipText: { fontSize: 14, fontFamily: "Manrope_700Bold", color: "#15803d" },
+  foldHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 18,
+    marginBottom: 8,
+  },
+  foldText: { flexShrink: 1, marginTop: 0, marginBottom: 0 },
   search: {
     flexDirection: "row",
     alignItems: "center",
