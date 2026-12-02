@@ -4215,7 +4215,10 @@
       "unchanged": "Keine Änderungen",
       "saveEmpty": "Speichern – leere Liste",
       "saveCount_one": "Speichern · {{count}} Vortrag",
-      "saveCount_other": "Speichern · {{count}} Vorträge"
+      "saveCount_other": "Speichern · {{count}} Vorträge",
+      "removeTalk": "Nr. {{number}} {{title}} entfernen",
+      "retiredGroup": "Zurückgezogen · {{count}}",
+      "chosenNone": "Noch nichts – unten Vorträge markieren"
     }
   },
   "rules": {

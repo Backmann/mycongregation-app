@@ -4215,7 +4215,10 @@
       "unchanged": "No changes",
       "saveEmpty": "Save — empty list",
       "saveCount_one": "Save · {{count}} talk",
-      "saveCount_other": "Save · {{count}} talks"
+      "saveCount_other": "Save · {{count}} talks",
+      "removeTalk": "Remove No. {{number}} {{title}}",
+      "retiredGroup": "Retired · {{count}}",
+      "chosenNone": "Nothing yet — tick talks below"
     }
   },
   "rules": {

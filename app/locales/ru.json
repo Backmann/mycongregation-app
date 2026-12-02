@@ -4407,7 +4407,10 @@
       "saveCount_one": "Сохранить · {{count}} речь",
       "saveCount_few": "Сохранить · {{count}} речи",
       "saveCount_many": "Сохранить · {{count}} речей",
-      "saveCount_other": "Сохранить · {{count}} речи"
+      "saveCount_other": "Сохранить · {{count}} речи",
+      "removeTalk": "Убрать №{{number}} {{title}}",
+      "retiredGroup": "Снятые · {{count}}",
+      "chosenNone": "Пока ничего — отметьте речи ниже"
     }
   },
   "rules": {

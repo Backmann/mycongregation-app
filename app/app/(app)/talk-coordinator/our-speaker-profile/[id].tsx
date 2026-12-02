@@ -30,6 +30,7 @@ import {
 import { RepertoireList } from "../../../../components/RepertoireList";
 import { RepertoirePicker } from "../../../../components/RepertoirePicker";
 import { Sheet } from "../../../../components/Sheet";
+import { KeyboardScroll } from "../../../../components/KeyboardScroll";
 import { ALL_PUBLISHERS_KEY } from "../../../../lib/useAllPublishers";
 import {
   computeOutgoingStats,
@@ -462,6 +463,7 @@ export default function OurSpeakerProfileScreen() {
         onClose={() => setEditing(false)}
         closeLabel={t("common.cancel")}
         variant={wideSheet ? "centered" : "full"}
+        fills
         footer={
           <View>
             {saveTalks.isError ? (
@@ -505,7 +507,16 @@ export default function OurSpeakerProfileScreen() {
           </View>
         }
       >
-        <View style={styles.sheetBody}>
+        {/* Its own scroller (2 December 2026): the whole-screen sheet puts
+            its children in a plain box, and the catalogue past the first
+            screen could not be reached — neither on a phone nor in a
+            browser; only the search found the rest. */}
+        <KeyboardScroll
+          pad={false}
+          style={styles.sheetScroll}
+          contentContainerStyle={styles.sheetBody}
+          keyboardShouldPersistTaps="handled"
+        >
           <RepertoirePicker
             value={draft}
             onChange={setDraft}
@@ -514,7 +525,7 @@ export default function OurSpeakerProfileScreen() {
             browse
             suggest={journalOffer([], history)?.numbers ?? []}
           />
-        </View>
+        </KeyboardScroll>
       </Sheet>
     </ScrollView>
   );
@@ -571,6 +582,7 @@ const styles = StyleSheet.create({
   },
   repSaveIdle: { backgroundColor: "#e2e8f0" },
   repSaveIdleText: { color: "#475569" },
+  sheetScroll: { flex: 1 },
   sheetBody: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
   repSaveText: {
     fontSize: 15,
