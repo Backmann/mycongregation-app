@@ -492,8 +492,22 @@ export default function ResponsibilitiesScreen() {
           closeLabel={t("common.close")}
           onClose={closePicker}
           footer={footer}
+          fills
         >
-          {pickerProps ? <PickerBody {...pickerProps} /> : null}
+          {/* Its own scroller (2 December 2026): the whole-screen sheet puts
+              its children in a plain box, and on a phone the brothers below
+              the first screen could not be reached — only the search found
+              them. scripts/check-sheet-scroll.mjs keeps every such sheet. */}
+          <KeyboardScroll
+            pad={false}
+            style={styles.flex}
+            // The same room as before: the centered window used to pad its
+            // own scroller; on a phone PickerBody pads itself.
+            contentContainerStyle={table ? styles.sheetScrollBody : undefined}
+            keyboardShouldPersistTaps="handled"
+          >
+            {pickerProps ? <PickerBody {...pickerProps} /> : null}
+          </KeyboardScroll>
         </Sheet>
       ) : null}
 
@@ -786,6 +800,7 @@ const SKY = "#0369a1";
 const AMBER = "#b45309";
 
 const styles = StyleSheet.create({
+  sheetScrollBody: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 10 },
   flex: { flex: 1, minWidth: 0 },
   container: { flex: 1, backgroundColor: "#f1f5f9" },
   center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#f1f5f9" },
