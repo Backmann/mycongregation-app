@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Linking,
@@ -9,16 +9,27 @@ import {
   View,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ExternalCongregation,
   PublicTalk,
   externalCongregationsApi,
+  ourSpeakersApi,
   publicTalksApi,
   talkExchangeApi,
 } from "../../../../lib/api";
+import {
+  historyOf,
+  journalOffer,
+  repertoireRows,
+  type CatalogueTalk,
+} from "../../../../lib/talk-repertoire";
+import { RepertoireList } from "../../../../components/RepertoireList";
+import { RepertoirePicker } from "../../../../components/RepertoirePicker";
+import { Sheet } from "../../../../components/Sheet";
+import { ALL_PUBLISHERS_KEY } from "../../../../lib/useAllPublishers";
 import {
   computeOutgoingStats,
   OutgoingVisit,
@@ -76,6 +87,94 @@ export default function OurSpeakerProfileScreen() {
         : null,
     [publisher, entriesQuery.data, talkById, congById, today],
   );
+
+  /**
+   * The repertoire the coordinator keeps (1 December 2026), beside what the
+   * journal shows him giving: the journal fills it in one tap, the rest he
+   * types — several numbers at once — or finds by words of a title.
+   */
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<number[]>([]);
+  /** The list the sheet opened from — sent as «previous» with the save. */
+  const [base, setBase] = useState<number[]>([]);
+  const [changedMeanwhile, setChangedMeanwhile] = useState(false);
+  const catalogueReady = talksQuery.isSuccess;
+  const catalogue = useMemo<CatalogueTalk[]>(
+    () =>
+      (talksQuery.data?.data ?? []).map((tk) => ({
+        number: tk.number,
+        title: tk.title,
+        isActive: tk.isActive,
+        retiredUntil: tk.retiredUntil ?? null,
+      })),
+    [talksQuery.data],
+  );
+  const history = useMemo(
+    () =>
+      historyOf([...(stats?.pastVisits ?? []), ...(stats?.futureVisits ?? [])], today),
+    [stats, today],
+  );
+  const kept = publisher?.publicTalkNumbers ?? [];
+  const offer = journalOffer(kept, history);
+  const saveTalks = useMutation({
+    mutationFn: (v: { numbers: number[]; previous: number[] }) =>
+      ourSpeakersApi.setTalks(publisher!.id, v.numbers, v.previous),
+    onSuccess: (saved) => {
+      // The card shows the saved list at once, not the old one until the
+      // list comes back (independent review, 1 December 2026).
+      queryClient.setQueriesData<{ data: { id: string }[] }>(
+        { queryKey: ALL_PUBLISHERS_KEY },
+        (old) =>
+          old
+            ? {
+                ...old,
+                data: old.data.map((p) =>
+                  p.id === saved.publisherId
+                    ? { ...p, publicTalkNumbers: saved.talkNumbers }
+                    : p,
+                ),
+              }
+            : old,
+      );
+      queryClient.invalidateQueries({ queryKey: ALL_PUBLISHERS_KEY });
+      setEditing(false);
+    },
+    onError: (err) => {
+      const data = (
+        err as { response?: { data?: { code?: string; talkNumbers?: number[] } } }
+      )?.response?.data;
+      if (data?.code === "REPERTOIRE_CHANGED") {
+        // Someone saved a moment ago: what is stored now becomes the base,
+        // and the coordinator looks before saving again.
+        setChangedMeanwhile(true);
+        if (Array.isArray(data.talkNumbers)) {
+          // What the other device changed is carried into this draft (added
+          // there — added here, removed there — removed here), so saving
+          // again keeps both people's work instead of laying one over the
+          // other.
+          const stored = data.talkNumbers;
+          setDraft((d) => {
+            const was = new Set(base);
+            const now = new Set(stored);
+            const next = new Set(d);
+            for (const n of stored) if (!was.has(n)) next.add(n);
+            for (const n of base) if (!now.has(n)) next.delete(n);
+            return [...next].sort((a, b) => a - b);
+          });
+          setBase(stored);
+        }
+        queryClient.invalidateQueries({ queryKey: ALL_PUBLISHERS_KEY });
+      }
+    },
+  });
+  const openEditor = () => {
+    saveTalks.reset();
+    setChangedMeanwhile(false);
+    setBase([...kept]);
+    setDraft([...kept].sort((a, b) => a - b));
+    setEditing(true);
+  };
 
   const loading =
     publishersQuery.isLoading ||
@@ -199,6 +298,7 @@ export default function OurSpeakerProfileScreen() {
   );
 
   return (
+    // keyboard-ok: no field on the card itself; the repertoire is typed in a Sheet, which keeps it above the keyboard
     <ScrollView contentContainerStyle={styles.container}>
       {/* Header */}
       <View style={styles.card}>
@@ -282,55 +382,168 @@ export default function OurSpeakerProfileScreen() {
         )}
       </View>
 
-      {/* Repertoire (derived from history) */}
-      {stats.repertoire.length > 0 ? (
-        <>
-          <Text style={styles.sectionTitle}>
-            {t("talkCoordinator.ourSpeakerProfile.repertoire")}
+      {/* Repertoire — kept by the coordinator, read beside the journal. */}
+      <View style={styles.repHead}>
+        <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>
+          {t("talkCoordinator.repertoire.title", { count: kept.length })}
+        </Text>
+        <Pressable
+          onPress={openEditor}
+          accessibilityRole="button"
+          hitSlop={8}
+          style={styles.repEdit}
+        >
+          <Ionicons name="create-outline" size={16} color="#0369a1" />
+          <Text style={styles.repEditText}>
+            {kept.length > 0
+              ? t("talkCoordinator.repertoire.edit")
+              : t("talkCoordinator.repertoire.fill")}
           </Text>
-          <View style={styles.card}>
-            <View style={styles.chipWrap}>
-              {stats.repertoire.map((r) => (
-                /**
-                 * Сказанное и назначенное — врозь.
-                 *
-                 * «×2» складывало одну прочитанную речь с одной назначенной,
-                 * будто он уже говорил её дважды. Теперь число — только
-                 * произнесённые разы, а назначенная впереди помечается точкой
-                 * и подписывается словом.
-                 */
-                <View
-                  key={r.talkNumber}
-                  style={[
-                    styles.talkChip,
-                    r.given === 0 && styles.talkChipPlanned,
-                  ]}
-                >
-                  <Text style={styles.talkChipText}>№{r.talkNumber}</Text>
-                  {r.given > 1 ? (
-                    <Text style={styles.talkChipCount}>×{r.given}</Text>
-                  ) : null}
-                  {r.planned > 0 ? (
-                    <Text style={styles.talkChipPlannedMark}>
-                      {t("talkCoordinator.ourSpeakerProfile.plannedMark")}
-                    </Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-            <Text style={styles.repertoireLegend}>
-              {t("talkCoordinator.ourSpeakerProfile.repertoireHint", {
-                n: stats.repertoire.length,
-              })}
+        </Pressable>
+      </View>
+      <View style={styles.card}>
+        {kept.length > 0 ? (
+          <RepertoireList
+            rows={repertoireRows(kept, catalogue, history)}
+            variant="ours"
+            catalogueReady={catalogueReady}
+          />
+        ) : (
+          <Text style={styles.repEmpty}>
+            {t("talkCoordinator.repertoire.empty")}
+          </Text>
+        )}
+        {offer ? (
+          <Pressable
+            onPress={() => {
+              saveTalks.reset();
+              saveTalks.mutate({
+                numbers: [...kept, ...offer.numbers],
+                previous: kept,
+              });
+            }}
+            disabled={saveTalks.isPending}
+            accessibilityRole="button"
+            style={styles.repJournal}
+          >
+            <Text style={styles.repJournalText}>
+              {t(
+                offer.kind === "first"
+                  ? "talkCoordinator.repertoire.fromJournal"
+                  : "talkCoordinator.repertoire.plannedNotListed",
+                { numbers: offer.numbers.map((n) => `№${n}`).join(", ") },
+              )}{" "}
+              <Text style={styles.repJournalAdd}>
+                {t("talkCoordinator.repertoire.addThem")}
+              </Text>
             </Text>
+          </Pressable>
+        ) : null}
+        {saveTalks.isError && !editing ? (
+          <Text style={styles.repError}>
+            {changedMeanwhile
+              ? t("talkCoordinator.repertoire.changedMeanwhile")
+              : t("talkCoordinator.repertoire.saveFailed")}
+          </Text>
+        ) : null}
+      </View>
+
+      <Sheet
+        visible={editing}
+        title={t("talkCoordinator.repertoire.editorTitle")}
+        subtitle={publisher.displayName}
+        onClose={() => setEditing(false)}
+        closeLabel={t("common.cancel")}
+        footer={
+          <View>
+            {saveTalks.isError ? (
+              <Text style={styles.repError}>
+                {changedMeanwhile
+                  ? t("talkCoordinator.repertoire.changedMeanwhile")
+                  : t("talkCoordinator.repertoire.saveFailed")}
+              </Text>
+            ) : null}
+            <Pressable
+              onPress={() => {
+                setChangedMeanwhile(false);
+                saveTalks.mutate({ numbers: draft, previous: base });
+              }}
+              disabled={saveTalks.isPending}
+              accessibilityRole="button"
+              style={[styles.repSave, saveTalks.isPending && { opacity: 0.6 }]}
+            >
+              <Text style={styles.repSaveText}>
+                {t("talkCoordinator.repertoire.save")}
+              </Text>
+            </Pressable>
           </View>
-        </>
-      ) : null}
+        }
+      >
+        <RepertoirePicker
+          value={draft}
+          onChange={setDraft}
+          catalogue={catalogue}
+          catalogueReady={catalogueReady}
+        />
+      </Sheet>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  repHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+    marginTop: 4,
+  },
+  repEdit: { flexDirection: "row", alignItems: "center", gap: 4 },
+  repEditText: {
+    fontSize: 13,
+    fontFamily: "Manrope_700Bold",
+    color: "#0369a1",
+  },
+  repEmpty: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: "Manrope_400Regular",
+    color: "#64748b",
+  },
+  repJournal: {
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#f0f9ff",
+  },
+  repJournalText: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: "Manrope_500Medium",
+    color: "#075985",
+  },
+  repJournalAdd: {
+    fontFamily: "Manrope_700Bold",
+    textDecorationLine: "underline",
+  },
+  repError: {
+    marginTop: 8,
+    fontSize: 13,
+    fontFamily: "Manrope_500Medium",
+    color: "#b91c1c",
+  },
+  repSave: {
+    backgroundColor: "#0369a1",
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  repSaveText: {
+    fontSize: 15,
+    fontFamily: "Manrope_700Bold",
+    color: "#fff",
+  },
   center: {
     flex: 1,
     justifyContent: "center",

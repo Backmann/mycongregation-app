@@ -3621,10 +3621,7 @@
       "noHistory": "Hasn't visited yet",
       "noTalk": "No talk set",
       "tentative": "tentative",
-      "repertoire": "Repertoire",
-      "repertoireLegend": "✓ — already given here · highlighted — not yet ({{fresh}})",
-      "edit": "Edit speaker",
-      "retiredInRepertoire": "No longer used: {{numbers}} — do not invite him for these talks."
+      "edit": "Edit speaker"
     },
     "ourSpeakerProfile": {
       "title": "Our speaker",
@@ -3641,10 +3638,7 @@
       "here": "at our hall",
       "noTalk": "No talk selected",
       "tentative": "tentative",
-      "repertoire": "Repertoire",
-      "repertoireHint": "Talks in the repertoire: {{n}} — both given and scheduled",
-      "sameTalkThere": "He has already given this talk at that congregation",
-      "plannedMark": "· scheduled"
+      "sameTalkThere": "He has already given this talk at that congregation"
     },
     "ourSpeakers": {
       "title": "Our speakers",
@@ -3704,7 +3698,7 @@
     "speakers": {
       "title": "Visiting speakers",
       "subtitle": "Speakers from other congregations and their talks",
-      "hint": "Directory of visiting speakers. Repertoire = the talk numbers he gives.",
+      "hint": "Directory of visiting speakers. Repertoire = the talks he gives.",
       "empty": "No speakers yet.",
       "add": "Add speaker",
       "deleteTitle": "Delete speaker?",
@@ -3714,8 +3708,7 @@
       "noCongregation": "No congregation",
       "phone": "Phone",
       "note": "Note",
-      "repertoire": "Repertoire (talk numbers)",
-      "talkNumberPlaceholder": "Talk no.",
+      "repertoire": "Repertoire",
       "newCongregation": "New",
       "newCongregationPlaceholder": "Congregation name",
       "searchPlaceholder": "Search by name or congregation",
@@ -4169,6 +4162,44 @@
       "noTalk": "talk removed",
       "noSong": "song removed",
       "lockCancelledEmpty": "Meeting canceled."
+    },
+    "repertoire": {
+      "title": "Talks · {{count}}",
+      "edit": "Edit",
+      "fill": "Fill in",
+      "empty": "No talks listed yet. Tap “Fill in” and enter his talk numbers.",
+      "fromJournal": "The journal lists for him: {{numbers}} —",
+      "addThem": "add",
+      "saveFailed": "Couldn't save. Try again.",
+      "editorTitle": "Talks",
+      "save": "Save",
+      "given_one": "given once",
+      "given_other": "given {{count}} times",
+      "givenHere_one": "given here once",
+      "givenHere_other": "given here {{count}} times",
+      "planned": "planned for {{date}}",
+      "plannedNoDate": "planned",
+      "fresh": "not given yet",
+      "freshHere": "not given here yet",
+      "retired": "withdrawn from the catalog",
+      "unknown": "not in the catalog",
+      "more": "{{count}} more",
+      "less": "show less",
+      "searchPlaceholder": "12, 48 … or words of the title",
+      "noMatch": "Nothing found",
+      "addAll": "Add all ({{count}})",
+      "notInCatalogue": "Not in the catalog: {{numbers}}",
+      "addAnyway": "add anyway",
+      "inList": "Chosen · {{count}}",
+      "removeOne": "Remove talk {{n}}",
+      "pickerEmpty": "No talks yet",
+      "plannedNotListed": "A talk is planned that is not in his list: {{numbers}} —",
+      "changedMeanwhile": "The list was just changed on another device — that change is already taken in here. Look at it and save again.",
+      "pausedUntil": "withdrawn until {{date}}",
+      "noCatalogue": "The talk catalog didn't load: no titles, numbers are saved as typed.",
+      "moreFound": "…and {{count}} more — narrow the search",
+      "noSuchNumber": "No such number: {{numbers}}",
+      "asTyped": "Without the catalog: {{numbers}}"
     }
   },
   "rules": {
@@ -4704,7 +4735,8 @@
       "emptySeats": "Empty places",
       "letter": "Letter",
       "carried": "Moved",
-      "elsewhere": "Elsewhere"
+      "elsewhere": "Elsewhere",
+      "publicTalkNumbers": "Talk repertoire"
     },
     "noValue": "empty",
     "changedNoValues": "changed (values are not kept)",

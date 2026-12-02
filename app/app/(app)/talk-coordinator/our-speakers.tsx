@@ -438,13 +438,19 @@ export default function OurSpeakersScreen() {
 
                   {/* Сколько речей у него наготове — отвечает на просьбу
                       принимающего собрания «а по такой теме есть?». */}
-                  {st && st.repertoire.length > 0 ? (
-                    <Text style={styles.lineMuted}>
-                      {t("talkCoordinator.ourSpeakers.repertoire", {
-                        count: st.repertoire.length,
-                      })}
-                    </Text>
-                  ) : null}
+                  {/* The repertoire he keeps and what the journal shows him
+                      giving, once each (1 December 2026). */}
+                  {(() => {
+                    const count = new Set([
+                      ...(p.publicTalkNumbers ?? []),
+                      ...(st?.repertoire ?? []).map((r) => r.talkNumber),
+                    ]).size;
+                    return count > 0 ? (
+                      <Text style={styles.lineMuted}>
+                        {t("talkCoordinator.ourSpeakers.repertoire", { count })}
+                      </Text>
+                    ) : null;
+                  })()}
                 </View>
               </Pressable>
             );
