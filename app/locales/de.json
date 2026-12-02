@@ -6438,6 +6438,7 @@
       "DUTY_UNDO_EXPIRED": "Zum Zurückholen ist es zu spät – bitte die Aufgabe neu anlegen.",
       "TASK_RAISED_AGAIN": "Die App hat diese Aufgabe bereits neu angelegt; die neue gilt.",
       "NO_CALL_UNDO_EXPIRED": "Zum Zurückholen ist es zu spät – bitte die Adresse neu eintragen.",
+      "TERRITORY_LINE_UNDO_EXPIRED": "Zum Zurückholen ist es zu spät – bitte die Zeile neu eintragen.",
       "SCHOOL_ROLE_NOT_RESTORABLE": "Die Aufgabe kann nicht mehr zurückgeholt werden – bitte neu anlegen.",
       "FS_NOT_RESTORABLE": "Diese Zusammenkunft wurde nicht von Hand gelöscht – sie kann nicht zurückgeholt werden.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Vorträge absetzen können die Ältesten und der Vortragskoordinator.",
@@ -9672,6 +9673,7 @@
     "spellRemoved": "Pionierzeitraum gelöscht",
     "noCallRemoved": "Adresse gelöscht",
     "pioneerMeetingRemoved": "Treffen mit den Pionieren abgesagt",
-    "congregationRemoved": "Versammlung gelöscht"
+    "congregationRemoved": "Versammlung gelöscht",
+    "lineRemoved": "Zeile der S-13 gelöscht"
   }
 }

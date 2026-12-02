@@ -6438,6 +6438,7 @@
       "DUTY_UNDO_EXPIRED": "Too late to bring it back; please add the duty again.",
       "TASK_RAISED_AGAIN": "The app has already raised this task again; the new one stands.",
       "NO_CALL_UNDO_EXPIRED": "Too late to bring it back; please note the address again.",
+      "TERRITORY_LINE_UNDO_EXPIRED": "Too late to bring it back; please enter the line again.",
       "SCHOOL_ROLE_NOT_RESTORABLE": "This role can no longer be brought back; please add it again.",
       "FS_NOT_RESTORABLE": "This meeting was not deleted by hand; it cannot be brought back.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Talks can be retired by the elders and the public talk coordinator.",
@@ -9672,6 +9673,7 @@
     "spellRemoved": "Pioneer period deleted",
     "noCallRemoved": "Address deleted",
     "pioneerMeetingRemoved": "Meeting with the pioneers called off",
-    "congregationRemoved": "Congregation deleted"
+    "congregationRemoved": "Congregation deleted",
+    "lineRemoved": "S-13 line deleted"
   }
 }

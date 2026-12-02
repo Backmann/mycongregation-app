@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../lib/undo';
 import { Sheet } from '../Sheet';
 import { DateField } from '../DateField';
 import { SegmentedControl } from '../SegmentedControl';
@@ -61,6 +62,7 @@ export function HolderSheet({
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const { width } = useWindowDimensions();
   const today = formatDateISO(new Date());
   const keptFrom = keptFromOf(today);
@@ -198,10 +200,19 @@ export function HolderSheet({
     onError: (e) => setError(extractErrorMessage(e)),
   });
   const remove = useMutation({
-    mutationFn: () => territoriesApi.removeAssignment(row!.id),
-    onSuccess: async () => {
+    mutationFn: (id: string) => territoriesApi.removeAssignment(id).then(() => id),
+    onSuccess: async (id) => {
       await done();
       onClose();
+      // The same line comes back with its walk marks, and a meeting that
+      // lost the territory gets it again (lib/undo.tsx; 2 December 2026).
+      offerUndo({
+        message: t('undo.lineRemoved'),
+        undo: async () => {
+          await territoriesApi.restoreAssignment(id);
+          await qc.invalidateQueries({ queryKey: ['territories'] });
+        },
+      });
     },
     onError: (e) => setError(extractErrorMessage(e)),
   });
@@ -269,7 +280,7 @@ export function HolderSheet({
                 {save.isPending ? <ActivityIndicator color="#fff" /> : <Text style={s.goText}>{t('territories.holder.save')}</Text>}
               </Pressable>
               <Pressable
-                onPress={() => (sure ? remove.mutate() : setSure(true))}
+                onPress={() => (sure ? remove.mutate(row!.id) : setSure(true))}
                 disabled={busy}
                 style={[s.remove, sure && s.removeSure]}
                 accessibilityRole="button"
