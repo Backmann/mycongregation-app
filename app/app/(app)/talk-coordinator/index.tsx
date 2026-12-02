@@ -10,6 +10,8 @@ import {
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { SundaysBoard, type BoardWeek } from '../../../components/talk-coordinator/SundaysBoard';
+import { useSplit } from '../../../components/talk-coordinator/SplitView';
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import {
@@ -143,10 +145,60 @@ export default function TalkCoordinatorScreen() {
 
   const openLog = (q = '') => router.push(`/talk-coordinator/log${q}` as never);
 
+  // Wide window: the next eight weekends beside the desk (2 December 2026).
+  const wide = useSplit();
+  const congName = (id: string | null) =>
+    id ? ((congs.data ?? []).find((c) => c.id === id)?.name ?? null) : null;
+  const needsGuestDates = new Set(
+    (inAttn.data ?? []).filter((a) => a.reason === 'needs_guest').map((a) => a.weekStartDate),
+  );
+  const board: BoardWeek[] = wide
+    ? Array.from({ length: 8 }, (_, i) => {
+        const mon = formatDateISO(addDays(new Date(`${nextMonday}T00:00:00`), 7 * i));
+        const sun = formatDateISO(addDays(new Date(`${mon}T00:00:00`), 6));
+        const d = dayOfWeek(mon);
+        const inWeek = (e: { date: string }) => e.date.slice(0, 10) >= mon && e.date.slice(0, 10) <= sun;
+        const live = (list.data ?? []).filter((e) => e.status !== 'did_not_happen' && inWeek(e));
+        const nameOf = (e: (typeof live)[number]) => {
+          if (e.publisherId) return pubName(e.publisherId) ?? '…';
+          const c = e.visitingSpeakerId
+            ? (speakers.data ?? []).find((x) => x.id === e.visitingSpeakerId)
+            : undefined;
+          return c ? [c.firstName, c.lastName].filter(Boolean).join(' ') : (e.speakerName ?? '…');
+        };
+        const talkNo = (e: (typeof live)[number]) => {
+          const tk = e.publicTalkId ? (talks.data?.data ?? []).find((x) => x.id === e.publicTalkId) : undefined;
+          return tk ? ` · №${tk.number}` : '';
+        };
+        return {
+          monday: mon,
+          date: d.date,
+          dayLabel: dayjs(d.date).locale(i18n.language).format('D MMM'),
+          noMeeting: d.standIn
+            ? t(`specialEvents.types.${d.standIn.type}`, { defaultValue: d.standIn.title ?? '' })
+            : null,
+          incoming: live
+            .filter((e) => e.direction === 'incoming')
+            .map((e) => ({ id: e.id, text: `${nameOf(e)}${talkNo(e)}` })),
+          outgoing: live
+            .filter((e) => e.direction === 'outgoing')
+            .map((e) => ({
+              id: e.id,
+              text: congName(e.hostCongregationId)
+                ? `${nameOf(e)} → ${congName(e.hostCongregationId)}`
+                : nameOf(e),
+            })),
+          needsGuest: needsGuestDates.has(mon),
+        };
+      })
+    : [];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#f1f5f9' }}>
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.inner}>
+        <View style={[styles.inner, wide && styles.innerWide]}>
+        {/* The inner column keeps its own gap on a phone too. */}
+        <View style={wide ? styles.colLeft : styles.colPlain}>
           {/* «Договорился» first (26 October 2026): the moment after the
               conversation is when the entry is made — or forgotten. */}
           <Pressable
@@ -327,6 +379,17 @@ export default function TalkCoordinatorScreen() {
             />
           </View>
         </View>
+        {wide ? (
+          <View style={styles.colRight}>
+            <SundaysBoard
+              weeks={board}
+              onOpenEntry={(id) => openLog(`?entry=${id}`)}
+              onInvite={(mon) => openLog(`?quick=in&week=${mon}`)}
+              onOpenLog={() => openLog()}
+            />
+          </View>
+        ) : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -374,6 +437,10 @@ const shadow = {
 };
 
 const styles = StyleSheet.create({
+  innerWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, maxWidth: 1120 },
+  colLeft: { flex: 1, minWidth: 0, gap: 12 },
+  colPlain: { gap: 12 },
+  colRight: { flex: 1.15, minWidth: 0 },
   container: { padding: 16, paddingBottom: 48 },
   inner: { gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
   quick: {

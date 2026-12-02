@@ -24,8 +24,8 @@ const FILES = [
   'app/(app)/home/my-assignments.tsx',
   'app/(app)/talk-coordinator/log.tsx',
   'app/(app)/talk-coordinator/speakers.tsx',
-  'app/(app)/talk-coordinator/speaker-profile/[id].tsx',
-  'app/(app)/talk-coordinator/our-speaker-profile/[id].tsx',
+  'components/talk-coordinator/SpeakerProfile.tsx',
+  'components/talk-coordinator/OurSpeakerProfile.tsx',
   'components/ProgrammeSheet.tsx',
   'components/PublicTalkSelector.tsx',
 ];

@@ -125,6 +125,10 @@ const EXEMPT = {
 const VIA = {
   'special-events/[id].tsx': ['components/SpecialEventDetail.tsx'],
   'publishers/cleaning-week.tsx': ['lib/useCleaningWeek.ts'],
+  // The cards' bodies, drawn also beside their lists (2 December 2026).
+  'talk-coordinator/speaker-profile/[id].tsx': ['components/talk-coordinator/SpeakerProfile.tsx'],
+  'talk-coordinator/our-speaker-profile/[id].tsx': ['components/talk-coordinator/OurSpeakerProfile.tsx'],
+  'talk-coordinator/congregation-profile/[id].tsx': ['components/talk-coordinator/CongregationProfile.tsx'],
 };
 // A screen may also fall back on something kept first: «(e, q) => !kept && failsScreen(e, q)».
 const MARK = /throwOnError: (?:failsScreen\b|\([^)]*\) => [^\n]*\bfailsScreen\()/;
@@ -164,7 +168,14 @@ for (const rel of [...Object.keys(EXEMPT), ...Object.keys(VIA)]) {
 
 // The rule may be used only where a screen boundary stands above: in screen
 // files, and in the few hooks and components drawn by screens alone.
-const OUTSIDE_SCREENS = ['lib/useCleaningWeek.ts', 'lib/useDutiesWeek.ts', 'components/SpecialEventDetail.tsx'];
+const OUTSIDE_SCREENS = [
+  'lib/useCleaningWeek.ts',
+  'lib/useDutiesWeek.ts',
+  'components/SpecialEventDetail.tsx',
+  'components/talk-coordinator/SpeakerProfile.tsx',
+  'components/talk-coordinator/OurSpeakerProfile.tsx',
+  'components/talk-coordinator/CongregationProfile.tsx',
+];
 // Relative paths are built with «/» by hand, not with join(): on Windows
 // join() gives «lib\screen-failure.ts», which matches none of the names
 // below, and the gate closed on every machine but Linux (13 October 2026).
@@ -185,6 +196,9 @@ const users = {
   'components/SpecialEventDetail.tsx': /<SpecialEventDetail\b/,
   'components/CleaningWeekEditor.tsx': /<CleaningWeekEditor\b/,
   'components/DutiesMeetingEditor.tsx': /<DutiesMeetingEditor\b/,
+  'components/talk-coordinator/SpeakerProfile.tsx': /<SpeakerProfile\b/,
+  'components/talk-coordinator/OurSpeakerProfile.tsx': /<OurSpeakerProfile\b/,
+  'components/talk-coordinator/CongregationProfile.tsx': /<CongregationProfile\b/,
 };
 for (const [rel, re] of Object.entries(users)) {
   for (const f of [...scan('components'), ...scan('lib'), ...walk(appDir).map((p) => relative(ROOT, p))]) {
