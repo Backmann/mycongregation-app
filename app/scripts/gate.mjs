@@ -228,6 +228,7 @@ const STEPS = [
   ['Выбор ответственного', 'node', ['scripts/check-responsibility-picker.mjs']],
   ['Подсобные пионеры', 'node', ['scripts/check-aux-pioneers.mjs']],
   ['Координатор речей на широком экране', 'node', ['scripts/check-talk-coordinator-wide.mjs']],
+  ['Широкий экран: школа, задачи, объявления, профиль', 'node', ['scripts/check-wide-four.mjs']],
   // German speaks with «Sie»: no «du» slips back in.
   ['Немецкий на «Sie»', 'node', ['scripts/check-german-sie.mjs']],
   // One typeface: no weight beside a Manrope face (Android drew Roboto), and

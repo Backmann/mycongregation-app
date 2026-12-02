@@ -5569,7 +5569,13 @@
     "fromCongregations": "из собраний",
     "noAddress": "адрес не указан",
     "ourHall": "наш зал",
-    "helperRemoved": "снят со списка"
+    "helperRemoved": "снят со списка",
+    "assign": "назначить",
+    "addRoleShort": "обязанность",
+    "moreDays_one": "Ещё {{count}} день — прокрутите таблицу вбок",
+    "moreDays_few": "Ещё {{count}} дня — прокрутите таблицу вбок",
+    "moreDays_many": "Ещё {{count}} дней — прокрутите таблицу вбок",
+    "moreDays_other": "Ещё {{count}} дня — прокрутите таблицу вбок"
   },
   "update": {
     "available": "Вышла новая версия приложения",

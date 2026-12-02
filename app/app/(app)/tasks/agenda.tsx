@@ -8,7 +8,9 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
+import { SIDE_NAV_FROM } from '../../../lib/screen-width';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -454,6 +456,7 @@ function MeetingForm({
   /** One question, asked by the screen. */
   onAskRemove: (m: EldersMeeting) => void;
 }) {
+  const wideWindow = useWindowDimensions().width >= SIDE_NAV_FROM;
   const { t } = useTranslation();
   const editing = target && target !== 'new' ? target : null;
   const visible = target !== null;
@@ -512,7 +515,9 @@ function MeetingForm({
     <Sheet
       visible={visible}
       onClose={onClose}
-      variant="bottom"
+      // On a wide window a window in the middle, not a form 1250 points wide
+      // (2 December 2026); a phone and a tablet keep the sheet from below.
+      variant={wideWindow ? "centered" : "bottom"}
       fills
       title={editing ? t('tasks.meeting.edit') : t('tasks.meeting.new')}
       closeLabel={t('common.close')}

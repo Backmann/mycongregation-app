@@ -4,11 +4,14 @@ import { capitalizeFirst } from '../../../lib/relative-time';
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
+import { READING_WIDTH, SIDE_NAV_FROM, WIDE_FROM } from '../../../lib/screen-width';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +21,7 @@ import 'dayjs/locale/ru';
 import 'dayjs/locale/de';
 
 import {
+  PioneerSchoolDay,
   PioneerSchoolDuty,
   extractErrorMessage,
   externalCongregationsApi,
@@ -139,6 +143,12 @@ export default function PioneerSchoolScreen() {
     },
   });
 
+  // A wide window draws the school as its printed sheet: duties down, days
+  // across (2 December 2026). An empty place is seen at once instead of six
+  // day cards scrolled through. A phone keeps the day cards.
+  const winWidth = useWindowDimensions().width;
+  const asTable = winWidth >= SIDE_NAV_FROM;
+
   const roleLabel = (d: PioneerSchoolDuty): string => {
     if (d.dutyType === 'custom') return d.customLabel ?? '';
     if (d.dutyType === 'microphone') {
@@ -224,7 +234,15 @@ export default function PioneerSchoolScreen() {
 
   return (
     <View style={styles.screen}>
-      <KeyboardScroll contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <KeyboardScroll
+        contentContainerStyle={[
+          { padding: 16, paddingBottom: 40 },
+          // A tablet keeps the reading column it had; only the table is wide.
+          !asTable && winWidth >= WIDE_FROM
+            ? { maxWidth: READING_WIDTH - 32, width: '100%', alignSelf: 'center' }
+            : null,
+        ]}
+      >
         {/* The head of the sheet: what, when, and where to drive. */}
         <View style={styles.headCard}>
           <Text style={styles.headTitle}>{school.title}</Text>
@@ -259,96 +277,119 @@ export default function PioneerSchoolScreen() {
           </View>
         </View>
 
+        {asTable ? (
+          <SchoolTable
+            days={days}
+            canManage={canManagePioneerSchool}
+            roleLabel={roleLabel}
+            dayLabel={(date) =>
+              capitalizeFirst(dayjs(date).locale(i18n.language).format('dd, D MMM'))
+            }
+            timeOf={timeOf}
+            onPick={(r) => {
+              setPickSearch('');
+              setPicking(r);
+            }}
+            onDayTime={(dayId) => setDayTimeFor(dayId)}
+            onAddRole={(dayId) => {
+              setCustomLabel('');
+              setCustomFor(dayId);
+            }}
+          />
+        ) : (
+          <>
         {days.map((d) => (
-          <View key={d.id} style={styles.dayCard}>
-            <View style={styles.dayHead}>
-              <Text style={styles.dayDate}>{dayTitle(d.date)}</Text>
-              <Pressable
-                onPress={() =>
-                  canManagePioneerSchool ? setDayTimeFor(d.id) : undefined
-                }
-                hitSlop={6}
-              >
-                <Text
-                  style={[
-                    styles.dayTime,
-                    d.startTime || d.endTime ? styles.dayTimeOwn : null,
-                  ]}
+            <View key={d.id} style={styles.dayCard}>
+              <View style={styles.dayHead}>
+                <Text style={styles.dayDate}>{dayTitle(d.date)}</Text>
+                <Pressable
+                  onPress={() =>
+                    canManagePioneerSchool ? setDayTimeFor(d.id) : undefined
+                  }
+                  hitSlop={6}
                 >
-                  {timeOf(d.startTime, d.endTime) ?? t('pioneerSchool.noTime')}
-                </Text>
-              </Pressable>
-            </View>
-
-            {d.duties.map((r) => (
-              <Pressable
-                key={r.id}
-                style={styles.dutyRow}
-                disabled={!canManagePioneerSchool}
-                onPress={() => {
-                  setPickSearch('');
-                  setPicking(r);
-                }}
-              >
-                <Text style={styles.dutyLabel}>{roleLabel(r)}</Text>
-                <View style={{ flex: 1 }}>
                   <Text
                     style={[
-                      styles.dutyName,
-                      !r.helperName && styles.dutyEmpty,
-                      r.helperRemoved && styles.dutyRemoved,
+                      styles.dayTime,
+                      d.startTime || d.endTime ? styles.dayTimeOwn : null,
                     ]}
                   >
-                    {r.helperName ?? t('pioneerSchool.unassigned')}
+                    {timeOf(d.startTime, d.endTime) ?? t('pioneerSchool.noTime')}
                   </Text>
-                  {/* Taking a brother off the list used to turn his rows into
-                      «не назначен» — as if nobody had ever been there. He is
-                      still on this day; the schedule just has to say that he
-                      is no longer on the list. */}
-                  {r.helperRemoved ? (
-                    <Text style={styles.dutyRemovedNote}>
-                      {t('pioneerSchool.helperRemoved')}
+                </Pressable>
+              </View>
+  
+              {d.duties.map((r) => (
+                <Pressable
+                  key={r.id}
+                  style={styles.dutyRow}
+                  disabled={!canManagePioneerSchool}
+                  onPress={() => {
+                    setPickSearch('');
+                    setPicking(r);
+                  }}
+                >
+                  <Text style={styles.dutyLabel}>{roleLabel(r)}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.dutyName,
+                        !r.helperName && styles.dutyEmpty,
+                        r.helperRemoved && styles.dutyRemoved,
+                      ]}
+                    >
+                      {r.helperName ?? t('pioneerSchool.unassigned')}
                     </Text>
-                  ) : null}
-                  {r.helperCongregation ? (
-                    <Text style={styles.dutyCong}>{r.helperCongregation}</Text>
-                  ) : null}
-                  {r.warnings.map((w) => (
-                    <View key={w} style={styles.warnRow}>
-                      <Ionicons name="alert-circle" size={12} color="#b45309" />
-                      <Text style={styles.warnText}>
-                        {t(`pioneerSchool.warnings.${w}`)}
+                    {/* Taking a brother off the list used to turn his rows into
+                        «не назначен» — as if nobody had ever been there. He is
+                        still on this day; the schedule just has to say that he
+                        is no longer on the list. */}
+                    {r.helperRemoved ? (
+                      <Text style={styles.dutyRemovedNote}>
+                        {t('pioneerSchool.helperRemoved')}
                       </Text>
-                    </View>
-                  ))}
-                </View>
-                {canManagePioneerSchool && r.dutyType === 'custom' ? (
-                  <Pressable
-                    onPress={() => removeCustomMut.mutate(r.id)}
-                    hitSlop={6}
-                  >
-                    <Ionicons name="close" size={18} color="#94a3b8" />
-                  </Pressable>
-                ) : null}
-              </Pressable>
-            ))}
-
-            {canManagePioneerSchool && (
-              <Pressable
-                style={styles.addRole}
-                onPress={() => {
-                  setCustomLabel('');
-                  setCustomFor(d.id);
-                }}
-              >
-                <Ionicons name="add" size={16} color="#0ea5e9" />
-                <Text style={styles.addRoleText}>
-                  {t('pioneerSchool.addRole')}
-                </Text>
-              </Pressable>
-            )}
-          </View>
-        ))}
+                    ) : null}
+                    {r.helperCongregation ? (
+                      <Text style={styles.dutyCong}>{r.helperCongregation}</Text>
+                    ) : null}
+                    {r.warnings.map((w) => (
+                      <View key={w} style={styles.warnRow}>
+                        <Ionicons name="alert-circle" size={12} color="#b45309" />
+                        <Text style={styles.warnText}>
+                          {t(`pioneerSchool.warnings.${w}`)}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                  {canManagePioneerSchool && r.dutyType === 'custom' ? (
+                    <Pressable
+                      onPress={() => removeCustomMut.mutate(r.id)}
+                      hitSlop={6}
+                    >
+                      <Ionicons name="close" size={18} color="#94a3b8" />
+                    </Pressable>
+                  ) : null}
+                </Pressable>
+              ))}
+  
+              {canManagePioneerSchool && (
+                <Pressable
+                  style={styles.addRole}
+                  onPress={() => {
+                    setCustomLabel('');
+                    setCustomFor(d.id);
+                  }}
+                >
+                  <Ionicons name="add" size={16} color="#0ea5e9" />
+                  <Text style={styles.addRoleText}>
+                    {t('pioneerSchool.addRole')}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          ))}
+          </>
+        )}
 
         {school.notes && school.notes.trim() ? (
           <View style={styles.notesCard}>
@@ -549,6 +590,186 @@ export default function PioneerSchoolScreen() {
 }
 
 /** A day may start later than the school; null means "as the school says". */
+/**
+ * The school as its printed sheet, for a wide window (2 December 2026):
+ * duties down, days across. A duty is one row by its kind and number (the
+ * second microphone is the same row every day); a duty a day lacks is a dash,
+ * an unassigned one is amber and opens the choice of a brother. More days than
+ * fit scroll sideways inside the card, never the page.
+ */
+function SchoolTable({
+  days,
+  canManage,
+  roleLabel,
+  dayLabel,
+  timeOf,
+  onPick,
+  onDayTime,
+  onAddRole,
+}: {
+  days: PioneerSchoolDay[];
+  canManage: boolean;
+  roleLabel: (d: PioneerSchoolDuty) => string;
+  dayLabel: (date: string) => string;
+  timeOf: (start: string | null, end: string | null) => string | null;
+  onPick: (d: PioneerSchoolDuty) => void;
+  onDayTime: (dayId: string) => void;
+  onAddRole: (dayId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const keyOf = (d: PioneerSchoolDuty) =>
+    d.dutyType === 'custom' ? `custom:${(d.customLabel ?? '').trim().toLowerCase()}` : `${d.dutyType}:${d.slotIndex}`;
+  const rows: { key: string; label: string }[] = [];
+  for (const day of days)
+    for (const d of day.duties)
+      if (!rows.some((r) => r.key === keyOf(d))) rows.push({ key: keyOf(d), label: roleLabel(d) });
+  // Columns share the card's width; only below 116 a column does the table
+  // scroll sideways (a week of seven fits a laptop, a fortnight does not).
+  const [boxWidth, setBoxWidth] = useState(0);
+  const LABEL = 136;
+  const COL = Math.max(116, boxWidth > 0 ? Math.floor((boxWidth - LABEL) / Math.max(days.length, 1)) : 148);
+  // Days past the card's edge are said in words: a sideways scroll is not
+  // seen until one tries it.
+  const hidden =
+    boxWidth > 0 ? Math.max(0, days.length - Math.floor((boxWidth - LABEL) / COL)) : 0;
+  return (
+    <View
+      style={tableStyles.card}
+      testID="school-table"
+      onLayout={(e) => setBoxWidth(e.nativeEvent.layout.width)}
+    >
+      <ScrollView horizontal showsHorizontalScrollIndicator>
+        <View style={{ minWidth: LABEL + COL * days.length }}>
+          <View style={[tableStyles.row, tableStyles.headRow]}>
+            <View style={{ width: LABEL }} />
+            {days.map((d) => (
+              <Pressable
+                key={d.id}
+                style={[tableStyles.cell, { width: COL }]}
+                disabled={!canManage}
+                onPress={() => onDayTime(d.id)}
+              >
+                <Text style={tableStyles.dayHead}>{dayLabel(d.date)}</Text>
+                <Text style={tableStyles.dayTime}>
+                  {timeOf(d.startTime, d.endTime) ?? t('pioneerSchool.noTime')}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {rows.map((row) => (
+            <View key={row.key} style={tableStyles.row}>
+              <Text style={[tableStyles.rowLabel, { width: LABEL }]} numberOfLines={2}>
+                {row.label}
+              </Text>
+              {days.map((day) => {
+                const r = day.duties.find((d) => keyOf(d) === row.key);
+                if (!r)
+                  return (
+                    <View key={day.id} style={[tableStyles.cell, { width: COL }]}>
+                      <Text style={tableStyles.none}>—</Text>
+                    </View>
+                  );
+                return (
+                  <Pressable
+                    key={day.id}
+                    style={({ pressed }) => [
+                      tableStyles.cell,
+                      { width: COL },
+                      pressed && canManage && { backgroundColor: '#f0f9ff' },
+                    ]}
+                    disabled={!canManage}
+                    onPress={() => onPick(r)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${row.label}, ${dayLabel(day.date)}: ${r.helperName ?? t('pioneerSchool.unassigned')}`}
+                  >
+                    <Text
+                      style={[
+                        tableStyles.name,
+                        !r.helperName && tableStyles.empty,
+                        r.helperRemoved && tableStyles.removed,
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {r.helperName ?? (canManage ? `+ ${t('pioneerSchool.assign')}` : t('pioneerSchool.unassigned'))}
+                    </Text>
+                    {r.warnings.length > 0 ? (
+                      <View style={tableStyles.warn}>
+                        <Ionicons name="alert-circle" size={12} color="#b45309" />
+                        <Text style={tableStyles.warnText} numberOfLines={2}>
+                          {t(`pioneerSchool.warnings.${r.warnings[0]}`)}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+          {canManage ? (
+            <View style={[tableStyles.row, { borderBottomWidth: 0 }]}>
+              <View style={{ width: LABEL }} />
+              {days.map((day) => (
+                <Pressable
+                  key={day.id}
+                  style={[tableStyles.cell, { width: COL }]}
+                  onPress={() => onAddRole(day.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t('pioneerSchool.addRole')}, ${dayLabel(day.date)}`}
+                >
+                  <Text style={tableStyles.add}>+ {t('pioneerSchool.addRoleShort')}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+      {hidden > 0 ? (
+        <Text style={tableStyles.more}>{t('pioneerSchool.moreDays', { count: hidden })}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+const tableStyles = StyleSheet.create({
+  more: {
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 12,
+    color: '#64748b',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#eef2f6',
+  },
+  card: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  row: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#eef2f6' },
+  headRow: { backgroundColor: '#f8fafc' },
+  cell: { paddingHorizontal: 10, paddingVertical: 10, justifyContent: 'center' },
+  rowLabel: {
+    fontFamily: 'Manrope_500Medium',
+    fontSize: 13,
+    color: '#64748b',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    alignSelf: 'center',
+  },
+  dayHead: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: '#0f172a' },
+  dayTime: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: '#94a3b8', marginTop: 2 },
+  name: { fontFamily: 'Manrope_500Medium', fontSize: 13.5, color: '#0f172a' },
+  empty: { color: '#c2410c' },
+  removed: { color: '#94a3b8', textDecorationLine: 'line-through' },
+  none: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#cbd5e1' },
+  warn: { flexDirection: 'row', gap: 3, alignItems: 'flex-start', marginTop: 3 },
+  warnText: { fontFamily: 'Manrope_400Regular', fontSize: 11, color: '#b45309', flexShrink: 1 },
+  add: { fontFamily: 'Manrope_700Bold', fontSize: 12.5, color: '#0ea5e9' },
+});
+
 function DayTimeSheet({
   visible,
   onClose,
