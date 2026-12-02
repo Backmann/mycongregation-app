@@ -427,7 +427,8 @@ export default function OutlineScreen() {
                           onPress={() => pick(x.id)}
                           style={[s.chip, on && s.chipOn]}
                           accessibilityRole="radio"
-                          accessibilityState={{ selected: on }}
+                          accessibilityState={{ checked: on }}
+                          aria-checked={on}
                           accessibilityLabel={label}
                         >
                           <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
@@ -481,7 +482,8 @@ export default function OutlineScreen() {
               disabled={locked}
               style={[s.tool, tool === x.key && s.toolOn, locked && s.goOff]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: tool === x.key, disabled: locked }}
+              accessibilityState={{ checked: tool === x.key, disabled: locked }}
+              aria-checked={tool === x.key}
             >
               <Text style={[s.toolText, tool === x.key && s.toolTextOn]}>{x.label}</Text>
             </Pressable>

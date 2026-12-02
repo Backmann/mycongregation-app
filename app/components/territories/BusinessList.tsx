@@ -147,6 +147,7 @@ export function BusinessList({
               style={[s.mark, state === 'visited' && s.markDone]}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: state === 'visited' }}
+              aria-checked={state === 'visited'}
               accessibilityLabel={t('territories.business.visited')}
             >
               <Text style={[s.markText, state === 'visited' && { color: DONE }]}>
@@ -158,6 +159,7 @@ export function BusinessList({
               style={[s.mark, state === 'later' && s.markLater]}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: state === 'later' }}
+              aria-checked={state === 'later'}
               accessibilityLabel={t('territories.business.later')}
             >
               <Text style={[s.markText, state === 'later' && { color: LATER }]}>
@@ -216,6 +218,7 @@ export function BusinessList({
                 style={s.row}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: shown }}
+                aria-expanded={shown}
               >
                 <View style={[s.num, s.numMany, done === r.length && s.numDone]}>
                   <Ionicons name="business-outline" size={12} color="#fff" />
@@ -342,6 +345,7 @@ function SuggestSheet({ territoryId, onClose }: { territoryId: string; onClose: 
                       style={s.pick}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
+                      aria-checked={on}
                     >
                       <Ionicons name={on ? 'checkbox' : 'square-outline'} size={19} color={on ? BRAND : '#94a3b8'} />
                       <Text style={s.pickText}>
@@ -444,7 +448,8 @@ function BusinessSheet({
             }}
             style={[s.chip, group === g && s.chipOn]}
             accessibilityRole="radio"
-            accessibilityState={{ selected: group === g }}
+            accessibilityState={{ checked: group === g }}
+            aria-checked={group === g}
           >
             <Text style={[s.chipText, group === g && s.chipTextOn]}>{t(`territories.business.group.${g}`)}</Text>
           </Pressable>
@@ -458,7 +463,8 @@ function BusinessSheet({
               onPress={() => setKind(k)}
               style={[s.chip, kind === k && s.chipOn]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: kind === k }}
+              accessibilityState={{ checked: kind === k }}
+              aria-checked={kind === k}
             >
               <Text style={[s.chipText, kind === k && s.chipTextOn]}>{kindLabel(k, group)}</Text>
             </Pressable>

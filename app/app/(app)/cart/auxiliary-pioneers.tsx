@@ -39,6 +39,7 @@ import { failsScreen } from '../../../lib/screen-failure';
 import { Toast } from '../../../components/ErrorToast';
 import { AuxYearHistory } from '../../../components/auxiliary/AuxYearHistory';
 import { SIDE_NAV_FROM } from '../../../lib/screen-width';
+import { ariaPressed } from '../../../lib/aria';
 
 const QK_MONTH = (m: string) => ['aux-pioneers', 'month', m];
 
@@ -616,6 +617,7 @@ export default function AuxiliaryPioneersScreen() {
                               style={[styles.normSegItem, active && styles.normSegOn]}
                               accessibilityRole="button"
                               accessibilityState={{ selected: active }}
+                              {...ariaPressed(active)}
                             >
                               <Text style={[styles.normSegText, active && styles.normSegTextOn]}>
                                 {t('auxPioneer.hours', { n: h })}

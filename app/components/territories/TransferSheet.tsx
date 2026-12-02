@@ -184,7 +184,8 @@ export function TransferSheet({
                 onPress={() => setFresh(f)}
                 style={[s.chip, fresh === f && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: fresh === f }}
+                accessibilityState={{ checked: fresh === f }}
+                aria-checked={fresh === f}
               >
                 <Text style={[s.chipText, fresh === f && s.chipTextOn]}>
                   {f ? t('territories.transfer.fresh') : t('territories.transfer.keep', { date: day(keepDue) })}

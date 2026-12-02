@@ -797,7 +797,8 @@ function Give({
               }}
               style={[s.chip, category === c && s.chipOn]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: category === c }}
+              accessibilityState={{ checked: category === c }}
+              aria-checked={category === c}
             >
               <Text style={[s.chipText, category === c && s.chipTextOn]}>{t(`territories.category.${c}`)}</Text>
             </Pressable>
@@ -822,7 +823,8 @@ function Give({
             onPress={() => setPlace(null)}
             style={[s.chip, !place && s.chipOn]}
             accessibilityRole="radio"
-            accessibilityState={{ selected: !place }}
+            accessibilityState={{ checked: !place }}
+            aria-checked={!place}
           >
             <Text style={[s.chipText, !place && s.chipTextOn]}>{t('territories.desk.allFree', { count: all.length })}</Text>
           </Pressable>
@@ -832,7 +834,8 @@ function Give({
               onPress={() => setPlace(place === p ? null : p)}
               style={[s.chip, place === p && s.chipOn]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: place === p }}
+              accessibilityState={{ checked: place === p }}
+              aria-checked={place === p}
             >
               <Text style={[s.chipText, place === p && s.chipTextOn]}>{`${p} · ${n}`}</Text>
             </Pressable>
@@ -853,7 +856,8 @@ function Give({
               }}
               style={({ pressed }) => [s.terr, on && s.terrOn, pressed && { opacity: 0.7 }]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
+              aria-checked={on}
             >
               <View style={[s.tile, on && { backgroundColor: BRAND }]}>
                 <Ionicons name="home-outline" size={15} color={on ? '#fff' : BRAND} />
@@ -898,6 +902,7 @@ function Give({
               style={s.groupRow}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: forGroup }}
+              aria-checked={forGroup}
             >
               <Ionicons name={forGroup ? 'checkbox' : 'square-outline'} size={20} color={forGroup ? BRAND : '#94a3b8'} />
               <Text style={s.groupText}>{t('territories.desk.forGroupToggle', { group: groupInSentence(led.name) })}</Text>

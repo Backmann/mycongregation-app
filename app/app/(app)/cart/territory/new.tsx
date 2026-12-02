@@ -227,7 +227,8 @@ export default function NewTerritoryScreen() {
                 }}
                 style={[s.chip, category === c && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: category === c }}
+                accessibilityState={{ checked: category === c }}
+                aria-checked={category === c}
               >
                 <Text style={[s.chipText, category === c && s.chipTextOn]}>{t(`territories.category.one.${c}`)}</Text>
               </Pressable>
@@ -258,7 +259,8 @@ export default function NewTerritoryScreen() {
                 onPress={() => setKind(kind === k ? null : k)}
                 style={[s.chip, kind === k && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: kind === k }}
+                accessibilityState={{ checked: kind === k }}
+                aria-checked={kind === k}
               >
                 <Text style={[s.chipText, kind === k && s.chipTextOn]}>{t(`territories.card.kinds.${k}`)}</Text>
               </Pressable>

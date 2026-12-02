@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { CartSpan } from '../../lib/api';
 import { MIN_SPAN, STEP, toHHMM, toMin } from '../../lib/cart-time';
+import { ariaPressed } from '../../lib/aria';
 
 /**
  * «С какого времени» and «сколько» (2 November 2026): the start on the
@@ -55,6 +56,7 @@ export function SpanPicker({
               key={m}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
+              {...ariaPressed(on)}
               onPress={() => {
                 const want = len && m + len <= to && free(m, m + len) ? len : Math.min(120, to - m);
                 pick(m, free(m, m + want) ? want : MIN_SPAN);
@@ -79,6 +81,7 @@ export function SpanPicker({
                   key={l}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
+                  {...ariaPressed(on)}
                   onPress={() => pick(start, l)}
                   style={[styles.len, on && styles.chipOn]}
                 >

@@ -187,6 +187,7 @@ export function EnableNotificationsCard({ nudge }: { nudge: NotifyNudge }) {
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityState={{ expanded: false }}
+        aria-expanded={false}
       >
         <Ionicons
           name={state === 'denied' ? 'notifications-off-outline' : 'notifications-outline'}

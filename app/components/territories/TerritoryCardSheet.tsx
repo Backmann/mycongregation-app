@@ -160,7 +160,8 @@ export function TerritoryCardSheet({
             onPress={() => setKind(kind === k ? null : k)}
             style={[s.chip, kind === k && s.chipOn]}
             accessibilityRole="radio"
-            accessibilityState={{ selected: kind === k }}
+            accessibilityState={{ checked: kind === k }}
+            aria-checked={kind === k}
           >
             <Text style={[s.chipText, kind === k && s.chipTextOn]}>{t(`territories.card.kinds.${k}`)}</Text>
           </Pressable>

@@ -69,7 +69,8 @@ export function HistoryFeed({
               onPress={() => setFilter(f)}
               style={[s.chip, on && s.chipOn]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
+              accessibilityState={{ checked: on }}
+              aria-checked={on}
             >
               <Text style={[s.chipText, on && s.chipTextOn]}>
                 {t(`territories.history.filter.${f ?? 'all'}`)}

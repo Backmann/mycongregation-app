@@ -45,6 +45,7 @@ import {
 } from '../lib/dates';
 import { useAllPublishers } from '../lib/useAllPublishers';
 import { notify } from '../lib/error-bus';
+import { ariaPressed } from '../lib/aria';
 
 /**
  * The window of one field-service meeting (October 2026, stage 3a).
@@ -946,6 +947,8 @@ export function FieldServiceForm({
                 }}
                 style={[styles.segment, on && styles.segmentOn]}
                 accessibilityState={{ selected: on }}
+                accessibilityRole="button"
+                {...ariaPressed(on)}
               >
                 <Text style={[styles.segmentText, on && styles.segmentTextOn]} numberOfLines={1}>
                   {g.name}
@@ -1395,6 +1398,8 @@ export function FieldServiceForm({
                     onPress={() => setConductorPublisherId(on ? null : c.publisherId)}
                     style={[styles.candidate, on && styles.candidateOn]}
                     accessibilityState={{ selected: on }}
+                    accessibilityRole="button"
+                    {...ariaPressed(on)}
                   >
                     <View style={styles.candidateMark}>
                       {on ? (

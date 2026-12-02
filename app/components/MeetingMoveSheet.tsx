@@ -10,6 +10,7 @@ import { taskTitle } from '../lib/my-tasks';
 import { MEETING_MOVES_KEY } from '../lib/useMeetingMoves';
 import { invalidateAfterEventChange } from '../lib/special-event-effects';
 import type { MeetingKind, WeekRules } from '../lib/week-rules';
+import { ariaPressed } from '../lib/aria';
 
 /**
  * Moving a meeting for one week (4 November 2026) — the approved mockup:
@@ -264,6 +265,7 @@ export function MeetingMoveSheet({
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: on, disabled: !enabled }}
+              {...ariaPressed(on)}
               disabled={!enabled}
               onPress={() => setKind(k)}
               style={[styles.segmentItem, on && styles.segmentOn, !enabled && styles.disabled]}
@@ -290,6 +292,7 @@ export function MeetingMoveSheet({
                   key={d.iso}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on, disabled: d.blocked }}
+                  {...ariaPressed(on)}
                   disabled={d.blocked}
                   onPress={() => setDate(d.iso)}
                   style={[styles.day, d.usual && styles.dayUsual, on && styles.dayOn, d.blocked && styles.dayBlocked]}
@@ -313,6 +316,7 @@ export function MeetingMoveSheet({
           <Pressable
             accessibilityRole="radio"
             accessibilityState={{ checked: !other }}
+            aria-checked={!other}
             onPress={() => setOther(false)}
             style={[styles.option, !other && styles.optionOn]}
           >
@@ -322,6 +326,7 @@ export function MeetingMoveSheet({
           <Pressable
             accessibilityRole="radio"
             accessibilityState={{ checked: other }}
+            aria-checked={other}
             onPress={() => setOther(true)}
             style={[styles.option, other && styles.optionOn]}
           >

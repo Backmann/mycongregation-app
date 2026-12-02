@@ -15,6 +15,7 @@ import {
   rowsByDeviation,
 } from '../lib/conduct-report';
 import { clock, ConductSummaryData, mmss } from './ConductSummary';
+import { ariaPressed } from '../lib/aria';
 
 /**
  * THE DETAILED RESULT OF A MIDWEEK MEETING (item 4, mockup approved by Lionel
@@ -457,6 +458,7 @@ function PartsTable({
               style={[styles.segcItem, byDeviation === dev && styles.segcOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: byDeviation === dev }}
+              {...ariaPressed(byDeviation === dev)}
             >
               <Text style={[styles.segcText, byDeviation === dev && styles.segcTextOn]}>
                 {dev ? t('conduct.report.byDeviation') : t('conduct.report.byOrder')}

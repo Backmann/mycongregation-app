@@ -199,6 +199,7 @@ export function ReadList({
                 style={[s.markBtn, a.read ? s.markDone : isNow ? s.markNow : s.markLater]}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: a.read }}
+                aria-checked={a.read}
                 accessibilityLabel={t('announcements.read.markLabel', { n })}
               >
                 <Ionicons

@@ -8,6 +8,7 @@ import { MonthGrid } from './PioneerSpellSheet';
 import { capitalize, monthName } from '../../lib/aux-application';
 import { WIDE_FROM } from '../../lib/screen-width';
 import { publishersApi, type PioneerType } from '../../lib/api';
+import { ariaPressed } from '../../lib/aria';
 
 const INK = '#0f172a';
 const MUTED = '#64748b';
@@ -82,6 +83,7 @@ export function PioneerEndSheet({
       style={[styles.chip, month === ym && !other && styles.chipOn]}
       accessibilityRole="button"
       accessibilityState={{ selected: month === ym && !other }}
+      {...ariaPressed(month === ym && !other)}
     >
       <Text style={[styles.chipText, month === ym && !other && styles.chipTextOn]}>{name(ym)}</Text>
     </Pressable>
@@ -117,6 +119,7 @@ export function PioneerEndSheet({
               style={[styles.chip, other && styles.chipOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: other }}
+              {...ariaPressed(other)}
             >
               <Text style={[styles.chipText, other && styles.chipTextOn]}>
                 {other && !quick.includes(month) ? name(month) : t('pioneerEnd.other')}

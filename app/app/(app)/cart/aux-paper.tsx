@@ -18,6 +18,7 @@ import { formatDateISO } from '../../../lib/dates';
 import { failsScreen } from '../../../lib/screen-failure';
 import { addMonths, byYear, capitalize, monthName } from '../../../lib/aux-application';
 import { INK, MUTED, BRAND } from '../../../components/reports/ReportBits';
+import { ariaPressed } from '../../../lib/aria';
 
 /**
  * A SIGNED PAPER, ENTERED (29 October 2026). The S-205b still comes on
@@ -106,6 +107,7 @@ export default function AuxPaperScreen() {
                     style={[styles.tile, on && styles.tileOn]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
+                    {...ariaPressed(on)}
                   >
                     <Text style={[styles.tileMonth, on && { color: BRAND }]}>
                       {capitalize(monthName(m, lang, false))}
@@ -132,6 +134,7 @@ export default function AuxPaperScreen() {
                     style={[styles.seg, active && styles.segOn]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
+                    {...ariaPressed(active)}
                   >
                     <Text style={[styles.segText, active && { color: '#fff' }]}>
                       {t('auxApp.form.hours', { n: h })}

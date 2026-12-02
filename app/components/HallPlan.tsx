@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { ariaPressed } from '../lib/aria';
 
 /**
  * Interactive Kingdom Hall floor plan for the weekly window-washing rota,
@@ -230,6 +231,7 @@ function WindowBar({
         accessibilityRole={editable ? 'button' : undefined}
         accessibilityLabel={name}
         accessibilityState={{ selected: active }}
+        {...(editable ? ariaPressed(active) : {})}
       >
         <View style={[styles.windowBar, active ? styles.windowActive : styles.windowIdle]} />
       </Pressable>

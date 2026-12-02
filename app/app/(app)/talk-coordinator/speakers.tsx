@@ -622,6 +622,7 @@ export default function SpeakersScreen() {
         onPress={() => setOverseer((v) => !v)}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: overseer }}
+        aria-checked={overseer}
       >
         <Ionicons
           name={overseer ? "checkbox" : "square-outline"}

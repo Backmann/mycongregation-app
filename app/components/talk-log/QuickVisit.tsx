@@ -15,6 +15,7 @@ import { Sheet } from "../Sheet";
 import { FONT } from "../../lib/typography";
 import { monthsApart, repeatOf } from "../../lib/talk-repeat";
 import { MessagePanel } from "./MessagePanel";
+import { ariaPressed } from "../../lib/aria";
 
 /**
  * «ДОГОВОРИЛСЯ» — ONE FORM FOR WHAT WAS JUST ARRANGED (Lionel, 26 October 2026).
@@ -597,6 +598,7 @@ export function QuickVisit({
             accessibilityRole="button"
             testID="quick-person"
             accessibilityState={{ selected: on }}
+            {...ariaPressed(on)}
           >
             <View style={{ flex: 1 }}>
               <Text style={s.personName}>{p.name}</Text>
@@ -700,6 +702,7 @@ export function QuickVisit({
           }}
           accessibilityRole="button"
           accessibilityState={{ selected: on }}
+          {...ariaPressed(on)}
         >
           <Text style={s.talkNo}>№{tk.number}</Text>
           <Text style={s.talkTitle} numberOfLines={2}>
@@ -894,6 +897,7 @@ export function QuickVisit({
                   }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: dir === d }}
+                  {...ariaPressed(dir === d)}
                   testID={`quick-dir-${d}`}
                 >
                   <Text style={[s.segText, dir === d && s.segTextOn]}>
@@ -915,6 +919,7 @@ export function QuickVisit({
                     accessibilityRole="button"
                     testID="quick-week"
                     accessibilityState={{ selected: on }}
+                    {...ariaPressed(on)}
                   >
                     <Text style={[s.chipText, on && s.chipTextOn]}>
                       {fmt(
@@ -967,6 +972,7 @@ export function QuickVisit({
                         onPress={() => setHostId(on ? null : c.id)}
                         accessibilityRole="button"
                         accessibilityState={{ selected: on }}
+                        {...ariaPressed(on)}
                       >
                         <Text style={[s.chipText, on && s.chipTextOn]}>
                           {c.name}

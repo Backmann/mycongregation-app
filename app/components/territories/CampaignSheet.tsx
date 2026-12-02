@@ -110,6 +110,7 @@ export function CampaignSheet({
               style={[s.row, on && s.rowOn]}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
+              aria-checked={on}
             >
               <Ionicons
                 name={on ? 'checkbox' : 'square-outline'}

@@ -416,7 +416,8 @@ export default function TerritoriesScreen() {
                   onPress={() => setSort(k)}
                   style={[s.sortChip, sort === k && s.sortChipOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: sort === k }}
+                  accessibilityState={{ checked: sort === k }}
+                  aria-checked={sort === k}
                 >
                   <Text style={[s.sortText, sort === k && s.sortTextOn]}>{t(`territories.overview.sort.${k}`)}</Text>
                 </Pressable>
@@ -789,7 +790,8 @@ export default function TerritoriesScreen() {
                   onPress={() => setSort(k)}
                   style={[s.sortChip, sort === k && s.sortChipOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: sort === k }}
+                  accessibilityState={{ checked: sort === k }}
+                  aria-checked={sort === k}
                 >
                   <Text style={[s.sortText, sort === k && s.sortTextOn]}>{t(`territories.overview.sort.${k}`)}</Text>
                 </Pressable>
@@ -979,6 +981,7 @@ function Row({
           style={[s.check, selected && s.checkOn]}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: !!selected }}
+          aria-checked={!!selected}
           accessibilityLabel={row.number}
         >
           {selected ? <Ionicons name="checkmark" size={13} color="#fff" /> : null}

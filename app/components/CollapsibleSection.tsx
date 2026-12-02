@@ -25,6 +25,7 @@ export function CollapsibleSection({
         hitSlop={8}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
       >
         <Text style={styles.title}>{title}</Text>
         <Ionicons

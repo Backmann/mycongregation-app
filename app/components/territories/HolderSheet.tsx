@@ -387,7 +387,8 @@ export function HolderSheet({
                 }}
                 style={[s.chip, groupId === g.id && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: groupId === g.id }}
+                accessibilityState={{ checked: groupId === g.id }}
+                aria-checked={groupId === g.id}
               >
                 <Text style={[s.chipText, groupId === g.id && s.chipTextOn]}>{g.name}</Text>
               </Pressable>
@@ -423,7 +424,8 @@ export function HolderSheet({
               disabled={off}
               style={[s.chip, end === k && s.chipOn, off && s.chipOff]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: end === k, disabled: off }}
+              accessibilityState={{ checked: end === k, disabled: off }}
+              aria-checked={end === k}
             >
               <Text style={[s.chipText, end === k && s.chipTextOn]}>
                 {t(`territories.holder.${k === 'completed' ? 'endWorked' : k === 'returned' ? 'endReturned' : 'endHeld'}`)}
@@ -456,7 +458,8 @@ export function HolderSheet({
                 onPress={() => setMethod(m)}
                 style={[s.chip, method === m && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: method === m }}
+                accessibilityState={{ checked: method === m }}
+                aria-checked={method === m}
               >
                 <Text style={[s.chipText, method === m && s.chipTextOn]}>{t(`territories.method.${m}`)}</Text>
               </Pressable>

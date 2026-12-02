@@ -314,7 +314,8 @@ function Option({
       onPress={onPress}
       style={[styles.option, on && styles.optionOn]}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
     >
       <Ionicons name={on ? 'radio-button-on' : 'radio-button-off'} size={18} color={on ? BRAND : '#94a3b8'} />
       <View style={{ flex: 1 }}>

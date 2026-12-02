@@ -170,6 +170,7 @@ export function NotHeldCard({
                     onPress={() => setOpen((o) => ({ ...o, [key]: !o[key] }))}
                     accessibilityRole="button"
                     accessibilityState={{ expanded }}
+                    aria-expanded={expanded}
                     hitSlop={6}
                   >
                     <Ionicons

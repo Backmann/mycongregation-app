@@ -58,6 +58,7 @@ export function SegmentedControl<K extends string>({
             ]}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
+            aria-selected={on}
           >
             {s.dot ? <View style={[styles.dot, { backgroundColor: s.dot }]} /> : null}
             <Text

@@ -27,6 +27,7 @@ import {
   type HomeFilter,
 } from '../../../../../lib/homes';
 import { BRAND, INK, LINE, MUTED, cardStyles } from '../../../../../components/reports/ReportBits';
+import { ariaPressed } from '../../../../../lib/aria';
 
 const AMBER_INK = '#7a4300';
 const AMBER_BG = '#fdf1df';
@@ -147,6 +148,7 @@ export default function HomesScreen() {
               style={[s.toggleBtn, view === v && s.toggleOn]}
               accessibilityRole="tab"
               accessibilityState={{ selected: view === v }}
+              aria-selected={view === v}
             >
               <Text style={[s.toggleText, view === v && s.toggleTextOn]}>
                 {t(v === 'map' ? 'territories.homes.viewMap' : 'territories.homes.viewList')}
@@ -162,6 +164,7 @@ export default function HomesScreen() {
               style={[s.chip, filter === f && (f === 'unsure' ? s.chipAmber : s.chipOn)]}
               accessibilityRole="button"
               accessibilityState={{ selected: filter === f }}
+              {...ariaPressed(filter === f)}
             >
               <Text style={[s.chipText, filter === f && (f === 'unsure' ? s.chipAmberText : s.chipOnText)]}>
                 {t(`territories.homes.filter.${f}`, { n: counts[f] })}
@@ -316,7 +319,8 @@ export default function HomesScreen() {
                   disabled={busy || on}
                   style={[s.choice, on && s.choiceOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: on, disabled: busy }}
+                  accessibilityState={{ checked: on, disabled: busy }}
+                  aria-checked={on}
                 >
                   {v !== null ? (
                     <View

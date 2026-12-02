@@ -252,6 +252,7 @@ export default function CoFolderScreen() {
               style={[s.tab, current === k && s.tabOn]}
               accessibilityRole="tab"
               accessibilityState={{ selected: current === k }}
+              aria-selected={current === k}
             >
               <Text style={[s.tabText, current === k && s.tabTextOn]}>{t(`coFolder.filter.${k}`, { count })}</Text>
             </Pressable>
@@ -385,6 +386,7 @@ export default function CoFolderScreen() {
             style={[s.primary, f.page2.answered >= f.page2.total && s.ghost]}
             accessibilityRole="button"
             accessibilityState={{ expanded: showQuestions }}
+            aria-expanded={showQuestions}
           >
             <Text style={[s.primaryText, f.page2.answered >= f.page2.total && s.ghostText]}>
               {showQuestions

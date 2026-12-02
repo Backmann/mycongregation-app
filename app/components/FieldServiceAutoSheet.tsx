@@ -11,6 +11,7 @@ import {
 } from '../lib/api';
 import { Sheet } from './Sheet';
 import { formatDayRange } from '../lib/date-range';
+import { ariaPressed } from '../lib/aria';
 
 /**
  * «Автоматически» (October 2026, stage 3c): how a month should be prepared
@@ -114,7 +115,7 @@ export function FieldServiceAutoSheet({
         {(['2w', '1m', '2m'] as FieldServicePrepareLead[]).map((k) => {
           const on = lead === k;
           return (
-            <Pressable key={k} onPress={() => setLead(k)} style={[styles.segment, on && styles.segmentOn]} accessibilityState={{ selected: on }}>
+            <Pressable key={k} onPress={() => setLead(k)} style={[styles.segment, on && styles.segmentOn]} accessibilityState={{ selected: on }} accessibilityRole="button" {...ariaPressed(on)}>
               <Text style={[styles.segmentText, on && styles.segmentTextOn]}>
                 {t(`fieldService.template.auto.lead.${k}`)}
               </Text>
@@ -136,7 +137,7 @@ export function FieldServiceAutoSheet({
         {(['publish_7d', 'remind'] as FieldServiceUnpublishedPolicy[]).map((k, i) => {
           const on = policy === k;
           return (
-            <Pressable key={k} onPress={() => setPolicy(k)} style={[styles.option, on && styles.optionOn, i === 1 && styles.optionLast]} accessibilityState={{ selected: on }}>
+            <Pressable key={k} onPress={() => setPolicy(k)} style={[styles.option, on && styles.optionOn, i === 1 && styles.optionLast]} accessibilityState={{ selected: on }} accessibilityRole="button" {...ariaPressed(on)}>
               <Text style={styles.optionTitle}>{t(`fieldService.template.auto.policy.${k}`)}</Text>
               <Text style={styles.optionSub}>{t(`fieldService.template.auto.policyHint.${k}`)}</Text>
             </Pressable>

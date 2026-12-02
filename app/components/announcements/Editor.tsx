@@ -161,7 +161,8 @@ export function Editor({
                   onPress={() => setTarget(c.key)}
                   style={[s.segBtn, target === c.key && s.segOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: target === c.key }}
+                  accessibilityState={{ checked: target === c.key }}
+                  aria-checked={target === c.key}
                 >
                   <Text style={[s.segText, target === c.key && s.segTextOn]}>{c.label}</Text>
                 </Pressable>

@@ -18,6 +18,7 @@ import { appFontFaces } from '../../lib/print-fonts';
 import { buildAuxHistoryPdfHtml } from '../../lib/auxHistoryPdf';
 import { addMonths, capitalize, monthName } from '../../lib/aux-application';
 import { INK, MUTED, BRAND } from '../reports/ReportBits';
+import { ariaPressed } from '../../lib/aria';
 
 /**
  * THE HISTORY BY SERVICE YEARS (29 October 2026, mockup «Подсобное
@@ -108,6 +109,7 @@ export function AuxYearHistory() {
                 style={[styles.tab, on && styles.tabOn]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
+                {...ariaPressed(on)}
               >
                 <Text style={[styles.tabText, on && styles.tabTextOn]}>
                   {`${y}/${String(y + 1).slice(2)}`}
@@ -317,6 +319,7 @@ function PrintDialog({ visible, view, onClose }: { visible: boolean; view: AuxYe
             style={[styles.segItem, on && styles.segOn]}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
+            {...ariaPressed(on)}
           >
             <Text style={[styles.segText, on && styles.segTextOn]}>{o.label}</Text>
           </Pressable>

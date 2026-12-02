@@ -257,7 +257,8 @@ export function AssignSheet({
                 onPress={() => setGroupId(g.id)}
                 style={[s.chip, groupId === g.id && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: groupId === g.id }}
+                accessibilityState={{ checked: groupId === g.id }}
+                aria-checked={groupId === g.id}
               >
                 <Text style={[s.chipText, groupId === g.id && s.chipTextOn]}>{g.name}</Text>
               </Pressable>

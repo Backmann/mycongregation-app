@@ -227,6 +227,7 @@ export default function MergeCardsScreen() {
           style={styles.detailsHead}
           accessibilityRole="button"
           accessibilityState={{ expanded: details }}
+          aria-expanded={details}
           testID="merge-details"
         >
           <Text style={styles.detailsText}>{t('merge.details')}</Text>
@@ -807,6 +808,7 @@ function Option({
       style={[styles.option, selected && styles.optionOn]}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
+      aria-checked={selected}
     >
       <Ionicons
         name={selected ? 'radio-button-on' : 'radio-button-off'}

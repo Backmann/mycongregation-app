@@ -10,6 +10,7 @@ import { exportHtmlAsPdf } from '../../../lib/pdf';
 import { appFontFaces } from '../../../lib/print-fonts';
 import { notify } from '../../../lib/error-bus';
 import { formatDayRange } from '../../../lib/date-range';
+import { ariaPressed } from '../../../lib/aria';
 
 /**
  * What the congregation really did at the stand (2 November 2026): only the
@@ -77,6 +78,7 @@ export default function WitnessingArchiveScreen() {
             key={p}
             accessibilityRole="button"
             accessibilityState={{ selected: period === p }}
+            {...ariaPressed(period === p)}
             onPress={() => setPeriod(p)}
             style={[styles.chip, period === p && styles.chipOn]}
           >

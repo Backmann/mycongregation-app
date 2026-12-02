@@ -21,6 +21,7 @@ import {
 } from '../../lib/map-libs';
 import { boxOf, TONE_COLOR, type TerritoryTone } from '../../lib/territory-view';
 import { beam, boxAround, circle, type LonLat } from '../../lib/way';
+import { ariaPressed } from '../../lib/aria';
 
 export interface MapShape {
   id: string;
@@ -857,6 +858,7 @@ function WebMap({
           style={[s.photoBtn, photo && s.photoOn]}
           accessibilityRole="button"
           accessibilityState={{ selected: photo }}
+          {...ariaPressed(photo)}
         >
           <Text style={[s.photoText, photo && s.photoTextOn]}>
             {photo ? t('territories.map.plan') : t('territories.map.photo')}

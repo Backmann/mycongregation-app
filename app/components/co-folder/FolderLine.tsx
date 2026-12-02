@@ -99,6 +99,7 @@ export function FolderLine({
         style={({ pressed }) => [s.row, !wide && s.rowNarrow, pressed && s.pressed]}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
       >
         <ToneIcon tone={tone} />
         <Text style={s.num}>{item.key}</Text>
@@ -132,7 +133,8 @@ export function FolderLine({
                   disabled={!!actions.busyKey}
                   style={[s.choice, item.state === st && s.choiceOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: item.state === st }}
+                  accessibilityState={{ checked: item.state === st }}
+                  aria-checked={item.state === st}
                 >
                   <Text style={[s.choiceTitle, item.state === st && s.choiceTitleOn]}>{t(`coFolder.how.${st}`)}</Text>
                   <Text style={s.choiceHint}>{t(`coFolder.how.${st}Hint`)}</Text>

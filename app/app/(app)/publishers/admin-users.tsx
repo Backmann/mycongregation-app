@@ -42,6 +42,7 @@ import i18n from '../../../lib/i18n';
 import { helpRank, helpReason } from '../../../lib/access-help';
 import type { HelpReason } from '../../../lib/access-help';
 import { failsScreen } from '../../../lib/screen-failure';
+import { ariaPressed } from '../../../lib/aria';
 
 // Login accounts are created and managed per-person on the Братья screen
 // (role derived from appointment). This screen is a read-only audit list.
@@ -329,6 +330,7 @@ export default function AdminUsersScreen() {
               style={[styles.viewChip, view === 'all' && styles.viewChipOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: view === 'all' }}
+              {...ariaPressed(view === 'all')}
             >
               <Text
                 style={[
@@ -348,6 +350,7 @@ export default function AdminUsersScreen() {
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: view === 'help' }}
+              {...ariaPressed(view === 'help')}
             >
               <Text
                 style={[

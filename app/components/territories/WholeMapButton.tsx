@@ -62,7 +62,8 @@ export function WholeMapButton({
       onPress={onPress}
       style={[s.chip, on && s.chipOn]}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
     >
       <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
     </Pressable>
