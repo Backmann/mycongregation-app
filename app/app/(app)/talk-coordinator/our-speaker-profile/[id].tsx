@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -43,6 +44,9 @@ const todayISO = () => new Date().toLocaleDateString("en-CA");
 export default function OurSpeakerProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, i18n } = useTranslation();
+  // On a wide screen the repertoire floats as a window over the card instead
+  // of stretching a 190-row list across the whole desktop (2 December 2026).
+  const wideSheet = useWindowDimensions().width >= 768;
 
   const publishersQuery = useAllPublishers();
   const congQuery = useQuery({
@@ -168,6 +172,9 @@ export default function OurSpeakerProfileScreen() {
       }
     },
   });
+  const draftChanged =
+    [...new Set(draft)].sort((a, b) => a - b).join(",") !==
+    [...new Set(base)].sort((a, b) => a - b).join(",");
   const openEditor = () => {
     saveTalks.reset();
     setChangedMeanwhile(false);
@@ -454,6 +461,7 @@ export default function OurSpeakerProfileScreen() {
         subtitle={publisher.displayName}
         onClose={() => setEditing(false)}
         closeLabel={t("common.cancel")}
+        variant={wideSheet ? "centered" : "full"}
         footer={
           <View>
             {saveTalks.isError ? (
@@ -463,28 +471,50 @@ export default function OurSpeakerProfileScreen() {
                   : t("talkCoordinator.repertoire.saveFailed")}
               </Text>
             ) : null}
+            {/* The button says what it will do: save N talks, or — when
+                nothing changed — simply close (2 December 2026). */}
             <Pressable
               onPress={() => {
+                if (!draftChanged) {
+                  setEditing(false);
+                  return;
+                }
                 setChangedMeanwhile(false);
                 saveTalks.mutate({ numbers: draft, previous: base });
               }}
               disabled={saveTalks.isPending}
               accessibilityRole="button"
-              style={[styles.repSave, saveTalks.isPending && { opacity: 0.6 }]}
+              style={[
+                styles.repSave,
+                !draftChanged && styles.repSaveIdle,
+                saveTalks.isPending && { opacity: 0.6 },
+              ]}
             >
-              <Text style={styles.repSaveText}>
-                {t("talkCoordinator.repertoire.save")}
+              <Text
+                style={[styles.repSaveText, !draftChanged && styles.repSaveIdleText]}
+              >
+                {!draftChanged
+                  ? t("talkCoordinator.repertoire.unchanged")
+                  : draft.length === 0
+                    ? t("talkCoordinator.repertoire.saveEmpty")
+                    : t("talkCoordinator.repertoire.saveCount", {
+                        count: draft.length,
+                      })}
               </Text>
             </Pressable>
           </View>
         }
       >
-        <RepertoirePicker
-          value={draft}
-          onChange={setDraft}
-          catalogue={catalogue}
-          catalogueReady={catalogueReady}
-        />
+        <View style={styles.sheetBody}>
+          <RepertoirePicker
+            value={draft}
+            onChange={setDraft}
+            catalogue={catalogue}
+            catalogueReady={catalogueReady}
+            browse
+            suggest={journalOffer([], history)?.numbers ?? []}
+          />
+        </View>
       </Sheet>
     </ScrollView>
   );
@@ -539,6 +569,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: "center",
   },
+  repSaveIdle: { backgroundColor: "#e2e8f0" },
+  repSaveIdleText: { color: "#475569" },
+  sheetBody: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
   repSaveText: {
     fontSize: 15,
     fontFamily: "Manrope_700Bold",

@@ -127,6 +127,10 @@ try {
   check('сохранение называет список, с которого начали', /previous: base/.test(profile) && /previous: kept/.test(profile));
   check('правка с другого устройства переносится в черновик', /for \(const n of stored\) if \(!was\.has\(n\)\) next\.add\(n\);/.test(profile) && /for \(const n of base\) if \(!now\.has\(n\)\) next\.delete\(n\);/.test(profile));
   const guest = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speakers.tsx'), 'utf8');
+  check('лист репертуара: каталог с отметками и подсказка из журнала', /<RepertoirePicker[\s\S]*?\bbrowse\b[\s\S]*?suggest=\{journalOffer\(\[\], history\)/.test(profile));
+  check('лист репертуара: без изменений кнопка только закрывает', /if \(!draftChanged\) \{\s*setEditing\(false\);\s*return;/.test(profile) && /repertoire\.saveCount/.test(profile));
+  const picker = readFileSync(join(ROOT, 'components', 'RepertoirePicker.tsx'), 'utf8');
+  check('выбор речей: строки — флажки, у листа есть отступы', /accessibilityRole="checkbox"/.test(picker) && /sheetBody: \{ paddingHorizontal: 16/.test(profile));
   check('приезжий: тот же выбор речей', /<RepertoirePicker[^>]*value=\{talks\}/.test(guest));
   const guestCard = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'speaker-profile', '[id].tsx'), 'utf8');
   check('приезжий: номер и название на карточке', /<RepertoireList[\s\S]*?variant="guest"/.test(guestCard));
