@@ -225,6 +225,7 @@ const STEPS = [
   ['Подсказка вида события', 'node', ['scripts/check-event-kind-hint.mjs']],
   // A speaker's repertoire by number and title; ours kept by the coordinator (1 December 2026).
   ['Репертуар докладчика', 'node', ['scripts/check-talk-repertoire.mjs']],
+  ['Выбор ответственного', 'node', ['scripts/check-responsibility-picker.mjs']],
   // German speaks with «Sie»: no «du» slips back in.
   ['Немецкий на «Sie»', 'node', ['scripts/check-german-sie.mjs']],
   // One typeface: no weight beside a Manrope face (Android drew Roboto), and

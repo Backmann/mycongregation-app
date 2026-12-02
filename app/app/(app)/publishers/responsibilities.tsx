@@ -2,6 +2,7 @@ import { KeyboardScroll } from "../../../components/KeyboardScroll";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -32,6 +33,7 @@ import {
   ELDER_USUALLY,
   ELDERS_ONLY,
   MULTI_HOLDER,
+  splitCandidates,
   RESPONSIBILITY_GROUPS,
   pairedWith,
 } from "../../../lib/responsibility-groups";
@@ -425,6 +427,16 @@ export default function ResponsibilitiesScreen() {
     </KeyboardScroll>
   );
 
+  /** The rule of the duty, under its title: why someone is not on top. */
+  const ruleLine = (type: ResponsibilityType): string | undefined =>
+    ELDERS_ONLY.has(type)
+      ? t("responsibilities.ruleEldersOnly")
+      : ELDER_USUALLY.has(type)
+        ? t("responsibilities.ruleElderUsually")
+        : MULTI_HOLDER.has(type)
+          ? t("responsibilities.ruleMany")
+          : undefined;
+
   const pickerProps = pickerFor
     ? {
         type: pickerFor,
@@ -468,15 +480,20 @@ export default function ResponsibilitiesScreen() {
         {panel && pickerProps ? (
           <View style={styles.panel} testID="resp-panel">
             <View style={styles.panelHead}>
-              <Text style={styles.panelTitle}>
-                {t(`responsibilities.types.${pickerProps.type}`)}
-              </Text>
+              <View style={styles.flex}>
+                <Text style={styles.panelTitle}>
+                  {t(`responsibilities.types.${pickerProps.type}`)}
+                </Text>
+                {ruleLine(pickerProps.type) ? (
+                  <Text style={styles.panelRule}>{ruleLine(pickerProps.type)}</Text>
+                ) : null}
+              </View>
               <Pressable onPress={closePicker} hitSlop={8} accessibilityLabel={t("common.cancel")}>
                 <Ionicons name="close" size={22} color="#64748b" />
               </Pressable>
             </View>
             <KeyboardScroll style={styles.flex} keyboardShouldPersistTaps="handled">
-              <PickerBody {...pickerProps} />
+              <PickerBody key={pickerProps.type} {...pickerProps} />
             </KeyboardScroll>
             {footer}
           </View>
@@ -488,6 +505,7 @@ export default function ResponsibilitiesScreen() {
           visible={pickerFor !== null}
           variant={table ? "centered" : "full"}
           title={pickerFor ? t(`responsibilities.types.${pickerFor}`) : ""}
+          subtitle={pickerFor ? ruleLine(pickerFor) : undefined}
           // «Закрыть» here; «Отмена» below takes back only the choice.
           closeLabel={t("common.close")}
           onClose={closePicker}
@@ -506,7 +524,7 @@ export default function ResponsibilitiesScreen() {
             contentContainerStyle={table ? styles.sheetScrollBody : undefined}
             keyboardShouldPersistTaps="handled"
           >
-            {pickerProps ? <PickerBody {...pickerProps} /> : null}
+            {pickerProps ? <PickerBody key={pickerProps.type} {...pickerProps} /> : null}
           </KeyboardScroll>
         </Sheet>
       ) : null}
@@ -560,24 +578,126 @@ function PickerBody({
   onOpenCard: (publisherId: string) => void;
 }) {
   const { t } = useTranslation();
+  const [unfitOpen, setUnfitOpen] = useState(false);
   const pair = pairedWith(type);
   const holderIds = new Set(holders.map((h) => h.userId));
   const q = search.trim().toLocaleLowerCase(i18n.language);
-  const shown = q
-    ? candidates.filter((c) => c.name.toLocaleLowerCase(i18n.language).includes(q))
-    : candidates;
+  const match = (c: Candidate) =>
+    !q || c.name.toLocaleLowerCase(i18n.language).includes(q);
+
+  // Who is on top, who folded away — and why: lib/responsibility-groups.ts.
+  const { fits, unfit } = splitCandidates(candidates, type, holderIds);
+  const fitsShown = fits.filter(match);
+  const unfitShown = unfit.filter(match);
+  // A search looks everywhere; with nobody fitting the fold is open at once.
+  const unfitVisible = unfitOpen || q !== "" || fits.length === 0;
 
   const groups: { key: PublisherAppointment; label: string }[] = [
     { key: "elder", label: t("responsibilities.pgElders") },
     { key: "ministerial_servant", label: t("responsibilities.pgServants") },
     { key: "publisher", label: t("responsibilities.pgBrothers") },
   ];
+  const apptLabel = (a: PublisherAppointment) =>
+    a === "ministerial_servant"
+      ? t("responsibilities.apptServant")
+      : t("responsibilities.apptBrother");
+
+  const row = (c: Candidate, last: boolean) => {
+    const holds = c.userId
+      ? all.filter((r) => r.userId === c.userId && r.type !== type)
+      : [];
+    const blockedBy = pair && holds.some((r) => r.type === pair) ? pair : null;
+    const noLogin = !c.userId;
+    const choosable = !blockedBy && !noLogin;
+    const isChosen = chosen === c.key;
+    const warnElder = choosable && ELDER_USUALLY.has(type) && c.appointment !== "elder";
+    const others = holds.filter((r) => r.type !== blockedBy);
+    return (
+      <Pressable
+        key={c.key}
+        testID={`resp-pick-${c.key}`}
+        disabled={!!blockedBy}
+        onPress={() => {
+          if (noLogin) {
+            if (c.publisherId) onOpenCard(c.publisherId);
+            return;
+          }
+          setChosen(isChosen ? null : c.key);
+        }}
+        accessibilityRole={noLogin ? "link" : "radio"}
+        {...(noLogin
+          ? {}
+          : {
+              accessibilityState: { checked: isChosen, disabled: !!blockedBy },
+              "aria-checked": isChosen,
+            })}
+        style={({ pressed }) => [
+          styles.cand,
+          !last && styles.candLine,
+          isChosen && styles.candChosen,
+          pressed && choosable && styles.rowPressed,
+        ]}
+      >
+        <View style={[styles.avatar, !choosable && styles.avatarOff, isChosen && styles.avatarOn]}>
+          <Text
+            style={[
+              styles.avatarText,
+              !choosable && styles.avatarTextOff,
+              isChosen && styles.avatarTextOn,
+            ]}
+          >
+            {initials(c.name)}
+          </Text>
+        </View>
+        <View style={styles.flex}>
+          <View style={styles.candTop}>
+            <Text style={[styles.candName, !choosable && styles.dim]}>{c.name}</Text>
+            {noLogin ? (
+              <View style={[styles.tag, styles.tagGrey]}>
+                <Text style={[styles.tagText, styles.tagGreyText]}>
+                  {t("responsibilities.noLogin")}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          {blockedBy ? (
+            <Text style={styles.blocked}>
+              {t("responsibilities.pairFirst", {
+                role: t(`responsibilities.types.${blockedBy}`),
+              })}
+            </Text>
+          ) : noLogin ? (
+            <Text style={[styles.candMeta, styles.link]}>
+              {t("responsibilities.giveLogin")} ›
+            </Text>
+          ) : (
+            <Text style={styles.candMeta}>
+              {others.length > 0
+                ? t("responsibilities.alreadyHolds", {
+                    list: others.map((r) => t(`responsibilities.types.${r.type}`)).join(", "),
+                  })
+                : t("responsibilities.holdsNothing")}
+            </Text>
+          )}
+          {warnElder ? (
+            <View style={styles.warn}>
+              <Text style={styles.warnText}>{t("responsibilities.elderUsually")}</Text>
+            </View>
+          ) : null}
+        </View>
+        {choosable ? (
+          <View style={[styles.radio, isChosen && styles.radioOn]} />
+        ) : null}
+      </Pressable>
+    );
+  };
 
   return (
     <View style={styles.pickBody}>
       {/* Who holds it now — with «Снять» here too, because on a phone this
           is the only place the duty is opened. */}
-      <View style={styles.nowBox}>
+      <Text style={[styles.pg, styles.pgFirst]}>{t("responsibilities.nowCap")}</Text>
+      <View style={[styles.card, styles.nowCard]}>
         {holders.length === 0 ? (
           <Text style={styles.nowEmpty}>{t("responsibilities.nowNobody")}</Text>
         ) : (
@@ -597,6 +717,7 @@ function PickerBody({
               <Pressable
                 onPress={() => onRevoke(h.userId)}
                 hitSlop={8}
+                accessibilityRole="button"
                 style={({ pressed }) => [styles.revoke, pressed && styles.btnPressed]}
               >
                 <Text style={styles.revokeText}>{t("responsibilities.revokeConfirm.action")}</Text>
@@ -606,123 +727,94 @@ function PickerBody({
         )}
       </View>
 
-      <TextInput
-        value={search}
-        onChangeText={setSearch}
-        placeholder={t("responsibilities.search")}
-        placeholderTextColor="#94a3b8"
-        style={styles.search}
-        testID="resp-search"
-      />
+      <View style={styles.searchBox}>
+        <Ionicons name="search" size={17} color={FAINT} />
+        <TextInput
+          value={search}
+          onChangeText={setSearch}
+          placeholder={t("responsibilities.search")}
+          placeholderTextColor={FAINT}
+          style={styles.search}
+          testID="resp-search"
+        />
+        {search ? (
+          <Pressable
+            onPress={() => setSearch("")}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t("responsibilities.clearSearch")}
+          >
+            <Ionicons name="close-circle" size={18} color={FAINT} />
+          </Pressable>
+        ) : null}
+      </View>
 
       {usersFailed ? (
         <LoadFailure error={usersFailed} onRetry={retryUsers} />
-      ) : shown.length === 0 ? (
+      ) : fitsShown.length === 0 && unfitShown.length === 0 ? (
         <Text style={styles.nowEmpty}>{t("responsibilities.nobodyFound")}</Text>
       ) : (
-        groups.map((g) => {
-          const people = shown.filter((c) => c.appointment === g.key);
-          if (people.length === 0) return null;
-          return (
-            <View key={g.key}>
-              <Text style={styles.pg}>{g.label}</Text>
-              {people.map((c) => {
-                const holds = c.userId
-                  ? all.filter((r) => r.userId === c.userId && r.type !== type)
-                  : [];
-                const isHolder = !!c.userId && holderIds.has(c.userId);
-                const blockedBy = pair && holds.some((r) => r.type === pair) ? pair : null;
-                const notElder = ELDERS_ONLY.has(type) && c.appointment !== "elder";
-                const noLogin = !c.userId;
-                const off = isHolder || !!blockedBy || notElder || noLogin;
-                const isChosen = chosen === c.key;
-                const warnElder =
-                  !off && ELDER_USUALLY.has(type) && c.appointment !== "elder";
-                return (
-                  <Pressable
-                    key={c.key}
-                    testID={`resp-pick-${c.key}`}
-                    disabled={isHolder || !!blockedBy || notElder}
-                    onPress={() => {
-                      if (noLogin) {
-                        if (c.publisherId) onOpenCard(c.publisherId);
-                        return;
-                      }
-                      setChosen(isChosen ? null : c.key);
-                    }}
-                    style={({ pressed }) => [
-                      styles.cand,
-                      isHolder && styles.candNow,
-                      isChosen && styles.candChosen,
-                      pressed && !off && styles.rowPressed,
-                    ]}
-                  >
-                    <View style={[styles.avatar, off && styles.avatarOff]}>
-                      <Text style={[styles.avatarText, off && styles.avatarTextOff]}>
-                        {initials(c.name)}
-                      </Text>
-                    </View>
-                    <View style={styles.flex}>
-                      <View style={styles.candTop}>
-                        <Text
-                          style={[
-                            styles.candName,
-                            (blockedBy || notElder || noLogin) && styles.dim,
-                          ]}
-                        >
-                          {c.name}
+        <>
+          {fits.length === 0 && !q ? (
+            <Text style={styles.nowEmpty}>{t("responsibilities.noneFit")}</Text>
+          ) : null}
+          {groups.map((g) => {
+            const people = fitsShown.filter((c) => c.appointment === g.key);
+            if (people.length === 0) return null;
+            return (
+              <View key={g.key}>
+                <Text style={styles.pg}>{`${g.label} · ${people.length}`}</Text>
+                <View style={styles.card}>
+                  {people.map((c, i) => row(c, i === people.length - 1))}
+                </View>
+              </View>
+            );
+          })}
+          {unfit.length > 0 && (unfitShown.length > 0 || !q) ? (
+            <>
+              <Pressable
+                onPress={() => setUnfitOpen((v) => !v)}
+                disabled={q !== "" || fits.length === 0}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: unfitVisible }}
+                aria-expanded={unfitVisible}
+                style={styles.foldHead}
+                testID="resp-unfit"
+              >
+                <Text style={[styles.pg, styles.foldText]}>
+                  {t("responsibilities.unfit", { count: q ? unfitShown.length : unfit.length })}
+                </Text>
+                <Ionicons
+                  name={unfitVisible ? "chevron-up" : "chevron-down"}
+                  size={15}
+                  color={FAINT}
+                />
+                <Text style={styles.foldWhy}>{t("responsibilities.unfitWhy")}</Text>
+              </Pressable>
+              {unfitVisible ? (
+                <View style={styles.card}>
+                  {unfitShown.map((c, i) => (
+                    <View
+                      key={c.key}
+                      testID={`resp-unfit-${c.key}`}
+                      style={[styles.cand, i < unfitShown.length - 1 && styles.candLine]}
+                    >
+                      <View style={[styles.avatar, styles.avatarOff]}>
+                        <Text style={[styles.avatarText, styles.avatarTextOff]}>
+                          {initials(c.name)}
                         </Text>
-                        {isHolder ? (
-                          <View style={[styles.tag, styles.tagNow]}>
-                            <Text style={[styles.tagText, styles.tagNowText]}>
-                              {t("responsibilities.holdsNow")}
-                            </Text>
-                          </View>
-                        ) : null}
-                        {noLogin ? (
-                          <View style={[styles.tag, styles.tagGrey]}>
-                            <Text style={[styles.tagText, styles.tagGreyText]}>
-                              {t("responsibilities.noLogin")}
-                            </Text>
-                          </View>
-                        ) : null}
                       </View>
-                      {notElder ? (
-                        <Text style={styles.blocked}>{t("responsibilities.eldersOnly")}</Text>
-                      ) : blockedBy ? (
-                        <Text style={styles.blocked}>
-                          {t("responsibilities.cannotPair", {
-                            role: t(`responsibilities.types.${blockedBy}`),
-                          })}
-                        </Text>
-                      ) : noLogin ? (
-                        <Text style={styles.candMeta}>
-                          {t("responsibilities.noLoginHint")}
-                          <Text style={styles.link}> {t("responsibilities.openCard")} ›</Text>
-                        </Text>
-                      ) : isHolder && holds.length === 0 ? null : (
-                        <Text style={styles.candMeta}>
-                          {holds.length > 0
-                            ? t("responsibilities.alreadyHolds", {
-                                list: holds
-                                  .map((r) => t(`responsibilities.types.${r.type}`))
-                                  .join(", "),
-                              })
-                            : t("responsibilities.holdsNothing")}
-                        </Text>
-                      )}
-                      {warnElder ? (
-                        <View style={styles.warn}>
-                          <Text style={styles.warnText}>{t("responsibilities.elderUsually")}</Text>
-                        </View>
-                      ) : null}
+                      <View style={styles.flex}>
+                        <Text style={[styles.candName, styles.dim]}>{c.name}</Text>
+                        <Text style={styles.candMeta}>{apptLabel(c.appointment)}</Text>
+                      </View>
                     </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-          );
-        })
+                  ))}
+                </View>
+              ) : null}
+            </>
+          ) : null}
+        </>
       )}
     </View>
   );
@@ -749,9 +841,16 @@ function ConfirmBar({
   const { t } = useTranslation();
   const many = MULTI_HOLDER.has(type);
   const replacing = !many && holders.length > 0;
-  const line = replacing
-    ? `${holderName(holders[0])} → ${candidate.name}`
-    : candidate.name;
+  // Who leaves, struck through, and who comes: the button below then only
+  // has to say «Заменить».
+  const line = replacing ? (
+    <>
+      <Text style={styles.confirmOld}>{holderName(holders[0])}</Text>
+      {`  →  ${candidate.name}`}
+    </>
+  ) : (
+    candidate.name
+  );
   const label = replacing
     ? t("responsibilities.replace")
     : many && holders.length > 0
@@ -875,27 +974,37 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 6,
   },
-  panelTitle: { flex: 1, fontFamily: FONT.extrabold, fontSize: 18, color: INK, paddingRight: 10 },
-  pickBody: { paddingHorizontal: 12, paddingBottom: 16, flexShrink: 1 },
-  nowBox: { paddingHorizontal: 8, paddingVertical: 8, gap: 8 },
+  panelTitle: { fontFamily: FONT.extrabold, fontSize: 18, color: INK, paddingRight: 10 },
+  panelRule: { fontFamily: FONT.medium, fontSize: 12.5, color: SOFT, marginTop: 2 },
+  pickBody: { paddingHorizontal: 14, paddingBottom: 16, flexShrink: 1 },
+  nowCard: { paddingHorizontal: 12, paddingVertical: 10, gap: 10 },
+  pgFirst: { paddingTop: 6 },
   nowEmpty: { fontFamily: FONT.medium, fontSize: 13.5, color: FAINT, paddingHorizontal: 8, paddingVertical: 6 },
   nowRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   nowName: { fontFamily: FONT.bold, fontSize: 15, color: INK },
   nowMeta: { fontFamily: FONT.regular, fontSize: 12, color: FAINT, marginTop: 1 },
   revoke: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: "#fee2e2" },
   revokeText: { fontFamily: FONT.bold, fontSize: 13, color: "#b91c1c" },
-  search: {
-    fontFamily: FONT.medium,
-    fontSize: 14.5,
-    color: INK,
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
     borderWidth: 1,
     borderColor: LINE,
     borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginHorizontal: 8,
-    marginTop: 6,
+    marginTop: 14,
     backgroundColor: "#fff",
+  },
+  search: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: FONT.medium,
+    fontSize: 14.5,
+    color: INK,
+    paddingVertical: 10,
+    // The rounded box is the field; the browser's own ring drew a second one.
+    ...(Platform.OS === "web" ? { outlineStyle: "none" as never } : {}),
   },
   pg: {
     fontFamily: FONT.bold,
@@ -903,27 +1012,33 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     textTransform: "uppercase",
     color: FAINT,
-    paddingHorizontal: 10,
-    paddingTop: 14,
-    paddingBottom: 4,
+    paddingHorizontal: 4,
+    paddingTop: 16,
+    paddingBottom: 6,
   },
-  cand: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 12 },
-  candNow: { backgroundColor: "#f8fafc" },
-  candChosen: { backgroundColor: "#f0f9ff", borderWidth: 2, borderColor: "#7dd3fc", paddingHorizontal: 8, paddingVertical: 7 },
+  cand: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
+  candLine: { borderBottomWidth: 1, borderBottomColor: "#eef2f6" },
+  candChosen: { backgroundColor: "#ecfeff" },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: "#cbd5e1" },
+  radioOn: { borderWidth: 6, borderColor: SKY },
+  avatarOn: { backgroundColor: SKY },
+  avatarTextOn: { color: "#fff" },
+  foldHead: { flexDirection: "row", alignItems: "center", gap: 6, paddingTop: 16, paddingBottom: 6 },
+  foldText: { paddingTop: 0, paddingBottom: 0 },
+  foldWhy: { fontFamily: FONT.regular, fontSize: 12, color: FAINT, flexShrink: 1 },
   candTop: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
   candName: { fontFamily: FONT.bold, fontSize: 14.5, color: INK },
   dim: { color: FAINT },
   candMeta: { fontFamily: FONT.regular, fontSize: 12.5, color: SOFT, marginTop: 2, lineHeight: 17 },
   link: { fontFamily: FONT.bold, color: SKY },
-  blocked: { fontFamily: FONT.medium, fontSize: 12.5, color: "#b91c1c", marginTop: 2 },
-  avatar: { width: 30, height: 30, borderRadius: 15, backgroundColor: "#e0f2fe", alignItems: "center", justifyContent: "center" },
+  // Amber, not red: it is a step to take first, not a refusal.
+  blocked: { fontFamily: FONT.medium, fontSize: 12.5, color: AMBER, marginTop: 2, lineHeight: 17 },
+  avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: "#e0f2fe", alignItems: "center", justifyContent: "center" },
   avatarOff: { backgroundColor: "#f1f5f9" },
   avatarText: { fontFamily: FONT.extrabold, fontSize: 11.5, color: SKY },
   avatarTextOff: { color: FAINT },
   tag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 },
   tagText: { fontFamily: FONT.bold, fontSize: 11 },
-  tagNow: { backgroundColor: "#d1fae5" },
-  tagNowText: { color: "#047857" },
   tagGrey: { backgroundColor: "#f1f5f9" },
   tagGreyText: { color: SOFT },
   warn: { alignSelf: "flex-start", backgroundColor: "#fef3c7", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, marginTop: 5 },
@@ -931,6 +1046,7 @@ const styles = StyleSheet.create({
   // confirm
   confirm: { borderTopWidth: 1, borderTopColor: LINE, padding: 16, backgroundColor: "#f8fafc", gap: 8 },
   confirmLine: { fontFamily: FONT.bold, fontSize: 15, color: INK },
+  confirmOld: { fontFamily: FONT.medium, color: FAINT, textDecorationLine: "line-through" },
   confirmWarn: { fontFamily: FONT.semibold, fontSize: 12.5, color: AMBER },
   confirmRow: { flexDirection: "row", gap: 10, marginTop: 4 },
   primary: { flex: 1, backgroundColor: "#0e7490", borderRadius: 12, paddingVertical: 12, alignItems: "center" },
