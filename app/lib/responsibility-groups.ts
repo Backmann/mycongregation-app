@@ -181,3 +181,26 @@ export const ELDER_USUALLY: ReadonlySet<ResponsibilityType> = new Set<Responsibi
   "adviser",
   "public_talk_coordinator",
 ]);
+
+/**
+ * Who goes on top of the picker and who into the folded «Не подходят»
+ * (2 December 2026). Only a rule of RANK folds a brother away: for the
+ * elders-only duties, everyone who is not an elder. A brother blocked by
+ * «X and assistant X» stays on top, greyed with the reason — the assistant is
+ * the natural successor (live: 3 of 6 pairs held in both halves), the one
+ * most often looked for. The present holder is in neither: «Сейчас несёт»
+ * shows him above.
+ */
+export function splitCandidates<
+  C extends { appointment: string; userId: string | null },
+>(candidates: readonly C[], type: ResponsibilityType, holderIds: ReadonlySet<string>): {
+  fits: C[];
+  unfit: C[];
+} {
+  const pool = candidates.filter((c) => !(c.userId && holderIds.has(c.userId)));
+  const strict = ELDERS_ONLY.has(type);
+  return {
+    fits: pool.filter((c) => !strict || c.appointment === "elder"),
+    unfit: pool.filter((c) => strict && c.appointment !== "elder"),
+  };
+}
