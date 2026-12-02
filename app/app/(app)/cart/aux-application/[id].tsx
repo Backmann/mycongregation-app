@@ -226,7 +226,15 @@ export default function AuxApplicationScreen() {
       {a.status === 'pending' ? (
         <View style={styles.memo}>
           <Text style={styles.memoHead}>{t('auxApp.view.questionsTitle')}</Text>
-          <Text style={styles.memoText}>{t('auxApp.view.questions')}</Text>
+          {/* The form's three questions as three lines (2 December 2026): one
+              paragraph with «1. … 2. … 3.» inside read as a block of text. */}
+          {(['q1', 'q2', 'q3'] as const).map((q, i) => (
+            <View key={q} style={styles.qRow}>
+              <Text style={styles.qNum}>{i + 1}</Text>
+              <Text style={styles.qText}>{t(`auxApp.view.${q}`)}</Text>
+            </View>
+          ))}
+          <Text style={styles.memoNote}>{t('auxApp.view.questionsNote')}</Text>
         </View>
       ) : null}
 
@@ -264,17 +272,28 @@ export default function AuxApplicationScreen() {
         </Pressable>
       ))}
       {a.can.pass || a.can.withdraw ? (
+        // Real buttons (2 December 2026): pale grey words read as switched off.
         <View style={styles.links}>
           {a.can.pass ? (
-            <Pressable onPress={() => setAsk('pass')} hitSlop={8} accessibilityRole="button">
-              <Text style={styles.link}>{t('auxApp.view.pass')}</Text>
+            <Pressable
+              onPress={() => setAsk('pass')}
+              style={({ pressed }) => [styles.second, pressed && { opacity: 0.7 }]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="people-outline" size={16} color={BRAND} />
+              <Text style={styles.secondText}>{t('auxApp.view.pass')}</Text>
             </Pressable>
-          ) : (
-            <View />
-          )}
+          ) : null}
           {a.can.withdraw ? (
-            <Pressable onPress={() => setAsk('withdraw')} hitSlop={8} accessibilityRole="button">
-              <Text style={styles.link}>{t('auxApp.view.withdraw')}</Text>
+            <Pressable
+              onPress={() => setAsk('withdraw')}
+              style={({ pressed }) => [styles.second, pressed && { opacity: 0.7 }]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="arrow-undo-outline" size={16} color="#475569" />
+              <Text style={[styles.secondText, { color: '#475569' }]}>
+                {t('auxApp.view.withdraw')}
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -410,7 +429,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   ghostText: { color: BRAND, fontFamily: 'Manrope_800ExtraBold', fontSize: 14 },
-  links: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 14, paddingHorizontal: 6 },
-  link: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: '#94a3b8' },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  second: {
+    flexGrow: 1,
+    flexBasis: 140,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    paddingVertical: 11,
+    paddingHorizontal: 10,
+  },
+  secondText: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: BRAND, flexShrink: 1, textAlign: 'center' },
+  qRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  qNum: { fontFamily: 'Manrope_800ExtraBold', fontSize: 12.5, color: BRAND, width: 14 },
+  qText: { flex: 1, fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#334155', lineHeight: 18 },
+  memoNote: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: MUTED, marginTop: 8 },
   dialogText: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: '#334155', lineHeight: 20 },
 });

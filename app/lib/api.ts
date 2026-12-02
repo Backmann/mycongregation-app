@@ -6860,6 +6860,11 @@ export const auxYearApi = {
     });
     return data;
   },
+  /** His own years — for «Моё подсобное служение» (2 December 2026). */
+  async mine(): Promise<AuxCardView> {
+    const { data } = await api.get<AuxCardView>("/auxiliary-pioneers/year/mine");
+    return data;
+  },
   async card(publisherId: string): Promise<AuxCardView> {
     const { data } = await api.get<AuxCardView>(
       `/auxiliary-pioneers/publisher/${publisherId}`,

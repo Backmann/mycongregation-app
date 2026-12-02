@@ -4303,7 +4303,17 @@
     "normTo15": "{{month}}: take 15 hours",
     "normTo30": "{{month}}: back to 30 hours",
     "normTitle": "Goal in the months that allow 15 hours",
-    "hours": "{{n}} h"
+    "hours": "{{n}} h",
+    "reasonShort": {
+      "march_april": "Mar–Apr",
+      "memorial": "Memorial",
+      "co_visit": "circuit visit",
+      "campaign": "campaign"
+    },
+    "addChooseTitle": "What to enter?",
+    "addPaperSub": "A signed S-205b: the months, who signed and when. Kept as an approved application.",
+    "addMonthsOnly": "Months only",
+    "addMonthsOnlySub": "No form — for example, past years from old records."
   },
   "weekDrawer": {
     "title": "Jump to a meeting",
@@ -6999,7 +7009,7 @@
       "apply": "Apply",
       "applyMore": "Apply for other months",
       "applyMoreSub": "A new application",
-      "approvedTitle": "My applications",
+      "approvedTitle": "Applications",
       "fromUntilCancelled": "Until canceled, from: {{month}}",
       "approvedOn": "Approved {{date}}",
       "approvedChip": "approved",
@@ -7013,14 +7023,23 @@
       "lastMonth": "Last month",
       "reportHours": "Your report for {{month}} came in without hours, and the month is now auxiliary pioneering. Please add the hours.",
       "reportHoursBtn": "Add hours",
-      "stoppedUntil": "Serving until: {{month}}"
+      "stoppedUntil": "Serving until: {{month}}",
+      "thenKicker": "Then",
+      "appointedKicker": "You are appointed as an auxiliary pioneer",
+      "appointedText": "Each month’s report is turned in early the next month, with hours. You can log time as the month goes.",
+      "monthsTitle": "My months",
+      "yearSum_one": "{{count}} mo. · {{hours}} h",
+      "yearSum_other": "{{count}} mo. · {{hours}} h",
+      "cellReported": "{{month}} · {{h}} of {{n}} h",
+      "cellNow": "{{month}} · running, {{n}} h",
+      "cellAwaiting": "{{month}} · report due",
+      "cellNone": "{{month}} · no hours"
     },
     "form": {
       "title": "Application",
-      "months": "Month(s)",
+      "months": "Which months",
       "alreadyServing": "already serving",
       "late": "already the {{day}}th",
-      "may15": "15 h possible",
       "hours": "{{n}} h",
       "more": "More months",
       "untilCancelled": "Until canceled",
@@ -7034,7 +7053,10 @@
       "save": "Save changes",
       "send": "Send to the service committee",
       "pickMonths": "Choose a month",
-      "pickConfirm": "Confirm the application"
+      "pickConfirm": "Confirm the application",
+      "may15Why": "15 h · {{why}}",
+      "sendCount_one": "Send to the committee · {{count}} month",
+      "sendCount_other": "Send to the committee · {{count}} months"
     },
     "view": {
       "title": "Application",
@@ -7043,7 +7065,6 @@
       "approved": "approved",
       "ofThree": "{{n}} of 3",
       "questionsTitle": "For the service committee",
-      "questions": "1. Is the applicant an exemplary Christian with high moral standards? 2. Is there any reason he may not serve as a pioneer? 3. Have you consulted the applicant's group overseer? The answers are not recorded anywhere.",
       "approve": "I approve",
       "approveInstead": "I approve instead of: {{seat}}",
       "openSeat": "Open the place “{{seat}}” to other elders",
@@ -7067,7 +7088,11 @@
         "absent": "{{name}} is away — opened {{date}}",
         "opened": "opened {{date}}"
       },
-      "waiting": "{{name}} · awaiting answer"
+      "waiting": "{{name}} · awaiting answer",
+      "q1": "Is the applicant an exemplary Christian with high moral standards?",
+      "q2": "Is there any reason he may not serve as a pioneer?",
+      "q3": "Have you consulted the applicant’s group overseer?",
+      "questionsNote": "The answers are not recorded anywhere."
     },
     "seat": {
       "body_coordinator": "Coordinator of the body of elders",
@@ -7100,9 +7125,9 @@
       "awaiting": "due"
     },
     "legend": {
-      "reported": "goal · reported",
-      "ahead": "ahead",
-      "awaiting": "month over, no report",
+      "reported": "top: goal, bottom: hours reported",
+      "ahead": "month ahead, goal",
+      "awaiting": "month over, no report yet",
       "pending": "application pending"
     },
     "totals": "Year: {{people}} people · {{months}} mo. · {{hours}} h reported",

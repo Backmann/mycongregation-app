@@ -16,7 +16,8 @@ import { DateField } from '../../../components/DateField';
 import { useAllPublishers } from '../../../lib/useAllPublishers';
 import { formatDateISO } from '../../../lib/dates';
 import { failsScreen } from '../../../lib/screen-failure';
-import { addMonths, byYear, capitalize, monthName } from '../../../lib/aux-application';
+import { addMonths, byYear, capitalize, mainReason, monthName } from '../../../lib/aux-application';
+import { Ionicons } from '@expo/vector-icons';
 import { INK, MUTED, BRAND } from '../../../components/reports/ReportBits';
 import { ariaPressed } from '../../../lib/aria';
 
@@ -55,7 +56,8 @@ export default function AuxPaperScreen() {
       auxiliaryPioneersApi.reducible(`${offered[0]}-01`, `${offered[offered.length - 1]}-01`),
     throwOnError: failsScreen,
   });
-  const allows15 = (m: string) => !!reducibleQ.data?.some((x) => x.month === m);
+  const reasonsOf = (m: string) => reducibleQ.data?.find((x) => x.month === m)?.reasons ?? [];
+  const allows15 = (m: string) => reasonsOf(m).length > 0;
   const chosen = untilCancelled ? [...months].sort().slice(0, 1) : [...months].sort();
   const named = COMMITTEE_SEATS.filter((s) => signers[s]);
   const ready = !!publisherId && chosen.length > 0 && named.length >= 2 && !!paperDate;
@@ -109,10 +111,19 @@ export default function AuxPaperScreen() {
                     accessibilityState={{ selected: on }}
                     {...ariaPressed(on)}
                   >
-                    <Text style={[styles.tileMonth, on && { color: BRAND }]}>
-                      {capitalize(monthName(m, lang, false))}
+                    <View style={styles.tileTop}>
+                      <Text style={[styles.tileMonth, on && { color: BRAND }]}>
+                        {capitalize(monthName(m, lang, false))}
+                      </Text>
+                      {on ? <Ionicons name="checkmark-circle" size={16} color={BRAND} /> : null}
+                    </View>
+                    <Text style={[styles.tileSub, allows15(m) && styles.tileSub15]}>
+                      {allows15(m)
+                        ? t('auxApp.form.may15Why', {
+                            why: t(`auxPioneer.reasonShort.${mainReason(reasonsOf(m))}`),
+                          })
+                        : ' '}
                     </Text>
-                    <Text style={styles.tileSub}>{allows15(m) ? t('auxApp.form.may15') : ' '}</Text>
                   </Pressable>
                 );
               })}
@@ -186,6 +197,8 @@ export default function AuxPaperScreen() {
 }
 
 const styles = StyleSheet.create({
+  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
+  tileSub15: { color: '#b45309' },
   content: { padding: 14, paddingBottom: 24, gap: 8 },
   kicker: {
     fontFamily: 'Manrope_800ExtraBold',

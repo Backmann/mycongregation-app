@@ -14,14 +14,25 @@ import { useTranslation } from 'react-i18next';
 import {
   auxApplicationsApi,
   auxiliaryPioneersApi,
+  auxYearApi,
+  type AuxCell,
   type MyAuxApplication,
 } from '../../../lib/api';
+import { HoursCard } from '../../../components/hours/HoursCard';
 import { useMyPublisher } from '../../../lib/useMyPublisher';
 import { failsScreen } from '../../../lib/screen-failure';
 import { LoadFailure } from '../../../components/LoadFailure';
 import { Dialog } from '../../../components/Dialog';
 import { MonthPlaque, Chip, cardStyles, INK, MUTED, BRAND } from '../../../components/reports/ReportBits';
-import { addMonths, capitalize, monthGoals, monthName, monthsLabel } from '../../../lib/aux-application';
+import {
+  addMonths,
+  capitalize,
+  monthGoals,
+  monthName,
+  monthsLabel,
+  myAuxPlan,
+  type MyAuxTone,
+} from '../../../lib/aux-application';
 import { extractErrorMessage } from '../../../lib/api';
 import { formatDateISO } from '../../../lib/dates';
 import { ariaPressed } from '../../../lib/aria';
@@ -30,7 +41,11 @@ import { ariaPressed } from '../../../lib/aria';
  * «МОЁ ПОДСОБНОЕ СЛУЖЕНИЕ» — the publisher's own (29 October 2026).
  *
  * One thing at a time, the most pressing first: an application waiting, the
- * month he serves in now, or — when neither — an invitation to apply. Who
+ * month he serves in now with his hours against the goal, the months he is
+ * appointed for, or — when none — an invitation to apply. Below: every month
+ * he has served, by service year (2 December 2026). His months come from
+ * /auxiliary-pioneers/year/mine, so a period the secretary entered from
+ * paper — every one of the last service year — is his to see as well. Who
  * cannot apply (a permanent pioneer, an unbaptized publisher) is told why in
  * one line, not shown a button the server would refuse. Nothing here names
  * the brothers or says how they answered: «на рассмотрении» until it is
@@ -47,6 +62,10 @@ export default function MyAuxScreen() {
     queryKey: ['aux-applications', 'mine'],
     queryFn: () => auxApplicationsApi.mine(),
     throwOnError: failsScreen,
+  });
+  const yearsQ = useQuery({
+    queryKey: ['aux-pioneers', 'year-mine'],
+    queryFn: () => auxYearApi.mine(),
   });
   const servingQ = useQuery({
     queryKey: ['aux-pioneers', 'mine', `${thisMonth}-01`],
@@ -99,8 +118,32 @@ export default function MyAuxScreen() {
     myPublisher?.appointment === 'student';
   const permanent = !!myPublisher?.pioneerType && myPublisher.pioneerType !== 'none';
   const openEnded = !!serving?.current?.untilCancelled;
+  // What lies ahead of this month, and what is already history — one pure
+  // step (lib/aux-application myAuxPlan), tested in the gate.
+  const yearsReady = yearsQ.isSuccess;
+  const plan = myAuxPlan(yearsQ.data?.years ?? [], formatDateISO(new Date()));
+  const ahead = plan.fixed;
+  const aheadOpen = plan.openFrom !== null;
+  const anyAhead = ahead.length > 0 || aheadOpen;
+  const history = plan.history;
+  const aheadLabel = [
+    ahead.length > 0 ? capitalize(monthsLabel(ahead.map((c) => c.month), lang)) : null,
+    plan.openFrom
+      ? t('auxApp.my.fromUntilCancelled', { month: monthName(plan.openFrom, lang) })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  // Nothing is offered before his months are known: an appointed man was
+  // invited to apply while they loaded (review, 2 December 2026).
   const canApply =
-    !pending && !unbaptized && !permanent && !openEnded && appsQ.data.committeeComplete;
+    yearsReady &&
+    !pending &&
+    !unbaptized &&
+    !permanent &&
+    !openEnded &&
+    !aheadOpen &&
+    appsQ.data.committeeComplete;
 
   const stopOptions = serving?.current?.untilCancelled
     ? [addMonths(thisMonth, -1), thisMonth, addMonths(thisMonth, 1)].filter(
@@ -214,7 +257,50 @@ export default function MyAuxScreen() {
         </View>
       ) : null}
 
-      {!pending && !serving?.current ? (
+      {serving?.current ? <HoursCard /> : null}
+
+      {anyAhead && serving?.current ? (
+        <View style={styles.row}>
+          <Ionicons name="calendar-outline" size={20} color={BRAND} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowSub}>{t('auxApp.my.thenKicker')}</Text>
+            <Text style={styles.rowTitle}>{aheadLabel}</Text>
+          </View>
+        </View>
+      ) : null}
+
+      {anyAhead && !serving?.current ? (
+        <View style={[cardStyles.card, cardStyles.done]} testID="aux-appointed">
+          <View style={styles.top}>
+            <MonthPlaque month={ahead[0]?.month ?? plan.openFrom!} tone="done" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.kicker}>{t('auxApp.my.appointedKicker')}</Text>
+              <Text style={styles.title}>{aheadLabel}</Text>
+            </View>
+          </View>
+          {ahead.length === 0 ? null : (
+            <View style={styles.chips}>
+              {ahead.map((c) => (
+                <Chip
+                  key={c.month}
+                  tone={c.goal === 15 ? 'amber' : 'blue'}
+                  text={t('auxApp.my.monthGoal', {
+                    month: capitalize(monthName(c.month, lang, false)),
+                    n: c.goal,
+                  })}
+                />
+              ))}
+            </View>
+          )}
+          <Text style={styles.quiet}>{t('auxApp.my.appointedText')}</Text>
+        </View>
+      ) : null}
+
+      {yearsQ.isError ? (
+        <LoadFailure error={yearsQ.error} onRetry={() => void yearsQ.refetch()} />
+      ) : null}
+
+      {yearsReady && !pending && !serving?.current && !anyAhead ? (
         <View style={cardStyles.card}>
           <Text style={styles.kicker}>{t('auxApp.my.kicker')}</Text>
           <Text style={styles.title}>{t('auxApp.my.inviteTitle')}</Text>
@@ -239,7 +325,7 @@ export default function MyAuxScreen() {
         </View>
       ) : null}
 
-      {serving?.current && canApply ? (
+      {(serving?.current || anyAhead) && canApply ? (
         <Pressable
           style={styles.row}
           onPress={() => router.push('/cart/aux-apply' as never)}
@@ -254,12 +340,34 @@ export default function MyAuxScreen() {
         </Pressable>
       ) : null}
 
+      {history.length > 0 ? (
+        <>
+          <Text style={styles.sect}>{t('auxApp.my.monthsTitle')}</Text>
+          <View style={styles.yearsCard}>
+            {history.map((y, i) => (
+              <View key={y.year} style={[styles.yearRow, i > 0 && styles.yearLine]}>
+                <View style={styles.yearHead}>
+                  <Text style={styles.rowTitle}>{`${y.year}/${String(y.year + 1).slice(2)}`}</Text>
+                  <Text style={styles.rowSub}>
+                    {t('auxApp.my.yearSum', { count: y.cells.length, hours: y.hours })}
+                  </Text>
+                </View>
+                <View style={styles.chips}>
+                  {y.cells.map(({ cell, tone }) => (
+                    <MonthCell key={cell.month} cell={cell} tone={tone} lang={lang} />
+                  ))}
+                </View>
+              </View>
+            ))}
+          </View>
+        </>
+      ) : null}
+
       {approved.length > 0 ? (
         <>
           <Text style={styles.sect}>{t('auxApp.my.approvedTitle')}</Text>
           {approved.map((a) => (
             <View key={a.id} style={styles.row}>
-              <MonthPlaque month={a.months[0]} tone="done" small />
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>
                   {a.untilCancelled
@@ -336,6 +444,32 @@ export default function MyAuxScreen() {
       </Dialog>
     </ScrollView>
   );
+}
+
+/**
+ * One month of his history: «Март · 16 из 15 ч». Reached is green; a month
+ * still running is blue; amber only for the report still open to him — the
+ * one thing here that asks something of him.
+ */
+function MonthCell({ cell, tone, lang }: { cell: AuxCell; tone: MyAuxTone; lang: string }) {
+  const { t } = useTranslation();
+  const name = capitalize(monthName(cell.month, lang, false));
+  switch (tone) {
+    case 'reached':
+    case 'below':
+      return (
+        <Chip
+          tone={tone === 'reached' ? 'green' : 'grey'}
+          text={t('auxApp.my.cellReported', { month: name, h: cell.hours ?? 0, n: cell.goal })}
+        />
+      );
+    case 'running':
+      return <Chip tone="blue" text={t('auxApp.my.cellNow', { month: name, n: cell.goal })} />;
+    case 'due':
+      return <Chip tone="amber" text={t('auxApp.my.cellAwaiting', { month: name })} />;
+    default:
+      return <Chip tone="grey" text={t('auxApp.my.cellNone', { month: name })} />;
+  }
 }
 
 function Goals({ app, lang }: { app: MyAuxApplication; lang: string }) {
@@ -417,5 +551,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   rowTitle: { fontFamily: 'Manrope_700Bold', fontSize: 14.5, color: INK },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
+  yearsCard: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+  },
+  yearRow: { paddingVertical: 12 },
+  yearLine: { borderTopWidth: 1, borderTopColor: '#eef2f6' },
+  yearHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
   rowSub: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: MUTED, marginTop: 2 },
 });
