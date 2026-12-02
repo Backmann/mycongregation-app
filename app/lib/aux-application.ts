@@ -100,7 +100,7 @@ export interface MyAuxCellLike {
  * - `openFrom`: the month an «until cancelled» ahead begins, if any —
  *   apart from the fixed ones, which may come first;
  * - `history`: by service year, each month with its tone. «due» (amber) is
- *   only the month whose report is still open to him — the last one, until
+ *   only the month whose report is still open to him — the last one, before
  *   the 20th, the day the month closes; an older month without hours is
  *   «none» (neutral): he cannot change it any more, so it asks nothing of
  *   him.
@@ -115,7 +115,9 @@ export function myAuxPlan(
 } {
   const thisMonth = today.slice(0, 7);
   const lastMonth = addMonths(thisMonth, -1);
-  const stillOpen = Number(today.slice(8, 10)) <= 20;
+  // The server closes the month ON the 20th (src/common/report-month-window:
+  // «20 August -> July, the deadline has passed»).
+  const stillOpen = Number(today.slice(8, 10)) < 20;
   const ahead = years
     .flatMap((y) => y.cells)
     .filter((c) => c.state === 'ahead')

@@ -68,6 +68,8 @@ try {
   check('история: янтарь только у месяца, отчёт за который ещё открыт', tones === '2026-09:reached,2026-10:none,2026-11:due,2026-12:running', tones);
   const p4 = myAuxPlan([yr(2026, [cell('2026-11', 'awaiting')])], '2026-12-21');
   check('после 20-го прошлый месяц закрыт — уже не просит', p4.history[0].cells[0].tone === 'none');
+  check('20-го прошлый месяц уже закрыт (как на сервере)', myAuxPlan([yr(2026, [cell('2026-11', 'awaiting')])], '2026-12-20').history[0].cells[0].tone === 'none');
+  check('19-го прошлый месяц ещё открыт', myAuxPlan([yr(2026, [cell('2026-11', 'awaiting')])], '2026-12-19').history[0].cells[0].tone === 'due');
   check('ниже нормы — не «выполнено»', myAuxPlan([yr(2025, [cell('2026-03', 'reported', { hours: 12, goal: 15 })])], '2026-12-02').history[0].cells[0].tone === 'below');
 
   const my = read('app', '(app)', 'cart', 'my-aux.tsx');
