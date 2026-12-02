@@ -7282,7 +7282,8 @@
       "yearSum_other": "{{count}} мес. · {{hours}} ч",
       "cellReported": "{{month}} · {{h}} из {{n}} ч",
       "cellNow": "{{month}} · идёт, {{n}} ч",
-      "cellAwaiting": "{{month}} · ждём отчёт"
+      "cellAwaiting": "{{month}} · ждём отчёт",
+      "cellNone": "{{month}} · без часов"
     },
     "form": {
       "title": "Заявление",

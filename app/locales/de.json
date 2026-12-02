@@ -7032,7 +7032,8 @@
       "yearSum_other": "{{count}} Mon. · {{hours}} Std.",
       "cellReported": "{{month}} · {{h}} von {{n}} Std.",
       "cellNow": "{{month}} · läuft, {{n}} Std.",
-      "cellAwaiting": "{{month}} · Bericht ausstehend"
+      "cellAwaiting": "{{month}} · Bericht ausstehend",
+      "cellNone": "{{month}} · ohne Stunden"
     },
     "form": {
       "title": "Bewerbung",

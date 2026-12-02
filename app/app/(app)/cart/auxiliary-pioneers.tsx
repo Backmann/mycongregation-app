@@ -493,7 +493,9 @@ export default function AuxiliaryPioneersScreen() {
           style={styles.choice}
           onPress={() => {
             setChooseAdd(false);
-            openAdd();
+            // iOS does not show a Modal opened while another is closing.
+            if (Platform.OS === 'ios') setTimeout(openAdd, 400);
+            else openAdd();
           }}
           accessibilityRole="button"
           testID="aux-add-months"

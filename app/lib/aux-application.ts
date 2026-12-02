@@ -82,3 +82,67 @@ const REASON_ORDER = ['memorial', 'co_visit', 'campaign', 'march_april'] as cons
 export function mainReason(reasons: readonly string[]): string {
   return REASON_ORDER.find((r) => reasons.includes(r)) ?? reasons[0];
 }
+
+/** One month of his auxiliary history as his own page draws it. */
+export type MyAuxTone = 'reached' | 'below' | 'running' | 'due' | 'none';
+export interface MyAuxCellLike {
+  month: string;
+  goal: 15 | 30;
+  hours: number | null;
+  state: 'reported' | 'awaiting' | 'ahead' | 'pending';
+  untilCancelled: boolean;
+}
+
+/**
+ * «Моё подсобное служение» from his own years (2 December 2026), as one pure
+ * step so its states can be tested:
+ * - `fixed`: the months ahead with a set end, each with its goal;
+ * - `openFrom`: the month an «until cancelled» ahead begins, if any —
+ *   apart from the fixed ones, which may come first;
+ * - `history`: by service year, each month with its tone. «due» (amber) is
+ *   only the month whose report is still open to him — the last one, until
+ *   the 20th, the day the month closes; an older month without hours is
+ *   «none» (neutral): he cannot change it any more, so it asks nothing of
+ *   him.
+ */
+export function myAuxPlan(
+  years: readonly { year: number; hours: number; cells: readonly MyAuxCellLike[] }[],
+  today: string, // YYYY-MM-DD, the congregation's or the device's
+): {
+  fixed: MyAuxCellLike[];
+  openFrom: string | null;
+  history: { year: number; hours: number; cells: { cell: MyAuxCellLike; tone: MyAuxTone }[] }[];
+} {
+  const thisMonth = today.slice(0, 7);
+  const lastMonth = addMonths(thisMonth, -1);
+  const stillOpen = Number(today.slice(8, 10)) <= 20;
+  const ahead = years
+    .flatMap((y) => y.cells)
+    .filter((c) => c.state === 'ahead')
+    .sort((a, b) => a.month.localeCompare(b.month));
+  const open = ahead.find((c) => c.untilCancelled);
+  const toneOf = (c: MyAuxCellLike): MyAuxTone =>
+    c.hours !== null
+      ? c.hours >= c.goal
+        ? 'reached'
+        : 'below'
+      : c.month >= thisMonth
+        ? 'running'
+        : c.month === lastMonth && stillOpen
+          ? 'due'
+          : 'none';
+  return {
+    fixed: ahead.filter((c) => !c.untilCancelled),
+    openFrom: open ? open.month : null,
+    history: years
+      .map((y) => ({
+        year: y.year,
+        hours: y.hours,
+        cells: y.cells
+          .filter((c) => c.state === 'reported' || c.state === 'awaiting')
+          .sort((a, b) => a.month.localeCompare(b.month))
+          .map((cell) => ({ cell, tone: toneOf(cell) })),
+      }))
+      .filter((y) => y.cells.length > 0),
+  };
+}

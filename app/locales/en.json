@@ -7032,7 +7032,8 @@
       "yearSum_other": "{{count}} mo. · {{hours}} h",
       "cellReported": "{{month}} · {{h}} of {{n}} h",
       "cellNow": "{{month}} · running, {{n}} h",
-      "cellAwaiting": "{{month}} · report due"
+      "cellAwaiting": "{{month}} · report due",
+      "cellNone": "{{month}} · no hours"
     },
     "form": {
       "title": "Application",

@@ -24,7 +24,15 @@ import { failsScreen } from '../../../lib/screen-failure';
 import { LoadFailure } from '../../../components/LoadFailure';
 import { Dialog } from '../../../components/Dialog';
 import { MonthPlaque, Chip, cardStyles, INK, MUTED, BRAND } from '../../../components/reports/ReportBits';
-import { addMonths, capitalize, monthGoals, monthName, monthsLabel } from '../../../lib/aux-application';
+import {
+  addMonths,
+  capitalize,
+  monthGoals,
+  monthName,
+  monthsLabel,
+  myAuxPlan,
+  type MyAuxTone,
+} from '../../../lib/aux-application';
 import { extractErrorMessage } from '../../../lib/api';
 import { formatDateISO } from '../../../lib/dates';
 import { ariaPressed } from '../../../lib/aria';
@@ -110,23 +118,26 @@ export default function MyAuxScreen() {
     myPublisher?.appointment === 'student';
   const permanent = !!myPublisher?.pioneerType && myPublisher.pioneerType !== 'none';
   const openEnded = !!serving?.current?.untilCancelled;
-  // What lies ahead of this month, and what is already history.
-  const years = yearsQ.data?.years ?? [];
-  const ahead = years
-    .flatMap((y) => y.cells)
-    .filter((c) => c.state === 'ahead')
-    .sort((a, b) => a.month.localeCompare(b.month));
-  const aheadOpen = ahead.some((c) => c.untilCancelled);
-  const history = years
-    .map((y) => ({
-      year: y.year,
-      hours: y.hours,
-      cells: y.cells
-        .filter((c) => c.state === 'reported' || c.state === 'awaiting')
-        .sort((a, b) => a.month.localeCompare(b.month)),
-    }))
-    .filter((y) => y.cells.length > 0);
+  // What lies ahead of this month, and what is already history — one pure
+  // step (lib/aux-application myAuxPlan), tested in the gate.
+  const yearsReady = yearsQ.isSuccess;
+  const plan = myAuxPlan(yearsQ.data?.years ?? [], formatDateISO(new Date()));
+  const ahead = plan.fixed;
+  const aheadOpen = plan.openFrom !== null;
+  const anyAhead = ahead.length > 0 || aheadOpen;
+  const history = plan.history;
+  const aheadLabel = [
+    ahead.length > 0 ? capitalize(monthsLabel(ahead.map((c) => c.month), lang)) : null,
+    plan.openFrom
+      ? t('auxApp.my.fromUntilCancelled', { month: monthName(plan.openFrom, lang) })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  // Nothing is offered before his months are known: an appointed man was
+  // invited to apply while they loaded (review, 2 December 2026).
   const canApply =
+    yearsReady &&
     !pending &&
     !unbaptized &&
     !permanent &&
@@ -248,34 +259,26 @@ export default function MyAuxScreen() {
 
       {serving?.current ? <HoursCard /> : null}
 
-      {ahead.length > 0 && serving?.current ? (
+      {anyAhead && serving?.current ? (
         <View style={styles.row}>
           <Ionicons name="calendar-outline" size={20} color={BRAND} />
           <View style={{ flex: 1 }}>
             <Text style={styles.rowSub}>{t('auxApp.my.thenKicker')}</Text>
-            <Text style={styles.rowTitle}>
-              {aheadOpen
-                ? t('auxApp.my.fromUntilCancelled', { month: monthName(ahead[0].month, lang) })
-                : capitalize(monthsLabel(ahead.map((c) => c.month), lang))}
-            </Text>
+            <Text style={styles.rowTitle}>{aheadLabel}</Text>
           </View>
         </View>
       ) : null}
 
-      {ahead.length > 0 && !serving?.current ? (
+      {anyAhead && !serving?.current ? (
         <View style={[cardStyles.card, cardStyles.done]} testID="aux-appointed">
           <View style={styles.top}>
-            <MonthPlaque month={ahead[0].month} tone="done" />
+            <MonthPlaque month={ahead[0]?.month ?? plan.openFrom!} tone="done" />
             <View style={{ flex: 1 }}>
               <Text style={styles.kicker}>{t('auxApp.my.appointedKicker')}</Text>
-              <Text style={styles.title}>
-                {aheadOpen
-                  ? t('auxApp.my.fromUntilCancelled', { month: monthName(ahead[0].month, lang) })
-                  : capitalize(monthsLabel(ahead.map((c) => c.month), lang))}
-              </Text>
+              <Text style={styles.title}>{aheadLabel}</Text>
             </View>
           </View>
-          {aheadOpen ? null : (
+          {ahead.length === 0 ? null : (
             <View style={styles.chips}>
               {ahead.map((c) => (
                 <Chip
@@ -293,7 +296,11 @@ export default function MyAuxScreen() {
         </View>
       ) : null}
 
-      {!pending && !serving?.current && ahead.length === 0 ? (
+      {yearsQ.isError ? (
+        <LoadFailure error={yearsQ.error} onRetry={() => void yearsQ.refetch()} />
+      ) : null}
+
+      {yearsReady && !pending && !serving?.current && !anyAhead ? (
         <View style={cardStyles.card}>
           <Text style={styles.kicker}>{t('auxApp.my.kicker')}</Text>
           <Text style={styles.title}>{t('auxApp.my.inviteTitle')}</Text>
@@ -318,7 +325,7 @@ export default function MyAuxScreen() {
         </View>
       ) : null}
 
-      {(serving?.current || ahead.length > 0) && canApply ? (
+      {(serving?.current || anyAhead) && canApply ? (
         <Pressable
           style={styles.row}
           onPress={() => router.push('/cart/aux-apply' as never)}
@@ -346,8 +353,8 @@ export default function MyAuxScreen() {
                   </Text>
                 </View>
                 <View style={styles.chips}>
-                  {y.cells.map((c) => (
-                    <MonthCell key={c.month} cell={c} thisMonth={thisMonth} lang={lang} />
+                  {y.cells.map(({ cell, tone }) => (
+                    <MonthCell key={cell.month} cell={cell} tone={tone} lang={lang} />
                   ))}
                 </View>
               </View>
@@ -441,25 +448,28 @@ export default function MyAuxScreen() {
 
 /**
  * One month of his history: «Март · 16 из 15 ч». Reached is green; a month
- * still running is blue; a past month without a report is amber — the only
- * one that asks something of him.
+ * still running is blue; amber only for the report still open to him — the
+ * one thing here that asks something of him.
  */
-function MonthCell({ cell, thisMonth, lang }: { cell: AuxCell; thisMonth: string; lang: string }) {
+function MonthCell({ cell, tone, lang }: { cell: AuxCell; tone: MyAuxTone; lang: string }) {
   const { t } = useTranslation();
   const name = capitalize(monthName(cell.month, lang, false));
-  if (cell.hours !== null) {
-    return (
-      <Chip
-        tone={cell.hours >= cell.goal ? 'green' : 'grey'}
-        text={t('auxApp.my.cellReported', { month: name, h: cell.hours, n: cell.goal })}
-      />
-    );
+  switch (tone) {
+    case 'reached':
+    case 'below':
+      return (
+        <Chip
+          tone={tone === 'reached' ? 'green' : 'grey'}
+          text={t('auxApp.my.cellReported', { month: name, h: cell.hours ?? 0, n: cell.goal })}
+        />
+      );
+    case 'running':
+      return <Chip tone="blue" text={t('auxApp.my.cellNow', { month: name, n: cell.goal })} />;
+    case 'due':
+      return <Chip tone="amber" text={t('auxApp.my.cellAwaiting', { month: name })} />;
+    default:
+      return <Chip tone="grey" text={t('auxApp.my.cellNone', { month: name })} />;
   }
-  return cell.month >= thisMonth ? (
-    <Chip tone="blue" text={t('auxApp.my.cellNow', { month: name, n: cell.goal })} />
-  ) : (
-    <Chip tone="amber" text={t('auxApp.my.cellAwaiting', { month: name })} />
-  );
 }
 
 function Goals({ app, lang }: { app: MyAuxApplication; lang: string }) {
