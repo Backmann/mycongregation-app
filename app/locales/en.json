@@ -5144,7 +5144,7 @@
       "assignee": "Assigned to",
       "due": "By when",
       "deleteTitle": "Delete this task?",
-      "deleteBody": "The task will be deleted permanently.",
+      "deleteBody": "You can bring it back right after deleting it.",
       "meeting": "Elders’ meeting",
       "noMeeting": "None yet",
       "assigneePeople": "Brothers",
@@ -6436,6 +6436,8 @@
       "DUTY_SLOT_TAKEN": "That place has been filled since; nothing was brought back or overwritten.",
       "DUTY_SHEET_CHANGED": "The duty sheet has changed since; nothing was brought back.",
       "DUTY_UNDO_EXPIRED": "Too late to bring it back; please add the duty again.",
+      "TASK_RAISED_AGAIN": "The app has already raised this task again; the new one stands.",
+      "NO_CALL_UNDO_EXPIRED": "Too late to bring it back; please note the address again.",
       "SCHOOL_ROLE_NOT_RESTORABLE": "This role can no longer be brought back; please add it again.",
       "FS_NOT_RESTORABLE": "This meeting was not deleted by hand; it cannot be brought back.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Talks can be retired by the elders and the public talk coordinator.",
@@ -8048,7 +8050,7 @@
       "add": "Add address",
       "remove": "Remove",
       "removeTitle": "Remove this «do not call» address?",
-      "removeBody": "{{address}} will be called on again. This cannot be undone.",
+      "removeBody": "{{address}} will be called on again. You can bring it back right afterwards.",
       "onDoor": "on the door: {{surname}}",
       "noted": "noted {{date}}",
       "reviewOn": "review {{date}}",
@@ -9665,6 +9667,11 @@
     "fsConductorBusy": "Its conductor is already conducting a meeting at {{time}} that day.",
     "fsConflictConfirm": "Bring back anyway",
     "dutyRemoved": "Duty deleted",
-    "dutyPlaceRemoved": "Place deleted"
+    "dutyPlaceRemoved": "Place deleted",
+    "taskRemoved": "Task deleted",
+    "spellRemoved": "Pioneer period deleted",
+    "noCallRemoved": "Address deleted",
+    "pioneerMeetingRemoved": "Meeting with the pioneers called off",
+    "congregationRemoved": "Congregation deleted"
   }
 }

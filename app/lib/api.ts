@@ -1923,6 +1923,10 @@ export const externalCongregationsApi = {
   async remove(id: string): Promise<void> {
     await api.delete(`/external-congregations/${id}`);
   },
+  /** «Отменить» after a delete: the same congregation, its speakers still on it. */
+  async restore(id: string): Promise<void> {
+    await api.post(`/external-congregations/${id}/restore`);
+  },
 };
 
 /** Our own brothers who give public talks (1 December 2026). */
@@ -4020,6 +4024,16 @@ export const publishersApi = {
   ): Promise<PioneerHistory> {
     const { data } = await api.delete<PioneerHistory>(
       `/publishers/${id}/pioneer-history/${spellId}`,
+    );
+    return data;
+  },
+  /** «Отменить» after removing a past spell: the same months come back. */
+  async restorePastPioneerSpell(
+    id: string,
+    spellId: string,
+  ): Promise<PioneerHistory> {
+    const { data } = await api.post<PioneerHistory>(
+      `/publishers/${id}/pioneer-history/${spellId}/restore`,
     );
     return data;
   },
@@ -7666,6 +7680,10 @@ export const tasksApi = {
   async remove(id: string) {
     await api.delete(`/tasks/${id}`);
   },
+  /** «Отменить» after a delete: the same task comes back. */
+  async restore(id: string) {
+    await api.post(`/tasks/${id}/restore`);
+  },
 
   async meetings() {
     const { data } = await api.get<EldersMeeting[]>("/tasks/meetings");
@@ -7873,6 +7891,11 @@ export const pioneerMeetingsApi = {
   },
   async remove(id: string): Promise<void> {
     await api.delete(`/pioneer-meetings/${id}`);
+  },
+  /** «Отменить» after a delete: it stands again, and those told hear so. */
+  async restore(id: string): Promise<PioneerMeetingDetail> {
+    const { data } = await api.post<PioneerMeetingDetail>(`/pioneer-meetings/${id}/restore`);
+    return data;
   },
 };
 
@@ -8793,6 +8816,9 @@ export const territoriesApi = {
   ) => (await api.patch<TerritoryNoCallRow>(`/territories/no-calls/${id}`, body)).data,
   removeNoCall: async (id: string) =>
     (await api.delete(`/territories/no-calls/${id}`)).data,
+  /** «Отменить» after a delete, within minutes: the same address. */
+  restoreNoCall: async (id: string) =>
+    (await api.post<TerritoryNoCallRow>(`/territories/no-calls/${id}/restore`)).data,
   keepNoCall: async (id: string) =>
     (await api.post<TerritoryNoCallRow>(`/territories/no-calls/${id}/keep`)).data,
   noCallsReview: async (): Promise<TerritoryNoCallReview[]> =>

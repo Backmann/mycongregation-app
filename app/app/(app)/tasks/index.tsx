@@ -38,6 +38,7 @@ import { DateField } from "../../../components/DateField";
 import { confirm } from "../../../components/ConfirmHost";
 import { AREA_BG, AREA_FG, AREAS, quarterLabel } from "../../../lib/task-areas";
 import { UndoBar } from "../../../components/UndoBar";
+import { useUndo } from "../../../lib/undo";
 import { useAllPublishers } from "../../../lib/useAllPublishers";
 import { dayLabel } from "../../../lib/day-label";
 import { taskTitle } from "../../../lib/task-title";
@@ -718,9 +719,22 @@ function TaskForm({
     onSuccess: onSaved,
   });
 
+  const qc = useQueryClient();
+  const offerUndo = useUndo();
   const removeMut = useMutation({
-    mutationFn: () => tasksApi.remove(editing!.id),
-    onSuccess: onSaved,
+    mutationFn: (id: string) => tasksApi.remove(id).then(() => id),
+    onSuccess: (id) => {
+      onSaved();
+      // The words live in the task alone: «Отменить» brings the very task
+      // back (lib/undo.tsx; undo stage 1, 2 December 2026).
+      offerUndo({
+        message: t("undo.taskRemoved"),
+        undo: async () => {
+          await tasksApi.restore(id);
+          await qc.invalidateQueries({ queryKey: ["tasks"] });
+        },
+      });
+    },
   });
 
   const canSave = title.trim().length > 0 && !saveMut.isPending;
@@ -923,7 +937,7 @@ function TaskForm({
                 confirmLabel: t("common.delete"),
                 danger: true,
               });
-              if (ok) removeMut.mutate();
+              if (ok) removeMut.mutate(editing.id);
             }}
           >
             <Text style={styles.deleteText}>{t("common.delete")}</Text>
