@@ -160,7 +160,7 @@ try {
   // Nothing the lines print is a raw key.
   for (const lang of ['ru', 'de', 'en']) {
     const tl = tFor(lang);
-    for (const kind of ['given', 'transferred', 'past', 'worked', 'returned', 'campaign', 'extended', 'removed', 'corrected']) {
+    for (const kind of ['given', 'transferred', 'past', 'worked', 'returned', 'campaign', 'extended', 'removed', 'restored', 'corrected']) {
       const r = historyLine(
         { kind, entityType: 'territory_assignment', holder: 'X', fromHolder: 'Y', forGroup: null, detail: { dueOn: '2027-01-01', before: { holder: 'X' }, after: { holder: 'Z' } } },
         tl,

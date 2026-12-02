@@ -112,6 +112,8 @@ export function historyLine(
       };
     case 'removed':
       return { title: k('removed', { who: holder }), meta: span(d) };
+    case 'restored':
+      return { title: k('restored', { who: holder }), meta: span(d) };
     case 'corrected':
       return corrected(item, t, date);
     default: {

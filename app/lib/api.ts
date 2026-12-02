@@ -8106,6 +8106,7 @@ export type TerritoryHistoryKind =
   | "extended"
   | "corrected"
   | "removed"
+  | "restored"
   | "territory";
 
 export interface TerritoryHistoryItem {

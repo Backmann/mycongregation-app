@@ -9348,6 +9348,7 @@
       "campaign": "Обработаны в кампанию",
       "extended": "Продлён до {{date}}",
       "removed": "Удалена запись: {{who}}",
+      "restored": "Запись возвращена: {{who}}",
       "corrected": "Исправлена запись: {{who}}",
       "changeWho": "{{was}} → {{now}}",
       "fieldGiven": "выдан",

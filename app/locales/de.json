@@ -8934,6 +8934,7 @@
       "campaign": "In einer Aktion bearbeitet",
       "extended": "Verlängert bis {{date}}",
       "removed": "Eintrag entfernt: {{who}}",
+      "restored": "Zeile zurückgeholt: {{who}}",
       "corrected": "Eintrag korrigiert: {{who}}",
       "changeWho": "{{was}} → {{now}}",
       "fieldGiven": "ausgegeben",

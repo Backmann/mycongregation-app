@@ -8934,6 +8934,7 @@
       "campaign": "Worked in a campaign",
       "extended": "Extended to {{date}}",
       "removed": "Record removed: {{who}}",
+      "restored": "Line brought back: {{who}}",
       "corrected": "Record corrected: {{who}}",
       "changeWho": "{{was}} → {{now}}",
       "fieldGiven": "out",
