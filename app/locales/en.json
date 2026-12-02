@@ -1437,7 +1437,11 @@
       "noCapability": "not marked for «{{name}}»",
       "otherGender": "other gender — family member only",
       "historyError": "The history did not load — the list is not ordered. Try opening it again."
-    }
+    },
+    "hisTalks": "His talks · {{count}}",
+    "wholeCatalog": "Whole catalog",
+    "inRepertoire": "in his list",
+    "notInRepertoire": "This talk is not in his list"
   },
   "admin": {
     "users": {
@@ -3643,7 +3647,7 @@
     "ourSpeakers": {
       "title": "Our speakers",
       "hint": "Brothers who give public talks here and in other congregations. “Due for a trip” shows those with no trip scheduled.",
-      "searchPlaceholder": "Search by name",
+      "searchPlaceholder": "Name, congregation or talk (number or words)",
       "noResults": "No matches",
       "empty": "No speakers yet",
       "view": {
@@ -3667,7 +3671,8 @@
       "lastHome": "Spoke here on {{date}}, total talks: {{count}}",
       "lastTripUnknown": "Spoke elsewhere on {{date}} (congregation not specified), total trips: {{count}}",
       "nextHome": "Speaking here on {{date}}",
-      "nextTripUnknown": "Traveling on {{date}} (congregation not specified)"
+      "nextTripUnknown": "Traveling on {{date}} (congregation not specified)",
+      "gives": "Gives: {{talks}}"
     },
     "title": "Talk coordinator",
     "errorTitle": "Error",
@@ -4106,7 +4111,8 @@
       "seriesHint": "Skipped weeks stay in the summary and under Attention. “Sent” is a mark for this window only.",
       "fillOne": "Fill one by one",
       "fillOneN": "Fill empty weeks one by one · {{n}}",
-      "backToList": "Back to the list"
+      "backToList": "Back to the list",
+      "ourRepertoire": "Which talk — his list"
     },
     "table": {
       "view": "View",

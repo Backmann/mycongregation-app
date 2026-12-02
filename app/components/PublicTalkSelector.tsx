@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../lib/i18n";
 import { Sheet } from "./Sheet";
 import { repeatOf } from "../lib/talk-repeat";
+import { orderHisTalks } from "../lib/talk-repertoire";
 
 interface Props {
   label: string;
@@ -32,6 +33,14 @@ interface Props {
    * hall is then only information, not a warning.
    */
   ruleHere?: boolean;
+  /**
+   * The chosen speaker's repertoire (1 December 2026). Given, his talks stand
+   * first under «Его речи · N» — those not heard in our hall within the rule
+   * before the rest, the longest unheard first — and the whole catalogue
+   * below them; a chosen talk outside his list is said on the field. Empty
+   * or absent: the picker is as before.
+   */
+  repertoire?: readonly number[];
 }
 
 /** The rule's context, handed down to the rows. */
@@ -43,6 +52,7 @@ export function PublicTalkSelector({
   onChange,
   forDate,
   ruleHere = true,
+  repertoire,
 }: Props) {
   const ctx: RuleCtx = {
     forDate: forDate || new Date().toLocaleDateString("en-CA"),
@@ -84,6 +94,33 @@ export function PublicTalkSelector({
     ...matches.filter((t) => !t.isActive),
   ];
 
+  const his = new Set(repertoire ?? []);
+  const hasRepertoire = his.size > 0;
+  /**
+   * His talks, in the order worth choosing: still given before withdrawn;
+   * here, a talk the three-year rule would flag after the ones it would not;
+   * then the longest unheard in our hall first, by number when equal. A trip
+   * elsewhere (ruleHere false) reads our hall only as information: by number.
+   */
+  const hisTalks = hasRepertoire
+    ? orderHisTalks(
+        allTalks.filter((tk) => his.has(tk.number)),
+        ctx.ruleHere,
+        (tk) => !!repeatOf([tk.lastGivenAt, tk.nextGivenAt], ctx.forDate),
+      )
+    : [];
+  const searching = search.trim() !== "";
+  /** While searching: one list, his talks first among what was found. */
+  const found = hasRepertoire
+    ? [
+        ...filtered.filter((tk) => his.has(tk.number)),
+        ...filtered.filter((tk) => !his.has(tk.number)),
+      ]
+    : filtered;
+  const rest = filtered.filter((tk) => !his.has(tk.number));
+  const outsideHis =
+    hasRepertoire && !!selectedTalk && !his.has(selectedTalk.number);
+
   return (
     <>
       <Pressable
@@ -115,6 +152,16 @@ export function PublicTalkSelector({
           (selectedTalk.lastGivenAt || selectedTalk.nextGivenAt) && (
             <RecencyHint talk={selectedTalk} ctx={ctx} inline />
           )}
+        {/* Not forbidden — a brother may prepare a new talk — but said, so it
+            is a choice and not a slip. */}
+        {outsideHis ? (
+          <View style={[styles.hintRow, { marginTop: 4 }]}>
+            <Ionicons name="information-circle-outline" size={12} color="#b45309" />
+            <Text style={[styles.hintText, { color: "#b45309" }]}>
+              {t("pickers.notInRepertoire")}
+            </Text>
+          </View>
+        ) : null}
       </Pressable>
 
       <Sheet visible={open} title={label} onClose={() => setOpen(false)}>
@@ -164,12 +211,34 @@ export function PublicTalkSelector({
               </Text>
             )}
 
-            {filtered.map((talk) => (
+            {hasRepertoire && !searching && hisTalks.length > 0 ? (
+              <Text style={styles.groupHead}>
+                {t("pickers.hisTalks", { count: hisTalks.length })}
+              </Text>
+            ) : null}
+            {(hasRepertoire && !searching ? hisTalks : []).map((talk) => (
+              <TalkOption
+                key={`his-${talk.id}`}
+                talk={talk}
+                ctx={ctx}
+                isSelected={value === talk.id}
+                onPress={() => {
+                  onChange(talk);
+                  setOpen(false);
+                }}
+              />
+            ))}
+            {hasRepertoire && !searching && hisTalks.length > 0 ? (
+              <Text style={styles.groupHead}>{t("pickers.wholeCatalog")}</Text>
+            ) : null}
+
+            {(hasRepertoire && !searching ? rest : found).map((talk) => (
               <TalkOption
                 key={talk.id}
                 talk={talk}
                 ctx={ctx}
                 isSelected={value === talk.id}
+                his={hasRepertoire && searching && his.has(talk.number)}
                 onPress={() => {
                   onChange(talk);
                   setOpen(false);
@@ -188,12 +257,16 @@ function TalkOption({
   ctx,
   isSelected,
   onPress,
+  his,
 }: {
   talk: PublicTalk;
   ctx: RuleCtx;
   isSelected: boolean;
   onPress: () => void;
+  /** While searching: this one is in the speaker's repertoire. */
+  his?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       style={({ pressed }) => [styles.option, pressed && styles.optionPressed]}
@@ -228,6 +301,11 @@ function TalkOption({
         {!talk.isActive ? <RetiredHint talk={talk} /> : null}
         {talk.isActive && (talk.lastGivenAt || talk.nextGivenAt) ? (
           <RecencyHint talk={talk} ctx={ctx} />
+        ) : null}
+        {his ? (
+          <Text style={[styles.hintText, styles.hisTag]}>
+            {t("pickers.inRepertoire")}
+          </Text>
         ) : null}
       </View>
       {isSelected && <Ionicons name="checkmark" size={20} color="#0ea5e9" />}
@@ -403,6 +481,18 @@ const styles = StyleSheet.create({
   searchInput: { fontFamily: "Manrope_400Regular", flex: 1, fontSize: 15, color: "#0f172a" },
 
   list: { flex: 1, backgroundColor: "#fff" },
+  groupHead: {
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 6,
+    fontSize: 12,
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+    fontFamily: "Manrope_700Bold",
+    color: "#64748b",
+    backgroundColor: "#f8fafc",
+  },
+  hisTag: { marginTop: 3, color: "#15803d", fontFamily: "Manrope_600SemiBold" },
   option: {
     flexDirection: "row",
     alignItems: "flex-start",

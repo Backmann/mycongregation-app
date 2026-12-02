@@ -36,7 +36,7 @@ try {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
     }).outputText,
   );
-  const { searchTalks, repertoireRows, journalOffer, historyOf } = await import(
+  const { searchTalks, repertoireRows, journalOffer, historyOf, orderHisTalks } = await import(
     pathToFileURL(join(out, 'rep.mjs'))
   );
 
@@ -95,6 +95,30 @@ try {
   check('пустой репертуар: из журнала всё', same(journalOffer([], history), { kind: 'first', numbers: [12, 48, 55] }));
   check('заведённый: только назначенные, которых нет', same(journalOffer([12], history), { kind: 'planned', numbers: [48] }));
   check('снятую нарочно не предлагает снова', journalOffer([12, 48], history) === null);
+
+  // Step 2: «Его речи» in the talk picker, in the order worth choosing.
+  // №2 is flagged by the rule although heard long ago (it is planned soon);
+  // №4 was heard more recently than №5.
+  const T = [
+    { number: 5, isActive: true, lastGivenAt: '2024-06-01' },
+    { number: 3, isActive: true, lastGivenAt: null },
+    { number: 9, isActive: false, lastGivenAt: null },
+    { number: 4, isActive: true, lastGivenAt: '2026-01-01' },
+    { number: 2, isActive: true, lastGivenAt: '2020-01-01' },
+  ];
+  const flagged = (tk) => tk.number === 2;
+  check('у нас: не звучавшая первой, давно звучавшая раньше, под правилом и снятая в конце', same(orderHisTalks(T, true, flagged).map((x) => x.number), [3, 5, 4, 2, 9]), JSON.stringify(orderHisTalks(T, true, flagged).map((x) => x.number)));
+  check('в поездке: по номеру, снятая в конце', same(orderHisTalks(T, false, flagged).map((x) => x.number), [2, 3, 4, 5, 9]));
+  const selector = readFileSync(join(ROOT, 'components', 'PublicTalkSelector.tsx'), 'utf8');
+  check('выбор речи: блок «Его речи» и весь каталог ниже', /pickers\.hisTalks/.test(selector) && /pickers\.wholeCatalog/.test(selector) && /orderHisTalks\(/.test(selector));
+  check('выбор речи: речь вне репертуара сказана на поле', /pickers\.notInRepertoire/.test(selector));
+  const log = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'log.tsx'), 'utf8');
+  check('журнал: оба выбора речи знают репертуар докладчика', (log.match(/repertoire=\{speakerRepertoire\}/g) ?? []).length === 2);
+  check('быстрая форма «Договорился»: наш брат — его репертуар, без него — журнал', /\(p\.publicTalkNumbers \?\? \[\]\)\.length > 0\s*\?\s*\[\.\.\.\(p\.publicTalkNumbers \?\? \[\]\)\]\s*:\s*\[\.\.\.\(given\.get\(p\.id\) \?\? \[\]\)\]/.test(log));
+  const form = readFileSync(join(ROOT, 'components', 'AssignmentForm.tsx'), 'utf8');
+  check('программа: выбор публичной речи знает репертуар докладчика', /repertoire=\{speakerRepertoire\}/.test(form));
+  const ours = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'our-speakers.tsx'), 'utf8');
+  check('«Наши докладчики»: поиск по речи', /searchTalks\(q, catalogue/.test(ours) && /if \(givesOf\(p\)\.length > 0\) return true;/.test(ours));
 
   const profile = readFileSync(join(ROOT, 'app', '(app)', 'talk-coordinator', 'our-speaker-profile', '[id].tsx'), 'utf8');
   check('карточка нашего брата сохраняет через узкий маршрут', /ourSpeakersApi\.setTalks\(/.test(profile));

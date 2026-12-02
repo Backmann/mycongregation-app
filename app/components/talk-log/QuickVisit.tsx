@@ -44,6 +44,11 @@ export type QuickPerson = {
   next: string | null;
   /** The numbers of his talks — a guest's card, or what ours has given. */
   talks: number[];
+  /**
+   * For ours: «repertoire» when the coordinator keeps his list (1 December
+   * 2026), «history» when the journal stands in for it.
+   */
+  talksFrom?: "repertoire" | "history";
 };
 export type QuickWeek = { monday: string; date: string };
 export type QuickTalk = {
@@ -671,7 +676,9 @@ export function QuickVisit({
       {repertoire.length > 0
         ? dir === "incoming"
           ? t("talkCoordinator.quick.histTalks")
-          : t("talkCoordinator.quick.ourTalks")
+          : person?.talksFrom === "repertoire"
+            ? t("talkCoordinator.quick.ourRepertoire")
+            : t("talkCoordinator.quick.ourTalks")
         : t("talkCoordinator.quick.whichTalk")}
     </Text>
     {repertoire.map((tk) => {

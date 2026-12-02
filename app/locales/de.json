@@ -1437,7 +1437,11 @@
       "noCapability": "nicht markiert für «{{name}}»",
       "otherGender": "anderes Geschlecht — nur Familienangehöriger",
       "historyError": "Der Verlauf wurde nicht geladen — die Liste ist ungeordnet. Bitte erneut öffnen."
-    }
+    },
+    "hisTalks": "Seine Vorträge · {{count}}",
+    "wholeCatalog": "Ganzer Katalog",
+    "inRepertoire": "in seiner Liste",
+    "notInRepertoire": "Dieser Vortrag steht nicht in seiner Liste"
   },
   "admin": {
     "users": {
@@ -3643,7 +3647,7 @@
     "ourSpeakers": {
       "title": "Unsere Redner",
       "hint": "Brüder, die öffentliche Vorträge halten — hier und auswärts. „Wer dran ist“ zeigt die ohne geplante Reise.",
-      "searchPlaceholder": "Nach Name suchen",
+      "searchPlaceholder": "Name, Versammlung oder Vortrag (Nr. oder Wörter)",
       "noResults": "Keine Treffer",
       "empty": "Noch keine Redner",
       "view": {
@@ -3667,7 +3671,8 @@
       "lastHome": "Sprach am {{date}} bei uns, Vorträge insgesamt: {{count}}",
       "lastTripUnknown": "War am {{date}} unterwegs (Versammlung nicht angegeben), Reisen insgesamt: {{count}}",
       "nextHome": "Spricht am {{date}} bei uns",
-      "nextTripUnknown": "Am {{date}} unterwegs (Versammlung nicht angegeben)"
+      "nextTripUnknown": "Am {{date}} unterwegs (Versammlung nicht angegeben)",
+      "gives": "Hält: {{talks}}"
     },
     "title": "Vortragskoordinator",
     "errorTitle": "Fehler",
@@ -4106,7 +4111,8 @@
       "seriesHint": "Übersprungene Wochen bleiben in der Übersicht und unter „Achtung“. „Gesendet“ gilt nur hier, solange dieses Fenster offen ist.",
       "fillOne": "Einzeln füllen",
       "fillOneN": "Leere Wochen einzeln füllen · {{n}}",
-      "backToList": "Zur Liste"
+      "backToList": "Zur Liste",
+      "ourRepertoire": "Mit welchem Vortrag – seine Liste"
     },
     "table": {
       "view": "Ansicht",

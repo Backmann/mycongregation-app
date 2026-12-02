@@ -221,5 +221,39 @@ export function historyOf(
   return m;
 }
 
+/** What the picker needs of a catalogue talk to order a speaker's list. */
+export interface PickableTalk {
+  number: number;
+  isActive: boolean;
+  lastGivenAt?: string | null;
+  nextGivenAt?: string | null;
+}
+
+/**
+ * A speaker's talks in the order worth choosing (the picker's «Его речи»):
+ * still given before withdrawn; for a talk in OUR hall, those the three-year
+ * rule would flag (`flagged`) after the ones it would not, then the longest
+ * unheard here first (never heard first of all); by number when equal. For a
+ * trip elsewhere our hall is only information: still given first, by number.
+ */
+export function orderHisTalks<T extends PickableTalk>(
+  talks: readonly T[],
+  ruleHere: boolean,
+  flagged: (talk: T) => boolean,
+): T[] {
+  return [...talks].sort((a, b) => {
+    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+    if (ruleHere) {
+      const fa = flagged(a) ? 1 : 0;
+      const fb = flagged(b) ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+      const la = a.lastGivenAt ?? "";
+      const lb = b.lastGivenAt ?? "";
+      if (la !== lb) return la.localeCompare(lb);
+    }
+    return a.number - b.number;
+  });
+}
+
 /** How many rows a card shows before «ещё N». */
 export const REPERTOIRE_FOLD = 8;
