@@ -732,6 +732,7 @@ function TaskForm({
         undo: async () => {
           await tasksApi.restore(id);
           await qc.invalidateQueries({ queryKey: ["tasks"] });
+          await qc.invalidateQueries({ queryKey: ["me", "tasks"] });
         },
       });
     },
