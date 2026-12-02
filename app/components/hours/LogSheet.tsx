@@ -9,6 +9,7 @@ import { formatDuration, useLogActions } from '../../lib/useServiceLog';
 import type { ServiceLogEntry } from '../../lib/api';
 import { WIDE_FROM } from '../../lib/screen-width';
 import { dayProblem, sheetDays } from '../../lib/hours-days';
+import { ariaPressed } from '../../lib/aria';
 
 const INK = '#0f172a';
 const MUTED = '#64748b';
@@ -108,6 +109,7 @@ export function LogSheet({
       style={[styles.chip, on && styles.chipOn]}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
+      {...ariaPressed(on)}
     >
       <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
     </Pressable>
@@ -159,6 +161,7 @@ export function LogSheet({
               style={[styles.segItem, on && styles.segOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
+              {...ariaPressed(on)}
             >
               <Text style={[styles.segText, on && styles.segTextOn]}>{t(`hoursLog.kind.${k}`)}</Text>
             </Pressable>

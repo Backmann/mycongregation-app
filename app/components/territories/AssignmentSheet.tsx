@@ -189,7 +189,8 @@ export function AssignmentSheet({
                 onPress={() => setEnd(k)}
                 style={[s.chip, end === k && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: end === k }}
+                accessibilityState={{ checked: end === k }}
+                aria-checked={end === k}
               >
                 <Text style={[s.chipText, end === k && s.chipTextOn]}>
                   {t(`territories.action.edit.${k}`)}
@@ -226,7 +227,8 @@ export function AssignmentSheet({
                 onPress={() => setMethod(m)}
                 style={[s.chip, method === m && s.chipOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: method === m }}
+                accessibilityState={{ checked: method === m }}
+                aria-checked={method === m}
               >
                 <Text style={[s.chipText, method === m && s.chipTextOn]}>
                   {t(`territories.method.${m}`)}
@@ -249,7 +251,8 @@ export function AssignmentSheet({
               onPress={() => setAgain(k)}
               style={[s.option, again === k && s.optionOn]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: again === k }}
+              accessibilityState={{ checked: again === k }}
+              aria-checked={again === k}
             >
               <Text style={[s.optionTitle, again === k && s.optionTitleOn]}>
                 {k ? t('territories.action.complete.again') : t('territories.action.complete.back')}

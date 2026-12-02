@@ -36,6 +36,7 @@ import { notify } from '../../../lib/error-bus';
 import { useLocalSearchParams } from 'expo-router';
 import { useAllPublishers } from '../../../lib/useAllPublishers';
 import { failsScreen } from '../../../lib/screen-failure';
+import { ariaPressed } from '../../../lib/aria';
 
 /**
  * The meeting of the body of elders — as an appointment, and the tasks to
@@ -282,6 +283,7 @@ export default function AgendaScreen() {
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: on }}
+                    {...ariaPressed(on)}
                     accessibilityLabel={
                       held ? t('tasks.agenda.heldOn', { date: label }) : label
                     }

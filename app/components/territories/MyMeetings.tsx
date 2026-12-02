@@ -97,7 +97,8 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
       onPress={onPress}
       style={[s.chip, on && s.chipOn]}
       accessibilityRole="radio"
-      accessibilityState={{ selected: on }}
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
     >
       <Text style={[s.chipText, on && s.chipTextOn]}>{label}</Text>
     </Pressable>

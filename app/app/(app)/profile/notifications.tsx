@@ -240,6 +240,7 @@ function LadderChoice() {
           disabled={!query.data || save.isPending}
           accessibilityRole="radio"
           accessibilityState={{ checked: current === o.key }}
+          aria-checked={current === o.key}
         >
           <Ionicons
             name={current === o.key ? 'radio-button-on' : 'radio-button-off'}

@@ -392,6 +392,7 @@ export function TerritoryImport({ onDone }: { onDone: () => void }) {
                       style={s.check}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: on }}
+                      aria-checked={on}
                     >
                       <Ionicons name={on ? 'checkbox' : 'square-outline'} size={20} color={on ? BRAND : MUTED} />
                       <Text style={s.rowLabel}>{c.number}</Text>

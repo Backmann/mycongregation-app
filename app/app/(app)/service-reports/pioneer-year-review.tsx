@@ -23,6 +23,7 @@ import {
 } from "../../../lib/api";
 import { LoadFailure } from "../../../components/LoadFailure";
 import { failsScreen } from "../../../lib/screen-failure";
+import { ariaPressed } from "../../../lib/aria";
 
 /**
  * Where each regular pioneer stands, at the end of the service year.
@@ -423,6 +424,7 @@ export default function PioneerYearReviewScreen() {
           style={styles.notesToggle}
           accessibilityRole="button"
           accessibilityState={{ expanded: open.has(row.publisherId) }}
+          aria-expanded={open.has(row.publisherId)}
         >
           <Ionicons
             name={open.has(row.publisherId) ? "chevron-up" : "chevron-down"}
@@ -501,6 +503,7 @@ export default function PioneerYearReviewScreen() {
               style={[styles.chip, on && styles.chipOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
+              {...ariaPressed(on)}
             >
               <Text style={[styles.chipText, on && styles.chipTextOn]}>
                 {t(w === "half" ? "pioneerReview.windowHalf" : "pioneerReview.windowYear")}

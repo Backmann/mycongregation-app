@@ -72,7 +72,8 @@ export function PersonPicker({
                 onPress={() => onChoose(p)}
                 style={[s.person, on && s.personOn]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
+                aria-checked={on}
               >
                 <View style={{ flex: 1 }}>
                   <Text style={s.name}>

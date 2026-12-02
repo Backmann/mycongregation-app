@@ -224,6 +224,7 @@ function TakeSheet({
                     style={[s.segBtn, on && s.segOn]}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: on }}
+                    aria-checked={on}
                   >
                     <Ionicons name={on ? 'checkbox' : 'square-outline'} size={18} color={on ? BRAND : '#64748b'} />
                     <Text style={[s.segText, on && s.segTextOn]}>{dayShort(m.date, i18n.language)}</Text>

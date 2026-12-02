@@ -88,6 +88,7 @@ import { useMeetingMoves } from "../../../lib/useMeetingMoves";
 import { MovedMark, movedWhen } from "../../../components/MovedMark";
 import { useNotHeld } from "../../../components/NotHeldCard";
 import { MEETING_INK, tileOf } from "../../../lib/palette";
+import { ariaPressed } from "../../../lib/aria";
 
 /**
  * THE PROGRAMME — what is coming, one date at a time.
@@ -1314,6 +1315,7 @@ export default function ProgrammeFeedScreen() {
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
+              {...ariaPressed(on)}
             >
               <Text style={[styles.chipText, { color: on ? "#ffffff" : color }]}>{t(`feed.filter.${f}`)}</Text>
             </Pressable>
@@ -2591,6 +2593,7 @@ function FieldDay({
                 onPress={() => setShowOthers((v) => !v)}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: showOthers }}
+                aria-expanded={showOthers}
               >
                 <Text style={styles.othersToggleText}>
                   {showOthers ? t("feed.fieldOthersHide") : t("feed.fieldOthers", { count: day.others.length })}

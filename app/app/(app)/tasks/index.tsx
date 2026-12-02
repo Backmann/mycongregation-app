@@ -240,6 +240,7 @@ export default function TasksScreen() {
             ]}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: task.status === "done" }}
+            aria-checked={task.status === "done"}
           >
             {task.status === "done" ? (
               <Ionicons name="checkmark" size={17} color="#ffffff" />

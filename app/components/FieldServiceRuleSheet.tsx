@@ -6,6 +6,7 @@ import { ConductorRule, Hall, ServiceGroup, TemplateSlotInput } from '../lib/api
 import { slotWhenPhrase } from '../lib/field-service-template-phrase';
 import { Sheet } from './Sheet';
 import { TimeField } from './TimeField';
+import { ariaPressed } from '../lib/aria';
 
 /**
  * One rule of the template («Встреча в шаблоне», October 2026): which
@@ -138,6 +139,8 @@ export function FieldServiceRuleSheet({
       onPress={onPress}
       style={[styles.chip, on && styles.chipOn, style]}
       accessibilityState={{ selected: on }}
+      accessibilityRole="button"
+      {...ariaPressed(on)}
     >
       <Text style={[styles.chipText, on && styles.chipTextOn]}>{label}</Text>
     </Pressable>
@@ -247,6 +250,8 @@ export function FieldServiceRuleSheet({
               }}
               style={[styles.segment, on && styles.segmentOn]}
               accessibilityState={{ selected: on }}
+              accessibilityRole="button"
+              {...ariaPressed(on)}
             >
               <Text style={[styles.segmentText, on && styles.segmentTextOn]} numberOfLines={1}>
                 {g.name}
@@ -315,6 +320,8 @@ export function FieldServiceRuleSheet({
               onPress={() => setConductorRule(r)}
               style={[styles.option, on && styles.optionOn, i === all.length - 1 && styles.optionLast]}
               accessibilityState={{ selected: on }}
+              accessibilityRole="button"
+              {...ariaPressed(on)}
             >
               <Text style={styles.optionTitle}>{t(`fieldService.template.conductorRule.${r}`)}</Text>
               <Text style={styles.optionSub}>{t(`fieldService.template.conductorRuleHint.${r}`)}</Text>

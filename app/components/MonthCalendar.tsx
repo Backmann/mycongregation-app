@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { ariaPressed } from '../lib/aria';
 
 /** Local date helpers working in YYYY-MM-DD (string-comparable, no tz drift). */
 function toISO(d: Date): string {
@@ -247,6 +248,8 @@ export function MonthCalendar({
                 onPress={off ? undefined : () => pick(iso)}
                 disabled={off}
                 accessibilityState={{ disabled: off, selected }}
+                accessibilityRole="button"
+                {...ariaPressed(selected)}
               >
                 <View style={[styles.dayInner, selected && styles.daySelected]}>
                   <Text

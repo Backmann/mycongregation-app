@@ -195,7 +195,8 @@ export function PrintMapSheet({
             onPress={() => setFormat(f)}
             style={[s.chip, format === f && s.chipOn]}
             accessibilityRole="radio"
-            accessibilityState={{ selected: format === f }}
+            accessibilityState={{ checked: format === f }}
+            aria-checked={format === f}
           >
             <Text style={[s.chipText, format === f && s.chipTextOn]}>
               {t(`territories.sheet.formats.${f}`)}
@@ -211,6 +212,7 @@ export function PrintMapSheet({
             style={s.check}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: withNoCalls }}
+            aria-checked={withNoCalls}
           >
             <Ionicons
               name={withNoCalls ? 'checkbox' : 'square-outline'}

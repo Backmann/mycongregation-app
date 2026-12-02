@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Publisher } from "../lib/api";
 import type { RankFlag, Ranked, RankResult } from "../lib/picker-rank";
 import { getPartLabel } from "../lib/parts";
+import { ariaPressed } from "../lib/aria";
 
 /**
  * The people picker of a programme part, in three groups (Lionel, 19–20
@@ -122,6 +123,7 @@ export function RankedPickerList({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: value === r.id }}
+        {...ariaPressed(value === r.id)}
         style={({ pressed }) => [
           styles.row,
           current && styles.rowCurrent,

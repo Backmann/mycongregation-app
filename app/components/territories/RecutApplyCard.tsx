@@ -241,7 +241,8 @@ export function RecutApplyCard({ p }: { p: RecutProposal }) {
                       onPress={() => setChoice((x) => ({ ...x, [n.id]: i }))}
                       style={[s.chip, on && s.chipOn]}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
+                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
                     >
                       <Text style={[s.chipText, on && s.chipTextOn]}>{part.number}</Text>
                     </Pressable>

@@ -201,6 +201,7 @@ const STEPS = [
   ['QR-код', 'node', ['scripts/check-qr.mjs']],
   // Who the list of accounts points at as stuck at the door — case by case.
   ['Кому нужна помощь', 'node', ['scripts/check-access-help.mjs']],
+  ['Состояние для чтения с экрана в вебе', 'node', ['scripts/check-aria-state.mjs']],
   // When the bell is lit, and which day a message stands under.
   ['Мои уведомления', 'node', ['scripts/check-inbox.mjs']],
   // A session ends when the server says so — not when it cannot be reached.

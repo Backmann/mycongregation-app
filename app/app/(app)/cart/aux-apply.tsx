@@ -22,6 +22,7 @@ import { formatDateISO } from '../../../lib/dates';
 import { failsScreen } from '../../../lib/screen-failure';
 import { addMonths, byYear, capitalize, monthName } from '../../../lib/aux-application';
 import { INK, MUTED, BRAND } from '../../../components/reports/ReportBits';
+import { ariaPressed } from '../../../lib/aria';
 
 /** Months offered at first; «Ещё» shows as many again. */
 const FIRST = 6;
@@ -178,6 +179,7 @@ export default function AuxApplyScreen() {
                     style={[styles.tile, on && styles.tileOn, (off || dim) && styles.tileOff]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: on, disabled: off }}
+                    {...ariaPressed(on)}
                   >
                     <Text style={[styles.tileMonth, on && { color: BRAND }]}>
                       {capitalize(monthName(m, lang, false))}
@@ -240,6 +242,7 @@ export default function AuxApplyScreen() {
                         style={[styles.segItem, active && styles.segOn]}
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
+                        {...ariaPressed(active)}
                       >
                         <Text style={[styles.segText, active && styles.segTextOn]}>
                           {t('auxApp.form.hours', { n: h })}
@@ -264,6 +267,7 @@ export default function AuxApplyScreen() {
           onPress={() => setConfirmed((c) => !c)}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: confirmed }}
+          aria-checked={confirmed}
         >
           <View style={[styles.box, confirmed && styles.boxOn]}>
             {confirmed ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}

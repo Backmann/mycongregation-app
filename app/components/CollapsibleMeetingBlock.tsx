@@ -107,6 +107,7 @@ export function CollapsibleMeetingBlock({
         onPress={toggle}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
+        aria-expanded={open}
       >
         <View style={[styles.stripe, { backgroundColor: accent }]} />
         <View style={[styles.iconWrap, { backgroundColor: tint(accent) }]}>

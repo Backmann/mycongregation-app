@@ -45,6 +45,7 @@ import {
   type RecutFilter,
 } from '../../../../lib/recut';
 import { formatDayShort } from '../../../../lib/territory-view';
+import { ariaPressed } from '../../../../lib/aria';
 
 const BG = '#f1f5f9';
 const CUT = '#c2410c';
@@ -459,6 +460,7 @@ export default function RecutScreen() {
                 style={[s.filter, filter === f && s.filterOn]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: filter === f }}
+                {...ariaPressed(filter === f)}
               >
                 <Text style={[s.filterText, filter === f && s.filterTextOn]}>
                   {t(`territories.recut.filter.${f}`, { count: counts[f] })}
@@ -494,6 +496,7 @@ export default function RecutScreen() {
               style={s.allHead}
               accessibilityRole="button"
               accessibilityState={{ expanded: showAll }}
+              aria-expanded={showAll}
             >
               <Text style={[s.kicker, { flex: 1 }]}>{t('territories.recut.all.title')}</Text>
               <Ionicons name={showAll ? 'chevron-up' : 'chevron-down'} size={18} color={MUTED} />
@@ -671,6 +674,7 @@ function TerritoryLine({
                   style={[s.segBtn, on && s.segOn]}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
+                  {...ariaPressed(on)}
                 >
                   <Text style={[s.segText, on && s.segTextOn]}>{o.label}</Text>
                 </Pressable>

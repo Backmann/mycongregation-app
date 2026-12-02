@@ -314,7 +314,8 @@ export default function DivisionScreen() {
                   }}
                   style={[s.segItem, count === n && s.segOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: count === n }}
+                  accessibilityState={{ checked: count === n }}
+                  aria-checked={count === n}
                 >
                   <Text style={[s.segText, count === n && s.segTextOn]}>{n}</Text>
                 </Pressable>
@@ -328,7 +329,8 @@ export default function DivisionScreen() {
                   onPress={() => setMode(m)}
                   style={[s.mode, mode === m && s.modeOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: mode === m }}
+                  accessibilityState={{ checked: mode === m }}
+                  aria-checked={mode === m}
                 >
                   <View style={[s.radio, mode === m && s.radioOn]} />
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -617,6 +619,7 @@ function PreviewParts({
             style={[s.smaller, smaller.includes(p.n) && s.smallerOn]}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: smaller.includes(p.n) }}
+            aria-checked={smaller.includes(p.n)}
           >
             <Text style={[s.smallerText, smaller.includes(p.n) && { color: '#fff' }]}>
               {t('territories.division.smaller')}
@@ -740,6 +743,7 @@ function PartCard({
               style={[s.box, x.walkedAt && s.boxOn, x.pending && stuck && s.boxPending]}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: !!x.walkedAt }}
+              aria-checked={!!x.walkedAt}
               accessibilityLabel={x.name}
               hitSlop={8}
             >

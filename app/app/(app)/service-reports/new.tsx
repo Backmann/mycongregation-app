@@ -31,6 +31,7 @@ import { serviceLogApi } from '../../../lib/api';
 import { flushLog, formatDuration, useLogQueue } from '../../../lib/useServiceLog';
 import { discardUnsent, pendingOps, withPending } from '../../../lib/service-log-queue';
 import { reportCounted } from '../../../lib/hours-days';
+import { ariaPressed } from '../../../lib/aria';
 
 // formatMonth replaced by formatMonthLabel from lib/i18n.ts
 
@@ -705,6 +706,7 @@ export default function NewOrEditServiceReportScreen() {
                     selected: isSelected,
                     disabled: isTaken,
                   }}
+                  {...ariaPressed(isSelected)}
                   style={[
                     styles.monthChip,
                     isSelected && styles.monthChipActive,
@@ -794,6 +796,7 @@ export default function NewOrEditServiceReportScreen() {
                   onPress={() => setServedThisMonth(true)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: servedThisMonth === true }}
+                  {...ariaPressed(servedThisMonth === true)}
                   style={[
                     styles.toggleBtn,
                     servedThisMonth === true && styles.toggleBtnYes,
@@ -823,6 +826,7 @@ export default function NewOrEditServiceReportScreen() {
                   }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: servedThisMonth === false }}
+                  {...ariaPressed(servedThisMonth === false)}
                   style={[
                     styles.toggleBtn,
                     servedThisMonth === false && styles.toggleBtnNo,

@@ -81,7 +81,8 @@ export function Page2({
                       disabled={busy || !!p.erasedAt}
                       style={[s.segBtn, i > 0 && s.segLine, on && s.segOn]}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
+                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
                     >
                       <Text style={[s.segText, on && s.segTextOn]}>{t(`coFolder.answer.${o}`)}</Text>
                     </Pressable>

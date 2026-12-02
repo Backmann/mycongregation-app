@@ -63,6 +63,7 @@ import { Toast } from '../../../components/ErrorToast';
 import { rowKey, withMoveStandIns } from '../../../lib/field-moves';
 import { lowerMonth } from '../../../lib/lower-first';
 import { formatDay } from '../../../lib/date-range';
+import { ariaPressed } from '../../../lib/aria';
 
 /**
  * The month of field-service meetings (rebuilt October 2026, stage 3a).
@@ -1144,6 +1145,7 @@ export default function FieldServiceMeetingsScreen() {
                 onPress={() => scrollToMonth(m.key)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
+                {...ariaPressed(active)}
               >
                 <Text style={[styles.panelMonthName, active && styles.panelMonthNameActive]}>
                   {monthYear(m.key)}

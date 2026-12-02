@@ -32,6 +32,7 @@ import { TimeField } from '../../../components/TimeField';
 import { formatDateISO, formatLongDate } from '../../../lib/dates';
 import { versionStartsOn } from '../../../lib/meeting-schedule';
 import { failsScreen } from '../../../lib/screen-failure';
+import { ariaPressed } from '../../../lib/aria';
 
 /**
  * Meeting times and places — one screen (step 3b, 22 September).
@@ -479,6 +480,7 @@ export default function MeetingPlaceScreen() {
                       style={[styles.chip, on && styles.chipOn]}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
+                      {...ariaPressed(on)}
                     >
                       <Text style={[styles.chipText, on && styles.chipTextOn]}>{h.name}</Text>
                     </Pressable>
@@ -702,6 +704,7 @@ function DayPicker({ value, onChange, t }: { value: number; onChange: (dow: numb
             style={[styles.dayChip, on && styles.dayChipOn]}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
+            {...ariaPressed(on)}
           >
             <Text style={[styles.dayChipText, on && styles.dayChipTextOn]}>{t(`meetingSettings.dow.${d}`)}</Text>
           </Pressable>

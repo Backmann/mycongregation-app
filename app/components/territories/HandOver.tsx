@@ -89,7 +89,8 @@ export function HandOver({
         onPress={() => setWay(w)}
         style={[s.way, on && s.wayOn]}
         accessibilityRole="radio"
-        accessibilityState={{ selected: on }}
+        accessibilityState={{ checked: on }}
+        aria-checked={on}
       >
         <View style={[s.radio, on && s.radioOn]} />
         <View style={s.icon}>

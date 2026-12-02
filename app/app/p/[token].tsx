@@ -453,6 +453,7 @@ function Part({
                 hitSlop={8}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: !!x.walkedAt }}
+                aria-checked={!!x.walkedAt}
                 accessibilityLabel={x.name}
               >
                 <View style={[s.box, x.walkedAt && s.boxOn, x.pending && ticks.stuck && s.boxPending]}>

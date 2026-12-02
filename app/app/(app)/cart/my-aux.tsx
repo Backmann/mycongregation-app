@@ -24,6 +24,7 @@ import { MonthPlaque, Chip, cardStyles, INK, MUTED, BRAND } from '../../../compo
 import { addMonths, capitalize, monthGoals, monthName, monthsLabel } from '../../../lib/aux-application';
 import { extractErrorMessage } from '../../../lib/api';
 import { formatDateISO } from '../../../lib/dates';
+import { ariaPressed } from '../../../lib/aria';
 
 /**
  * «МОЁ ПОДСОБНОЕ СЛУЖЕНИЕ» — the publisher's own (29 October 2026).
@@ -309,6 +310,7 @@ export default function MyAuxScreen() {
                 style={[styles.ghost, { flex: 1 }, on ? styles.monthOn : styles.ghostGrey]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
+                {...ariaPressed(on)}
               >
                 <Text style={[styles.ghostText, { color: on ? '#fff' : MUTED }]}>
                   {capitalize(monthName(m, lang, false))}

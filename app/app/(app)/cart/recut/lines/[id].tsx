@@ -40,6 +40,7 @@ import {
   REOPEN_SHARE,
   type Pt,
 } from '../../../../../lib/recut-lines';
+import { ariaPressed } from '../../../../../lib/aria';
 
 const OK = '#047857';
 const WARN = '#b45309';
@@ -294,6 +295,7 @@ export default function RecutLinesScreen() {
       style={[s.tool, tool === k && s.toolOn, disabled && s.off]}
       accessibilityRole="button"
       accessibilityState={{ selected: tool === k, disabled }}
+      {...ariaPressed(tool === k)}
     >
       <Text style={[s.toolText, tool === k && s.toolTextOn]}>{label}</Text>
     </Pressable>
@@ -369,7 +371,8 @@ export default function RecutLinesScreen() {
                   onPress={() => setKeep(i)}
                   style={[s.chip, keepAt === i && s.chipOn]}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: keepAt === i }}
+                  accessibilityState={{ checked: keepAt === i }}
+                  aria-checked={keepAt === i}
                 >
                   <Text style={[s.chipText, keepAt === i && s.chipTextOn]}>
                     {t('territories.recut.lines.part', { n: i + 1 })}

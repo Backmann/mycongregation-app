@@ -7,6 +7,7 @@ import { confirm } from '../ConfirmHost';
 import { capitalize, monthName } from '../../lib/aux-application';
 import { WIDE_FROM } from '../../lib/screen-width';
 import type { PastPioneerSpellInput, PioneerHistorySpell, PioneerType } from '../../lib/api';
+import { ariaPressed } from '../../lib/aria';
 
 const INK = '#0f172a';
 const MUTED = '#64748b';
@@ -120,6 +121,7 @@ export function PioneerSpellSheet({
       style={[styles.pill, editing === which && styles.pillOn]}
       accessibilityRole="button"
       accessibilityState={{ selected: editing === which }}
+      {...ariaPressed(editing === which)}
     >
       <Text style={styles.pillLabel}>{t(which === 'start' ? 'pioneerHistory.from' : 'pioneerHistory.to')}</Text>
       <Text style={[styles.pillValue, !value && styles.pillEmpty]}>
@@ -164,6 +166,7 @@ export function PioneerSpellSheet({
               style={[styles.chip, kind === k && styles.chipOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: kind === k }}
+              {...ariaPressed(kind === k)}
             >
               <Text style={[styles.chipText, kind === k && styles.chipTextOn]}>
                 {t(`publishers.pioneer.detail.${k}`)}
@@ -255,6 +258,7 @@ export function MonthGrid({
               style={[styles.month, inside && styles.monthIn, on && styles.monthOn, future && { opacity: 0.3 }]}
               accessibilityRole="button"
               accessibilityState={{ selected: on, disabled: future }}
+              {...ariaPressed(on)}
             >
               <Text style={[styles.monthText, on && styles.monthTextOn]}>
                 {new Date(`${ym}-15T12:00:00Z`)

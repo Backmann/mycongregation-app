@@ -594,6 +594,7 @@ function RemoveModal({
                       onPress={() => onCloseAccount(!closeAccount)}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: closeAccount }}
+                      aria-checked={closeAccount}
                     >
                       <Ionicons
                         name={closeAccount ? 'checkbox' : 'square-outline'}

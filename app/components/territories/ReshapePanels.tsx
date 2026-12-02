@@ -117,7 +117,8 @@ export function CutPanel({
                 onPress={() => setKeep(i as 0 | 1)}
                 style={s.row}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: keep === i }}
+                accessibilityState={{ checked: keep === i }}
+                aria-checked={keep === i}
               >
                 <View style={[s.radio, keep === i && s.radioOn]} />
                 <Text style={s.text}>{t('territories.reshape.keeps', { number: territory.number })}</Text>
@@ -157,7 +158,8 @@ export function CutPanel({
                       onPress={() => setParts((p) => ({ ...p, [n.id]: i as 0 | 1 }))}
                       style={[s.chip, parts[n.id] === i && { backgroundColor: PART_COLORS[i], borderColor: PART_COLORS[i] }]}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected: parts[n.id] === i }}
+                      accessibilityState={{ checked: parts[n.id] === i }}
+                      aria-checked={parts[n.id] === i}
                     >
                       <Text style={[s.chipText, parts[n.id] === i && { color: '#fff' }]}>
                         {i === keep ? territory.number : number.trim() || '…'}
@@ -269,7 +271,8 @@ export function JoinPanel({
                 onPress={() => setKeepId(x.id)}
                 style={s.row}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: keepId === x.id }}
+                accessibilityState={{ checked: keepId === x.id }}
+                aria-checked={keepId === x.id}
               >
                 <View style={[s.radio, keepId === x.id && s.radioOn]} />
                 <Text style={s.text}>
