@@ -27,6 +27,7 @@ import {
 } from "../../../lib/speaker-stats";
 import { formatRelativeDay } from "../../../lib/relative-time";
 import { useAllPublishers } from "../../../lib/useAllPublishers";
+import { searchTalks } from "../../../lib/talk-repertoire";
 import { useRestrictedScheduled } from "../../../components/RestrictedScheduledCard";
 import { failsScreen } from "../../../lib/screen-failure";
 
@@ -117,12 +118,40 @@ export default function OurSpeakersScreen() {
     return m;
   }, [ourSpeakers, entriesQuery.data, talkById, congById, today]);
 
+  /**
+   * «Кто у нас говорит речь №56?» — the request other congregations send
+   * (1 December 2026). The search field reads a number (or several, or
+   * words of a title) as talks too, and finds the brothers who give them:
+   * by the repertoire the coordinator keeps and by what the journal shows.
+   */
+  const talkHits = useMemo(() => {
+    const q = search.trim();
+    if (!q) return new Set<number>();
+    const catalogue = (talksQuery.data?.data ?? []).map((tk) => ({
+      number: tk.number,
+      title: tk.title,
+      isActive: tk.isActive,
+    }));
+    // Words of a title match only from three letters on: «ан» is a name.
+    if (!/^[\d\s,;№#–-]+$/.test(q) && q.length < 3) return new Set<number>();
+    return new Set(searchTalks(q, catalogue, 500).talks.map((tk) => tk.number));
+  }, [search, talksQuery.data]);
+  const givesOf = (p: Publisher): number[] => {
+    if (talkHits.size === 0) return [];
+    const his = new Set([
+      ...(p.publicTalkNumbers ?? []),
+      ...(statsById.get(p.id)?.repertoire ?? []).map((r) => r.talkNumber),
+    ]);
+    return [...talkHits].filter((n) => his.has(n)).sort((a, b) => a - b);
+  };
+
   const rows = useMemo(() => {
     let list = [...ourSpeakers];
     const q = search.trim().toLowerCase();
     if (q)
       list = list.filter((p) => {
         if (p.displayName.toLowerCase().includes(q)) return true;
+        if (givesOf(p).length > 0) return true;
         /**
          * Ищем и по собранию.
          *
@@ -187,7 +216,8 @@ export default function OurSpeakersScreen() {
         key(a).localeCompare(key(b)) || nameKey(a).localeCompare(nameKey(b)),
     );
     return list;
-  }, [ourSpeakers, search, view, statsById]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- givesOf reads talkHits and statsById
+  }, [ourSpeakers, search, view, statsById, talkHits]);
 
   /**
    * Сколько людей в каждом виде — прямо на кнопке.
@@ -327,6 +357,22 @@ export default function OurSpeakersScreen() {
                     ) : null}
                   </View>
 
+                  {/* Found by a talk: which of his talks it is, with its
+                      title — the answer to the congregation that asked. */}
+                  {givesOf(p).length > 0 ? (
+                    <Text style={styles.gives} numberOfLines={2}>
+                      {t("talkCoordinator.ourSpeakers.gives", {
+                        talks: givesOf(p)
+                          .map((n) => {
+                            const title = (talksQuery.data?.data ?? []).find(
+                              (tk) => tk.number === n,
+                            )?.title;
+                            return title ? `№${n} ${title}` : `№${n}`;
+                          })
+                          .join(" · "),
+                      })}
+                    </Text>
+                  ) : null}
                   {/*
                     Первая фраза начинается с того, по чему список упорядочен:
                     сколько он не ездил. Тогда порядок и текст говорят одно.
@@ -462,6 +508,13 @@ export default function OurSpeakersScreen() {
 }
 
 const styles = StyleSheet.create({
+  gives: {
+    marginTop: 2,
+    fontSize: 13,
+    lineHeight: 18,
+    fontFamily: "Manrope_600SemiBold",
+    color: "#15803d",
+  },
   restrictBadge: {
     flexDirection: "row",
     alignItems: "center",

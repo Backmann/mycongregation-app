@@ -350,6 +350,30 @@ export default function TalkExchangeYearScreen() {
     queryFn: () => externalCongregationsApi.list(),
   });
   const publishersQuery = useAllPublishers();
+  /**
+   * The repertoire of whoever gives the talk being chosen (1 December 2026):
+   * a guest's list from his card, our brother's from his — for a trip out or
+   * a talk in our hall. The picker puts these first.
+   */
+  const speakerRepertoire = useMemo(() => {
+    if (direction === "incoming" && incomingMode === "invited") {
+      return (
+        (speakersQuery.data ?? []).find((sp) => sp.id === visitingSpeakerId)
+          ?.talkNumbers ?? []
+      );
+    }
+    return (
+      (publishersQuery.data?.data ?? []).find((p) => p.id === publisherId)
+        ?.publicTalkNumbers ?? []
+    );
+  }, [
+    direction,
+    incomingMode,
+    visitingSpeakerId,
+    publisherId,
+    speakersQuery.data,
+    publishersQuery.data,
+  ]);
   const talksQuery = useQuery({
     queryKey: ["public-talks", "all"],
     queryFn: () => publicTalksApi.list({ includeInactive: true, limit: 300 }),
@@ -642,7 +666,8 @@ export default function TalkExchangeYearScreen() {
       );
   }, [speakersQuery.data, statsById]);
   const quickBrothers = useMemo<QuickPerson[]>(() => {
-    // Ours have no repertoire card: what each has given is his repertoire.
+    // His repertoire as the coordinator keeps it (1 December 2026); a brother
+    // with none listed yet falls back to what the journal shows him giving.
     const given = new Map<string, Set<number>>();
     for (const e of listQuery.data ?? []) {
       if (!e.publisherId || !e.publicTalkId || e.status === "did_not_happen")
@@ -662,7 +687,14 @@ export default function TalkExchangeYearScreen() {
           sub: null,
           last: st?.lastVisit?.date ?? null,
           next: null,
-          talks: [...(given.get(p.id) ?? [])],
+          talks:
+            (p.publicTalkNumbers ?? []).length > 0
+              ? [...(p.publicTalkNumbers ?? [])]
+              : [...(given.get(p.id) ?? [])],
+          talksFrom:
+            (p.publicTalkNumbers ?? []).length > 0
+              ? ("repertoire" as const)
+              : ("history" as const),
         };
       })
       .sort(
@@ -3245,6 +3277,7 @@ export default function TalkExchangeYearScreen() {
                       value={publicTalkId}
                       onChange={(talk) => setPublicTalkId(talk?.id ?? null)}
                       forDate={date}
+                      repertoire={speakerRepertoire}
                     />
                   </View>
                 )}
@@ -3488,6 +3521,7 @@ export default function TalkExchangeYearScreen() {
                   value={publicTalkId}
                   onChange={(talk) => setPublicTalkId(talk?.id ?? null)}
                   ruleHere={false}
+                  repertoire={speakerRepertoire}
                 />
               </View>
             </>

@@ -238,6 +238,31 @@ export function AssignmentForm({
   const { canManageLocalNeeds } = perms;
   const [quickReplaceOpen, setQuickReplaceOpen] = useState(false);
   const allPublishersQuery = useAllPublishers({ enabled: form.partKey === "public_talk_speaker" });
+  /**
+   * The repertoire of the speaker of this public talk (1 December 2026): our
+   * brother's from his card, a guest's from his — the talk picker puts it
+   * first. A guest typed by name only, with no card, has none.
+   */
+  const speakerRepertoire = useMemo(() => {
+    if (form.partKey !== "public_talk_speaker") return [];
+    if (speakerType === "invited") {
+      return (
+        (speakersQuery.data ?? []).find((sp) => sp.id === form.visitingSpeakerId)
+          ?.talkNumbers ?? []
+      );
+    }
+    return (
+      (allPublishersQuery.data?.data ?? []).find((p) => p.id === form.publisherId)
+        ?.publicTalkNumbers ?? []
+    );
+  }, [
+    form.partKey,
+    form.visitingSpeakerId,
+    form.publisherId,
+    speakerType,
+    speakersQuery.data,
+    allPublishersQuery.data,
+  ]);
   const [lnPickerOpen, setLnPickerOpen] = useState(false);
   // Lifted above the keyboard (2 November 2026): edge to edge on Android, a
   // field in this window was otherwise covered by it.
@@ -859,6 +884,7 @@ export function AssignmentForm({
               value={form.publicTalkId}
               onChange={handleTalkSelect}
               forDate={meetingDate ?? weekendOf(form.weekStartDate)}
+              repertoire={speakerRepertoire}
             />
             {/*
               Тема вручную — на ЛЮБОЙ неделе, а не только при визите районного.
