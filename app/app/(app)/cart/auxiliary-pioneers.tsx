@@ -98,6 +98,7 @@ export default function AuxiliaryPioneersScreen() {
     return opts;
   }, [i18n.language]);
 
+  const [chooseAdd, setChooseAdd] = useState(false);
   const openAdd = () => {
     setAddError(null);
     setEditingId(null);
@@ -336,16 +337,6 @@ export default function AuxiliaryPioneersScreen() {
             })}
           </>
         ) : null}
-        {canDeleteBegunAuxPeriod ? (
-          <Pressable
-            style={styles.paperBtn}
-            onPress={() => router.push('/cart/aux-paper' as never)}
-            accessibilityRole="button"
-          >
-            <Ionicons name="document-text-outline" size={16} color="#0e7490" />
-            <Text style={styles.paperBtnText}>{t('auxApp.paper.enter')}</Text>
-          </Pressable>
-        ) : null}
         {/* Month selector */}
         <View style={styles.monthBar}>
           <Pressable
@@ -389,7 +380,15 @@ export default function AuxiliaryPioneersScreen() {
             {t('auxPioneer.servingThisMonth', { count: rows.length })}
           </Text>
           {canManageAuxiliaryPioneers ? (
-            <Pressable style={styles.addBtn} onPress={openAdd}>
+            // One way in (2 December 2026): «добавить» and «Внести заявление с
+            // бумаги» were two doors to almost the same place. Who may enter a
+            // paper application is asked which of the two he means.
+            <Pressable
+              style={styles.addBtn}
+              onPress={canDeleteBegunAuxPeriod ? () => setChooseAdd(true) : openAdd}
+              accessibilityRole="button"
+              testID="aux-add"
+            >
               <Ionicons name="add" size={16} color="#0284c7" />
               <Text style={styles.addBtnText}>{t('auxPioneer.add')}</Text>
             </Pressable>
@@ -466,6 +465,47 @@ export default function AuxiliaryPioneersScreen() {
           );
         })()}
       </ScrollView>
+
+      <Dialog
+        visible={chooseAdd}
+        title={t('auxPioneer.addChooseTitle')}
+        icon="add-circle-outline"
+        cancelLabel={t('common.cancel')}
+        onCancel={() => setChooseAdd(false)}
+      >
+        <Pressable
+          style={styles.choice}
+          onPress={() => {
+            setChooseAdd(false);
+            router.push('/cart/aux-paper' as never);
+          }}
+          accessibilityRole="button"
+          testID="aux-add-paper"
+        >
+          <Ionicons name="document-text-outline" size={20} color="#0e7490" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.choiceTitle}>{t('auxApp.paper.enter')}</Text>
+            <Text style={styles.choiceSub}>{t('auxPioneer.addPaperSub')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+        </Pressable>
+        <Pressable
+          style={styles.choice}
+          onPress={() => {
+            setChooseAdd(false);
+            openAdd();
+          }}
+          accessibilityRole="button"
+          testID="aux-add-months"
+        >
+          <Ionicons name="calendar-outline" size={20} color="#0e7490" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.choiceTitle}>{t('auxPioneer.addMonthsOnly')}</Text>
+            <Text style={styles.choiceSub}>{t('auxPioneer.addMonthsOnlySub')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+        </Pressable>
+      </Dialog>
 
       <Dialog
         visible={!!stopFor}
@@ -1009,6 +1049,19 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 12.5, fontFamily: 'Manrope_600SemiBold', color: '#64748b' },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  choice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 8,
+    backgroundColor: '#fff',
+  },
+  choiceTitle: { fontFamily: 'Manrope_700Bold', fontSize: 14.5, color: '#0f172a' },
+  choiceSub: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#64748b', marginTop: 2, lineHeight: 17 },
   addBtnText: { fontSize: 12.5, color: '#0284c7', fontFamily: 'Manrope_600SemiBold' },
   empty: {
     fontFamily: 'Manrope_400Regular',
@@ -1109,15 +1162,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   appChipMine: { color: '#92400e', backgroundColor: '#fef3c7' },
-  paperBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'flex-end',
-    paddingVertical: 6,
-    marginBottom: 8,
-  },
-  paperBtnText: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: '#0e7490' },
   normBox: { marginTop: 12, borderTopWidth: 1, borderTopColor: '#f1f5f9', paddingTop: 4 },
   normPickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 7 },
   normMonth: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: '#0f172a', textTransform: 'capitalize' },

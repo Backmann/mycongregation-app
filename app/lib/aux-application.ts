@@ -72,3 +72,13 @@ export function monthGoals(
     hours: reduced.includes(m) ? 15 : 30,
   }));
 }
+
+/**
+ * The reason a month tile names when 15 hours may do (2 December 2026) —
+ * when there are several, the most particular: the Memorial before the
+ * circuit overseer's visit, a campaign, or the spring months.
+ */
+const REASON_ORDER = ['memorial', 'co_visit', 'campaign', 'march_april'] as const;
+export function mainReason(reasons: readonly string[]): string {
+  return REASON_ORDER.find((r) => reasons.includes(r)) ?? reasons[0];
+}

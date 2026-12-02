@@ -4303,7 +4303,17 @@
     "normTo15": "{{month}}: 15 Stunden wählen",
     "normTo30": "{{month}}: wieder 30 Stunden",
     "normTitle": "Ziel in Monaten, in denen 15 Stunden möglich sind",
-    "hours": "{{n}} Std."
+    "hours": "{{n}} Std.",
+    "reasonShort": {
+      "march_april": "März–Apr.",
+      "memorial": "Gedächtnismahl",
+      "co_visit": "Kreisaufseher",
+      "campaign": "Aktion"
+    },
+    "addChooseTitle": "Was eintragen?",
+    "addPaperSub": "Unterschriebenes S-205b: Monate, wer unterschrieben hat und wann. Wird als genehmigte Bewerbung gespeichert.",
+    "addMonthsOnly": "Nur Monate",
+    "addMonthsOnlySub": "Ohne Formular — etwa frühere Jahre nach alten Aufzeichnungen."
   },
   "weekDrawer": {
     "title": "Zur Zusammenkunft",
@@ -6999,7 +7009,7 @@
       "apply": "Bewerben",
       "applyMore": "Für weitere Monate bewerben",
       "applyMoreSub": "Neue Bewerbung",
-      "approvedTitle": "Meine Bewerbungen",
+      "approvedTitle": "Bewerbungen",
       "fromUntilCancelled": "Bis auf Widerruf, ab: {{month}}",
       "approvedOn": "Genehmigt am {{date}}",
       "approvedChip": "genehmigt",
@@ -7013,14 +7023,22 @@
       "lastMonth": "Letzter Monat",
       "reportHours": "Ihr Bericht für {{month}} kam ohne Stunden, und der Monat ist jetzt Hilfspionierdienst. Bitte tragen Sie die Stunden nach.",
       "reportHoursBtn": "Stunden eintragen",
-      "stoppedUntil": "Dienst bis: {{month}}"
+      "stoppedUntil": "Dienst bis: {{month}}",
+      "thenKicker": "Danach",
+      "appointedKicker": "Sie sind als Hilfspionier vorgesehen",
+      "appointedText": "Der Bericht für jeden Monat wird Anfang des nächsten mit Stunden abgegeben. Die Zeit kann im Lauf des Monats eingetragen werden.",
+      "monthsTitle": "Meine Monate",
+      "yearSum_one": "{{count}} Mon. · {{hours}} Std.",
+      "yearSum_other": "{{count}} Mon. · {{hours}} Std.",
+      "cellReported": "{{month}} · {{h}} von {{n}} Std.",
+      "cellNow": "{{month}} · läuft, {{n}} Std.",
+      "cellAwaiting": "{{month}} · Bericht ausstehend"
     },
     "form": {
       "title": "Bewerbung",
-      "months": "Monat(e)",
+      "months": "Welche Monate",
       "alreadyServing": "bereits im Dienst",
       "late": "schon der {{day}}.",
-      "may15": "15 Std. möglich",
       "hours": "{{n}} Std.",
       "more": "Weitere Monate",
       "untilCancelled": "Bis auf Widerruf",
@@ -7034,7 +7052,10 @@
       "save": "Änderungen speichern",
       "send": "An das Dienstkomitee senden",
       "pickMonths": "Wählen Sie einen Monat",
-      "pickConfirm": "Bestätigen Sie die Bewerbung"
+      "pickConfirm": "Bestätigen Sie die Bewerbung",
+      "may15Why": "15 Std. · {{why}}",
+      "sendCount_one": "An das Komitee · {{count}} Monat",
+      "sendCount_other": "An das Komitee · {{count}} Monate"
     },
     "view": {
       "title": "Bewerbung",
@@ -7043,7 +7064,6 @@
       "approved": "genehmigt",
       "ofThree": "{{n}} von 3",
       "questionsTitle": "Für das Dienstkomitee",
-      "questions": "1. Ist der Bewerber ein vorbildlicher Christ mit hohen sittlichen Maßstäben? 2. Gibt es einen Grund, warum er nicht als Pionier dienen kann? 3. Haben Sie sich mit dem Gruppenaufseher beraten? Die Antworten werden nirgends gespeichert.",
       "approve": "Ich stimme zu",
       "approveInstead": "Ich stimme zu anstelle von: {{seat}}",
       "openSeat": "Platz „{{seat}}“ für andere Älteste öffnen",
@@ -7067,7 +7087,11 @@
         "absent": "{{name}} ist abwesend — geöffnet am {{date}}",
         "opened": "geöffnet am {{date}}"
       },
-      "waiting": "{{name}} · Antwort ausstehend"
+      "waiting": "{{name}} · Antwort ausstehend",
+      "q1": "Ist der Bewerber ein vorbildlicher Christ mit hohen sittlichen Maßstäben?",
+      "q2": "Gibt es einen Grund, warum er nicht als Pionier dienen kann?",
+      "q3": "Haben Sie sich mit dem Gruppenaufseher beraten?",
+      "questionsNote": "Die Antworten werden nirgends gespeichert."
     },
     "seat": {
       "body_coordinator": "Koordinator der Ältestenschaft",
@@ -7100,9 +7124,9 @@
       "awaiting": "fällig"
     },
     "legend": {
-      "reported": "Ziel · berichtet",
-      "ahead": "geplant",
-      "awaiting": "Monat vorbei, kein Bericht",
+      "reported": "oben Ziel, unten berichtete Stunden",
+      "ahead": "Monat voraus, Ziel",
+      "awaiting": "Monat vorbei, noch kein Bericht",
       "pending": "Bewerbung in Prüfung"
     },
     "totals": "Jahr: {{people}} Pers. · {{months}} Mon. · {{hours}} Std. berichtet",

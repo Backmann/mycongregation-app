@@ -20,7 +20,7 @@ import {
 import { useMyPublisher } from '../../../lib/useMyPublisher';
 import { formatDateISO } from '../../../lib/dates';
 import { failsScreen } from '../../../lib/screen-failure';
-import { addMonths, byYear, capitalize, monthName } from '../../../lib/aux-application';
+import { addMonths, byYear, capitalize, monthName, mainReason } from '../../../lib/aux-application';
 import { INK, MUTED, BRAND } from '../../../components/reports/ReportBits';
 import { ariaPressed } from '../../../lib/aria';
 
@@ -181,16 +181,23 @@ export default function AuxApplyScreen() {
                     accessibilityState={{ selected: on, disabled: off }}
                     {...ariaPressed(on)}
                   >
-                    <Text style={[styles.tileMonth, on && { color: BRAND }]}>
-                      {capitalize(monthName(m, lang, false))}
-                    </Text>
+                    <View style={styles.tileTop}>
+                      <Text style={[styles.tileMonth, on && { color: BRAND }]}>
+                        {capitalize(monthName(m, lang, false))}
+                      </Text>
+                      {on ? <Ionicons name="checkmark-circle" size={16} color={BRAND} /> : null}
+                    </View>
                     <Text style={[styles.tileSub, rs.length > 0 && !off && styles.tileSub15]}>
                       {off
                         ? t('auxApp.form.alreadyServing')
                         : m === thisMonth && dayOfMonth > 10
                           ? t('auxApp.form.late', { day: dayOfMonth })
                           : rs.length > 0
-                            ? t('auxApp.form.may15')
+                            ? // Why 15 may do, on the tile itself (2 December 2026):
+                              // before, the reason showed only once the month was chosen.
+                              t('auxApp.form.may15Why', {
+                                why: t(`auxPioneer.reasonShort.${mainReason(rs)}`),
+                              })
                             : t('auxApp.form.hours', { n: 30 })}
                     </Text>
                   </Pressable>
@@ -299,7 +306,11 @@ export default function AuxApplyScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.btnText}>
-              {editing ? t('auxApp.form.save') : t('auxApp.form.send')}
+              {editing
+                ? t('auxApp.form.save')
+                : chosen.length > 0 && !untilCancelled
+                  ? t('auxApp.form.sendCount', { count: chosen.length })
+                  : t('auxApp.form.send')}
             </Text>
           )}
         </Pressable>
@@ -314,6 +325,7 @@ export default function AuxApplyScreen() {
 }
 
 const styles = StyleSheet.create({
+  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 14, paddingBottom: 24 },
   kicker: {
