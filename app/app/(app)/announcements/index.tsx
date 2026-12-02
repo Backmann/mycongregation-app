@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { SIDE_NAV_FROM } from '../../../lib/screen-width';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -105,6 +106,10 @@ export default function AnnouncementsScreen() {
 
   const unread = q.data?.unread ?? [];
   const twoColumns = width >= TWO_COLUMNS_FROM;
+  // A wide window: the buttons of an unread notice keep their own width at
+  // the right (2 December 2026) — full-width brown bars, five in a row, were
+  // a wall of colour.
+  const compactBtns = width >= SIDE_NAV_FROM;
 
   const meetingCard = (m: AnnouncementMeeting) => {
     const ids = m.items.map((i) => i.id);
@@ -259,10 +264,10 @@ export default function AnnouncementsScreen() {
               <Text style={s.unreadText} numberOfLines={3}>
                 {a.isLetter ? firstLine(a.text) : a.text}
               </Text>
-              <View style={s.unreadBtns}>
+              <View style={[s.unreadBtns, compactBtns && s.unreadBtnsWide]}>
                 {target ? (
                   <Pressable
-                    style={s.unreadMain}
+                    style={[s.unreadMain, compactBtns && s.unreadMainWide]}
                     disabled={carryMut.isPending}
                     onPress={() => carryMut.mutate({ a, to: target })}
                     accessibilityRole="button"
@@ -392,6 +397,8 @@ const s = StyleSheet.create({
   unreadText: { fontFamily: 'Manrope_500Medium', fontSize: 15, lineHeight: 22, color: '#431407' },
   unreadBtns: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   unreadMain: { flexGrow: 1, minHeight: 44, borderRadius: 12, backgroundColor: '#9a3412', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  unreadBtnsWide: { justifyContent: 'flex-end' },
+  unreadMainWide: { flexGrow: 0, minWidth: 160 },
   unreadMainText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: '#fff' },
   unreadOther: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: '#f6d58e', backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   unreadOtherText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: '#7c2d12' },

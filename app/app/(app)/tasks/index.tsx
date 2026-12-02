@@ -13,7 +13,9 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { SIDE_NAV_FROM } from "../../../lib/screen-width";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -636,6 +638,7 @@ function TaskForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const wideWindow = useWindowDimensions().width >= SIDE_NAV_FROM;
   const { t, i18n } = useTranslation();
   const editing = target && target !== "new" ? target : null;
   const visible = target !== null;
@@ -726,7 +729,9 @@ function TaskForm({
     <Sheet
       visible={visible}
       onClose={onClose}
-      variant="bottom"
+      // On a wide window a window in the middle, not a form 1250 points wide
+      // (2 December 2026); a phone and a tablet keep the sheet from below.
+      variant={wideWindow ? "centered" : "bottom"}
       fills
       title={editing ? t("tasks.form.edit") : t("tasks.form.new")}
       closeLabel={t("common.close")}

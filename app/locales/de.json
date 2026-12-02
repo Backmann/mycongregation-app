@@ -5339,7 +5339,11 @@
     "fromCongregations": "aus Versammlungen",
     "noAddress": "keine Adresse hinterlegt",
     "ourHall": "unser Saal",
-    "helperRemoved": "von der Liste genommen"
+    "helperRemoved": "von der Liste genommen",
+    "assign": "zuteilen",
+    "addRoleShort": "Aufgabe",
+    "moreDays_one": "Noch {{count}} Tag — Tabelle seitlich scrollen",
+    "moreDays_other": "Noch {{count}} Tage — Tabelle seitlich scrollen"
   },
   "update": {
     "available": "Eine neuere Version der App ist da",

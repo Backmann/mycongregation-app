@@ -73,6 +73,10 @@ const OVERVIEW = new Set<string>([
   '/service-reports/publisher-history',
   // What is now beside the history by service years (29 October 2026).
   '/cart/auxiliary-pioneers',
+  // A pioneer school as its printed sheet, duties × days (2 December 2026).
+  '/pioneer-school/[id]',
+  // Settings left, sign-ins right on a wide window (2 December 2026).
+  '/profile',
   // The list beside the map (12 November 2026): in 760 the two columns were
   // squeezed to 360 each.
   '/cart/territories',

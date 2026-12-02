@@ -5339,7 +5339,11 @@
     "fromCongregations": "from congregations",
     "noAddress": "no address on file",
     "ourHall": "our hall",
-    "helperRemoved": "removed from the list"
+    "helperRemoved": "removed from the list",
+    "assign": "assign",
+    "addRoleShort": "duty",
+    "moreDays_one": "{{count}} more day — scroll the table sideways",
+    "moreDays_other": "{{count}} more days — scroll the table sideways"
   },
   "update": {
     "available": "A newer version of the app is out",

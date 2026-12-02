@@ -7,7 +7,9 @@ import {
   Switch,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { READING_WIDTH, SIDE_NAV_FROM, WIDE_FROM } from "../../../lib/screen-width";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
@@ -148,6 +150,15 @@ export default function ProfileScreen() {
       setExporting(false);
     }
   }, [exporting, t]);
+  // Before the return below: hooks keep their order.
+  const winWidth = useWindowDimensions().width;
+  const wide = winWidth >= SIDE_NAV_FROM;
+  // The page is wide only for its two columns; a tablet keeps the reading
+  // column it had (READING_WIDTH less the column's own padding of 16 a side).
+  const readingOnTablet =
+    !wide && winWidth >= WIDE_FROM
+      ? ({ maxWidth: READING_WIDTH - 32, width: "100%", alignSelf: "center" } as const)
+      : null;
   if (!user) return null;
 
   const initials =
@@ -156,11 +167,51 @@ export default function ProfileScreen() {
       : (user.loginName?.[0] ?? user.email?.[0] ?? "")
     ).toUpperCase() || "?";
 
+  const sessionsBlock = (
+    <>
+        {/* Where this account is signed in. The app, the website and the icon
+          on an iPhone are three separate sign-ins, and nothing told anybody
+          which of them they were looking at (7 October 2026). Not drawn while
+          an older server has no answer. */}
+        {signedIn ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel} accessibilityRole="header">
+              {t("places.title")}
+            </Text>
+            <View style={[styles.card, { paddingHorizontal: 16 }]}>
+              <SignedInPlaces places={signedIn} emptyText={t("places.none")} />
+            </View>
+            <Text style={styles.placesHint}>{t("places.hint")}</Text>
+          </View>
+        ) : null}
+    </>
+  );
+  const logoutBlock = (
+        <View style={styles.section}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.logoutButton,
+              pressed && { opacity: 0.7 },
+            ]}
+            onPress={() => {
+              // Hours written without a connection and not sent yet would be
+              // lost with the sign-out: he is told first (29 October 2026).
+              const unsent = pendingOps(user?.id).length;
+              if (unsent > 0) setUnsentOnExit(unsent);
+              else void signOut();
+            }}
+          >
+            <Ionicons name="log-out-outline" size={18} color="#dc2626" />
+            <Text style={styles.logoutText}>{t("profile.signOut")}</Text>
+          </Pressable>
+        </View>
+  );
+
   return (
     <>
       <ScrollView
         style={{ flex: 1, backgroundColor: "#f1f5f9" }}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={[{ paddingBottom: 32 }, readingOnTablet]}
       >
         {/* Offline the name, «Где вы вошли», «Мои задачи» and the contacts
             row are simply not drawn: say so, rather than look complete. */}
@@ -170,6 +221,11 @@ export default function ProfileScreen() {
             for (const q of [signedInQuery, myTasksQuery, myPublisherQuery, calendarFeed]) if (q.isError) void q.refetch();
           }}
         />
+        {/* A wide window: the settings on the left, where one is signed in and
+            the way out on the right (2 December 2026). A phone keeps one
+            column in the old order. */}
+        <View style={wide ? styles.cols : undefined}>
+        <View style={wide ? styles.colLeft : undefined}>
         <View style={styles.section}>
           <Text style={styles.sectionLabel} accessibilityRole="header">{t("profile.signedInAs")}</Text>
           <View style={styles.card}>
@@ -222,21 +278,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Where this account is signed in. The app, the website and the icon
-          on an iPhone are three separate sign-ins, and nothing told anybody
-          which of them they were looking at (7 October 2026). Not drawn while
-          an older server has no answer. */}
-        {signedIn ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">
-              {t("places.title")}
-            </Text>
-            <View style={[styles.card, { paddingHorizontal: 16 }]}>
-              <SignedInPlaces places={signedIn} emptyText={t("places.none")} />
-            </View>
-            <Text style={styles.placesHint}>{t("places.hint")}</Text>
-          </View>
-        ) : null}
+        {wide ? null : sessionsBlock}
 
         {/* The tasks section belongs to the elders, and stays there. But a task
           given to a brother and invisible to him is not a task — it is a
@@ -506,23 +548,14 @@ export default function ProfileScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.section}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.logoutButton,
-              pressed && { opacity: 0.7 },
-            ]}
-            onPress={() => {
-              // Hours written without a connection and not sent yet would be
-              // lost with the sign-out: he is told first (29 October 2026).
-              const unsent = pendingOps(user?.id).length;
-              if (unsent > 0) setUnsentOnExit(unsent);
-              else void signOut();
-            }}
-          >
-            <Ionicons name="log-out-outline" size={18} color="#dc2626" />
-            <Text style={styles.logoutText}>{t("profile.signOut")}</Text>
-          </Pressable>
+        {wide ? null : logoutBlock}
+        </View>
+        {wide ? (
+          <View style={styles.colRight}>
+            {sessionsBlock}
+            {logoutBlock}
+          </View>
+        ) : null}
         </View>
 
         <Dialog
@@ -563,6 +596,9 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   section: { marginTop: 16 },
+  cols: { flexDirection: "row", alignItems: "flex-start", gap: 20, paddingHorizontal: 4 },
+  colLeft: { flex: 1, minWidth: 0 },
+  colRight: { flex: 1, minWidth: 0 },
   placesHint: {
     fontFamily: "Manrope_400Regular",
     paddingHorizontal: 20,
