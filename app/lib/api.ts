@@ -1576,6 +1576,10 @@ export const meetingSettingsApi = {
   async removeVersion(id: string): Promise<void> {
     await api.delete(`/meeting-settings/${id}`);
   },
+  /** «Отменить» after a delete: the same version, if not yet in force. */
+  async restoreVersion(id: string): Promise<void> {
+    await api.post(`/meeting-settings/${id}/restore`);
+  },
 };
 
 export type DutyType =
@@ -1806,6 +1810,10 @@ export const hallsApi = {
   },
   async remove(id: string): Promise<void> {
     await api.delete(`/halls/${id}`);
+  },
+  /** «Отменить» after a delete: the same hall. */
+  async restore(id: string): Promise<void> {
+    await api.post(`/halls/${id}/restore`);
   },
 };
 
@@ -3152,6 +3160,10 @@ export const cartLocationsApi = {
   },
   async remove(id: string): Promise<void> {
     await api.delete(`/cart-locations/${id}`);
+  },
+  /** «Отменить» after a delete: the same place. */
+  async restore(id: string): Promise<void> {
+    await api.post(`/cart-locations/${id}/restore`);
   },
 };
 
@@ -5498,6 +5510,10 @@ export const circuitOverseersApi = {
   },
   async remove(id: string): Promise<void> {
     await api.delete(`/circuit-overseers/${id}`);
+  },
+  /** «Отменить» after a delete: the same overseer, primary again if he was. */
+  async restore(id: string): Promise<void> {
+    await api.post(`/circuit-overseers/${id}/restore`);
   },
 };
 
@@ -9417,6 +9433,10 @@ export const announcementsApi = {
     (await api.post<Announcement[]>("/announcements/order", { weekStartDate, eventType, ids })).data,
   remove: async (id: string): Promise<void> => {
     await api.delete(`/announcements/${id}`);
+  },
+  /** «Отменить» after a delete: the same words for the same meeting. */
+  restore: async (id: string): Promise<void> => {
+    await api.post(`/announcements/${id}/restore`);
   },
   mark: async (id: string, read: boolean): Promise<Announcement> =>
     (await api.post<Announcement>(`/announcements/${id}/read`, { read })).data,

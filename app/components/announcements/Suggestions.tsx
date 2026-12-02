@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../lib/undo';
 import { Sheet } from '../Sheet';
 import {
   announcementsApi,
@@ -254,9 +255,17 @@ export function StaleMark({ id, reason }: { id: string; reason: 'changed' | 'mov
     onSettled: () => void qc.invalidateQueries({ queryKey: ['announcements'] }),
   });
   // Moved to another week: deleting it frees the suggestion for its new week.
+  const offerUndo = useUndo();
   const remove = useMutation({
     mutationFn: () => announcementsApi.remove(id),
-    onSuccess: () => reportSuccess(t('announcements.edit.deleted')),
+    onSuccess: () =>
+      offerUndo({
+        message: t('undo.announcementRemoved'),
+        undo: async () => {
+          await announcementsApi.restore(id);
+          await qc.invalidateQueries({ queryKey: ['announcements'] });
+        },
+      }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['announcements'] }),
   });
   const message =

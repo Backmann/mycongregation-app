@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../../lib/undo';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CartLocation,
@@ -32,6 +33,7 @@ export default function CartLocationsScreen() {
   const { t, i18n } = useTranslation();
   const perms = usePermissions();
   const queryClient = useQueryClient();
+  const offerUndo = useUndo();
   const canManage =
     perms.canEditCartWitnessing || perms.canEditFieldServiceMeetings;
 
@@ -92,8 +94,17 @@ export default function CartLocationsScreen() {
   });
 
   const removeMutation = useMutation({
-    mutationFn: (id: string) => cartLocationsApi.remove(id),
-    onSuccess: invalidate,
+    mutationFn: (id: string) => cartLocationsApi.remove(id).then(() => id),
+    onSuccess: (id) => {
+      void invalidate();
+      offerUndo({
+        message: t('undo.placeRemoved'),
+        undo: async () => {
+          await cartLocationsApi.restore(id);
+          await invalidate();
+        },
+      });
+    },
     onError: (e) => notify(t('cartLocations.saveError'), extractErrorMessage(e)),
   });
 

@@ -6439,6 +6439,9 @@
       "TASK_RAISED_AGAIN": "The app has already raised this task again; the new one stands.",
       "NO_CALL_UNDO_EXPIRED": "Too late to bring it back; please note the address again.",
       "TERRITORY_LINE_UNDO_EXPIRED": "Too late to bring it back; please enter the line again.",
+      "SCHEDULE_VERSION_TAKEN": "Another schedule version has been saved for this date.",
+      "ANNOUNCEMENT_BACK_ALREADY": "This announcement is already back in the program.",
+      "CONDUCT_RUN_STARTED_AGAIN": "The meeting has been started again since; the new run stands.",
       "SCHOOL_ROLE_NOT_RESTORABLE": "This role can no longer be brought back; please add it again.",
       "FS_NOT_RESTORABLE": "This meeting was not deleted by hand; it cannot be brought back.",
       "TALKS_SET_ASIDE_FORBIDDEN": "Talks can be retired by the elders and the public talk coordinator.",
@@ -9450,7 +9453,6 @@
       "delete": "Delete",
       "deleteTitle": "Delete the announcement?",
       "deleteBody": "The chairman will no longer see it.",
-      "deleted": "Announcement deleted",
       "letterTitle": "Title of the branch letter",
       "letterTitlePlaceholder": "For example: Letter about the circuit assembly",
       "letterText": "Text of the branch letter — in full",
@@ -9675,6 +9677,11 @@
     "noCallRemoved": "Address deleted",
     "pioneerMeetingRemoved": "Meeting with the pioneers called off",
     "congregationRemoved": "Congregation deleted",
-    "lineRemoved": "S-13 line deleted"
+    "lineRemoved": "S-13 line deleted",
+    "announcementRemoved": "Announcement deleted",
+    "versionRemoved": "Schedule version deleted",
+    "hallRemoved": "Hall deleted",
+    "overseerRemoved": "Circuit overseer deleted",
+    "placeRemoved": "Place deleted"
   }
 }
