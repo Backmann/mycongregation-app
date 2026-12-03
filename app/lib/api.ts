@@ -7254,9 +7254,19 @@ export const conductRunsApi = {
    * «Это была проба»: the result and the run of that week go, on the server,
    * until the meeting's day is over (25 October 2026).
    */
-  async drop(week: string, kind: ConductKindWire = "midweek"): Promise<{ result: boolean; run: boolean }> {
-    const { data } = await api.delete<{ result: boolean; run: boolean }>("/conduct-runs", {
+  async drop(
+    week: string,
+    kind: ConductKindWire = "midweek",
+  ): Promise<{ result: boolean; run: boolean; wipedAt?: string }> {
+    const { data } = await api.delete<{ result: boolean; run: boolean; wipedAt?: string }>("/conduct-runs", {
       params: kind === "weekend" ? { week, kind } : { week },
+    });
+    return data;
+  },
+  /** «Отменить» after a wipe: the result and run wiped at that moment come back. */
+  async restore(week: string, kind: ConductKindWire, wipedAt: string): Promise<{ result: boolean; run: boolean }> {
+    const { data } = await api.post<{ result: boolean; run: boolean }>("/conduct-runs/restore", null, {
+      params: { week, kind, at: wipedAt },
     });
     return data;
   },

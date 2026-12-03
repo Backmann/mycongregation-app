@@ -5854,7 +5854,7 @@
       "menu": "Ablauf löschen und neu beginnen",
       "hint": "Zum Beispiel nach einem Test: Ablauf und Ergebnis dieser Zusammenkunft werden gelöscht – hier und auf dem Server",
       "title": "Ablauf löschen?",
-      "body": "Ablauf und Ergebnis dieser Zusammenkunft werden gelöscht – auf diesem Gerät und auf dem Server. Die Zusammenkunft kann von vorn geführt werden. Nach ihrem Tag wird das Ergebnis nicht mehr gelöscht.",
+      "body": "Ablauf und Ergebnis dieser Zusammenkunft werden gelöscht – auf diesem Gerät und auf dem Server. Die Zusammenkunft kann von vorn geführt werden. Nach ihrem Tag wird das Ergebnis nicht mehr gelöscht. Direkt danach lässt er sich noch zurückholen.",
       "confirm": "Löschen",
       "failed": "Löschen nicht möglich"
     },
@@ -9682,6 +9682,7 @@
     "versionRemoved": "Version des Zeitplans gelöscht",
     "hallRemoved": "Saal gelöscht",
     "overseerRemoved": "Kreisaufseher gelöscht",
-    "placeRemoved": "Standort gelöscht"
+    "placeRemoved": "Standort gelöscht",
+    "runWiped": "Ablauf gelöscht"
   }
 }

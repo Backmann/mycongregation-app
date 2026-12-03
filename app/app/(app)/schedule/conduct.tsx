@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { useUndo } from '../../../lib/undo';
 import { notify } from '../../../lib/error-bus';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -439,6 +440,7 @@ export default function ConductScreen({
   // Asked every two seconds; not at all for a past week. A refusal (a
   // publisher who is not appointed) or an older server stops the asking.
   const queryClient = useQueryClient();
+  const offerUndo = useUndo();
   const liveKey = useMemo(() => ['conduct-live', week, kind, watchingRehearsal], [week, kind, watchingRehearsal]);
   const liveQuery = useQuery({
     queryKey: liveKey,
@@ -1142,9 +1144,10 @@ export default function ConductScreen({
       danger: true,
     });
     if (!ok) return;
+    let wipedAt: string | undefined;
     if (!practice) {
       try {
-        await conductRunsApi.drop(week, kind);
+        wipedAt = (await conductRunsApi.drop(week, kind)).wipedAt;
       } catch (e) {
         notify(t('conduct.wipe.failed'), extractErrorMessage(e));
         return;
@@ -1152,7 +1155,26 @@ export default function ConductScreen({
       void queryClient.invalidateQueries({ queryKey: ['conduct-run', week, kind] });
       void queryClient.invalidateQueries({ queryKey: liveKey });
     }
+    // The empty run is not sent up over the wipe: until the meeting is
+    // begun again there is nothing to say (3 December 2026, the stand).
+    if (!practice) pushedRef.current = JSON.stringify(toWire(EMPTY, 0));
     applyRun(EMPTY);
+    if (!wipedAt) return;
+    const at = wipedAt;
+    // The seconds of a meeting cannot be timed again: «Отменить» brings the
+    // wiped run back from the server (undo stage 2, 3 December 2026). This
+    // device's empty run must not go up over it, and the server's must be
+    // taken again: the empty run counts as already sent, nothing as known.
+    offerUndo({
+      message: t('undo.runWiped'),
+      undo: async () => {
+        pushedRef.current = JSON.stringify(toWire(EMPTY, 0));
+        knownUpdatedAt.current = null;
+        await conductRunsApi.restore(week, kind, at);
+        await queryClient.invalidateQueries({ queryKey: ['conduct-run', week, kind] });
+        await queryClient.invalidateQueries({ queryKey: liveKey });
+      },
+    });
   };
 
   // --- live: the controller's taps to the server ----------------------
