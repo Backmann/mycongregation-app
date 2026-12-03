@@ -1307,7 +1307,8 @@ function TaskHistory({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f1f5f9" },
-  readingColumn: { width: "100%", maxWidth: READING_WIDTH, alignSelf: "center" },
+  // READING_WIDTH less the frame's own padding of 16 a side, as the profile.
+  readingColumn: { width: "100%", maxWidth: READING_WIDTH - 32, alignSelf: "center" },
   cardSelected: { borderColor: "#0e7490", borderWidth: 2, padding: 13 },
   pane: {
     flex: 1,
