@@ -24,11 +24,13 @@ import { choose } from './ConfirmHost';
  * - Two panes from SIDE_NAV_FROM (1024), where the menu moves to the side —
  *   the same line the rest of the app already uses. Narrower, the screen
  *   keeps its phone shape: the list, and the item over it.
- * - The choice lives in the address (`?task=…`): a reload, a link and «назад»
- *   keep it.
- * - The pane on the right may hold unsaved work. Choosing another item, or
- *   leaving, asks «Сохранить изменения?» with three answers; dismissing the
- *   question keeps the work.
+ * - The choice lives in the address (`?task=…`): a reload and a link keep it.
+ *   Choosing replaces the address rather than adding to the history, so the
+ *   browser's «назад» leaves the page instead of stepping through items.
+ * - The item may hold unsaved work. Choosing another, changing the tab,
+ *   closing the sheet or leaving the screen asks «Сохранить изменения?» with
+ *   three answers; dismissing the question keeps the work. Keep ONE draft for
+ *   the phone's sheet and the wide pane, so crossing 1024 loses nothing.
  */
 export function useSplit(): boolean {
   return useWindowDimensions().width >= SIDE_NAV_FROM;

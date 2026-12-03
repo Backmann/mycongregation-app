@@ -5,7 +5,7 @@ import { AdminNotElderLine } from "../../../components/AdminNotElderLine";
 import { MemorialDetailsLine } from "../../../components/MemorialDetailsLine";
 import { MemorialCampaignLine } from "../../../components/MemorialCampaignLine";
 import { InactiveHoldsLines } from "../../../components/InactiveHoldsLines";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -23,7 +23,7 @@ import {
 } from "../../../components/ListDetail";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import { useMayOpen } from "../../../lib/useMayOpen";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -73,12 +73,15 @@ export default function TasksScreen() {
   const { t, i18n } = useTranslation();
   const mayOpen = useMayOpen();
   const qc = useQueryClient();
-  const [editing, setEditing] = useState<ElderTask | "new" | null>(null);
-  // A wide screen: the list beside the chosen task, the choice in the address
-  // (3 December 2026). A phone keeps the list and the sheet over it.
+  // The chosen task is in the address on a phone as on a wide screen
+  // (3 December 2026): a wide screen shows it beside the list, a phone in the
+  // sheet over it. ONE draft for both, so turning a tablet or narrowing the
+  // window across 1024 does not lose a word.
   const split = useSplit();
   const [chosen, setChosen] = useChosen("task");
   const leave = useLeave();
+  /** What the server answered to the last save — newer than the list until it is fetched again. */
+  const [lastSaved, setLastSaved] = useState<ElderTask | null>(null);
   const [tab, setTab] = useState<"open" | "mine" | "done">("open");
   /** The one just ticked — held so it can be put back, and so it can linger. */
   const [justDone, setJustDone] = useState<ElderTask | null>(null);
@@ -236,9 +239,15 @@ export default function TasksScreen() {
           task.status === "done" && styles.cardDone,
           split && selectedId === task.id && styles.cardSelected,
         ]}
-        onPress={() =>
-          split ? void leave(() => setChosen(task.id)) : setEditing(task)
-        }
+        onPress={() => {
+          // The task already open: nothing to ask. Chosen by default until
+          // now, it is put into the address so nothing moves it away.
+          if (split && selectedId === task.id) {
+            if (chosen !== task.id) setChosen(task.id);
+            return;
+          }
+          void leave(() => setChosen(task.id));
+        }}
         accessibilityState={{ selected: split && selectedId === task.id }}
         {...ariaPressed(split && selectedId === task.id)}
       >
@@ -565,20 +574,49 @@ export default function TasksScreen() {
   /** In the order the list shows them: the first is chosen when none is. */
   const ordered =
     tab === "done" ? done : groups(shown).flatMap((g) => g.items);
-  const selected: ElderTask | "new" | null = !split
-    ? null
-    : chosen === "new"
+  /** The newer of the list's copy and the last save's answer. */
+  const newer = (a: ElderTask | undefined, b: ElderTask | null) =>
+    !a ? (b ?? undefined) : !b ? a : a.updatedAt >= b.updatedAt ? a : b;
+  const byId = (id: string) =>
+    newer(
+      open.find((x) => x.id === id) ?? done.find((x) => x.id === id),
+      lastSaved && lastSaved.id === id ? lastSaved : null,
+    );
+  const selected: ElderTask | "new" | null =
+    chosen === "new"
       ? "new"
-      : (open.find((x) => x.id === chosen) ??
-        done.find((x) => x.id === chosen) ??
-        ordered.find((x) => x.status === "open" || tab === "done") ??
-        null);
+      : chosen
+        ? (byId(chosen) ?? null)
+        : split
+          ? (ordered.find((x) => x.status === "open" || tab === "done") ?? null)
+          : null;
   const selectedId = selected && selected !== "new" ? selected.id : null;
   const onSaved = (saved: ElderTask | null) => {
     invalidate();
-    if (split) setChosen(saved ? saved.id : null);
-    else setEditing(null);
+    setLastSaved(saved);
+    // A wide screen keeps the task open; a phone closes the sheet.
+    setChosen(split && saved ? saved.id : null);
   };
+  const d = useTaskDraft(selected, onSaved);
+  useUnsaved(d.dirty, d.save);
+  // Chosen by default and then changed: from now on it is THE chosen one, in
+  // the address — or a narrower window, a tab or a refreshed list would move
+  // the screen off it and drop the words (review, 3 December 2026).
+  useEffect(() => {
+    if (d.dirty && !chosen && selectedId) setChosen(selectedId);
+  }, [d.dirty, chosen, selectedId, setChosen]);
+  // Leaving the screen with unsaved words — the header's arrow, a phone's
+  // back — asks the same question (review, 3 December 2026).
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (e) => {
+        if (!d.dirty) return;
+        e.preventDefault();
+        void leave(() => navigation.dispatch(e.data.action));
+      }),
+    [navigation, d.dirty, leave],
+  );
 
   const list = (
     <View style={styles.container}>
@@ -590,7 +628,7 @@ export default function TasksScreen() {
           <Pressable
             key={k}
             style={[styles.tab, tab === k && styles.tabOn]}
-            onPress={() => setTab(k)}
+            onPress={() => void leave(() => setTab(k))}
           >
             <Text style={[styles.tabText, tab === k && styles.tabTextOn]}>
               {t(`tasks.tabs.${k}`)}
@@ -656,18 +694,14 @@ export default function TasksScreen() {
           the same corner compete. The agenda moves to the header. On a wide
           screen «+ Задача» is in the header, beside the title. */}
       {split ? null : (
-        <Pressable style={styles.fab} onPress={() => setEditing("new")}>
+        <Pressable style={styles.fab} onPress={() => setChosen("new")}>
           <Ionicons name="add" size={20} color="#ffffff" />
           <Text style={styles.fabText}>{t("tasks.newShort")}</Text>
         </Pressable>
       )}
 
       {split ? null : (
-        <TaskForm
-          target={editing}
-          onClose={() => setEditing(null)}
-          onSaved={onSaved}
-        />
+        <TaskForm d={d} onClose={() => void leave(() => setChosen(null))} />
       )}
     </View>
   );
@@ -679,10 +713,12 @@ export default function TasksScreen() {
       detail={
         selected ? (
           <TaskPane
-            key={selectedId ?? "new"}
-            target={selected}
-            onSaved={onSaved}
-            onToggleDone={(task) => closeMut.mutate(task)}
+            d={d}
+            onToggleDone={(task) => {
+              // Chosen by default, it would slide away to the next open one.
+              if (chosen !== task.id) setChosen(task.id);
+              closeMut.mutate(task);
+            }}
             toggling={closeMut.isPending}
           />
         ) : (
@@ -811,15 +847,19 @@ function useTaskDraft(target: Target, onSaved: (saved: ElderTask | null) => void
   }
   if (!visible && loadedFor !== null) setLoadedFor(null);
 
+  // Compared as they will be stored: the server trims the words and keeps the
+  // brothers in its own order, so «unsaved» right after a save was a lie
+  // (review, 3 December 2026).
+  const sorted = (ids: string[]) => [...ids].sort().join(",");
   const dirty =
     visible &&
     loadedFor === key &&
-    (title !== initial.title ||
-      details !== initial.details ||
+    (title.trim() !== initial.title.trim() ||
+      details.trim() !== initial.details.trim() ||
       area !== initial.area ||
       kind !== initial.kind ||
-      people.join(",") !== initial.people.join(",") ||
-      dueTime !== initial.dueTime ||
+      (kind === "people" && sorted(people) !== sorted(initial.people)) ||
+      dueTime.trim() !== initial.dueTime.trim() ||
       dueDate !== initial.dueDate ||
       meetingId !== initial.meetingId);
 
@@ -841,7 +881,14 @@ function useTaskDraft(target: Target, onSaved: (saved: ElderTask | null) => void
         ? tasksApi.update(editing.id, input)
         : tasksApi.create(input);
     },
-    onSuccess: (saved) => onSaved(saved),
+    onSuccess: (saved) => {
+      // The form shows what was stored, not what was typed.
+      setTitle(saved.title ?? "");
+      setDetails(saved.details ?? "");
+      setDueTime(saved.dueTime ?? "");
+      if (editing && saved.id === editing.id) setLoadedFor(saved.id);
+      onSaved(saved);
+    },
   });
 
   const qc = useQueryClient();
@@ -1088,26 +1135,15 @@ function DeleteTask({ d, inline }: { d: Draft; inline?: boolean }) {
 }
 
 /** A phone and a tablet: the task in a sheet over the list. */
-function TaskForm({
-  target,
-  onClose,
-  onSaved,
-}: {
-  target: Target;
-  onClose: () => void;
-  onSaved: (saved: ElderTask | null) => void;
-}) {
+function TaskForm({ d, onClose }: { d: Draft; onClose: () => void }) {
   const { t } = useTranslation();
-  const d = useTaskDraft(target, onSaved);
-  useUnsaved(d.dirty, d.save);
-  const leave = useLeave();
 
   return (
     <Sheet
       visible={d.visible}
       // Closing with words not saved asks first (3 December 2026): it used to
-      // drop them without a word.
-      onClose={() => void leave(onClose)}
+      // drop them without a word. The question is asked by onClose.
+      onClose={onClose}
       variant="bottom"
       fills
       title={d.editing ? t("tasks.form.edit") : t("tasks.form.new")}
@@ -1135,19 +1171,15 @@ function TaskForm({
  * (3 December 2026). Saving keeps it open; the list beside it updates.
  */
 function TaskPane({
-  target,
-  onSaved,
+  d,
   onToggleDone,
   toggling,
 }: {
-  target: ElderTask | "new";
-  onSaved: (saved: ElderTask | null) => void;
+  d: Draft;
   onToggleDone: (task: ElderTask) => void;
   toggling: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const d = useTaskDraft(target, onSaved);
-  useUnsaved(d.dirty, d.save);
   const editing = d.editing;
 
   return (

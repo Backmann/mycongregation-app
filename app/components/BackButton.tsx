@@ -23,11 +23,17 @@ export function BackButton({
   fallback,
   toParent,
   color,
+  guard,
 }: {
   fallback: string;
   /** Kept for the call sites; back follows the person's own way now (lib/nav-history.ts). */
   toParent?: boolean;
   color?: string;
+  /**
+   * Asked before going: a screen with unsaved words passes its question here
+   * (components/ListDetail.tsx, 3 December 2026).
+   */
+  guard?: (go: () => void) => void;
 }) {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const { t } = useTranslation();
@@ -39,14 +45,18 @@ export function BackButton({
       accessibilityLabel={t('common.back')}
       testID="header-back"
       onPress={() => {
-        // One step back in where the person has been (lib/nav-history.ts):
-        // within a section it closes the screen; from a screen opened from
-        // another section it returns there. The screen's parent — said by
-        // whoever opened it (`from`), or the section's own (`fallback`) — is
-        // the answer only when there is no history: the app opened right here.
-        if (!performBack(typeof from === 'string' && from ? from : fallback)) {
-          router.replace(fallback as never);
-        }
+        const go = () => {
+          // One step back in where the person has been (lib/nav-history.ts):
+          // within a section it closes the screen; from a screen opened from
+          // another section it returns there. The screen's parent — said by
+          // whoever opened it (`from`), or the section's own (`fallback`) — is
+          // the answer only when there is no history: the app opened right here.
+          if (!performBack(typeof from === 'string' && from ? from : fallback)) {
+            router.replace(fallback as never);
+          }
+        };
+        if (guard) guard(go);
+        else go();
       }}
       style={{ paddingHorizontal: 12 }}
       hitSlop={8}

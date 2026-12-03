@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useGlobalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { HEADER_ICON, headerOptions } from '../../../lib/header';
@@ -8,6 +8,12 @@ import { screenGate } from '../../../components/ScreenGate';
 import { useMayOpen } from '../../../lib/useMayOpen';
 import { UnsavedScope, useLeave, useSplit } from '../../../components/ListDetail';
 
+/** The header's arrow, asking first when a task holds unsaved words. */
+function TasksBack() {
+  const leave = useLeave();
+  return <BackButton fallback="/home" toParent guard={(go) => void leave(go)} />;
+}
+
 /**
  * «+ Задача» in the header on a wide screen (3 December 2026): beside the
  * title, where the list is — not floating at the far corner of the window.
@@ -16,9 +22,15 @@ import { UnsavedScope, useLeave, useSplit } from '../../../components/ListDetail
 function NewTaskButton() {
   const { t } = useTranslation();
   const leave = useLeave();
+  const { task } = useGlobalSearchParams<{ task?: string }>();
   return (
     <Pressable
-      onPress={() => void leave(() => router.setParams({ task: 'new' } as never))}
+      // A new task already open: nothing to ask and nothing to throw away.
+      onPress={() =>
+        task === 'new'
+          ? undefined
+          : void leave(() => router.setParams({ task: 'new' } as never))
+      }
       // White on the header's own teal block: a second teal button inside
       // it vanished (seen on the stand, 3 December 2026).
       style={({ pressed }) => ({
@@ -52,7 +64,7 @@ export default function TasksLayout() {
         name="index"
         options={{
           title: t('tasks.title'),
-          headerLeft: () => <BackButton fallback="/home" toParent />,
+          headerLeft: () => <TasksBack />,
           // The agenda used to float at the foot of the list beside the
           // create button; two buttons in one corner compete for the same
           // thumb. This is a place to GO, which is what a header is for.
