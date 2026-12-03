@@ -19,6 +19,7 @@ import { SpanPicker } from '../../../components/cart/SpanPicker';
 import { confirm } from '../../../components/ConfirmHost';
 import { notify } from '../../../lib/error-bus';
 import { failsScreen } from '../../../lib/screen-failure';
+import { useUndo } from '../../../lib/undo';
 import { parseISODate } from '../../../lib/dates';
 import {
   barOf,
@@ -146,11 +147,21 @@ export default function WitnessingDayScreen() {
     },
     onError: err,
   });
+  const offerUndo = useUndo();
   const deleteDay = useMutation({
-    mutationFn: () => cartWeeksApi.deleteDay(dayId),
-    onSuccess: () => {
+    mutationFn: (id: string) => cartWeeksApi.deleteDay(id),
+    onSuccess: (_v, id) => {
       refresh();
       navigation.goBack();
+      // The very day, place and hours (3 December 2026); a day anybody
+      // asked for is called off instead, not deleted.
+      offerUndo({
+        message: t('undo.cartDayRemoved'),
+        undo: async () => {
+          await cartWeeksApi.undeleteDay(id);
+          refresh();
+        },
+      });
     },
     onError: err,
   });
@@ -410,7 +421,7 @@ export default function WitnessingDayScreen() {
                       danger: true,
                     })
                   )
-                    deleteDay.mutate();
+                    deleteDay.mutate(dayId);
                 }}
               >
                 <Text style={styles.deleteText}>{t('witnessing.deleteDay')}</Text>

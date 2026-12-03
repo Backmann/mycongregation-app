@@ -3710,6 +3710,10 @@ export const cartWeeksApi = {
   async remove(id: string): Promise<void> {
     await api.delete(`/cart-weeks/${id}`);
   },
+  /** «Отменить» after deleting a week nobody asked for: the very week. */
+  async undeleteWeek(id: string): Promise<void> {
+    await api.post(`/cart-weeks/${id}/restore`);
+  },
   async setMemo(memo: string | null): Promise<void> {
     await api.put("/cart-weeks/memo", { memo });
   },
@@ -3762,6 +3766,10 @@ export const cartWeeksApi = {
   },
   async deleteDay(dayId: string): Promise<void> {
     await api.delete(`/cart/days/${dayId}`);
+  },
+  /** «Отменить» after deleting a day of the layout: the very day. */
+  async undeleteDay(dayId: string): Promise<void> {
+    await api.post(`/cart/days/${dayId}/restore`);
   },
   async cancelDay(
     dayId: string,

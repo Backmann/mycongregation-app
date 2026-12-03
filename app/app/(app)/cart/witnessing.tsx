@@ -45,6 +45,7 @@ import { liveSpans, merge, overlaps, spanText, toHHMM, toMin } from '../../../li
 import { planHtml, planText } from '../../../lib/cart-plan';
 import { exportHtmlAsPdf } from '../../../lib/pdf';
 import { appFontFaces } from '../../../lib/print-fonts';
+import { useUndo } from '../../../lib/undo';
 
 /**
  * Служение в общественных местах — the week (rewritten 2 November 2026).
@@ -194,9 +195,21 @@ export default function WitnessingScreen() {
     },
     onError: err,
   });
+  const offerUndo = useUndo();
   const remove = useMutation({
     mutationFn: (id: string) => cartWeeksApi.remove(id),
-    onSuccess: refresh,
+    onSuccess: (_v, id) => {
+      refresh();
+      // The very week, days and call-offs (3 December 2026); a week anybody
+      // asked for is not deleted at all.
+      offerUndo({
+        message: t('undo.cartWeekRemoved'),
+        undo: async () => {
+          await cartWeeksApi.undeleteWeek(id);
+          refresh();
+        },
+      });
+    },
     onError: err,
   });
   const saveMemo = useMutation({
