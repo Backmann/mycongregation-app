@@ -33,6 +33,9 @@ const PLACES = [
   // Both the bin and «remove place» go through undoDuty.
   ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
   ['app/(app)/pioneer-school/[id].tsx', 'pioneerSchoolApi.restoreCustomDuty'],
+  // The stand's layout, from the journal's snapshot (3 December 2026).
+  ['app/(app)/cart/witnessing.tsx', 'cartWeeksApi.undeleteWeek'],
+  ['app/(app)/cart/witnessing-day.tsx', 'cartWeeksApi.undeleteDay'],
   // Made again through their own way in (undo R-11, stage 3).
   ['components/attendance/AttendanceEditor.tsx', 'attendanceApi.record'],
   ['app/(app)/cart/my-aux.tsx', 'auxApplicationsApi.apply'],
@@ -72,6 +75,9 @@ for (const [rel, restore] of PLACES) {
 // it back. Undone places are also held above, in PLACES, where they must
 // use the shared strip.
 const UNDONE = {
+  // The stand's layout, from the journal's snapshot (3 December 2026).
+  'cartWeeksApi.remove': ['app/(app)/cart/witnessing.tsx', 'cartWeeksApi.undeleteWeek'],
+  'cartWeeksApi.deleteDay': ['app/(app)/cart/witnessing-day.tsx', 'cartWeeksApi.undeleteDay'],
   // Leaves made again through their own way in (undo R-11, stage 3).
   'attendanceApi.remove': ['components/attendance/AttendanceEditor.tsx', 'attendanceApi.record'],
   'responsibilitiesApi.revoke': ['app/(app)/publishers/responsibilities.tsx', 'responsibilitiesApi.assign'],
@@ -138,8 +144,6 @@ const NO_UNDO = {
   'pioneerSchoolApi.remove': 'no screen calls it',
   'tasksApi.removeMeeting': 'the agenda left the app on 1 December 2026',
   // Not yet (undo R-11, stage 3): rare by the live journal.
-  'cartWeeksApi.deleteDay': 'undo stage 3',
-  'cartWeeksApi.remove': 'undo stage 3: a draft week',
 };
 {
   // Every function of lib/api.ts that sends a DELETE, by its object and name.
