@@ -1,4 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
+import { useUndo } from '../../../../lib/undo';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -200,9 +201,19 @@ export default function DivisionScreen() {
     },
     onError: (e) => setError(extractErrorMessage(e)),
   });
+  const offerUndo = useUndo();
   const remove = useMutation({
-    mutationFn: () => territoriesApi.removeDivision(splitId),
-    onSuccess: done,
+    mutationFn: (id: string) => territoriesApi.removeDivision(id),
+    onSuccess: (r, id) => {
+      done(r);
+      // The very division, while it is still today's (undo stage 3).
+      offerUndo({
+        message: t('undo.divisionRemoved'),
+        undo: async () => {
+          done(await territoriesApi.restoreDivision(id));
+        },
+      });
+    },
     onError: (e) => setError(extractErrorMessage(e)),
   });
   const complete = useMutation({
@@ -268,7 +279,7 @@ export default function DivisionScreen() {
       confirmLabel: t('territories.division.remove'),
       danger: true,
     });
-    if (ok) remove.mutate();
+    if (ok) remove.mutate(splitId);
   };
 
   return (

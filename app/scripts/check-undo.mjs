@@ -33,6 +33,10 @@ const PLACES = [
   // Both the bin and «remove place» go through undoDuty.
   ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
   ['app/(app)/pioneer-school/[id].tsx', 'pioneerSchoolApi.restoreCustomDuty'],
+  // Kept and brought back by the server (undo R-11, stage 3).
+  ['components/territories/BusinessList.tsx', 'territoriesApi.restoreBusiness'],
+  ['app/(app)/cart/division/[id].tsx', 'territoriesApi.restoreDivision'],
+  ['app/(app)/cart/recut/[id].tsx', 'recutApi.restore'],
 ];
 // Undone by writing a copy instead of restoring: a new id, the history lost.
 {
@@ -57,6 +61,10 @@ for (const [rel, restore] of PLACES) {
 // it back. Undone places are also held above, in PLACES, where they must
 // use the shared strip.
 const UNDONE = {
+  // Kept and brought back by the server (undo R-11, stage 3).
+  'territoriesApi.removeBusiness': ['components/territories/BusinessList.tsx', 'territoriesApi.restoreBusiness'],
+  'territoriesApi.removeDivision': ['app/(app)/cart/division/[id].tsx', 'territoriesApi.restoreDivision'],
+  'recutApi.remove': ['app/(app)/cart/recut/[id].tsx', 'recutApi.restore'],
   'absencesApi.remove': ['app/(app)/absences/[id].tsx', 'absencesApi.restore'],
   'announcementsApi.remove': ['components/announcements/Editor.tsx', 'announcementsApi.restore'],
   'assignmentsApi.remove': ['components/AssignmentSheet.tsx', 'assignmentsApi.restore'],
@@ -119,10 +127,7 @@ const NO_UNDO = {
   'attendanceApi.remove': 'undo stage 3: the count is typed again',
   'cartWeeksApi.deleteDay': 'undo stage 3',
   'cartWeeksApi.remove': 'undo stage 3: a draft week',
-  'recutApi.remove': 'undo stage 3',
   'responsibilitiesApi.revoke': 'undo stage 3: given again in one step',
-  'territoriesApi.removeBusiness': 'undo stage 3',
-  'territoriesApi.removeDivision': 'undo stage 3: a division is made again in one tap',
 };
 {
   // Every function of lib/api.ts that sends a DELETE, by its object and name.

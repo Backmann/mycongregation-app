@@ -4909,6 +4909,10 @@
       "businessesAdded": "Zur Liste der Geschäfte hinzugefügt",
       "businessEdited": "Geschäft",
       "businessRemoved": "Von der Liste der Geschäfte genommen",
+      "businessRestored": "Wieder in der Geschäftsliste",
+      "splitDay": "Aufteilung auf Gruppen",
+      "splitRemoved": "aufgehoben",
+      "splitRestored": "wiederhergestellt",
       "homeMark": "Gebäude",
       "homeMarkHome": "als Wohnhaus markiert",
       "homeMarkNot": "als kein Wohnhaus markiert",
@@ -6631,6 +6635,9 @@
       "TERRITORY_JOIN_HOLE": "Zusammen ließen sie ein Loch in der Mitte.",
       "TERRITORY_UNDO_GIVEN": "Das Gebiet wurde schon ausgegeben — rückgängig machen geht nicht mehr.",
       "TERRITORY_SPLIT_EXISTS": "Das Gebiet ist heute schon aufgeteilt — öffnen Sie die Aufteilung neu.",
+      "TERRITORY_BUSINESS_BACK_ALREADY": "Dieser Ort steht schon wieder auf der Liste – der neue Eintrag gilt.",
+      "TERRITORY_RECUT_GONE": "Eines der Gebiete dieses Vorschlags gibt es nicht mehr – der Vorschlag lässt sich nicht wiederherstellen.",
+      "TERRITORY_RECUT_UNDO_EXPIRED": "Mehr als 10 Minuten vergangen – zeichne den Vorschlag neu.",
       "TERRITORY_SPLIT_NOT_YOURS": "Neu aufteilen kann, wer aufgeteilt hat, der Leiter des Treffpunkts, der Inhaber oder der Gebietsdiener.",
       "TERRITORY_NO_STREETS": "Die Karte hat hier noch keine Straßen — die Aufteilung geht nach der nächsten Kartenaktualisierung.",
       "TERRITORY_ALL_WALKED": "Alle Straßen des Gebiets sind schon bearbeitet.",
@@ -9695,6 +9702,9 @@
     "hallRemoved": "Saal gelöscht",
     "overseerRemoved": "Kreisaufseher gelöscht",
     "placeRemoved": "Standort gelöscht",
-    "runWiped": "Ablauf gelöscht"
+    "runWiped": "Ablauf gelöscht",
+    "businessRemoved": "Geschäft entfernt",
+    "divisionRemoved": "Aufteilung aufgehoben",
+    "proposalRemoved": "Vorschlag aus dem Entwurf entfernt"
   }
 }
