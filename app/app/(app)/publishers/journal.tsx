@@ -27,6 +27,7 @@ import 'dayjs/locale/de';
 import {
   JournalEntry,
   extractErrorMessage,
+  refusalWords,
   journalApi,
 } from '../../../lib/api';
 import { Sheet } from '../../../components/Sheet';
@@ -181,17 +182,21 @@ export default function JournalScreen() {
   const mayRevert = user?.role === 'admin';
   const [revertFor, setRevertFor] = useState<JournalEntry | null>(null);
   const [section, setSection] = useState<string | null>(null);
+  // «Можно вернуть» (3 December 2026): only deletions that can still come
+  // back — found among hundreds of edits without a separate bin screen.
+  const [restorable, setRestorable] = useState(false);
   const wide = useWindowDimensions().width >= 768;
 
   const query = useInfiniteQuery({
     throwOnError: failsScreen,
-    queryKey: ['journal', section],
+    queryKey: ['journal', section, restorable],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       journalApi.list({
         limit: 50,
         before: pageParam,
         entityType: section ? (SECTION_TYPES[section] ?? section) : undefined,
+        restorable: restorable ? '1' : undefined,
       }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: user?.role === 'admin',
@@ -240,8 +245,16 @@ export default function JournalScreen() {
       >
         <Chip
           label={t('journal.filtersAll')}
-          active={section === null}
-          onPress={() => setSection(null)}
+          active={section === null && !restorable}
+          onPress={() => {
+            setSection(null);
+            setRestorable(false);
+          }}
+        />
+        <Chip
+          label={t('journal.filterRestorable')}
+          active={restorable}
+          onPress={() => setRestorable(!restorable)}
         />
         {FILTERS.map((key) => (
           <Chip
@@ -262,7 +275,7 @@ export default function JournalScreen() {
         </Text>
       ) : days.length === 0 ? (
         <Text style={[styles.muted, styles.centreText]}>
-          {t('journal.empty')}
+          {t(restorable ? 'journal.emptyRestorable' : 'journal.empty')}
         </Text>
       ) : (
         days.map(([key, entries]) => (
@@ -815,10 +828,24 @@ function Row({
         {/* Two conditions, both from someone who knows: the server says this
             entry can be put back, and the reader is someone who could have
             made the edit himself. The app no longer guesses at either. */}
+        {entry.action === 'DELETE' && entry.restoredAt ? (
+          <Text style={styles.restored}>
+            {t('journal.restoredOn', {
+              date: dayjs(entry.restoredAt).locale(language).format('D MMMM, HH:mm'),
+            })}
+          </Text>
+        ) : null}
+        {canRevert && entry.restoreRefusal ? (
+          <Text style={styles.restoreRefused}>
+            {restoreRefusalText(entry.restoreRefusal, t)}
+          </Text>
+        ) : null}
         {canRevert && entry.canRevert ? (
           <Pressable onPress={onRevert} hitSlop={6} style={styles.revertBtn}>
             <Ionicons name="arrow-undo-outline" size={14} color="#0ea5e9" />
-            <Text style={styles.revertText}>{t('journal.revert')}</Text>
+            <Text style={styles.revertText}>
+              {t(entry.action === 'DELETE' ? 'journal.restore' : 'journal.revert')}
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -826,6 +853,22 @@ function Row({
   );
 }
 
+
+/**
+ * Why a deletion cannot come back: the restore's own refusal, worded by the
+ * table every refusal uses, else the journal's reason.
+ */
+function restoreRefusalText(
+  why: { reason: string; refusal?: { status: number; body: unknown } },
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string {
+  return (
+    (why.refusal ? refusalWords(why.refusal.status, why.refusal.body) : null) ??
+    t(`journal.restoreNo.${why.reason}`, {
+      defaultValue: t('journal.restoreNo.refused'),
+    })
+  );
+}
 
 /**
  * «Вернуть как было» — shown before it is done, never instead of.
@@ -844,6 +887,9 @@ function RevertSheet({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  // A deletion comes back whole, through the restore the undo bar uses
+  // (3 December 2026); an edit puts fields back.
+  const deletion = entry.action === 'DELETE';
   const plan = useQuery({
     queryKey: ['journal', entry.id, 'revert'],
     queryFn: () => journalApi.revertPlan(entry.id),
@@ -867,7 +913,7 @@ function RevertSheet({
       visible
       onClose={onClose}
       variant="bottom"
-      title={t('journal.revert')}
+      title={t(deletion ? 'journal.restoreTitle' : 'journal.revert')}
       footer={
         plan.data?.supported ? (
           <Pressable
@@ -875,7 +921,9 @@ function RevertSheet({
             disabled={apply.isPending}
             onPress={() => apply.mutate()}
           >
-            <Text style={styles.revertGoText}>{t('journal.revertDo')}</Text>
+            <Text style={styles.revertGoText}>
+              {t(deletion ? 'journal.restore' : 'journal.revertDo')}
+            </Text>
           </Pressable>
         ) : null
       }
@@ -886,10 +934,24 @@ function RevertSheet({
         <Text style={styles.revertNo}>{extractErrorMessage(plan.error)}</Text>
       ) : !plan.data?.supported ? (
         <Text style={styles.revertNo}>
-          {t(`journal.revertNo.${plan.data?.reason ?? 'entityNotSupported'}`, {
-            defaultValue: t('journal.revertNo.entityNotSupported'),
-          })}
+          {deletion
+            ? restoreRefusalText(
+                { reason: plan.data?.reason ?? 'refused', refusal: plan.data?.refusal },
+                t,
+              )
+            : (t(`journal.revertNo.${plan.data?.reason ?? 'entityNotSupported'}`, {
+                  defaultValue: t('journal.revertNo.entityNotSupported'),
+                }))}
         </Text>
+      ) : deletion ? (
+        <>
+          <Text style={styles.revertNo}>{t('journal.restoreBody')}</Text>
+          {apply.isError ? (
+            <Text style={styles.revertNo}>
+              {extractErrorMessage(apply.error)}
+            </Text>
+          ) : null}
+        </>
       ) : (
         <>
           {plan.data.changedAfter > 0 ? (
@@ -950,6 +1012,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   revertWarnText: { fontFamily: 'Manrope_400Regular', flex: 1, fontSize: 13, color: '#92400e', lineHeight: 18 },
+  restoreRefused: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#64748b', lineHeight: 17, marginTop: 4 },
+  restored: { fontFamily: 'Manrope_600SemiBold', fontSize: 12.5, color: '#15803d', marginTop: 4 },
   revertNo: { fontFamily: 'Manrope_400Regular', fontSize: 13.5, color: '#64748b', lineHeight: 19 },
   revertGo: {
     backgroundColor: '#0ea5e9',

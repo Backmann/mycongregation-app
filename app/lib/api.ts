@@ -9,7 +9,7 @@ import type { ProgrammeFiles } from "./programme-files";
 import type { AgendaChanges } from "./home-changes";
 import i18n from "./i18n";
 import { requestErrorText } from "./error-text";
-import { refusalText } from "./refusal-text";
+import { refusalText, type RefusalTools } from "./refusal-text";
 import { bestOffset, LIVE_REQUEST_TIMEOUT_MS, offsetSample } from "./conduct-live";
 import type { LiveRoles } from "./conduct-live";
 import { deviceId } from "./device-id";
@@ -6155,6 +6155,36 @@ export const serviceReportsApi = {
   },
 };
 
+/** What lib/refusal-text.ts needs to word a refusal in the reader's language. */
+function refusalTools(): RefusalTools {
+  return {
+    say: (key, options) => i18n.t(key, options),
+    has: (key) => i18n.exists(key),
+    day: (iso) =>
+      new Intl.DateTimeFormat(i18n.language, {
+        day: "numeric",
+        month: "long",
+        timeZone: "UTC",
+      }).format(new Date(`${iso}T12:00:00Z`)),
+    month: (ym) =>
+      new Intl.DateTimeFormat(i18n.language, {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${ym}-15T12:00:00Z`)),
+    lang: i18n.language,
+  };
+}
+
+/**
+ * A refusal the server handed over inside an answer rather than as a failed
+ * request — the restore check of a deletion in the journal (3 December
+ * 2026) — worded by the same table as any other refusal.
+ */
+export function refusalWords(status: number, body: unknown): string | null {
+  return refusalText(status, body, refusalTools());
+}
+
 export function extractErrorMessage(error: unknown): string {
   if (error instanceof AxiosError) {
     // The server's refusal by its code, in the reader's language
@@ -6163,23 +6193,7 @@ export function extractErrorMessage(error: unknown): string {
     const status = error.response?.status;
     const refused =
       typeof status === "number" && status >= 400 && status < 500 && status !== 408 && status !== 429
-        ? refusalText(status, error.response?.data, {
-            say: (key, options) => i18n.t(key, options),
-            has: (key) => i18n.exists(key),
-            day: (iso) =>
-              new Intl.DateTimeFormat(i18n.language, {
-                day: "numeric",
-                month: "long",
-                timeZone: "UTC",
-              }).format(new Date(`${iso}T12:00:00Z`)),
-            month: (ym) =>
-              new Intl.DateTimeFormat(i18n.language, {
-                month: "long",
-                year: "numeric",
-                timeZone: "UTC",
-              }).format(new Date(`${ym}-15T12:00:00Z`)),
-            lang: i18n.language,
-          })
+        ? refusalText(status, error.response?.data, refusalTools())
         : null;
     if (refused) return refused;
     // What the server did not put into words is said here, in the reader's
@@ -6930,6 +6944,16 @@ export interface JournalEntry {
    */
   canRevert?: boolean;
   /**
+   * A deletion since taken back: when (3 December 2026). The return has its
+   * own entry; this only says, on the deletion, that it is no longer so.
+   */
+  restoredAt?: string | null;
+  /**
+   * A deletion its restore refuses (the task raised again, the week taken
+   * since): why, said on the entry instead of a button that would say no.
+   */
+  restoreRefusal?: { reason: string; refusal?: { status: number; body: unknown } };
+  /**
    * Which item the entry is about — the meeting, the date, the part. Null when
    * it cannot be resolved (usually because the item has since been deleted).
    */
@@ -6960,12 +6984,19 @@ export interface JournalFilters {
   actorUserId?: string;
   from?: string;
   to?: string;
+  /** Only deletions that can still be brought back. */
+  restorable?: "1";
 }
 
 export interface RevertPlan {
   supported: boolean;
-  /** notAnEdit | redacted | entityNotSupported | nothingRevertable */
+  /**
+   * notAnEdit | redacted | entityNotSupported | nothingRevertable | gone;
+   * for a deletion also notLatest, or the restore's own refusal code.
+   */
   reason?: string;
+  /** A deletion the restore refuses: its refusal, as the restore sends it. */
+  refusal?: { status: number; body: unknown };
   fields: { field: string; from: unknown; to: unknown }[];
   /** How many times the record was edited AFTER this entry. */
   changedAfter: number;

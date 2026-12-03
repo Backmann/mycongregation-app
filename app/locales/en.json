@@ -4809,6 +4809,18 @@
       "import": "import",
       "retire": "retiring"
     },
+    "filterRestorable": "Can be restored",
+    "emptyRestorable": "Nothing deleted that can be restored.",
+    "restoredOn": "Restored on {{date}}",
+    "restore": "Restore",
+    "restoreTitle": "Restore what was deleted?",
+    "restoreBody": "The same record comes back, as it was before it was deleted. Whoever was told about the deletion is told about the return too. The journal records the return.",
+    "restoreNo": {
+      "notLatest": "This record has been restored or changed since this deletion. Only its latest entry can bring it back.",
+      "gone": "This record no longer exists: it was restored already or erased for good when its keeping period ended.",
+      "entityNotSupported": "This kind of record cannot be restored from the journal.",
+      "refused": "This record cannot be restored right now."
+    },
     "revert": "Undo this change",
     "revertDo": "Revert",
     "revertTouchedSince_one": "The record was edited {{count}} more time after this. Reverting undoes that edit too.",
