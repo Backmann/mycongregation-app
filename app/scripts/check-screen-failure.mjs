@@ -108,6 +108,7 @@ const EXEMPT = {
   'cart/index.tsx': 'оглавление: несостоявшаяся строка не выводится (null — не «пусто»)',
   'publishers/index.tsx': 'оглавление: сводка без ответа не выводится',
   'profile/index.tsx': 'оглавление: «Где вы вошли» без ответа не выводится',
+  'profile/other-device.tsx': 'код делается по нажатию; опрос состояния без ответа оставляет код на экране и повторяется',
   'talk-coordinator/index.tsx': 'оглавление без данных',
   'cleaning/guide.tsx': 'инструкция, данных с сервера нет',
   // Forms: nothing is drawn from the server to be mistaken for an answer; a

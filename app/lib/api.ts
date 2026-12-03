@@ -277,6 +277,30 @@ export interface SignedInPlace {
   lastActiveAt: string;
   /** The one this request came from. */
   current: boolean;
+  /**
+   * Which sign-in this is, to end it from here — «Выйти там» (3 December
+   * 2026). Absent from an older server.
+   */
+  id?: string;
+}
+
+/** A code for signing in on another device, as the device showing it sees it. */
+export interface SignInCodeMade {
+  id: string;
+  /** «K7QM-3XPD». Only in this answer: the server keeps a hash. */
+  code: string;
+  expiresAt: string;
+}
+
+export interface SignInCodeStatus {
+  id: string;
+  state: "waiting" | "used" | "expired" | "cancelled";
+  expiresAt: string;
+  usedAt: string | null;
+  usedPlatform: string | null;
+  usedKind: string | null;
+  /** The sign-in the code made, while it can still be ended. */
+  sessionId: string | null;
 }
 
 /**
@@ -1324,6 +1348,45 @@ export const authApi = {
     return data;
   },
 
+  /** «Выйти там»: one of my sign-ins elsewhere, ended from here. */
+  async signOutPlace(id: string): Promise<void> {
+    await api.delete(`/auth/sessions/${id}`);
+  },
+
+  /**
+   * A code to sign in on another device: ten minutes, once. A new one ends
+   * the one before it.
+   */
+  async makeSignInCode(): Promise<SignInCodeMade> {
+    const { data } = await api.post<SignInCodeMade>("/auth/sign-in-codes");
+    return data;
+  },
+  /** Asked every few seconds by the screen showing the code. */
+  async signInCodeStatus(id: string): Promise<SignInCodeStatus> {
+    const { data } = await api.get<SignInCodeStatus>(
+      `/auth/sign-in-codes/${id}`,
+    );
+    return data;
+  },
+  async cancelSignInCode(id: string): Promise<void> {
+    await api.delete(`/auth/sign-in-codes/${id}`);
+  },
+  /** Would this code let one in — without spending it. */
+  async checkSignInCode(code: string): Promise<{ expiresAt: string }> {
+    const { data } = await api.post<{ expiresAt: string }>(
+      "/auth/code/check",
+      { code },
+    );
+    return data;
+  },
+  /** Spends the code here, and signs this device in. */
+  async redeemSignInCode(code: string): Promise<LoginResponse> {
+    const { data } = await api.post<LoginResponse>("/auth/code/redeem", {
+      code,
+    });
+    return data;
+  },
+
   async redeemInvite(code: string, password: string): Promise<LoginResponse> {
     const { data } = await api.post<LoginResponse>("/auth/invite/redeem", {
       code,
@@ -1351,6 +1414,16 @@ export const authApi = {
  * Mirrors UsersController in mycongregation-server.
  */
 export const usersApi = {
+  /**
+   * A code to sign somebody in, made by an administrator: thirty minutes,
+   * once, without touching the password. Journalled; the person is told.
+   */
+  async signInCodeFor(userId: string): Promise<SignInCodeMade> {
+    const { data } = await api.post<SignInCodeMade>(
+      `/users/${userId}/sign-in-code`,
+    );
+    return data;
+  },
   async list(): Promise<PublicUser[]> {
     const { data } = await api.get<PublicUser[]>("/users");
     return data;

@@ -135,6 +135,8 @@ const NO_UNDO = {
   // Technical: nothing a person wrote.
   'meApi.disconnectCalendarFeed': 'a calendar link; connected again in one step',
   'pushApi.unregister': 'this device’s push token, on sign-out',
+  'authApi.signOutPlace': 'one’s own sign-in elsewhere, ended on purpose; signing in again is the way back',
+  'authApi.cancelSignInCode': 'a ten-minute code, called off; a new one is made in one tap',
   'territoriesApi.revokeShareLink': 'a share link, made anew in one tap',
   // Final by design.
   'publishersApi.purge': 'erasure of a person’s data on request — final',

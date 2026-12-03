@@ -30,7 +30,13 @@ import { PasswordRules } from "./PasswordRules";
 import { Dialog } from "./Dialog";
 import { QrCode } from "./QrCode";
 import { SignedInPlaces } from "./SignedInPlaces";
-import type { AccessSummary, GrantAccessInput, Publisher } from "../lib/api";
+import type {
+  AccessSummary,
+  GrantAccessInput,
+  Publisher,
+  SignInCodeMade,
+} from "../lib/api";
+import { codePageLink } from "../lib/sign-in-code";
 import i18n from "../lib/i18n";
 
 /** The four reasons the server records (UsersService.noteFailedLogin). */
@@ -108,6 +114,18 @@ export function PublisherAccessContent({
       setDisableConfirm(false);
       invalidate();
     },
+  });
+
+  /**
+   * A code to sign in, for somebody who cannot get in and has no other
+   * device signed in (3 December 2026): thirty minutes, once, and the
+   * password stays his. Journalled; he is told by a notification.
+   */
+  const [signCode, setSignCode] = useState<SignInCodeMade | null>(null);
+  const signCodeMutation = useMutation({
+    meta: { inlineError: true },
+    mutationFn: () => usersApi.signInCodeFor(publisher.userId!),
+    onSuccess: (made) => setSignCode(made),
   });
 
   const revokeMutation = useMutation({
@@ -425,6 +443,30 @@ export function PublisherAccessContent({
       </Pressable>
       <Text style={styles.hint}>{t("publisherAccess.newCodeHint")}</Text>
 
+      {publisher.userId && access.isActive ? (
+        <>
+          <Pressable
+            style={styles.secondaryBtn}
+            onPress={() => signCodeMutation.mutate()}
+            disabled={signCodeMutation.isPending}
+          >
+            {signCodeMutation.isPending ? (
+              <ActivityIndicator size="small" color="#2563eb" />
+            ) : (
+              <Text style={styles.secondaryBtnText}>
+                {t("signInCode.adminButton")}
+              </Text>
+            )}
+          </Pressable>
+          <Text style={styles.hint}>{t("signInCode.adminHint")}</Text>
+          {signCodeMutation.isError ? (
+            <Text style={styles.error}>
+              {extractErrorMessage(signCodeMutation.error)}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+
       <Pressable style={styles.secondaryBtn} onPress={() => setResetOpen(true)}>
         <Text style={styles.secondaryBtnText}>
           {t("publisherAccess.resetPassword")}
@@ -453,6 +495,37 @@ export function PublisherAccessContent({
         </Text>
       </Pressable>
 
+      <Dialog
+        visible={signCode !== null}
+        title={t("signInCode.adminTitle")}
+        icon="qr-code-outline"
+        confirmLabel={t("signInCode.ok")}
+        onConfirm={() => setSignCode(null)}
+        onCancel={() => setSignCode(null)}
+        scroll
+      >
+        {signCode ? (
+          <View style={{ alignItems: "center" }}>
+            <View style={[codeStyles.codeBox, { paddingHorizontal: 22 }]}>
+              <Text style={codeStyles.code} selectable>
+                {signCode.code}
+              </Text>
+            </View>
+            <Text style={codeStyles.until}>
+              {t("signInCode.adminUntil", {
+                time: new Date(signCode.expiresAt).toLocaleTimeString(
+                  i18n.language,
+                  { hour: "2-digit", minute: "2-digit", hour12: false },
+                ),
+              })}
+            </Text>
+            <View style={codeStyles.qrBox}>
+              <QrCode value={codePageLink(signCode.code)} size={200} />
+            </View>
+            <Text style={codeStyles.qrHint}>{t("signInCode.adminHow")}</Text>
+          </View>
+        ) : null}
+      </Dialog>
       <LoginNameModal
         visible={loginNameOpen}
         current={access.loginName}

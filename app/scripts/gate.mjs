@@ -222,6 +222,7 @@ const STEPS = [
   // Which meetings a week holds: the app and the server give one answer
   // (1 December 2026; three disagreements were found on 25 August).
   ['Правила недели = сервер', 'node', ['scripts/check-week-rules-parity.mjs']],
+  ['Вход по коду', 'node', ['scripts/check-sign-in-code.mjs']],
   // «Другое» whose title names a kind is offered that kind (1 December 2026).
   ['Подсказка вида события', 'node', ['scripts/check-event-kind-hint.mjs']],
   // A speaker's repertoire by number and title; ours kept by the coordinator (1 December 2026).

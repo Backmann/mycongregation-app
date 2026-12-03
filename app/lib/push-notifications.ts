@@ -245,6 +245,10 @@ export function routeForNotification(
         path: '/schedule',
         params: data.weekStartDate ? { week: data.weekStartDate, meeting: 'weekend' } : {},
       };
+    // A new sign-in, by a code (3 December 2026): «Где вы вошли», where it
+    // can be ended if it was not him.
+    case 'sign_in_new':
+      return { path: '/profile', params: {} };
     case 'field_service_meeting':
       return { path: '/cart/field-service', params: {} };
     // The stand: everything about a week opens that week; the permit of a

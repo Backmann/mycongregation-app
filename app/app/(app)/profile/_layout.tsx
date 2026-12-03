@@ -29,6 +29,10 @@ export default function ProfileLayout() {
         }}
       />
       <Stack.Screen
+        name="other-device"
+        options={{ title: t('signInCode.title') }}
+      />
+      <Stack.Screen
         name="contacts"
         options={{ title: t('myContacts.rowTitle') }}
       />

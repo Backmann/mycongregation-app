@@ -115,6 +115,25 @@ export default function LoginScreen() {
             <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
           </Pressable>
 
+          {/* Signed in on another phone or computer: a code from there, no
+              password here (3 December 2026). */}
+          <Pressable
+            onPress={() => router.push('/(auth)/code' as never)}
+            style={[styles.inviteCard, styles.codeCard]}
+            accessibilityRole="button"
+          >
+            <Ionicons name="qr-code-outline" size={20} color="#0e7490" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.inviteCardTitle}>
+                {t('signInCode.entryTitle')}
+              </Text>
+              <Text style={styles.inviteCardHint}>
+                {t('signInCode.entryHint')}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+          </Pressable>
+
           <Text style={styles.label}>{t('auth.loginOrEmail')}</Text>
           <View style={styles.inputWrap}>
             <Ionicons
@@ -254,6 +273,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 18,
   },
+  codeCard: { marginTop: -8, backgroundColor: '#f8fafc', borderColor: '#e2e8f0' },
   inviteCardTitle: {
     fontSize: 15,
     fontFamily: 'Manrope_700Bold',
