@@ -831,7 +831,9 @@ function Row({
         {entry.action === 'DELETE' && entry.restoredAt ? (
           <Text style={styles.restored}>
             {t('journal.restoredOn', {
-              date: dayjs(entry.restoredAt).locale(language).format('D MMMM, HH:mm'),
+              date: dayjs(entry.restoredAt)
+                .locale(language)
+                .format(language.startsWith('de') ? 'D. MMMM, HH:mm' : 'D MMMM, HH:mm'),
             })}
           </Text>
         ) : null}
@@ -898,7 +900,10 @@ function RevertSheet({
     meta: { inlineError: true },
     mutationFn: () => journalApi.revert(entry.id),
     onSuccess: async () => {
-      await qc.invalidateQueries({ queryKey: ['journal'] });
+      // A deletion brought back belongs to its own screen too (the absence,
+      // the task, the group): every list is asked again, not only the
+      // journal (review, 3 December 2026). An edit put back likewise.
+      await qc.invalidateQueries();
       onClose();
     },
   });
