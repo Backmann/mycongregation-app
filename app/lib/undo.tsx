@@ -16,7 +16,10 @@ import { requestErrorText } from './error-text';
  *
  * Undoing goes through the server's own restore, with the same rights as the
  * deletion and its own line in the journal — never by writing the old row
- * back from the screen.
+ * back from the screen. A leaf nothing else points at and nobody else wrote
+ * into (a figure, a duty given, one's own application) is instead made again
+ * through its own ordinary way in (undo R-11, stage 3): the same rights, the
+ * same checks, its own line in the journal.
  */
 export interface UndoOffer {
   /** What happened, in a few words: «Отсутствие удалено». */

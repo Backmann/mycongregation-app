@@ -28,6 +28,7 @@ import {
 import { saveAttendance } from '../../lib/attendance-save';
 import { reportError, reportSuccess } from '../../lib/error-bus';
 import { useAuth } from '../../lib/auth';
+import { useUndo } from '../../lib/undo';
 import { MEETING_INK } from '../../lib/palette';
 
 const INK = '#0f172a';
@@ -119,6 +120,7 @@ export function AttendanceEditor({
   const { t, i18n } = useTranslation();
   const { width } = useWindowDimensions();
   const { user } = useAuth();
+  const offerUndo = useUndo();
   const [hall, setHall] = useState('');
   const [online, setOnline] = useState('');
   const [notHeld, setNotHeld] = useState(false);
@@ -218,9 +220,26 @@ export function AttendanceEditor({
     setBusy(true);
     try {
       await attendanceApi.remove({ date: row.date, eventType: row.eventType });
-      reportSuccess(t('attendance.editor.removed'));
       onSaved();
       onClose();
+      // The figure is typed again by the same way in (undo R-11, stage 3):
+      // what was there, as it was — the count or «not held» and its reason.
+      const was = row;
+      offerUndo({
+        message: t('undo.attendanceRemoved'),
+        undo: async () => {
+          await attendanceApi.record({
+            date: was.date,
+            eventType: was.eventType,
+            note: was.note ?? null,
+            expectNew: true,
+            ...(was.notHeld
+              ? { notHeld: true, notHeldReason: was.notHeldReason ?? null }
+              : { count: was.count ?? 0, onlineCount: was.onlineCount ?? null }),
+          });
+          onSaved();
+        },
+      });
     } catch (e) {
       reportError(extractErrorMessage(e));
     } finally {

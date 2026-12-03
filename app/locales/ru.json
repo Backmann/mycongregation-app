@@ -1746,6 +1746,7 @@
     "elderUsually": "Обычно эту обязанность несёт старейшина",
     "doAdd": "Добавить",
     "undoAssigned": "{{role}} — {{name}}",
+    "undoRevoked": "Снято: {{role}} — {{name}}",
     "nobodyFound": "Никого не нашлось",
     "nowCap": "Сейчас несёт",
     "clearSearch": "Очистить поиск",
@@ -5195,7 +5196,6 @@
       "remove": "Удалить запись",
       "removeTitle": "Удалить запись?",
       "removeBody": "{{kind}}, {{date}} снова станет «не внесено». В журнале останется, что было записано.",
-      "removed": "Запись удалена",
       "moved": "Число перенесено"
     },
     "reason": {
@@ -10129,6 +10129,8 @@
     "overseerRemoved": "Районный старейшина удалён",
     "placeRemoved": "Место удалено",
     "runWiped": "Запись ведения стёрта",
+    "attendanceRemoved": "Число присутствующих удалено",
+    "auxApplicationTakenBack": "Заявление забрано",
     "businessRemoved": "Предприятие убрано",
     "divisionRemoved": "Деление снято",
     "proposalRemoved": "Предложение убрано из черновика"

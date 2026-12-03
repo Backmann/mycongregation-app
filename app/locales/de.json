@@ -1680,6 +1680,7 @@
     "elderUsually": "Diese Zuständigkeit hat üblicherweise ein Ältester",
     "doAdd": "Hinzufügen",
     "undoAssigned": "{{role}} — {{name}}",
+    "undoRevoked": "Entzogen: {{role}} — {{name}}",
     "nobodyFound": "Niemand gefunden",
     "nowCap": "Trägt jetzt",
     "clearSearch": "Suche leeren",
@@ -4981,7 +4982,6 @@
       "remove": "Eintrag löschen",
       "removeTitle": "Eintrag löschen?",
       "removeBody": "{{kind}}, {{date}} wird wieder „nicht erfasst“. Im Protokoll bleibt, was eingetragen war.",
-      "removed": "Eintrag gelöscht",
       "moved": "Zahl verschoben"
     },
     "reason": {
@@ -9703,6 +9703,8 @@
     "overseerRemoved": "Kreisaufseher gelöscht",
     "placeRemoved": "Standort gelöscht",
     "runWiped": "Ablauf gelöscht",
+    "attendanceRemoved": "Anwesendenzahl gelöscht",
+    "auxApplicationTakenBack": "Bewerbung zurückgezogen",
     "businessRemoved": "Geschäft entfernt",
     "divisionRemoved": "Aufteilung aufgehoben",
     "proposalRemoved": "Vorschlag aus dem Entwurf entfernt"

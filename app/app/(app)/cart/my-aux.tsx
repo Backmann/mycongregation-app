@@ -36,6 +36,7 @@ import {
 import { extractErrorMessage } from '../../../lib/api';
 import { formatDateISO } from '../../../lib/dates';
 import { ariaPressed } from '../../../lib/aria';
+import { useUndo } from '../../../lib/undo';
 
 /**
  * «МОЁ ПОДСОБНОЕ СЛУЖЕНИЕ» — the publisher's own (29 October 2026).
@@ -86,11 +87,26 @@ export default function MyAuxScreen() {
     },
     onError: (e) => setStopError(extractErrorMessage(e)),
   });
+  const offerUndo = useUndo();
   const takeBack = useMutation({
-    mutationFn: (id: string) => auxApplicationsApi.takeBack(id),
-    onSuccess: () => {
+    mutationFn: (app: MyAuxApplication) => auxApplicationsApi.takeBack(app.id),
+    onSuccess: (_v, was) => {
       setTakingBack(null);
       void qc.invalidateQueries({ queryKey: ['aux-applications'] });
+      // Offered only before any brother answered, so nothing of anybody
+      // else's goes with it: handed in again, as it was (undo R-11, stage 3).
+      offerUndo({
+        message: t('undo.auxApplicationTakenBack'),
+        undo: async () => {
+          await auxApplicationsApi.apply({
+            months: was.months,
+            untilCancelled: was.untilCancelled,
+            reducedMonths: was.reducedMonths,
+            confirmed: true,
+          });
+          await qc.invalidateQueries({ queryKey: ['aux-applications'] });
+        },
+      });
     },
   });
 
@@ -437,7 +453,7 @@ export default function MyAuxScreen() {
         cancelLabel={t('common.cancel')}
         confirmLabel={t('auxApp.my.takeBack')}
         pending={takeBack.isPending}
-        onConfirm={() => takingBack && takeBack.mutate(takingBack.id)}
+        onConfirm={() => takingBack && takeBack.mutate(takingBack)}
         onCancel={() => setTakingBack(null)}
       >
         <Text style={styles.quiet}>{t('auxApp.my.takeBackText')}</Text>

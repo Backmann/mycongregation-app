@@ -260,7 +260,27 @@ export default function ResponsibilitiesScreen() {
         danger: true,
       })
     ) {
-      revokeMutation.mutate({ type, userId });
+      const held = (byType.get(type) ?? []).find((r) => r.userId === userId);
+      try {
+        await revokeMutation.mutateAsync({ type, userId });
+      } catch {
+        return;
+      }
+      // Given again in one step, by the same way in (undo R-11, stage 3).
+      setUndo({
+        message: t("responsibilities.undoRevoked", {
+          role,
+          name: held ? holderName(held) : "",
+        }),
+        revert: async () => {
+          try {
+            await responsibilitiesApi.assign({ type, userId });
+          } catch (e) {
+            notify(t("responsibilities.errorTitle"), extractErrorMessage(e));
+          }
+          await qc.invalidateQueries({ queryKey: QK_RESPONSIBILITIES });
+        },
+      });
     }
   };
 
