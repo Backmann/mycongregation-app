@@ -112,5 +112,9 @@ export function territoryJournalLines(
     line(k('businessEdited'), str(detail.businessEdited), str(detail.businessWas));
   }
   if (str(detail.businessRemoved)) line(k('businessRemoved'), str(detail.businessRemoved));
+  if (str(detail.businessRestored)) line(k('businessRestored'), str(detail.businessRestored));
+  // A day's division taken away, or brought back (undo stage 3).
+  if (detail.split === 'removed') line(k('splitDay'), k('splitRemoved'));
+  if (detail.split === 'restored') line(k('splitDay'), k('splitRestored'));
   return out;
 }

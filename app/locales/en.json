@@ -4910,6 +4910,10 @@
       "businessesAdded": "Added to the list of businesses",
       "businessEdited": "Business",
       "businessRemoved": "Taken off the list of businesses",
+      "businessRestored": "Back on the business list",
+      "splitDay": "Division into groups",
+      "splitRemoved": "removed",
+      "splitRestored": "restored",
       "homeMark": "Building",
       "homeMarkHome": "marked a home",
       "homeMarkNot": "marked not a home",
@@ -6631,6 +6635,9 @@
       "TERRITORY_JOIN_HOLE": "Together they would leave a hole inside.",
       "TERRITORY_UNDO_GIVEN": "The territory has been checked out since — it cannot be undone.",
       "TERRITORY_SPLIT_EXISTS": "The territory has already been divided today — open the division again.",
+      "TERRITORY_BUSINESS_BACK_ALREADY": "This place is on the list again already — the new entry stands.",
+      "TERRITORY_RECUT_GONE": "A territory of this proposal is no longer there — the proposal cannot be restored.",
+      "TERRITORY_RECUT_UNDO_EXPIRED": "More than 10 minutes have passed — draw the proposal again.",
       "TERRITORY_SPLIT_NOT_YOURS": "Dividing again is for whoever divided it, the conductor, the holder or the territory servant.",
       "TERRITORY_NO_STREETS": "The map has no streets here yet — dividing works after the next map update.",
       "TERRITORY_ALL_WALKED": "Every street of the territory is already walked.",
@@ -9697,6 +9704,9 @@
     "placeRemoved": "Place deleted",
     "runWiped": "Meeting run wiped",
     "attendanceRemoved": "Attendance figure deleted",
-    "auxApplicationTakenBack": "Application taken back"
+    "auxApplicationTakenBack": "Application taken back",
+    "businessRemoved": "Business removed",
+    "divisionRemoved": "Division removed",
+    "proposalRemoved": "Proposal taken out of the draft"
   }
 }

@@ -36,6 +36,10 @@ const PLACES = [
   // Made again through their own way in (undo R-11, stage 3).
   ['components/attendance/AttendanceEditor.tsx', 'attendanceApi.record'],
   ['app/(app)/cart/my-aux.tsx', 'auxApplicationsApi.apply'],
+  // Kept and brought back by the server (undo R-11, stage 3).
+  ['components/territories/BusinessList.tsx', 'territoriesApi.restoreBusiness'],
+  ['app/(app)/cart/division/[id].tsx', 'territoriesApi.restoreDivision'],
+  ['app/(app)/cart/recut/[id].tsx', 'recutApi.restore'],
 ];
 // Undone by writing a copy instead of restoring: a new id, the history lost.
 {
@@ -72,6 +76,10 @@ const UNDONE = {
   'attendanceApi.remove': ['components/attendance/AttendanceEditor.tsx', 'attendanceApi.record'],
   'responsibilitiesApi.revoke': ['app/(app)/publishers/responsibilities.tsx', 'responsibilitiesApi.assign'],
   'auxApplicationsApi.takeBack': ['app/(app)/cart/my-aux.tsx', 'auxApplicationsApi.apply'],
+  // Kept and brought back by the server (undo R-11, stage 3).
+  'territoriesApi.removeBusiness': ['components/territories/BusinessList.tsx', 'territoriesApi.restoreBusiness'],
+  'territoriesApi.removeDivision': ['app/(app)/cart/division/[id].tsx', 'territoriesApi.restoreDivision'],
+  'recutApi.remove': ['app/(app)/cart/recut/[id].tsx', 'recutApi.restore'],
   'absencesApi.remove': ['app/(app)/absences/[id].tsx', 'absencesApi.restore'],
   'announcementsApi.remove': ['components/announcements/Editor.tsx', 'announcementsApi.restore'],
   'assignmentsApi.remove': ['components/AssignmentSheet.tsx', 'assignmentsApi.restore'],
@@ -132,9 +140,6 @@ const NO_UNDO = {
   // Not yet (undo R-11, stage 3): rare by the live journal.
   'cartWeeksApi.deleteDay': 'undo stage 3',
   'cartWeeksApi.remove': 'undo stage 3: a draft week',
-  'recutApi.remove': 'undo stage 3',
-  'territoriesApi.removeBusiness': 'undo stage 3',
-  'territoriesApi.removeDivision': 'undo stage 3: a division is made again in one tap',
 };
 {
   // Every function of lib/api.ts that sends a DELETE, by its object and name.

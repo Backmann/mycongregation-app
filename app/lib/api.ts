@@ -8642,6 +8642,9 @@ export const territoriesApi = {
     (await api.patch<{ id: string }>(`/territories/businesses/${id}`, body)).data,
   removeBusiness: async (id: string) =>
     (await api.delete<{ removed: boolean }>(`/territories/businesses/${id}`)).data,
+  /** «Отменить» after taking a business off the list (undo stage 3). */
+  restoreBusiness: async (id: string) =>
+    (await api.post<{ restored: boolean }>(`/territories/businesses/${id}/restore`)).data,
   markBusiness: async (id: string, state: BusinessVisitState | null) =>
     (await api.put<{ state: BusinessVisitState | null; onDate?: string }>(`/territories/businesses/${id}/mark`, { state })).data,
   importBoundary: async (body: {
@@ -9005,6 +9008,9 @@ export const territoriesApi = {
   /** Today's division taken away: its links stop; the ticks stay. */
   removeDivision: async (divisionId: string): Promise<TerritoryDivision> =>
     (await api.delete<TerritoryDivision>(`/territories/divisions/${divisionId}`)).data,
+  /** «Отменить» after taking the day's division away (undo stage 3). */
+  restoreDivision: async (divisionId: string): Promise<TerritoryDivision> =>
+    (await api.post<TerritoryDivision>(`/territories/divisions/${divisionId}/restore`)).data,
   /** A pair done early takes a street of a pair that has not started. */
   takeStreet: async (divisionId: string, key: string, to: number): Promise<TerritoryDivision> =>
     (await api.put<TerritoryDivision>(`/territories/divisions/${divisionId}/take`, { key, to })).data,
@@ -9323,6 +9329,9 @@ export const recutApi = {
     (await api.post<RecutView & { suggested: { made: string[]; byHand: string[] } }>("/territory-recut/suggest")).data,
   remove: async (id: string): Promise<RecutView> =>
     (await api.delete<RecutView>(`/territory-recut/proposals/${id}`)).data,
+  /** «Отменить» after removing a proposal (undo stage 3): with its remarks. */
+  restore: async (id: string): Promise<RecutView> =>
+    (await api.post<RecutView>(`/territory-recut/proposals/${id}/restore`)).data,
   remark: async (id: string, body: { ok: boolean; text?: string }): Promise<RecutView> =>
     (await api.put<RecutView>(`/territory-recut/proposals/${id}/remark`, body)).data,
   unremark: async (id: string): Promise<RecutView> =>
