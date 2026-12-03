@@ -1680,6 +1680,7 @@
     "elderUsually": "Diese Zuständigkeit hat üblicherweise ein Ältester",
     "doAdd": "Hinzufügen",
     "undoAssigned": "{{role}} — {{name}}",
+    "undoRevoked": "Entzogen: {{role}} — {{name}}",
     "nobodyFound": "Niemand gefunden",
     "nowCap": "Trägt jetzt",
     "clearSearch": "Suche leeren",
@@ -4977,7 +4978,6 @@
       "remove": "Eintrag löschen",
       "removeTitle": "Eintrag löschen?",
       "removeBody": "{{kind}}, {{date}} wird wieder „nicht erfasst“. Im Protokoll bleibt, was eingetragen war.",
-      "removed": "Eintrag gelöscht",
       "moved": "Zahl verschoben"
     },
     "reason": {
@@ -9695,6 +9695,8 @@
     "hallRemoved": "Saal gelöscht",
     "overseerRemoved": "Kreisaufseher gelöscht",
     "placeRemoved": "Standort gelöscht",
-    "runWiped": "Ablauf gelöscht"
+    "runWiped": "Ablauf gelöscht",
+    "attendanceRemoved": "Anwesendenzahl gelöscht",
+    "auxApplicationTakenBack": "Bewerbung zurückgezogen"
   }
 }

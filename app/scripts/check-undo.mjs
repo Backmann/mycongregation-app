@@ -33,12 +33,23 @@ const PLACES = [
   // Both the bin and «remove place» go through undoDuty.
   ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
   ['app/(app)/pioneer-school/[id].tsx', 'pioneerSchoolApi.restoreCustomDuty'],
+  // Made again through their own way in (undo R-11, stage 3).
+  ['components/attendance/AttendanceEditor.tsx', 'attendanceApi.record'],
+  ['app/(app)/cart/my-aux.tsx', 'auxApplicationsApi.apply'],
 ];
 // Undone by writing a copy instead of restoring: a new id, the history lost.
 {
   const log = read('app/(app)/talk-coordinator/log.tsx');
   if (/stamp\([\s\S]{0,200}talkExchangeApi\.create\(/.test(log)) {
     bad.push('talk-coordinator/log.tsx: «Отменить» удаления в таблице пишет копию — возвращайте talkExchangeApi.restore');
+  }
+}
+// The duties page keeps its own strip (it undoes a hand-over too): taking a
+// duty away must offer to give it again (undo R-11, stage 3).
+{
+  const resp = read('app/(app)/publishers/responsibilities.tsx');
+  if (!/revokeMutation\.mutateAsync[\s\S]{0,700}setUndo\(\{[\s\S]{0,500}responsibilitiesApi\.assign\(/.test(resp)) {
+    bad.push('publishers/responsibilities.tsx: снятие обязанности не предлагает «Отменить» (setUndo → responsibilitiesApi.assign)');
   }
 }
 for (const [rel, restore] of PLACES) {
@@ -57,6 +68,10 @@ for (const [rel, restore] of PLACES) {
 // it back. Undone places are also held above, in PLACES, where they must
 // use the shared strip.
 const UNDONE = {
+  // Leaves made again through their own way in (undo R-11, stage 3).
+  'attendanceApi.remove': ['components/attendance/AttendanceEditor.tsx', 'attendanceApi.record'],
+  'responsibilitiesApi.revoke': ['app/(app)/publishers/responsibilities.tsx', 'responsibilitiesApi.assign'],
+  'auxApplicationsApi.takeBack': ['app/(app)/cart/my-aux.tsx', 'auxApplicationsApi.apply'],
   'absencesApi.remove': ['app/(app)/absences/[id].tsx', 'absencesApi.restore'],
   'announcementsApi.remove': ['components/announcements/Editor.tsx', 'announcementsApi.restore'],
   'assignmentsApi.remove': ['components/AssignmentSheet.tsx', 'assignmentsApi.restore'],
@@ -103,7 +118,6 @@ const NO_UNDO = {
   'cartWeeksApi.cancelMine': 'one’s own place on a day, given up by oneself',
   'cartWeeksApi.withdraw': 'one’s own request for a day, withdrawn by oneself',
   'territoriesApi.cancelAsk': 'one’s own request for a territory, withdrawn by oneself',
-  'auxApplicationsApi.takeBack': 'one’s own application, taken back by oneself (undo stage 3)',
   // Technical: nothing a person wrote.
   'meApi.disconnectCalendarFeed': 'a calendar link; connected again in one step',
   'pushApi.unregister': 'this device’s push token, on sign-out',
@@ -116,11 +130,9 @@ const NO_UNDO = {
   'pioneerSchoolApi.remove': 'no screen calls it',
   'tasksApi.removeMeeting': 'the agenda left the app on 1 December 2026',
   // Not yet (undo R-11, stage 3): rare by the live journal.
-  'attendanceApi.remove': 'undo stage 3: the count is typed again',
   'cartWeeksApi.deleteDay': 'undo stage 3',
   'cartWeeksApi.remove': 'undo stage 3: a draft week',
   'recutApi.remove': 'undo stage 3',
-  'responsibilitiesApi.revoke': 'undo stage 3: given again in one step',
   'territoriesApi.removeBusiness': 'undo stage 3',
   'territoriesApi.removeDivision': 'undo stage 3: a division is made again in one tap',
 };

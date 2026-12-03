@@ -1680,6 +1680,7 @@
     "elderUsually": "An elder usually holds this responsibility",
     "doAdd": "Add",
     "undoAssigned": "{{role}} — {{name}}",
+    "undoRevoked": "Removed: {{role}} — {{name}}",
     "nobodyFound": "Nobody found",
     "nowCap": "Holds it now",
     "clearSearch": "Clear search",
@@ -4977,7 +4978,6 @@
       "remove": "Delete entry",
       "removeTitle": "Delete the entry?",
       "removeBody": "{{kind}}, {{date}} becomes “not entered” again. The journal keeps what was recorded.",
-      "removed": "Entry deleted",
       "moved": "Figure moved"
     },
     "reason": {
@@ -9695,6 +9695,8 @@
     "hallRemoved": "Hall deleted",
     "overseerRemoved": "Circuit overseer deleted",
     "placeRemoved": "Place deleted",
-    "runWiped": "Meeting run wiped"
+    "runWiped": "Meeting run wiped",
+    "attendanceRemoved": "Attendance figure deleted",
+    "auxApplicationTakenBack": "Application taken back"
   }
 }
