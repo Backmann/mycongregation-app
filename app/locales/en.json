@@ -5307,7 +5307,8 @@
         "status": "state",
         "area": "area",
         "assignees": "who it is for"
-      }
+      },
+      "createdOn": "Set on {{date}}"
     }
   },
   "pioneerSchool": {

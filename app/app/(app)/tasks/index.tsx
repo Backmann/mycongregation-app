@@ -1233,7 +1233,7 @@ function TaskPane({
       </View>
       <KeyboardScroll pad={false} contentContainerStyle={styles.paneBody}>
         <TaskFields d={d} inline />
-        {editing ? <TaskHistory id={editing.id} /> : null}
+        {editing ? <TaskHistory task={editing} /> : null}
       </KeyboardScroll>
       <View style={styles.paneFoot}>
         {editing && !d.dirty ? (
@@ -1264,7 +1264,8 @@ function TaskPane({
  * line, newest first (3 December 2026). The words of a task are never in the
  * journal, so a change of words alone is not here either.
  */
-function TaskHistory({ id }: { id: string }) {
+function TaskHistory({ task }: { task: ElderTask }) {
+  const id = task.id;
   const { t, i18n } = useTranslation();
   const q = useQuery({
     queryKey: ["tasks", "history", id],
@@ -1272,23 +1273,42 @@ function TaskHistory({ id }: { id: string }) {
     retry: false,
   });
   const rows = (q.data ?? []).filter((r) => r.action === "CREATE" || r.action === "UPDATE");
-  if (rows.length === 0) return null;
   const day = (iso: string) => dayjs(iso).locale(i18n.language).format("D MMMM");
   const who = (r: { by: string | null; byApp: boolean }) =>
     r.byApp ? t("tasks.history.app") : (r.by ?? t("tasks.history.someone"));
   const FIELDS = ["dueDate", "dueTime", "status", "area", "assignees", "assigneeKind"];
-  const created = rows.find((r) => r.action === "CREATE");
+  /**
+   * When it was set comes from the task itself; who — from the journal. A task
+   * the app raises on its own is not journalled when it is made (seen on the
+   * live data, 3 December 2026), and one made before the journal (30
+   * September) has no line at all: then the date alone, or «приложением».
+   */
+  const logged = rows.find((r) => r.action === "CREATE");
+  const created = logged ?? {
+    at: task.createdAt,
+    by: null,
+    byApp: !!task.kind,
+  };
+  // The same fields moved by the same person on the same day read as one
+  // change: a deadline nudged three times that evening is «изменено: срок».
+  const seen = new Set<string>();
   const changes = rows
     .filter((r) => r.action === "UPDATE" && r.fields.some((f) => FIELDS.includes(f)))
+    .filter((r) => {
+      const k = `${[...r.fields].sort().join(",")}|${day(r.at)}|${who(r)}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
     .slice(0, 3);
   const parts: string[] = [];
-  if (created) {
-    parts.push(
-      created.byApp
-        ? t("tasks.history.createdByApp", { date: day(created.at) })
-        : t("tasks.history.created", { date: day(created.at), who: who(created) }),
-    );
-  }
+  parts.push(
+    created.byApp
+      ? t("tasks.history.createdByApp", { date: day(created.at) })
+      : created.by
+        ? t("tasks.history.created", { date: day(created.at), who: created.by })
+        : t("tasks.history.createdOn", { date: day(created.at) }),
+  );
   for (const c of changes) {
     const what = [...new Set(c.fields.filter((f) => FIELDS.includes(f)).map((f) =>
       f === "assigneeKind" ? "assignees" : f,

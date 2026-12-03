@@ -5533,7 +5533,8 @@
         "status": "состояние",
         "area": "область",
         "assignees": "кому поручено"
-      }
+      },
+      "createdOn": "Поставлена {{date}}"
     }
   },
   "pioneerSchool": {

@@ -5307,7 +5307,8 @@
         "status": "Status",
         "area": "Bereich",
         "assignees": "zuständig"
-      }
+      },
+      "createdOn": "Angelegt am {{date}}"
     }
   },
   "pioneerSchool": {
