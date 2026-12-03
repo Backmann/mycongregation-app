@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useUndo } from '../../../../lib/undo';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { goBack } from '../../../../components/NavHistory';
@@ -86,11 +87,17 @@ export default function RecutProposalScreen() {
     },
     onError: fail,
   });
+  const offerUndo = useUndo();
   const remove = useMutation({
-    mutationFn: () => recutApi.remove(id!),
-    onSuccess: (v) => {
+    mutationFn: (pid: string) => recutApi.remove(pid),
+    onSuccess: (v, pid) => {
       put(v);
       goBack('/cart/recut');
+      // With the brothers' remarks (undo stage 3).
+      offerUndo({
+        message: t('undo.proposalRemoved'),
+        undo: async () => put(await recutApi.restore(pid)),
+      });
     },
     onError: fail,
   });
@@ -513,7 +520,7 @@ export default function RecutProposalScreen() {
                 confirmLabel: t('territories.recut.proposal.remove'),
                 danger: true,
               });
-              if (ok) remove.mutate();
+              if (ok) remove.mutate(id!);
             }}
             disabled={busy}
             style={({ pressed }) => [s.remove, busy && s.off, pressed && s.pressed]}

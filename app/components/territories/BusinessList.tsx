@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useUndo } from '../../lib/undo';
 import {
   ActivityIndicator,
   Pressable,
@@ -396,9 +397,20 @@ function BusinessSheet({
     onSuccess: done,
     onError: (e) => setError(extractErrorMessage(e)),
   });
+  const offerUndo = useUndo();
   const remove = useMutation({
     mutationFn: () => territoriesApi.removeBusiness(row!.id),
-    onSuccess: done,
+    onSuccess: async () => {
+      const id = row!.id;
+      await done();
+      offerUndo({
+        message: t('undo.businessRemoved'),
+        undo: async () => {
+          await territoriesApi.restoreBusiness(id);
+          await qc.invalidateQueries({ queryKey: businessesKey(territoryId) });
+        },
+      });
+    },
     onError: (e) => setError(extractErrorMessage(e)),
   });
   const kinds = HAND_KINDS[group].includes(kind) ? HAND_KINDS[group] : [kind, ...HAND_KINDS[group]];
