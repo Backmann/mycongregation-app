@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import type { SignedInPlace } from '../lib/api';
@@ -14,10 +14,19 @@ import { placeLabel } from '../lib/this-place';
 export function SignedInPlaces({
   places,
   emptyText,
+  onSignOut,
+  signingOut,
 }: {
   places: SignedInPlace[];
   /** What to say when the account is signed in nowhere. */
   emptyText: string;
+  /**
+   * «Выйти там» beside every place but this one (3 December 2026). Only the
+   * person's own list offers it: the card an elder sees only shows.
+   */
+  onSignOut?: (place: SignedInPlace) => void;
+  /** The place being signed out right now. */
+  signingOut?: string | null;
 }) {
   const { t, i18n } = useTranslation();
 
@@ -41,7 +50,7 @@ export function SignedInPlaces({
   return (
     <View>
       {places.map((p, i) => (
-        <View key={i} style={[styles.row, i > 0 && styles.rowDivider]}>
+        <View key={p.id ?? i} style={[styles.row, i > 0 && styles.rowDivider]}>
           <Ionicons
             name={
               p.kind === 'app'
@@ -63,6 +72,20 @@ export function SignedInPlaces({
                 : t('places.lastActive', { when: when(p.lastActiveAt) })}
             </Text>
           </View>
+          {onSignOut && !p.current && p.id ? (
+            signingOut === p.id ? (
+              <ActivityIndicator size="small" color="#b91c1c" />
+            ) : (
+              <Pressable
+                onPress={() => onSignOut(p)}
+                hitSlop={8}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.out, pressed && { opacity: 0.6 }]}
+              >
+                <Text style={styles.outText}>{t('places.signOutThere')}</Text>
+              </Pressable>
+            )
+          ) : null}
         </View>
       ))}
     </View>
@@ -85,5 +108,14 @@ const styles = StyleSheet.create({
   },
   sub: { fontFamily: 'Manrope_400Regular', marginTop: 1, fontSize: 13, color: '#64748b' },
   subHere: { color: '#0e7490' },
+  out: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    backgroundColor: '#fff',
+  },
+  outText: { fontSize: 13, color: '#b91c1c', fontFamily: 'Manrope_600SemiBold' },
   empty: { fontFamily: 'Manrope_400Regular', fontSize: 14, lineHeight: 20, color: '#64748b', paddingVertical: 8 },
 });

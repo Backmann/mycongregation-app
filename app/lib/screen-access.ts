@@ -272,6 +272,7 @@ export const SCREEN_ACCESS: Record<string, AccessRule> = {
   '/profile/notifications': 'all',
   '/profile/calendar': 'all', // one's own calendar link; the server keys it to the login
   '/profile/change-password': 'all',
+  '/profile/other-device': 'all', // one's own code for another device
   '/profile/delete-account': 'all',
   '/profile/notification-reach': 'self', // forwards whoever is not an admin
   // Old addresses from before the Congregation tab: each forwards to the

@@ -34,7 +34,10 @@ import {
   lockEnabled,
   setLockEnabled,
 } from "../../../lib/biometrics";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { confirm } from "../../../components/ConfirmHost";
+import { placeLabel } from "../../../lib/this-place";
+import type { SignedInPlace } from "../../../lib/api";
 
 /**
  * A single line naming the running code: app version, and — when an
@@ -98,6 +101,33 @@ export default function ProfileScreen() {
     retry: false,
   });
   const signedIn = signedInQuery.data;
+  const queryClient = useQueryClient();
+  // «Выйти там» (3 December 2026): until now the list only showed.
+  const [signingOut, setSigningOut] = useState<string | null>(null);
+  const signOutThere = useCallback(
+    async (place: SignedInPlace) => {
+      if (!place.id) return;
+      const where = placeLabel(t, place.platform, place.kind);
+      const ok = await confirm({
+        title: t("places.signOutAsk", { where }),
+        body: t("places.signOutBody"),
+        confirmLabel: t("places.signOutThere"),
+        danger: true,
+      });
+      if (!ok) return;
+      setSigningOut(place.id);
+      try {
+        await authApi.signOutPlace(place.id);
+      } catch (err) {
+        notify(t("common.error"), extractErrorMessage(err));
+      } finally {
+        setSigningOut(null);
+        void queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [queryClient],
+  );
   const myTasksQuery = useQuery({
     queryKey: ["me", "tasks"],
     queryFn: () => meApi.tasks(),
@@ -173,17 +203,42 @@ export default function ProfileScreen() {
           on an iPhone are three separate sign-ins, and nothing told anybody
           which of them they were looking at (7 October 2026). Not drawn while
           an older server has no answer. */}
-        {signedIn ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel} accessibilityRole="header">
-              {t("places.title")}
-            </Text>
-            <View style={[styles.card, { paddingHorizontal: 16 }]}>
-              <SignedInPlaces places={signedIn} emptyText={t("places.none")} />
-            </View>
-            <Text style={styles.placesHint}>{t("places.hint")}</Text>
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel} accessibilityRole="header">
+            {t("places.title")}
+          </Text>
+          {/* The way onto a new phone or computer without a password
+              (3 December 2026): a code from here, ten minutes, once. */}
+          <View style={[styles.card, { marginBottom: 10 }]}>
+            <Pressable
+              style={styles.row}
+              onPress={() => router.push("/profile/other-device" as never)}
+              accessibilityRole="button"
+            >
+              <View style={styles.rowIcon}>
+                <Ionicons name="qr-code-outline" size={20} color="#0e7490" />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{t("signInCode.rowTitle")}</Text>
+                <Text style={styles.rowSubtitle}>{t("signInCode.rowHint")}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+            </Pressable>
           </View>
-        ) : null}
+          {signedIn ? (
+            <>
+              <View style={[styles.card, { paddingHorizontal: 16 }]}>
+                <SignedInPlaces
+                  places={signedIn}
+                  emptyText={t("places.none")}
+                  onSignOut={(p) => void signOutThere(p)}
+                  signingOut={signingOut}
+                />
+              </View>
+              <Text style={styles.placesHint}>{t("places.hint")}</Text>
+            </>
+          ) : null}
+        </View>
     </>
   );
   const logoutBlock = (
