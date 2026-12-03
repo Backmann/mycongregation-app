@@ -202,6 +202,7 @@ const STEPS = [
   // Who the list of accounts points at as stuck at the door — case by case.
   ['Кому нужна помощь', 'node', ['scripts/check-access-help.mjs']],
   ['Состояние для чтения с экрана в вебе', 'node', ['scripts/check-aria-state.mjs']],
+  ['Отмена стёртого хода встречи', 'node', ['scripts/check-conduct-undo.mjs']],
   ['Листы на весь экран прокручиваются', 'node', ['scripts/check-sheet-scroll.mjs']],
   // When the bell is lit, and which day a message stands under.
   ['Мои уведомления', 'node', ['scripts/check-inbox.mjs']],
