@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Four sections on a wide window (2 December 2026): the pioneer school as a
- * table, the task forms as a window in the middle, the buttons of unread
+ * table, the meeting form as a window in the middle (the task list since 3
+ * December as a list beside the chosen task), the buttons of unread
  * notices at their own width, the profile in two columns. A phone and a
  * tablet stay as they were — the school and the profile keep the reading
  * column on a tablet although their route is now an overview one.
@@ -30,7 +31,29 @@ check('школа: на планшете прежняя колонка чтен�
 check('школа: дни за краем названы словами', /pioneerSchool\.moreDays/.test(school));
 check('школа: обязанность — одна строка по виду и номеру', /`\$\{d\.dutyType\}:\$\{d\.slotIndex\}`/.test(school));
 
-for (const [file, fn] of [['index.tsx', 'TaskForm'], ['agenda.tsx', 'MeetingForm']]) {
+// The task list (3 December 2026): on a wide window the list beside the
+// chosen task (components/ListDetail.tsx) replaced the window in the middle.
+{
+  const s = read('app', '(app)', 'tasks', 'index.tsx');
+  const start = s.indexOf('export default function TasksScreen(');
+  const body = s.slice(start);
+  const hook = body.indexOf('const split = useSplit();');
+  const firstReturn = body.search(/\n  (if \([^)]*\) )?return\b/);
+  check('задачи: ширина — до любого return', hook > 0 && hook < firstReturn);
+  check('задачи: на широком — список и задача рядом', /<ListDetail[\s\S]{0,200}<TaskPane/.test(s));
+  check('задачи: окно поверх — только без раскладки', /\{split \? null : \(\s*<TaskForm/.test(s));
+  check('задачи: выбранная — в адресе', /useChosen\("task"\)/.test(s));
+  check('задачи: планшет — прежняя колонка чтения', /!split && wideEnough && styles\.readingColumn/.test(s));
+  // One draft for the sheet and the pane (review, 3 December 2026): two lost
+  // the words when the width crossed 1024.
+  check('задачи: один черновик на окно и панель', (s.match(/useTaskDraft\(/g) ?? []).length === 2 && (s.match(/useUnsaved\(d\.dirty, d\.save, d\.discard\)/g) ?? []).length === 1);
+  const tlay = read('app', '(app)', 'tasks', '_layout.tsx');
+  check('задачи: стрелка в шапке спрашивает', /guard=\{\(go\) => void leave\(go\)\}/.test(tlay) && /headerLeft: \(\) => <TasksBack \/>/.test(tlay));
+  check('задачи: выбранная по умолчанию и изменённая — в адрес', /if \(d\.dirty && !chosen && selectedId\) setChosen\(selectedId\)/.test(s));
+  check('задачи: закрытие окна и уход с экрана спрашивают', /<TaskForm d=\{d\} onClose=\{\(\) => void leave\(/.test(s) && /addListener\("beforeRemove"/.test(s));
+}
+
+for (const [file, fn] of [['agenda.tsx', 'MeetingForm']]) {
   const s = read('app', '(app)', 'tasks', file);
   const start = s.indexOf(`function ${fn}(`);
   const body = s.slice(start);

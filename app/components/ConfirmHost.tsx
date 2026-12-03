@@ -33,9 +33,12 @@ export interface ConfirmRequest {
    * Opening a window must happen there, or the browser blocks it.
    */
   onConfirmTap?: () => void;
+  /** A third answer beside the two: «Не сохранять» (see choose()). */
+  extraLabel?: string;
 }
 
-type Pending = ConfirmRequest & { resolve: (ok: boolean) => void };
+type Answer = boolean | 'extra';
+type Pending = ConfirmRequest & { resolve: (answer: Answer) => void };
 
 let handProvider: ((req: Pending) => void) | null = null;
 
@@ -47,7 +50,27 @@ export function confirm(req: ConfirmRequest): Promise<boolean> {
       resolve(false);
       return;
     }
-    handProvider({ ...req, resolve });
+    handProvider({ ...req, extraLabel: undefined, resolve: (a) => resolve(a === true) });
+  });
+}
+
+/**
+ * A question with three answers (3 December 2026): «Сохранить» (confirm),
+ * the extra one — «Не сохранять» — and «Остаться» (cancel). Dismissing the
+ * dialog is «Остаться»: leaving without a word must never throw work away.
+ */
+export function choose(
+  req: ConfirmRequest & { extraLabel: string },
+): Promise<'confirm' | 'extra' | 'cancel'> {
+  return new Promise((resolve) => {
+    if (!handProvider) {
+      resolve('cancel');
+      return;
+    }
+    handProvider({
+      ...req,
+      resolve: (a) => resolve(a === true ? 'confirm' : a === 'extra' ? 'extra' : 'cancel'),
+    });
   });
 }
 
@@ -62,8 +85,8 @@ export function ConfirmHost() {
     };
   }, []);
 
-  const close = (ok: boolean) => {
-    if (pending) pending.resolve(ok);
+  const close = (answer: Answer) => {
+    if (pending) pending.resolve(answer);
     setPending(null);
   };
 
@@ -94,6 +117,8 @@ export function ConfirmHost() {
       }}
       cancelLabel={pending.info ? undefined : (pending.cancelLabel ?? t('common.cancel'))}
       onCancel={() => close(false)}
+      extraLabel={pending.extraLabel}
+      onExtra={pending.extraLabel ? () => close('extra') : undefined}
     >
       {pending.body ? <Text style={styles.body}>{pending.body}</Text> : null}
     </Dialog>

@@ -7774,6 +7774,16 @@ export interface InactiveHold {
   code: string | null;
 }
 
+export interface TaskHistoryEntry {
+  action: "CREATE" | "UPDATE" | "DELETE" | "RESTORE" | string;
+  at: string;
+  /** The person, by the name on his card; null for the app itself. */
+  by: string | null;
+  byApp: boolean;
+  /** For a change: which fields moved (dueDate, dueTime, status, area, assignees, assigneeKind, kind). */
+  fields: string[];
+}
+
 export const tasksApi = {
   /** Elders only: the two cards of a «Возможно, одна и та же карточка» task. */
   async possibleDuplicate(taskId: string) {
@@ -7821,6 +7831,14 @@ export const tasksApi = {
   /** «Отменить» after a delete: the same task comes back. */
   async restore(id: string) {
     await api.post(`/tasks/${id}/restore`);
+  },
+  /**
+   * Who set the task and what changed since, from the journal (3 December
+   * 2026) — for every elder; no words of the task in it.
+   */
+  async history(id: string): Promise<TaskHistoryEntry[]> {
+    const { data } = await api.get<TaskHistoryEntry[]>(`/tasks/${id}/history`);
+    return data;
   },
 
   async meetings() {

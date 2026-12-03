@@ -47,6 +47,8 @@ const OVERVIEW = new Set<string>([
   '/talk-coordinator/speakers',
   '/talk-coordinator/our-speakers',
   '/talk-coordinator/congregations',
+  // The elders' tasks: the list beside the chosen task (3 December 2026).
+  '/tasks',
   // A list beside the chosen item's detail: two panes need the room.
   '/publishers/duties',
   '/publishers/cleaning',

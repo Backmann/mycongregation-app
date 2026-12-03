@@ -5281,6 +5281,34 @@
       "body": "The Memorial is on {{day}}. Create a “Campaign” event: everyone will see it, and a reminder comes the day before it starts. The task closes on its own.",
       "create": "Create the campaign",
       "eventTitle": "Memorial invitation campaign"
+    },
+    "wide": {
+      "markDone": "Done",
+      "reopen": "Open again",
+      "saved": "Saved",
+      "new": "+ New task",
+      "emptyHint": "Write down here what needs doing, by whom and by when — every elder sees the list.",
+      "empty": {
+        "open": "No open tasks",
+        "mine": "No tasks for you",
+        "done": "No finished tasks yet"
+      }
+    },
+    "history": {
+      "title": "History",
+      "app": "the app",
+      "someone": "someone",
+      "created": "Set on {{date}} ({{who}})",
+      "createdByApp": "Set by the app on {{date}}",
+      "changed": "changed: {{what}}, {{date}} ({{who}})",
+      "field": {
+        "dueDate": "deadline",
+        "dueTime": "time",
+        "status": "state",
+        "area": "area",
+        "assignees": "who it is for"
+      },
+      "createdOn": "Set on {{date}}"
     }
   },
   "pioneerSchool": {
@@ -9792,5 +9820,11 @@
     "adminTitle": "Sign-in code",
     "adminUntil": "valid until {{time}}, once",
     "adminHow": "Point his phone’s camera at the QR or open mycongregation.org there → “Sign in with a code”."
+  },
+  "unsaved": {
+    "title": "Save changes?",
+    "body": "The task has changes that are not saved.",
+    "discard": "Don’t save",
+    "stay": "Stay"
   }
 }

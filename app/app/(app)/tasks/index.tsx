@@ -5,7 +5,7 @@ import { AdminNotElderLine } from "../../../components/AdminNotElderLine";
 import { MemorialDetailsLine } from "../../../components/MemorialDetailsLine";
 import { MemorialCampaignLine } from "../../../components/MemorialCampaignLine";
 import { InactiveHoldsLines } from "../../../components/InactiveHoldsLines";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -15,10 +15,17 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { SIDE_NAV_FROM } from "../../../lib/screen-width";
+import { READING_WIDTH, WIDE_FROM } from "../../../lib/screen-width";
+import {
+  ListDetail,
+  useChosen,
+  useLeave,
+  useSplit,
+  useUnsaved,
+} from "../../../components/ListDetail";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
 import { useMayOpen } from "../../../lib/useMayOpen";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -26,6 +33,7 @@ import "dayjs/locale/ru";
 import "dayjs/locale/de";
 import {
   TaskAssigneeKind,
+  extractErrorMessage,
   meApi,
   taskRulesApi,
   tasksApi,
@@ -43,6 +51,7 @@ import { useAllPublishers } from "../../../lib/useAllPublishers";
 import { dayLabel } from "../../../lib/day-label";
 import { taskTitle } from "../../../lib/task-title";
 import { failsScreen } from "../../../lib/screen-failure";
+import { ariaPressed } from "../../../lib/aria";
 
 /** One colour per area — the glance before the reading. */
 const AREA_TINT: Record<TaskArea, string> = {
@@ -66,7 +75,16 @@ export default function TasksScreen() {
   const { t, i18n } = useTranslation();
   const mayOpen = useMayOpen();
   const qc = useQueryClient();
-  const [editing, setEditing] = useState<ElderTask | "new" | null>(null);
+  // The chosen task is in the address on a phone as on a wide screen
+  // (3 December 2026): a wide screen shows it beside the list, a phone in the
+  // sheet over it. ONE draft for both, so turning a tablet or narrowing the
+  // window across 1024 does not lose a word.
+  const split = useSplit();
+  const wideEnough = useWindowDimensions().width >= WIDE_FROM;
+  const [chosen, setChosen] = useChosen("task");
+  const leave = useLeave();
+  /** What the server answered to the last save — newer than the list until it is fetched again. */
+  const [lastSaved, setLastSaved] = useState<ElderTask | null>(null);
   const [tab, setTab] = useState<"open" | "mine" | "done">("open");
   /** The one just ticked — held so it can be put back, and so it can linger. */
   const [justDone, setJustDone] = useState<ElderTask | null>(null);
@@ -222,8 +240,19 @@ export default function TasksScreen() {
           // A row on its way out steps back: quieter than the live ones, and
           // still perfectly readable while the strip below offers it back.
           task.status === "done" && styles.cardDone,
+          split && selectedId === task.id && styles.cardSelected,
         ]}
-        onPress={() => setEditing(task)}
+        onPress={() => {
+          // The task already open: nothing to ask. Chosen by default until
+          // now, it is put into the address so nothing moves it away.
+          if (split && selectedId === task.id) {
+            if (chosen !== task.id) setChosen(task.id);
+            return;
+          }
+          void leave(() => setChosen(task.id));
+        }}
+        accessibilityState={{ selected: split && selectedId === task.id }}
+        {...ariaPressed(split && selectedId === task.id)}
       >
         <View style={styles.cardHead}>
           <Text
@@ -515,7 +544,7 @@ export default function TasksScreen() {
       .filter((g) => g.items.length > 0);
   };
 
-  const mine = open.filter((x) => {
+  const isMine = (x: ElderTask) => {
     if (!myPublisherId) return false;
     if (x.assigneeKind === "people") {
       return (
@@ -524,7 +553,8 @@ export default function TasksScreen() {
       );
     }
     return x.members?.some((p) => p.id === myPublisherId) ?? false;
-  });
+  };
+  const mine = open.filter(isMine);
 
   /**
    * The row it has just left stays a moment longer, ticked and struck through.
@@ -534,13 +564,74 @@ export default function TasksScreen() {
    * a jump is what people read as loss.
    */
   const shown = (tab === "mine" ? mine : open).concat(
-    justDone && !open.some((x) => x.id === justDone.id)
+    // Only into the list it left: «Мои» showed a task just closed that was
+    // never his (seen on the stand, 3 December 2026).
+    justDone &&
+      !open.some((x) => x.id === justDone.id) &&
+      (tab !== "mine" || isMine(justDone))
       ? [{ ...justDone, status: "done" as const }]
       : [],
   );
 
-  return (
-    <View style={styles.container}>
+  const done = doneQuery.data ?? [];
+  /** In the order the list shows them: the first is chosen when none is. */
+  const ordered =
+    tab === "done" ? done : groups(shown).flatMap((g) => g.items);
+  /** The newer of the list's copy and the last save's answer. */
+  const newer = (a: ElderTask | undefined, b: ElderTask | null) =>
+    !a ? (b ?? undefined) : !b ? a : a.updatedAt >= b.updatedAt ? a : b;
+  const byId = (id: string) =>
+    newer(
+      open.find((x) => x.id === id) ?? done.find((x) => x.id === id),
+      lastSaved && lastSaved.id === id ? lastSaved : null,
+    );
+  const selected: ElderTask | "new" | null =
+    chosen === "new"
+      ? "new"
+      : chosen
+        ? (byId(chosen) ?? null)
+        : split
+          ? (ordered.find((x) => x.status === "open" || tab === "done") ?? null)
+          : null;
+  const selectedId = selected && selected !== "new" ? selected.id : null;
+  const onSaved = (saved: ElderTask | null, removedId?: string) => {
+    // Not the history of a task just deleted: it would answer 404 while the
+    // pane is still on it (review, 3 December 2026).
+    void qc.invalidateQueries({
+      queryKey: ["tasks"],
+      predicate: (q) =>
+        !(removedId && q.queryKey[1] === "history" && q.queryKey[2] === removedId),
+    });
+    setLastSaved(saved);
+    // A wide screen keeps the task open; a phone closes the sheet.
+    setChosen(split && saved ? saved.id : null);
+  };
+  const d = useTaskDraft(selected, onSaved);
+  useUnsaved(d.dirty, d.save, d.discard);
+  // Chosen by default and then changed: from now on it is THE chosen one, in
+  // the address — or a narrower window, a tab or a refreshed list would move
+  // the screen off it and drop the words (review, 3 December 2026).
+  useEffect(() => {
+    if (d.dirty && !chosen && selectedId) setChosen(selectedId);
+  }, [d.dirty, chosen, selectedId, setChosen]);
+  // Leaving the screen with unsaved words — the header's arrow, a phone's
+  // back — asks the same question (review, 3 December 2026).
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (e) => {
+        if (!d.dirty) return;
+        e.preventDefault();
+        void leave(() => navigation.dispatch(e.data.action));
+      }),
+    [navigation, d.dirty, leave],
+  );
+
+  const list = (
+    // A tablet keeps the reading column it had: the route is a wide one now
+    // for the two panes, and the list had spread across 820 with «+ Задача»
+    // gone to the far corner (screens CI, 3 December 2026).
+    <View style={[styles.container, !split && wideEnough && styles.readingColumn]}>
       {/* Was a collapsed «Сделанные» at the foot of the page, over an area
           that looked empty whether it was empty or merely shut. Three counts
           at the top answer the question the header only posed. */}
@@ -549,6 +640,8 @@ export default function TasksScreen() {
           <Pressable
             key={k}
             style={[styles.tab, tab === k && styles.tabOn]}
+            // No question: a task with changes is in the address and stays
+            // open beside whichever list is shown (review, 3 December 2026).
             onPress={() => setTab(k)}
           >
             <Text style={[styles.tabText, tab === k && styles.tabTextOn]}>
@@ -612,35 +705,93 @@ export default function TasksScreen() {
       />
 
       {/* A bare plus does not say what it makes, and two floating buttons at
-          the same corner compete. The agenda moves to the header. */}
-      <Pressable style={styles.fab} onPress={() => setEditing("new")}>
-        <Ionicons name="add" size={20} color="#ffffff" />
-        <Text style={styles.fabText}>{t("tasks.newShort")}</Text>
-      </Pressable>
+          the same corner compete. The agenda moves to the header. On a wide
+          screen «+ Задача» is in the header, beside the title. */}
+      {split ? null : (
+        <Pressable style={styles.fab} onPress={() => setChosen("new")}>
+          <Ionicons name="add" size={20} color="#ffffff" />
+          <Text style={styles.fabText}>{t("tasks.newShort")}</Text>
+        </Pressable>
+      )}
 
-      <TaskForm
-        target={editing}
-        onClose={() => setEditing(null)}
-        onSaved={() => {
-          invalidate();
-          setEditing(null);
-        }}
-      />
+      {split ? null : (
+        <TaskForm d={d} onClose={() => void leave(() => setChosen(null))} />
+      )}
+    </View>
+  );
+
+  if (!split) return list;
+  return (
+    <ListDetail
+      list={list}
+      detail={
+        selected ? (
+          <TaskPane
+            d={d}
+            onToggleDone={(task) => {
+              // Chosen by default, it would slide away to the next open one.
+              if (chosen !== task.id) setChosen(task.id);
+              closeMut.mutate(task);
+            }}
+            toggling={closeMut.isPending}
+          />
+        ) : (
+          <EmptyPane
+            loading={openQuery.isLoading}
+            tab={tab}
+            onNew={() => setChosen("new")}
+          />
+        )
+      }
+    />
+  );
+}
+
+/**
+ * The right-hand pane with nothing to show (3 December 2026): not a blank
+ * half of the screen, but what is true and the one thing to do next.
+ */
+function EmptyPane({
+  loading,
+  tab,
+  onNew,
+}: {
+  loading: boolean;
+  tab: "open" | "mine" | "done";
+  onNew: () => void;
+}) {
+  const { t } = useTranslation();
+  if (loading) return <ActivityIndicator style={{ marginTop: 48 }} />;
+  return (
+    <View style={[styles.pane, styles.emptyPane]}>
+      <View style={styles.emptyIcon}>
+        <Ionicons name="checkmark-done-outline" size={28} color="#0e7490" />
+      </View>
+      <Text style={styles.emptyTitle}>{t(`tasks.wide.empty.${tab}`)}</Text>
+      <Text style={styles.emptyHint}>{t("tasks.wide.emptyHint")}</Text>
+      <Pressable
+        style={({ pressed }) => [styles.save, styles.emptyBtn, pressed && { opacity: 0.8 }]}
+        onPress={onNew}
+        accessibilityRole="button"
+      >
+        <Text style={styles.saveText}>{t("tasks.wide.new")}</Text>
+      </Pressable>
     </View>
   );
 }
 
-function TaskForm({
-  target,
-  onClose,
-  onSaved,
-}: {
-  target: ElderTask | "new" | null;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
-  const wideWindow = useWindowDimensions().width >= SIDE_NAV_FROM;
-  const { t, i18n } = useTranslation();
+type Target = ElderTask | "new" | null;
+
+/**
+ * The task being written, wherever it is shown: in the sheet over the list on
+ * a phone, or in the pane beside it on a wide screen (3 December 2026). One
+ * state, one save, one «is anything unsaved» — so the two cannot drift.
+ */
+function useTaskDraft(
+  target: Target,
+  onSaved: (saved: ElderTask | null, removedId?: string) => void,
+) {
+  const { t } = useTranslation();
   const editing = target && target !== "new" ? target : null;
   const visible = target !== null;
 
@@ -679,28 +830,59 @@ function TaskForm({
     enabled: visible,
   });
 
-  // Fill the form from whatever was opened, once per opening.
-  const key = editing?.id ?? (target === "new" ? "new" : null);
-  if (visible && key !== loadedFor) {
-    setLoadedFor(key);
-    setTitle(editing?.title ?? "");
-    setDetails(editing?.details ?? "");
-    setArea(editing?.area ?? "other");
-    setKind(editing?.assigneeKind ?? "people");
-    setPeople(
-      editing?.assignees?.length
+  /** What the task held when it was opened — «unsaved» is any difference. */
+  const initial = useMemo(
+    () => ({
+      title: editing?.title ?? "",
+      details: editing?.details ?? "",
+      area: editing?.area ?? ("other" as TaskArea),
+      kind: editing?.assigneeKind ?? ("people" as TaskAssigneeKind),
+      people: editing?.assignees?.length
         ? editing.assignees.map((p) => p.id)
         : editing?.assigneePublisherId
           ? [editing.assigneePublisherId]
           : [],
-    );
-    setDueTime(editing?.dueTime ?? "");
-    setDueDate(editing?.dueDate ?? null);
-    setMeetingId(editing?.eldersMeetingId ?? null);
+      dueTime: editing?.dueTime ?? "",
+      dueDate: editing?.dueDate ?? null,
+      meetingId: editing?.eldersMeetingId ?? null,
+    }),
+    [editing],
+  );
+
+  // Fill the form from whatever was opened, once per opening.
+  const key = editing?.id ?? (target === "new" ? "new" : null);
+  if (visible && key !== loadedFor) {
+    setLoadedFor(key);
+    setTitle(initial.title);
+    setDetails(initial.details);
+    setArea(initial.area);
+    setKind(initial.kind);
+    setPeople(initial.people);
+    setDueTime(initial.dueTime);
+    setDueDate(initial.dueDate);
+    setMeetingId(initial.meetingId);
   }
   if (!visible && loadedFor !== null) setLoadedFor(null);
 
+  // Compared as they will be stored: the server trims the words and keeps the
+  // brothers in its own order, so «unsaved» right after a save was a lie
+  // (review, 3 December 2026).
+  const sorted = (ids: string[]) => [...ids].sort().join(",");
+  const dirty =
+    visible &&
+    loadedFor === key &&
+    (title.trim() !== initial.title.trim() ||
+      details.trim() !== initial.details.trim() ||
+      area !== initial.area ||
+      kind !== initial.kind ||
+      (kind === "people" && sorted(people) !== sorted(initial.people)) ||
+      dueTime.trim() !== initial.dueTime.trim() ||
+      dueDate !== initial.dueDate ||
+      meetingId !== initial.meetingId);
+
   const saveMut = useMutation({
+    // Shown in place, under the button — keep it out of the error strip.
+    meta: { inlineError: true },
     mutationFn: () => {
       const input = {
         title: title.trim(),
@@ -716,7 +898,14 @@ function TaskForm({
         ? tasksApi.update(editing.id, input)
         : tasksApi.create(input);
     },
-    onSuccess: onSaved,
+    onSuccess: (saved) => {
+      // The form shows what was stored, not what was typed.
+      setTitle(saved.title ?? "");
+      setDetails(saved.details ?? "");
+      setDueTime(saved.dueTime ?? "");
+      if (editing && saved.id === editing.id) setLoadedFor(saved.id);
+      onSaved(saved);
+    },
   });
 
   const qc = useQueryClient();
@@ -724,7 +913,7 @@ function TaskForm({
   const removeMut = useMutation({
     mutationFn: (id: string) => tasksApi.remove(id).then(() => id),
     onSuccess: (id) => {
-      onSaved();
+      onSaved(null, id);
       // The words live in the task alone: «Отменить» brings the very task
       // back (lib/undo.tsx; undo stage 1, 2 December 2026).
       offerUndo({
@@ -738,219 +927,507 @@ function TaskForm({
     },
   });
 
+  /** «Не сохранять»: back to what the task held when it was opened. */
+  const discard = useCallback(() => setLoadedFor(null), []);
+
   const canSave = title.trim().length > 0 && !saveMut.isPending;
+  /** For the «Сохранить изменения?» question: true when it went through. */
+  const save = useCallback(async () => {
+    if (title.trim().length === 0) return false;
+    try {
+      await saveMut.mutateAsync();
+      return true;
+    } catch {
+      return false;
+    }
+  }, [saveMut, title]);
+
+  return {
+    editing,
+    visible,
+    title,
+    setTitle,
+    details,
+    setDetails,
+    area,
+    setArea,
+    kind,
+    setKind,
+    people,
+    setPeople,
+    dueDate,
+    setDueDate,
+    meetingId,
+    setMeetingId,
+    meetings: meetingsQuery.data ?? [],
+    auditWarning,
+    dirty,
+    canSave,
+    save,
+    discard,
+    saveMut,
+    removeMut,
+  };
+}
+
+type Draft = ReturnType<typeof useTaskDraft>;
+
+/** The fields themselves — the same in the sheet and in the pane. */
+function TaskFields({ d, inline }: { d: Draft; inline?: boolean }) {
+  const { t, i18n } = useTranslation();
+  const editing = d.editing;
+  const input = [styles.input, inline && styles.inputInline];
+  return (
+    <>
+      <Text style={styles.label}>{t("tasks.form.title")}</Text>
+      {editing?.kind ? (
+        /* A calendar task is named by the app, in the reader's own language,
+           from its `kind`. The stored title is a placeholder — and the form
+           showed it raw, so «Обзор служения общих пионеров» opened as
+           «service_year_review». Editing it changed nothing either: the list
+           draws the translated name regardless. So it is shown as the settled
+           fact it is. */
+        <View style={styles.lockedTitle}>
+          <Text style={styles.lockedTitleText}>
+            {taskTitle(editing, t, i18n.language)}
+          </Text>
+          <Text style={styles.lockedTitleHint}>
+            {t("tasks.form.calendarTitleLocked")}
+          </Text>
+        </View>
+      ) : (
+        <TextInput
+          style={input}
+          value={d.title}
+          onChangeText={d.setTitle}
+          placeholder={t("tasks.form.titlePlaceholder")}
+          placeholderTextColor="#94a3b8"
+        />
+      )}
+
+      <Text style={styles.label}>{t("tasks.form.area")}</Text>
+      <View style={styles.chipRow}>
+        {AREAS.map((a) => (
+          <Pressable
+            key={a}
+            onPress={() => d.setArea(a)}
+            style={[styles.chip, d.area === a && { backgroundColor: AREA_TINT[a] }]}
+          >
+            <Text style={[styles.chipText, d.area === a && styles.chipTextOn]}>
+              {t(`tasks.areas.${a}`)}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Text style={styles.label}>{t("tasks.form.details")}</Text>
+      <TextInput
+        style={[...input, styles.inputMulti]}
+        value={d.details}
+        onChangeText={d.setDetails}
+        multiline
+        placeholder={t("tasks.form.detailsPlaceholder")}
+        placeholderTextColor="#94a3b8"
+      />
+
+      {/* Whom it is for, in the three shapes a task actually takes. The two
+          bodies carry no names on purpose: their members are read from
+          current assignments each time, so replacing the secretary moves the
+          task with the office rather than leaving it on the brother who
+          happened to hold it in May.
+
+          The heading stood here TWICE — two edits made months apart, each
+          adding its own, and nobody reads a form closely enough to notice a
+          word repeated when it is the word they expect. */}
+      <Text style={styles.label}>{t("tasks.form.assignee")}</Text>
+      <View style={styles.chipRow}>
+        {(["people", "service_committee", "body_of_elders"] as const).map((k) => (
+          <Pressable
+            key={k}
+            style={[styles.chip, d.kind === k && styles.chipOnTeal]}
+            onPress={() => d.setKind(k)}
+          >
+            <Text style={[styles.chipText, d.kind === k && styles.chipTextOn]}>
+              {k === "people"
+                ? t("tasks.form.assigneePeople")
+                : t(
+                    `tasks.assignee.${
+                      k === "service_committee" ? "serviceCommittee" : "bodyOfElders"
+                    }`,
+                  )}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {d.kind === "people" ? (
+        <>
+          {d.people.map((id, i) => (
+            <PublisherSelector
+              key={`${id}-${i}`}
+              boxed
+              label=""
+              value={id}
+              genderFilter="brother"
+              onChange={(next) =>
+                d.setPeople((list) =>
+                  next
+                    ? list.map((v, j) => (j === i ? next : v))
+                    : list.filter((_, j) => j !== i),
+                )
+              }
+              absenceDate={d.dueDate ?? undefined}
+            />
+          ))}
+          {/* One more slot, empty, rather than a count to set first: adding
+              a brother is the common act and it should take one tap. */}
+          {d.auditWarning ? <Text style={styles.warn}>{d.auditWarning}</Text> : null}
+          <PublisherSelector
+            key={`add-${d.people.length}`}
+            boxed
+            label=""
+            value={null}
+            genderFilter="brother"
+            onChange={(next) => next && d.setPeople((list) => [...list, next])}
+            absenceDate={d.dueDate ?? undefined}
+          />
+        </>
+      ) : (
+        <Text style={styles.hint}>{t("tasks.form.bodyHint")}</Text>
+      )}
+
+      {/* Putting it on a meeting is what turns a note into work: the body
+          will look at this list that evening whether or not anyone
+          remembered. */}
+      <Text style={styles.label}>{t("tasks.form.meeting")}</Text>
+      <View style={styles.chipRow}>
+        <Pressable
+          onPress={() => d.setMeetingId(null)}
+          style={[styles.chip, d.meetingId === null && styles.chipOnTeal]}
+        >
+          <Text style={[styles.chipText, d.meetingId === null && styles.chipTextOn]}>
+            {t("tasks.form.noMeeting")}
+          </Text>
+        </Pressable>
+        {d.meetings.map((m) => (
+          <Pressable
+            key={m.id}
+            onPress={() => d.setMeetingId(m.id)}
+            style={[styles.chip, d.meetingId === m.id && styles.chipOnTeal]}
+          >
+            <Text style={[styles.chipText, d.meetingId === m.id && styles.chipTextOn]}>
+              {dayjs(m.date).format("DD.MM")}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Text style={styles.label}>{t("tasks.form.due")}</Text>
+      <DateField value={d.dueDate ?? undefined} onChange={(v) => d.setDueDate(v || null)} />
+
+      {d.saveMut.isError ? (
+        <Text style={styles.saveError}>{extractErrorMessage(d.saveMut.error)}</Text>
+      ) : null}
+    </>
+  );
+}
+
+/** «Удалить», asked first. */
+function DeleteTask({ d, inline }: { d: Draft; inline?: boolean }) {
+  const { t } = useTranslation();
+  if (!d.editing) return null;
+  const editing = d.editing;
+  return (
+    <Pressable
+      style={[styles.delete, inline && styles.deleteInline]}
+      onPress={async () => {
+        const ok = await confirm({
+          title: t("tasks.form.deleteTitle"),
+          body: t("tasks.form.deleteBody"),
+          confirmLabel: t("common.delete"),
+          danger: true,
+        });
+        if (ok) d.removeMut.mutate(editing.id);
+      }}
+    >
+      <Text style={styles.deleteText}>{t("common.delete")}</Text>
+    </Pressable>
+  );
+}
+
+/** A phone and a tablet: the task in a sheet over the list. */
+function TaskForm({ d, onClose }: { d: Draft; onClose: () => void }) {
+  const { t } = useTranslation();
 
   return (
     <Sheet
-      visible={visible}
+      visible={d.visible}
+      // Closing with words not saved asks first (3 December 2026): it used to
+      // drop them without a word. The question is asked by onClose.
       onClose={onClose}
-      // On a wide window a window in the middle, not a form 1250 points wide
-      // (2 December 2026); a phone and a tablet keep the sheet from below.
-      variant={wideWindow ? "centered" : "bottom"}
+      variant="bottom"
       fills
-      title={editing ? t("tasks.form.edit") : t("tasks.form.new")}
+      title={d.editing ? t("tasks.form.edit") : t("tasks.form.new")}
       closeLabel={t("common.close")}
       footer={
         <Pressable
-          style={[styles.save, !canSave && styles.saveOff]}
-          disabled={!canSave}
-          onPress={() => saveMut.mutate()}
+          style={[styles.save, !d.canSave && styles.saveOff]}
+          disabled={!d.canSave}
+          onPress={() => d.saveMut.mutate()}
         >
           <Text style={styles.saveText}>{t("common.save")}</Text>
         </Pressable>
       }
     >
       <KeyboardScroll pad={false} contentContainerStyle={styles.formBody}>
-        <Text style={styles.label}>{t("tasks.form.title")}</Text>
-        {editing?.kind ? (
-          /* A calendar task is named by the app, in the reader's own language,
-             from its `kind`. The stored title is a placeholder — and the form
-             showed it raw, so «Обзор служения общих пионеров» opened as
-             «service_year_review». Editing it changed nothing either: the list
-             draws the translated name regardless. So it is shown as the settled
-             fact it is. */
-          <View style={styles.lockedTitle}>
-            <Text style={styles.lockedTitleText}>
-              {taskTitle(editing, t, i18n.language)}
-            </Text>
-            <Text style={styles.lockedTitleHint}>
-              {t("tasks.form.calendarTitleLocked")}
-            </Text>
-          </View>
-        ) : (
-          <TextInput
-            style={styles.input}
-            value={title}
-            onChangeText={setTitle}
-            placeholder={t("tasks.form.titlePlaceholder")}
-            placeholderTextColor="#94a3b8"
-          />
-        )}
-
-        <Text style={styles.label}>{t("tasks.form.area")}</Text>
-        <View style={styles.chipRow}>
-          {AREAS.map((a) => (
-            <Pressable
-              key={a}
-              onPress={() => setArea(a)}
-              style={[
-                styles.chip,
-                area === a && { backgroundColor: AREA_TINT[a] },
-              ]}
-            >
-              <Text style={[styles.chipText, area === a && styles.chipTextOn]}>
-                {t(`tasks.areas.${a}`)}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <Text style={styles.label}>{t("tasks.form.details")}</Text>
-        <TextInput
-          style={[styles.input, styles.inputMulti]}
-          value={details}
-          onChangeText={setDetails}
-          multiline
-          placeholder={t("tasks.form.detailsPlaceholder")}
-          placeholderTextColor="#94a3b8"
-        />
-
-        {/* Whom it is for, in the three shapes a task actually takes. The two
-            bodies carry no names on purpose: their members are read from
-            current assignments each time, so replacing the secretary moves the
-            task with the office rather than leaving it on the brother who
-            happened to hold it in May.
-
-            The heading stood here TWICE — two edits made months apart, each
-            adding its own, and nobody reads a form closely enough to notice a
-            word repeated when it is the word they expect. */}
-        <Text style={styles.label}>{t("tasks.form.assignee")}</Text>
-        <View style={styles.chipRow}>
-          {(["people", "service_committee", "body_of_elders"] as const).map(
-            (k) => (
-              <Pressable
-                key={k}
-                style={[styles.chip, kind === k && styles.chipOnTeal]}
-                onPress={() => setKind(k)}
-              >
-                <Text
-                  style={[styles.chipText, kind === k && styles.chipTextOn]}
-                >
-                  {k === "people"
-                    ? t("tasks.form.assigneePeople")
-                    : t(
-                        `tasks.assignee.${
-                          k === "service_committee"
-                            ? "serviceCommittee"
-                            : "bodyOfElders"
-                        }`,
-                      )}
-                </Text>
-              </Pressable>
-            ),
-          )}
-        </View>
-
-        {kind === "people" ? (
-          <>
-            {people.map((id, i) => (
-              <PublisherSelector
-                key={`${id}-${i}`}
-                boxed
-                label=""
-                value={id}
-                genderFilter="brother"
-                onChange={(next) =>
-                  setPeople((list) =>
-                    next
-                      ? list.map((v, j) => (j === i ? next : v))
-                      : list.filter((_, j) => j !== i),
-                  )
-                }
-                absenceDate={dueDate ?? undefined}
-              />
-            ))}
-            {/* One more slot, empty, rather than a count to set first: adding
-                a brother is the common act and it should take one tap. */}
-            {auditWarning ? (
-              <Text style={styles.warn}>{auditWarning}</Text>
-            ) : null}
-            <PublisherSelector
-              key={`add-${people.length}`}
-              boxed
-              label=""
-              value={null}
-              genderFilter="brother"
-              onChange={(next) => next && setPeople((list) => [...list, next])}
-              absenceDate={dueDate ?? undefined}
-            />
-          </>
-        ) : (
-          <Text style={styles.hint}>{t("tasks.form.bodyHint")}</Text>
-        )}
-
-        {/* Putting it on a meeting is what turns a note into work: the body
-            will look at this list that evening whether or not anyone
-            remembered. */}
-        <Text style={styles.label}>{t("tasks.form.meeting")}</Text>
-        <View style={styles.chipRow}>
-          <Pressable
-            onPress={() => setMeetingId(null)}
-            style={[styles.chip, meetingId === null && styles.chipOnTeal]}
-          >
-            <Text
-              style={[styles.chipText, meetingId === null && styles.chipTextOn]}
-            >
-              {t("tasks.form.noMeeting")}
-            </Text>
-          </Pressable>
-          {(meetingsQuery.data ?? []).map((m) => (
-            <Pressable
-              key={m.id}
-              onPress={() => setMeetingId(m.id)}
-              style={[styles.chip, meetingId === m.id && styles.chipOnTeal]}
-            >
-              <Text
-                style={[
-                  styles.chipText,
-                  meetingId === m.id && styles.chipTextOn,
-                ]}
-              >
-                {dayjs(m.date).format("DD.MM")}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <Text style={styles.label}>{t("tasks.form.due")}</Text>
-        <DateField
-          value={dueDate ?? undefined}
-          onChange={(v) => setDueDate(v || null)}
-        />
-
-        {editing ? (
-          <Pressable
-            style={styles.delete}
-            onPress={async () => {
-              const ok = await confirm({
-                title: t("tasks.form.deleteTitle"),
-                body: t("tasks.form.deleteBody"),
-                confirmLabel: t("common.delete"),
-                danger: true,
-              });
-              if (ok) removeMut.mutate(editing.id);
-            }}
-          >
-            <Text style={styles.deleteText}>{t("common.delete")}</Text>
-          </Pressable>
-        ) : null}
+        <TaskFields d={d} />
+        <DeleteTask d={d} />
       </KeyboardScroll>
     </Sheet>
   );
 }
 
+/**
+ * A wide screen: the chosen task beside the list, changed in place
+ * (3 December 2026). Saving keeps it open; the list beside it updates.
+ */
+function TaskPane({
+  d,
+  onToggleDone,
+  toggling,
+}: {
+  d: Draft;
+  onToggleDone: (task: ElderTask) => void;
+  toggling: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const editing = d.editing;
+
+  return (
+    <View style={styles.pane}>
+      <View style={styles.paneHead}>
+        <Text style={styles.paneTitle} numberOfLines={2}>
+          {editing ? taskTitle(editing, t, i18n.language) : t("tasks.form.new")}
+        </Text>
+        {editing ? (
+          <Pressable
+            onPress={() => onToggleDone(editing)}
+            disabled={toggling}
+            style={({ pressed }) => [
+              styles.doneBtn,
+              editing.status === "done" && styles.doneBtnOn,
+              pressed && { opacity: 0.7 },
+            ]}
+            accessibilityRole="button"
+          >
+            <Ionicons
+              name={editing.status === "done" ? "arrow-undo-outline" : "checkmark"}
+              size={16}
+              color={editing.status === "done" ? "#475569" : "#15803d"}
+            />
+            <Text style={[styles.doneBtnText, editing.status === "done" && styles.doneBtnTextOn]}>
+              {editing.status === "done" ? t("tasks.wide.reopen") : t("tasks.wide.markDone")}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <KeyboardScroll pad={false} contentContainerStyle={styles.paneBody}>
+        <TaskFields d={d} inline />
+        {editing ? <TaskHistory task={editing} /> : null}
+      </KeyboardScroll>
+      <View style={styles.paneFoot}>
+        {editing && !d.dirty ? (
+          // Nothing to save: said as a state, not offered as a button.
+          <View style={styles.savedState}>
+            <Ionicons name="checkmark" size={16} color="#15803d" />
+            <Text style={styles.savedStateText}>{t("tasks.wide.saved")}</Text>
+          </View>
+        ) : (
+          <Pressable
+            style={[styles.save, styles.saveInline, !d.canSave && styles.saveOff]}
+            disabled={!d.canSave}
+            onPress={() => d.saveMut.mutate()}
+            accessibilityRole="button"
+          >
+            <Text style={styles.saveText}>{t("common.save")}</Text>
+          </Pressable>
+        )}
+        <View style={{ flex: 1 }} />
+        <DeleteTask d={d} inline />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * «История»: who set the task and the last changes, from the journal — one
+ * line, newest first (3 December 2026). The words of a task are never in the
+ * journal, so a change of words alone is not here either.
+ */
+function TaskHistory({ task }: { task: ElderTask }) {
+  const id = task.id;
+  const { t, i18n } = useTranslation();
+  const q = useQuery({
+    queryKey: ["tasks", "history", id],
+    queryFn: () => tasksApi.history(id),
+    retry: false,
+  });
+  const rows = (q.data ?? []).filter((r) => r.action === "CREATE" || r.action === "UPDATE");
+  const day = (iso: string) => dayjs(iso).locale(i18n.language).format("D MMMM");
+  const who = (r: { by: string | null; byApp: boolean }) =>
+    r.byApp ? t("tasks.history.app") : (r.by ?? t("tasks.history.someone"));
+  const FIELDS = ["dueDate", "dueTime", "status", "area", "assignees", "assigneeKind"];
+  /**
+   * When it was set comes from the task itself; who — from the journal. A task
+   * the app raises on its own is not journalled when it is made (seen on the
+   * live data, 3 December 2026), and one made before the journal (30
+   * September) has no line at all: then the date alone, or «приложением».
+   */
+  const logged = rows.find((r) => r.action === "CREATE");
+  const created = logged ?? {
+    at: task.createdAt,
+    by: null,
+    byApp: !!task.kind,
+  };
+  // The same fields moved by the same person on the same day read as one
+  // change: a deadline nudged three times that evening is «изменено: срок».
+  const seen = new Set<string>();
+  const changes = rows
+    .filter((r) => r.action === "UPDATE" && r.fields.some((f) => FIELDS.includes(f)))
+    .filter((r) => {
+      const k = `${[...r.fields].sort().join(",")}|${day(r.at)}|${who(r)}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, 3);
+  const parts: string[] = [];
+  parts.push(
+    created.byApp
+      ? t("tasks.history.createdByApp", { date: day(created.at) })
+      : created.by
+        ? t("tasks.history.created", { date: day(created.at), who: created.by })
+        : t("tasks.history.createdOn", { date: day(created.at) }),
+  );
+  for (const c of changes) {
+    const what = [...new Set(c.fields.filter((f) => FIELDS.includes(f)).map((f) =>
+      f === "assigneeKind" ? "assignees" : f,
+    ))]
+      .map((f) => t(`tasks.history.field.${f}`))
+      .join(", ");
+    parts.push(t("tasks.history.changed", { what, date: day(c.at), who: who(c) }));
+  }
+  return (
+    <>
+      <Text style={styles.label}>{t("tasks.history.title")}</Text>
+      <Text style={styles.history}>{parts.join(" · ")}</Text>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f1f5f9" },
+  // READING_WIDTH less the frame's own padding of 16 a side, as the profile.
+  readingColumn: { width: "100%", maxWidth: READING_WIDTH - 32, alignSelf: "center" },
+  cardSelected: { borderColor: "#0e7490", borderWidth: 2, padding: 13 },
+  pane: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderLeftWidth: 1,
+    borderLeftColor: "#e2e8f0",
+  },
+  paneHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingTop: 18,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  paneTitle: {
+    flex: 1,
+    fontSize: 19,
+    color: "#0f172a",
+    fontFamily: "Manrope_700Bold",
+  },
+  paneBody: { paddingHorizontal: 24, paddingBottom: 32, gap: 6, maxWidth: 720 },
+  paneFoot: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#f1f5f9",
+  },
+  doneBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#bbf7d0",
+    backgroundColor: "#f0fdf4",
+  },
+  doneBtnOn: { borderColor: "#e2e8f0", backgroundColor: "#f8fafc" },
+  doneBtnText: { fontSize: 13.5, color: "#15803d", fontFamily: "Manrope_700Bold" },
+  doneBtnTextOn: { color: "#475569" },
+  saveInline: { paddingHorizontal: 28 },
+  savedState: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 13,
+    paddingHorizontal: 4,
+  },
+  savedStateText: { fontSize: 14.5, color: "#15803d", fontFamily: "Manrope_600SemiBold" },
+  saveError: {
+    fontFamily: "Manrope_400Regular",
+    fontSize: 13,
+    color: "#b91c1c",
+    marginTop: 12,
+  },
+  inputInline: {
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    backgroundColor: "#f8fafc",
+  },
+  history: {
+    fontFamily: "Manrope_400Regular",
+    fontSize: 13,
+    color: "#64748b",
+    lineHeight: 19,
+  },
+  emptyPane: { alignItems: "center", justifyContent: "center", padding: 32 },
+  emptyIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#ecfeff",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
+  },
+  emptyTitle: {
+    fontSize: 17,
+    color: "#0f172a",
+    fontFamily: "Manrope_700Bold",
+    textAlign: "center",
+  },
+  emptyHint: {
+    fontFamily: "Manrope_400Regular",
+    fontSize: 14,
+    color: "#64748b",
+    lineHeight: 20,
+    textAlign: "center",
+    marginTop: 6,
+    maxWidth: 380,
+  },
+  emptyBtn: { marginTop: 18, paddingHorizontal: 28 },
   tabs: {
     flexDirection: "row",
     gap: 6,
@@ -1187,5 +1664,6 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_700Bold",
   },
   delete: { marginTop: 22, alignItems: "center", paddingVertical: 12 },
+  deleteInline: { marginTop: 0, paddingHorizontal: 12 },
   deleteText: { color: "#dc2626", fontSize: 14, fontFamily: "Manrope_600SemiBold" },
 });
