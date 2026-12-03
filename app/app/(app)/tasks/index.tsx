@@ -591,14 +591,20 @@ export default function TasksScreen() {
           ? (ordered.find((x) => x.status === "open" || tab === "done") ?? null)
           : null;
   const selectedId = selected && selected !== "new" ? selected.id : null;
-  const onSaved = (saved: ElderTask | null) => {
-    invalidate();
+  const onSaved = (saved: ElderTask | null, removedId?: string) => {
+    // Not the history of a task just deleted: it would answer 404 while the
+    // pane is still on it (review, 3 December 2026).
+    void qc.invalidateQueries({
+      queryKey: ["tasks"],
+      predicate: (q) =>
+        !(removedId && q.queryKey[1] === "history" && q.queryKey[2] === removedId),
+    });
     setLastSaved(saved);
     // A wide screen keeps the task open; a phone closes the sheet.
     setChosen(split && saved ? saved.id : null);
   };
   const d = useTaskDraft(selected, onSaved);
-  useUnsaved(d.dirty, d.save);
+  useUnsaved(d.dirty, d.save, d.discard);
   // Chosen by default and then changed: from now on it is THE chosen one, in
   // the address — or a narrower window, a tab or a refreshed list would move
   // the screen off it and drop the words (review, 3 December 2026).
@@ -628,7 +634,9 @@ export default function TasksScreen() {
           <Pressable
             key={k}
             style={[styles.tab, tab === k && styles.tabOn]}
-            onPress={() => void leave(() => setTab(k))}
+            // No question: a task with changes is in the address and stays
+            // open beside whichever list is shown (review, 3 December 2026).
+            onPress={() => setTab(k)}
           >
             <Text style={[styles.tabText, tab === k && styles.tabTextOn]}>
               {t(`tasks.tabs.${k}`)}
@@ -773,7 +781,10 @@ type Target = ElderTask | "new" | null;
  * a phone, or in the pane beside it on a wide screen (3 December 2026). One
  * state, one save, one «is anything unsaved» — so the two cannot drift.
  */
-function useTaskDraft(target: Target, onSaved: (saved: ElderTask | null) => void) {
+function useTaskDraft(
+  target: Target,
+  onSaved: (saved: ElderTask | null, removedId?: string) => void,
+) {
   const { t } = useTranslation();
   const editing = target && target !== "new" ? target : null;
   const visible = target !== null;
@@ -896,7 +907,7 @@ function useTaskDraft(target: Target, onSaved: (saved: ElderTask | null) => void
   const removeMut = useMutation({
     mutationFn: (id: string) => tasksApi.remove(id).then(() => id),
     onSuccess: (id) => {
-      onSaved(null);
+      onSaved(null, id);
       // The words live in the task alone: «Отменить» brings the very task
       // back (lib/undo.tsx; undo stage 1, 2 December 2026).
       offerUndo({
@@ -909,6 +920,9 @@ function useTaskDraft(target: Target, onSaved: (saved: ElderTask | null) => void
       });
     },
   });
+
+  /** «Не сохранять»: back to what the task held when it was opened. */
+  const discard = useCallback(() => setLoadedFor(null), []);
 
   const canSave = title.trim().length > 0 && !saveMut.isPending;
   /** For the «Сохранить изменения?» question: true when it went through. */
@@ -944,6 +958,7 @@ function useTaskDraft(target: Target, onSaved: (saved: ElderTask | null) => void
     dirty,
     canSave,
     save,
+    discard,
     saveMut,
     removeMut,
   };

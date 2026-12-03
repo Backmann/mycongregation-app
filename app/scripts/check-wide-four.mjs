@@ -45,11 +45,11 @@ check('школа: обязанность — одна строка по вид�
   check('задачи: выбранная — в адресе', /useChosen\("task"\)/.test(s));
   // One draft for the sheet and the pane (review, 3 December 2026): two lost
   // the words when the width crossed 1024.
-  check('задачи: один черновик на окно и панель', (s.match(/useTaskDraft\(/g) ?? []).length === 2 && (s.match(/useUnsaved\(d\.dirty, d\.save\)/g) ?? []).length === 1);
+  check('задачи: один черновик на окно и панель', (s.match(/useTaskDraft\(/g) ?? []).length === 2 && (s.match(/useUnsaved\(d\.dirty, d\.save, d\.discard\)/g) ?? []).length === 1);
   const tlay = read('app', '(app)', 'tasks', '_layout.tsx');
   check('задачи: стрелка в шапке спрашивает', /guard=\{\(go\) => void leave\(go\)\}/.test(tlay) && /headerLeft: \(\) => <TasksBack \/>/.test(tlay));
   check('задачи: выбранная по умолчанию и изменённая — в адрес', /if \(d\.dirty && !chosen && selectedId\) setChosen\(selectedId\)/.test(s));
-  check('задачи: закрытие окна, вкладка и уход с экрана спрашивают', /<TaskForm d=\{d\} onClose=\{\(\) => void leave\(/.test(s) && /onPress=\{\(\) => void leave\(\(\) => setTab\(k\)\)\}/.test(s) && /addListener\("beforeRemove"/.test(s));
+  check('задачи: закрытие окна и уход с экрана спрашивают', /<TaskForm d=\{d\} onClose=\{\(\) => void leave\(/.test(s) && /addListener\("beforeRemove"/.test(s));
 }
 
 for (const [file, fn] of [['agenda.tsx', 'MeetingForm']]) {

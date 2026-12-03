@@ -27,9 +27,10 @@ import { choose } from './ConfirmHost';
  * - The choice lives in the address (`?task=…`): a reload and a link keep it.
  *   Choosing replaces the address rather than adding to the history, so the
  *   browser's «назад» leaves the page instead of stepping through items.
- * - The item may hold unsaved work. Choosing another, changing the tab,
- *   closing the sheet or leaving the screen asks «Сохранить изменения?» with
- *   three answers; dismissing the question keeps the work. Keep ONE draft for
+ * - The item may hold unsaved work. Choosing another, closing the sheet or
+ *   leaving the screen asks «Сохранить изменения?» with
+ *   three answers; dismissing the question keeps the work, «Не сохранять»
+ *   throws it away even when the item stays on screen. Keep ONE draft for
  *   the phone's sheet and the wide pane, so crossing 1024 loses nothing.
  */
 export function useSplit(): boolean {
@@ -54,6 +55,12 @@ interface Unsaved {
   dirty: boolean;
   /** Saves; true when saved, false when the save was refused. */
   save: () => Promise<boolean>;
+  /**
+   * Throws the changes away. «Не сохранять» must mean it even when the item
+   * stays on screen — a tab changed, the screen left but kept in memory
+   * (review, 3 December 2026).
+   */
+  discard: () => void;
 }
 
 const UnsavedCtx = createContext<{
@@ -64,15 +71,19 @@ const UnsavedCtx = createContext<{
  * The detail pane says whether it holds unsaved work, and how to save it.
  * Cleared when the pane goes away.
  */
-export function useUnsaved(dirty: boolean, save: () => Promise<boolean>): void {
+export function useUnsaved(
+  dirty: boolean,
+  save: () => Promise<boolean>,
+  discard: () => void,
+): void {
   const ctx = useContext(UnsavedCtx);
   useEffect(() => {
     if (!ctx) return;
-    ctx.current.current = { dirty, save };
+    ctx.current.current = { dirty, save, discard };
     return () => {
       if (ctx.current.current?.save === save) ctx.current.current = null;
     };
-  }, [ctx, dirty, save]);
+  }, [ctx, dirty, save, discard]);
 
   // Closing the browser tab or reloading with unsaved words: the browser's
   // own question, the only one it allows there.
@@ -108,7 +119,10 @@ export function useLeave(): (go: () => void) => Promise<void> {
         extraLabel: t('unsaved.discard'),
         cancelLabel: t('unsaved.stay'),
       });
-      if (answer === 'extra') go();
+      if (answer === 'extra') {
+        now.discard();
+        go();
+      }
       else if (answer === 'confirm' && (await now.save())) go();
     },
     [ctx, t],
