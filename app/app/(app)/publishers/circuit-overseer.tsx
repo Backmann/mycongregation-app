@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../../lib/undo';
 import { Ionicons } from '@expo/vector-icons';
 import {
   circuitOverseersApi,
@@ -55,6 +56,7 @@ const emptyForm = (): FormState => ({
 export default function CircuitOverseerScreen() {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
 
@@ -135,8 +137,17 @@ export default function CircuitOverseerScreen() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => circuitOverseersApi.remove(id),
-    onSuccess: invalidate,
+    mutationFn: (id: string) => circuitOverseersApi.remove(id).then(() => id),
+    onSuccess: (id) => {
+      void invalidate();
+      offerUndo({
+        message: t('undo.overseerRemoved'),
+        undo: async () => {
+          await circuitOverseersApi.restore(id);
+          await invalidate();
+        },
+      });
+    },
     onError: (err: unknown) =>
       notify(t('common.error'), extractErrorMessage(err)),
   });

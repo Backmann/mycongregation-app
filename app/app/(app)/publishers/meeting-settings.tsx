@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../../lib/undo';
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ru';
@@ -115,6 +116,7 @@ export default function MeetingPlaceScreen() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const isAdmin = user?.role === 'admin';
   const lang = i18n.language;
 
@@ -169,8 +171,17 @@ export default function MeetingPlaceScreen() {
     onError,
   });
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => meetingSettingsApi.removeVersion(id),
-    onSuccess: refresh,
+    mutationFn: (id: string) => meetingSettingsApi.removeVersion(id).then(() => id),
+    onSuccess: (id) => {
+      void refresh();
+      offerUndo({
+        message: t('undo.versionRemoved'),
+        undo: async () => {
+          await meetingSettingsApi.restoreVersion(id);
+          await refresh();
+        },
+      });
+    },
     onError,
   });
   const hallCreate = useMutation({
@@ -185,8 +196,17 @@ export default function MeetingPlaceScreen() {
     onError,
   });
   const hallRemove = useMutation({
-    mutationFn: (id: string) => hallsApi.remove(id),
-    onSuccess: refreshHalls,
+    mutationFn: (id: string) => hallsApi.remove(id).then(() => id),
+    onSuccess: (id) => {
+      void refreshHalls();
+      offerUndo({
+        message: t('undo.hallRemoved'),
+        undo: async () => {
+          await hallsApi.restore(id);
+          await refreshHalls();
+        },
+      });
+    },
     onError,
   });
 

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useUndo } from '../../lib/undo';
 import { Sheet } from '../Sheet';
 import { confirm } from '../ConfirmHost';
 import {
@@ -45,6 +46,7 @@ export function Editor({
 }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const offerUndo = useUndo();
   const [text, setText] = useState('');
   const [letter, setLetter] = useState(false);
   /** A letter's title, kept apart while editing; saved as its first line. */
@@ -85,10 +87,18 @@ export function Editor({
   });
 
   const remove = useMutation({
-    mutationFn: (id: string) => announcementsApi.remove(id),
-    onSuccess: () => {
-      reportSuccess(t('announcements.edit.deleted'));
+    mutationFn: (id: string) => announcementsApi.remove(id).then(() => id),
+    onSuccess: (id) => {
       done();
+      // The words exist nowhere else: «Отменить» brings them back (undo
+      // stage 2, 3 December 2026); the strip replaces the «deleted» toast.
+      offerUndo({
+        message: t('undo.announcementRemoved'),
+        undo: async () => {
+          await announcementsApi.restore(id);
+          await qc.invalidateQueries({ queryKey: ['announcements'] });
+        },
+      });
     },
   });
   const askRemove = async () => {
