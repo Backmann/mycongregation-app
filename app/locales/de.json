@@ -5281,6 +5281,33 @@
       "body": "Das Gedächtnismahl ist am {{day}}. Erstelle das Ereignis „Kampagne“: Alle sehen es, und am Tag vor dem Beginn kommt eine Erinnerung. Die Aufgabe schließt sich von selbst.",
       "create": "Kampagne erstellen",
       "eventTitle": "Einladungskampagne zum Gedächtnismahl"
+    },
+    "wide": {
+      "markDone": "Erledigt",
+      "reopen": "Wieder öffnen",
+      "saved": "Gespeichert",
+      "new": "+ Neue Aufgabe",
+      "emptyHint": "Notieren Sie hier, was zu tun ist, für wen und bis wann — die Liste sehen alle Ältesten.",
+      "empty": {
+        "open": "Keine offenen Aufgaben",
+        "mine": "Keine Aufgaben für Sie",
+        "done": "Noch keine erledigten Aufgaben"
+      }
+    },
+    "history": {
+      "title": "Verlauf",
+      "app": "die App",
+      "someone": "jemand",
+      "created": "Angelegt am {{date}} ({{who}})",
+      "createdByApp": "Von der App angelegt am {{date}}",
+      "changed": "geändert: {{what}}, {{date}} ({{who}})",
+      "field": {
+        "dueDate": "Frist",
+        "dueTime": "Uhrzeit",
+        "status": "Status",
+        "area": "Bereich",
+        "assignees": "zuständig"
+      }
     }
   },
   "pioneerSchool": {
@@ -9792,5 +9819,11 @@
     "adminTitle": "Anmeldecode",
     "adminUntil": "gilt bis {{time}}, einmal",
     "adminHow": "Richten Sie die Kamera seines Handys auf den QR-Code oder öffnen Sie dort mycongregation.org → „Mit Code anmelden“."
+  },
+  "unsaved": {
+    "title": "Änderungen speichern?",
+    "body": "Die Aufgabe hat ungespeicherte Änderungen.",
+    "discard": "Nicht speichern",
+    "stay": "Bleiben"
   }
 }

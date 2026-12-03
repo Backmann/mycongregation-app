@@ -123,6 +123,9 @@ const SCREENS = [
   ['programme-files', '/schedule/import', 'admin'],
   // «Учебные на месяц» (step 4б, 20 November 2026): eight weeks of student parts.
   ['student-month', '/schedule/students', 'admin'],
+  // The elders' tasks (3 December 2026): on a wide screen the list beside the
+  // chosen task; the seed holds one late, one this week, one later, one done.
+  ['tasks', '/tasks', 'admin'],
   ...(RECUT ? [['recut-cut', `/cart/recut/${RECUT}`, 'admin']] : []),
   // Its lines moved on the map (16 November 2026, step 3b).
   ...(RECUT ? [['recut-lines', `/cart/recut/lines/${RECUT}`, 'admin']] : []),
