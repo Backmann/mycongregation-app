@@ -4809,6 +4809,18 @@
       "import": "Import",
       "retire": "Absetzen"
     },
+    "filterRestorable": "Wiederherstellbar",
+    "emptyRestorable": "Nichts Gelöschtes, das sich wiederherstellen lässt.",
+    "restoredOn": "Wiederhergestellt am {{date}}",
+    "restore": "Wiederherstellen",
+    "restoreTitle": "Gelöschtes wiederherstellen?",
+    "restoreBody": "Derselbe Eintrag kommt zurück – so, wie er vor dem Löschen war. Wer über das Löschen benachrichtigt wurde, erfährt auch davon. Im Protokoll erscheint ein Eintrag dazu.",
+    "restoreNo": {
+      "notLatest": "Nach diesem Löschen wurde der Eintrag schon wiederhergestellt oder geändert. Wiederherstellen geht nur über den letzten Eintrag dazu.",
+      "gone": "Diesen Eintrag gibt es nicht mehr: Er wurde schon wiederhergestellt oder nach Ablauf der Aufbewahrungsfrist endgültig gelöscht.",
+      "entityNotSupported": "Diese Art von Eintrag lässt sich im Protokoll nicht wiederherstellen.",
+      "refused": "Dieser Eintrag lässt sich jetzt nicht wiederherstellen."
+    },
     "revert": "Zurücksetzen",
     "revertDo": "Zurücksetzen",
     "revertTouchedSince_one": "Der Eintrag wurde danach noch {{count}}-mal bearbeitet. Das Zurücksetzen nimmt auch diese Änderung zurück.",
