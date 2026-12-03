@@ -13,7 +13,9 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
+import { READING_WIDTH, WIDE_FROM } from "../../../lib/screen-width";
 import {
   ListDetail,
   useChosen,
@@ -78,6 +80,7 @@ export default function TasksScreen() {
   // sheet over it. ONE draft for both, so turning a tablet or narrowing the
   // window across 1024 does not lose a word.
   const split = useSplit();
+  const wideEnough = useWindowDimensions().width >= WIDE_FROM;
   const [chosen, setChosen] = useChosen("task");
   const leave = useLeave();
   /** What the server answered to the last save — newer than the list until it is fetched again. */
@@ -625,7 +628,10 @@ export default function TasksScreen() {
   );
 
   const list = (
-    <View style={styles.container}>
+    // A tablet keeps the reading column it had: the route is a wide one now
+    // for the two panes, and the list had spread across 820 with «+ Задача»
+    // gone to the far corner (screens CI, 3 December 2026).
+    <View style={[styles.container, !split && wideEnough && styles.readingColumn]}>
       {/* Was a collapsed «Сделанные» at the foot of the page, over an area
           that looked empty whether it was empty or merely shut. Three counts
           at the top answer the question the header only posed. */}
@@ -1301,6 +1307,7 @@ function TaskHistory({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#f1f5f9" },
+  readingColumn: { width: "100%", maxWidth: READING_WIDTH, alignSelf: "center" },
   cardSelected: { borderColor: "#0e7490", borderWidth: 2, padding: 13 },
   pane: {
     flex: 1,

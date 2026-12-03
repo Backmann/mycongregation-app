@@ -43,6 +43,7 @@ check('школа: обязанность — одна строка по вид�
   check('задачи: на широком — список и задача рядом', /<ListDetail[\s\S]{0,200}<TaskPane/.test(s));
   check('задачи: окно поверх — только без раскладки', /\{split \? null : \(\s*<TaskForm/.test(s));
   check('задачи: выбранная — в адресе', /useChosen\("task"\)/.test(s));
+  check('задачи: планшет — прежняя колонка чтения', /!split && wideEnough && styles\.readingColumn/.test(s));
   // One draft for the sheet and the pane (review, 3 December 2026): two lost
   // the words when the width crossed 1024.
   check('задачи: один черновик на окно и панель', (s.match(/useTaskDraft\(/g) ?? []).length === 2 && (s.match(/useUnsaved\(d\.dirty, d\.save, d\.discard\)/g) ?? []).length === 1);
