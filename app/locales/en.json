@@ -5854,7 +5854,7 @@
       "menu": "Wipe the run and start over",
       "hint": "For example after a trial: the run and the result of this meeting are deleted — here and on the server",
       "title": "Wipe the run?",
-      "body": "The run and the result of this meeting will be deleted — on this device and on the server. The meeting can then be run from the start. After the meeting’s day the result is no longer deleted.",
+      "body": "The run and the result of this meeting will be deleted — on this device and on the server. The meeting can then be run from the start. After the meeting’s day the result is no longer deleted. Right afterwards you can still bring it back.",
       "confirm": "Wipe",
       "failed": "Could not wipe"
     },
@@ -9682,6 +9682,7 @@
     "versionRemoved": "Schedule version deleted",
     "hallRemoved": "Hall deleted",
     "overseerRemoved": "Circuit overseer deleted",
-    "placeRemoved": "Place deleted"
+    "placeRemoved": "Place deleted",
+    "runWiped": "Meeting run wiped"
   }
 }
