@@ -6781,7 +6781,7 @@
       "pin": "PIN",
       "open": "Open the menu",
       "wrongPin": "Wrong PIN. Try again.",
-      "tooMany": "Too many attempts. Wait a minute.",
+      "tooMany": "Too many wrong attempts. Wait a while — the menu will open again.",
       "check": "Check the display",
       "signOut": "Sign out on this device",
       "back": "Back to the meeting",

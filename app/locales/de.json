@@ -6781,7 +6781,7 @@
       "pin": "PIN",
       "open": "Menü öffnen",
       "wrongPin": "Die PIN ist falsch. Bitte noch einmal.",
-      "tooMany": "Zu viele Versuche. Bitte eine Minute warten.",
+      "tooMany": "Zu viele falsche Versuche. Bitte etwas warten – dann öffnet sich das Menü wieder.",
       "check": "Bildschirm prüfen",
       "signOut": "Auf diesem Gerät abmelden",
       "back": "Zurück zur Zusammenkunft",
