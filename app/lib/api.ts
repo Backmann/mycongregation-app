@@ -8461,6 +8461,13 @@ export interface MyServiceMeeting {
 export interface TerritoryDesk {
   today: string;
   /**
+   * The earliest day a territory may be given out (4 December 2026, R-50):
+   * `giveFromById` for one that came back inside the kept years, else
+   * `giveFrom`. An older server leaves both out.
+   */
+  giveFrom?: string;
+  giveFromById?: Record<string, string>;
+  /**
    * A month before the S-13 lets go of a service year's names (17 November
    * 2026): on that day `count` lines will read «—». Null otherwise.
    */
@@ -8512,7 +8519,17 @@ export interface TerritoryDesk {
 }
 
 export interface TerritoryCandidates {
-  territory: { id: string; number: string; locality: string | null };
+  territory: {
+    id: string;
+    number: string;
+    locality: string | null;
+    /**
+     * The earliest day it may be given out (4 December 2026, R-50): the day
+     * it last came back, or the start of the kept years; an older server
+     * leaves it out.
+     */
+    giveFrom?: string;
+  };
   groups: { id: string; name: string; overseerPublisherId: string | null }[];
   people: {
     publisherId: string;

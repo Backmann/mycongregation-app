@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
 import { LoadFailure } from '../../../components/LoadFailure';
 import { NoAccess } from '../../../components/NoAccess';
-import { DateField } from '../../../components/DateField';
+import { GiveDays, useGiveDays } from '../../../components/territories/GiveDays';
 import { AssignmentSheet, type AssignmentAction } from '../../../components/territories/AssignmentSheet';
 import { HandOver } from '../../../components/territories/HandOver';
 import { PrintMapSheet } from '../../../components/territories/PrintMapSheet';
@@ -40,7 +40,7 @@ import {
   type DeskEntry,
   type DeskOut,
 } from '../../../lib/desk';
-import { addDaysISO, daysBetween, formatDayShort, TERM_DAYS } from '../../../lib/territory-view';
+import { daysBetween, formatDayShort } from '../../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../../../components/reports/ReportBits';
 
 const LATE = '#c2410c';
@@ -743,10 +743,14 @@ function Give({
   const [place, setPlace] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<TerritoryRow | null>(null);
-  const [dueOn, setDueOn] = useState(addDaysISO(today, TERM_DAYS));
   const [forGroup, setForGroup] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const led = desk.groups.find((g) => g.overseerPublisherId === entry.publisherId) ?? null;
+  // Since when and until when (R-50): the earliest day of the chosen
+  // territory comes with the desk, so the form says it before «Выдать».
+  const giveFrom = chosen ? (desk.giveFromById?.[chosen.id] ?? desk.giveFrom) : undefined;
+  const days = useGiveDays(today, giveFrom);
+  const ready = !!days.assignedOn && !!days.dueOn && !days.problem;
   const hasBusiness = rows.some((r) => r.category === 'business' && !r.holder);
   const all = freeFor(rows, {
     publisherId: entry.publisherId,
@@ -770,7 +774,9 @@ function Give({
     mutationFn: () =>
       territoriesApi.assign(chosen!.id, {
         publisherId: entry.publisherId!,
-        dueOn,
+        dueOn: days.dueOn,
+        // An earlier day (R-50); today is the server's own default.
+        ...(days.earlier ? { assignedOn: days.earlier } : {}),
         ...(forGroup && led ? { forGroupId: led.id } : {}),
       }),
     onSuccess: (r) => onGiven({ id: r.id, dueOn: r.dueOn }, chosen!),
@@ -895,7 +901,7 @@ function Give({
       {chosen ? (
         <View style={s.confirm}>
           <Text style={s.confirmTitle}>{t('territories.desk.confirm', { number: chosen.number, name: entry.name })}</Text>
-          <DateField label={t('territories.desk.dueLabel')} value={dueOn} onChange={setDueOn} />
+          <GiveDays days={days} today={today} giveFrom={giveFrom} dueLabel={t('territories.desk.dueLabel')} />
           {led ? (
             <Pressable
               onPress={() => setForGroup((v) => !v)}
@@ -911,8 +917,8 @@ function Give({
           {error ? <Text style={s.error}>{error}</Text> : null}
           <Pressable
             onPress={() => give.mutate()}
-            disabled={give.isPending}
-            style={({ pressed }) => [s.cta, (pressed || give.isPending) && { opacity: 0.8 }]}
+            disabled={give.isPending || !ready}
+            style={({ pressed }) => [s.cta, (pressed || give.isPending) && { opacity: 0.8 }, !ready && { opacity: 0.45 }]}
             accessibilityRole="button"
           >
             {give.isPending ? (

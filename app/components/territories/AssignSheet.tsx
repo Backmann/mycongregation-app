@@ -11,17 +11,16 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../Sheet';
-import { DateField } from '../DateField';
 import { SegmentedControl } from '../SegmentedControl';
 import { router } from 'expo-router';
 import { extractErrorMessage, recutApi, territoriesApi } from '../../lib/api';
 import { RECUT_KEY } from '../../lib/recut';
 import { formatDateISO } from '../../lib/dates';
-import { addDaysISO, TERM_DAYS } from '../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { HandOver } from './HandOver';
 import { PersonPicker } from './PersonPicker';
 import { RecutWaitingCard } from './RecutWaitingCard';
+import { GiveDays, GiveNotes, useGiveDays } from './GiveDays';
 
 type Whom = 'person' | 'group';
 
@@ -53,7 +52,6 @@ export function AssignSheet({
   const [whom, setWhom] = useState<Whom>('person');
   const [chosen, setChosen] = useState<string | null>(null);
   const [groupId, setGroupId] = useState<string | null>(null);
-  const [dueOn, setDueOn] = useState(addDaysISO(today, TERM_DAYS));
   const [error, setError] = useState<string | null>(null);
   // Given out: how he gets the map (13 November 2026).
   const [handing, setHanding] = useState<{
@@ -89,19 +87,23 @@ export function AssignSheet({
     queryFn: () => territoriesApi.candidates(territoryId),
     enabled: visible,
   });
+  // Since when and until when (R-50): the earliest day comes with the
+  // candidates, so the form says it before «Выдать».
+  const days = useGiveDays(today, q.data?.territory.giveFrom);
 
   useEffect(() => {
     if (!visible) return;
     setWhom('person');
     setChosen(null);
     setGroupId(null);
-    setDueOn(addDaysISO(today, TERM_DAYS));
+    days.reset();
     setError(null);
     setHanding(null);
     setAnyway(false);
   }, [visible, today]);
 
   const person = q.data?.people.find((p) => p.publisherId === chosen) ?? null;
+  const giveFrom = q.data?.territory.giveFrom;
   const groups = q.data?.groups ?? [];
 
   // «Участок группы»: his own group unless another is picked; an overseer
@@ -116,7 +118,9 @@ export function AssignSheet({
     mutationFn: () =>
       territoriesApi.assign(territoryId, {
         publisherId: chosen!,
-        dueOn,
+        dueOn: days.dueOn,
+        // An earlier day (R-50); today is the server's own default.
+        ...(days.earlier ? { assignedOn: days.earlier } : {}),
         ...(whom === 'group' && groupId ? { forGroupId: groupId } : {}),
         // Held back for a join: the keeper chose to give it out anyway.
         ...(anyway && waiting?.hold ? { releaseHold: true } : {}),
@@ -140,13 +144,13 @@ export function AssignSheet({
     onError: (e) => setError(extractErrorMessage(e)),
   });
 
-  const months = Math.round((Date.parse(dueOn) - Date.parse(today)) / (30.4 * 86_400_000));
+  const months = Math.round((Date.parse(days.dueOn) - Date.parse(today)) / (30.4 * 86_400_000));
   // Until the keeper has answered the warning, nothing is given out.
   const warned = !!waiting && !anyway;
   // Not given out before the draft has been asked (a keeper only; a refusal
   // or a failure there does not stop the giving out).
   const asked = !waitingQ.isLoading;
-  const ready = !!chosen && dueOn > today && (whom === 'person' || !!groupId) && !warned && asked;
+  const ready = !!chosen && !!days.assignedOn && !!days.dueOn && !days.problem && (whom === 'person' || !!groupId) && !warned && asked;
 
   if (handing) {
     return (
@@ -189,6 +193,7 @@ export function AssignSheet({
       variant={width >= 900 ? 'centered' : 'bottom'}
       footer={
         <View style={s.foot}>
+          <GiveNotes days={days} />
           {error ? <Text style={s.error}>{error}</Text> : null}
           <Pressable
             onPress={() => give.mutate()}
@@ -268,12 +273,16 @@ export function AssignSheet({
       ) : null}
 
 
-      <View style={s.due}>
-        <DateField label={t('territories.assign.dueOn')} value={dueOn} onChange={setDueOn} />
-        {months > 0 ? (
-          <Text style={s.meta}>{t('territories.assign.months', { count: months })}</Text>
-        ) : null}
-      </View>
+      <GiveDays
+        days={days}
+        today={today}
+        giveFrom={giveFrom}
+        dueLabel={t('territories.assign.dueOn')}
+        notesBelow={false}
+        afterDue={
+          months > 0 ? <Text style={s.meta}>{t('territories.assign.months', { count: months })}</Text> : null
+        }
+      />
     </Sheet>
   );
 }
@@ -288,7 +297,6 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: BRAND, borderColor: BRAND },
   chipText: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: INK },
   chipTextOn: { color: '#fff' },
-  due: { marginTop: 16, gap: 4 },
   foot: { gap: 8 },
   error: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#b91c1c' },
   go: { backgroundColor: BRAND, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },

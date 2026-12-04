@@ -98,3 +98,57 @@ export function transferDue(
   const dueOn = fresh || !keep ? addDays(on, termDays) : keep;
   return { keep, dueOn, send: dueOn !== currentDue ? dueOn : undefined };
 }
+
+/** 'YYYY-MM-DD' plus whole months, the day held to the month's last (as the server). */
+export function addMonthsISO(date: string, months: number): string {
+  const y = Number(date.slice(0, 4));
+  const m = Number(date.slice(5, 7)) - 1 + months;
+  const d = Number(date.slice(8, 10));
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+/**
+ * The day to return it by for a territory given out on `assignedOn`
+ * (4 December 2026, R-50): four months on — or, when those have already run
+ * out, a month from today, so a territory given out on an earlier day is
+ * never overdue at once. `ranOut`: the four-month day that has passed, to
+ * say why the day is not that one.
+ */
+export function giveDue(
+  assignedOn: string,
+  today: string,
+  addDays: (iso: string, n: number) => string,
+  termDays: number,
+): { dueOn: string; ranOut: string | null } {
+  const term = addDays(assignedOn, termDays);
+  return term > today ? { dueOn: term, ranOut: null } : { dueOn: addMonthsISO(today, 1), ranOut: term };
+}
+
+export type GiveProblem =
+  | { kind: 'future' }
+  | { kind: 'tooOld'; from: string }
+  | { kind: 'beforeBack'; from: string }
+  | { kind: 'duePassed' }
+  | { kind: 'dueBeforeGiven' };
+
+/**
+ * What stops «Выдать», or null — the server's rules (assign), said before
+ * the press. `giveFrom`: the earliest day the server allows for this
+ * territory (the day it last came back, or the start of the kept years);
+ * older servers send none, then the kept years.
+ */
+export function giveProblem(
+  d: { assignedOn: string; dueOn: string },
+  today: string,
+  giveFrom: string | null | undefined,
+): GiveProblem | null {
+  if (!d.assignedOn) return null;
+  if (d.assignedOn > today) return { kind: 'future' };
+  const kept = keptFromOf(today);
+  const from = giveFrom && giveFrom > kept ? giveFrom : kept;
+  if (d.assignedOn < from) return from > kept ? { kind: 'beforeBack', from } : { kind: 'tooOld', from };
+  if (d.dueOn && d.dueOn <= d.assignedOn) return { kind: 'dueBeforeGiven' };
+  if (d.dueOn && d.dueOn <= today) return { kind: 'duePassed' };
+  return null;
+}
