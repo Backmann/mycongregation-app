@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { SpeakerProfile } from "../../../components/talk-coordinator/SpeakerProfile";
 import { SplitView, splitPicked, useSplit } from "../../../components/talk-coordinator/SplitView";
+import { useChosen } from "../../../components/ListDetail";
 import { Ionicons } from "@expo/vector-icons";
 import {
   VisitingSpeaker,
@@ -499,7 +500,9 @@ export default function SpeakersScreen() {
   };
   // Wide window: hooks before the loading return.
   const split = useSplit();
-  const [picked, setPicked] = useState<string | null>(null);
+  // The card open beside the list, in the address: a reload or a link
+  // keeps it (4 December 2026).
+  const [picked, setPicked] = useChosen('speaker');
   if (listQuery.isLoading) {
     return (
       <View style={styles.center}>
