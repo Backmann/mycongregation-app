@@ -22,7 +22,7 @@ import {
   type TerritoryMethod,
 } from '../../lib/api';
 import { formatDateISO } from '../../lib/dates';
-import { addDaysISO, formatDayShort, TERM_DAYS } from '../../lib/territory-view';
+import { addDaysISO, formatDayShort, formatMonthYear, TERM_DAYS } from '../../lib/territory-view';
 import { giveDue, keptFromOf, neighboursOf, recordProblem, type RecordDraft } from '../../lib/territory-record';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { METHODS } from './AssignmentSheet';
@@ -139,7 +139,13 @@ export function HolderSheet({
   const problem = recordProblem(draft, others, today, keptFrom, mode === 'past' ? 'start' : 'end');
   const day = (iso: string) => formatDayShort(iso, lang);
   const spanOf = (r: TerritoryAssignmentRow) =>
-    `${day(r.assignedOn)} → ${r.completedOn ? day(r.completedOn) : r.returnedOn ? day(r.returnedOn) : t('territories.detail.stillHeld')}`;
+    `${day(r.assignedOn)} → ${
+      r.completedOn || r.returnedOn
+        ? r.endedMonthOnly
+          ? formatMonthYear((r.completedOn ?? r.returnedOn)!, lang)
+          : day((r.completedOn ?? r.returnedOn)!)
+        : t('territories.detail.stillHeld')
+    }`;
   const problemText =
     problem?.kind === 'over'
       ? t('territories.holder.over', { who: problem.with.holderName, span: spanOf(problem.with) })

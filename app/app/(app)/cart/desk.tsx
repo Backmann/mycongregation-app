@@ -1,5 +1,5 @@
 import { groupInSentence } from '../../../lib/group-name';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -23,6 +23,8 @@ import { HandOver } from '../../../components/territories/HandOver';
 import { HolderSheet } from '../../../components/territories/HolderSheet';
 import { PrintMapSheet } from '../../../components/territories/PrintMapSheet';
 import { HistoryFeed } from '../../../components/territories/HistoryFeed';
+import { HeldActions, useEndNow } from '../../../components/territories/HeldActions';
+import { TransferSheet } from '../../../components/territories/TransferSheet';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { failsScreen } from '../../../lib/screen-failure';
 import {
@@ -30,6 +32,7 @@ import {
   territoriesApi,
   type TerritoryCategory,
   type TerritoryDesk,
+  type TerritoryAssignmentRow,
   type TerritoryRow,
 } from '../../../lib/api';
 import {
@@ -37,6 +40,7 @@ import {
   entriesOf,
   freeFor,
   searchDesk,
+  takeBackOf,
   yearOf,
   type DeskEntry,
   type DeskOut,
@@ -48,7 +52,6 @@ const LATE = '#c2410c';
 const SOON = '#b45309';
 const OK = '#15803d';
 const BG = '#f1f5f9';
-const UNDO_MS = 10000;
 
 type Step =
   | { at: 'home' }
@@ -101,15 +104,42 @@ export default function DeskScreen() {
   // «Нужно сделать» or «Что происходит» (17 November 2026; mockup board 6).
   const [tab, setTab] = useState<'todo' | 'feed'>('todo');
   const [query, setQuery] = useState('');
-  const [acting, setActing] = useState<{ action: AssignmentAction; out: DeskOut } | null>(null);
-  const [undo, setUndo] = useState<{ text: string; assignmentId: string } | null>(null);
+  // The sheet for a line out: extend, or the end on another day — preset
+  // to worked or back; also «Изменить» from the strip, for a line just ended.
+  const [acting, setActing] = useState<{
+    action: AssignmentAction;
+    assignment: Pick<
+      TerritoryAssignmentRow,
+      'id' | 'assignedOn' | 'dueOn' | 'completedOn' | 'returnedOn' | 'method' | 'extended'
+    >;
+    awaitsRecut: boolean;
+    endKind?: 'completed' | 'returned';
+  } | null>(null);
+  const actOn = (action: AssignmentAction, o: DeskOut, endKind?: 'completed' | 'returned') =>
+    setActing({
+      action,
+      assignment: {
+        id: o.assignmentId,
+        assignedOn: o.assignedOn,
+        dueOn: o.dueOn,
+        completedOn: null,
+        returnedOn: null,
+        method: null,
+        extended: o.extended,
+      },
+      awaitsRecut: !!o.awaitsRecut,
+      endKind,
+    });
   const [error, setError] = useState<string | null>(null);
-  // «Исправить дату или запись» (4 December 2026): the same sheet as on the
-  // territory's card, with every line of the territory to check against.
-  const [fixing, setFixing] = useState<DeskOut | null>(null);
+  // «Исправить дату выдачи или запись» and «Передать другому…» (4 December
+  // 2026): the same sheets as on the territory's card, with every line of
+  // the territory to check against.
+  const [opened, setOpened] = useState<{ out: DeskOut; what: 'fix' | 'transfer' } | null>(null);
+  const fixing = opened?.out ?? null;
+  const fixingTerritoryId = fixing?.territoryId ?? '';
   const fixQ = useQuery({
-    queryKey: ['territories', 'detail', fixing?.territoryId],
-    queryFn: () => territoriesApi.detail(fixing!.territoryId),
+    queryKey: ['territories', 'detail', fixingTerritoryId],
+    queryFn: () => territoriesApi.detail(fixingTerritoryId),
     enabled: !!fixing,
   });
   const fixRow = fixing ? (fixQ.data?.assignments.find((x) => x.id === fixing.assignmentId) ?? null) : null;
@@ -119,14 +149,13 @@ export default function DeskScreen() {
     if (!fixing) return;
     if (fixQ.isError) {
       setError(extractErrorMessage(fixQ.error));
-      setFixing(null);
+      setOpened(null);
     } else if (fixQ.data && !fixRow) {
       setError(t('territories.desk.fixGone'));
-      setFixing(null);
+      setOpened(null);
     }
   }, [fixing, fixQ.isError, fixQ.error, fixQ.data, fixRow, t]);
   const [printIds, setPrintIds] = useState<string[] | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const desk = deskQ.data;
   const today = desk?.today ?? '';
@@ -135,42 +164,10 @@ export default function DeskScreen() {
     [desk],
   );
   const refresh = () => qc.invalidateQueries({ queryKey: ['territories'] });
-
-  const showUndo = (text: string, assignmentId: string) => {
-    if (timer.current) clearTimeout(timer.current);
-    setUndo({ text, assignmentId });
-    timer.current = setTimeout(() => setUndo(null), UNDO_MS);
-  };
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
-
-  const worked = useMutation({
-    mutationFn: (o: DeskOut) => territoriesApi.complete(o.assignmentId, {}),
-    onSuccess: async (_r, o) => {
-      setError(null);
-      showUndo(t('territories.desk.workedToast', { number: o.number }), o.assignmentId);
-      await refresh();
-    },
-    onError: (e) => setError(extractErrorMessage(e)),
-  });
-  const back = useMutation({
-    mutationFn: (o: DeskOut) => territoriesApi.giveBack(o.assignmentId, {}),
-    onSuccess: async (_r, o) => {
-      setError(null);
-      showUndo(t('territories.desk.backToast', { number: o.number }), o.assignmentId);
-      await refresh();
-    },
-    onError: (e) => setError(extractErrorMessage(e)),
-  });
-  const reopen = useMutation({
-    mutationFn: (assignmentId: string) => territoriesApi.editAssignment(assignmentId, { reopen: true }),
-    onSuccess: async () => {
-      setUndo(null);
-      await refresh();
-    },
-    onError: (e) => setError(extractErrorMessage(e)),
-  });
+  // «Обработан» and «Вернуть» at once, with «Изменить» and «Отменить».
+  const endNow = useEndNow((e) =>
+    setActing({ action: 'end', assignment: e.row, awaitsRecut: false, endKind: e.kind }),
+  );
 
   if (accessQ.isLoading || (open && (deskQ.isLoading || listQ.isLoading))) {
     return (
@@ -252,8 +249,11 @@ export default function DeskScreen() {
             groupOf={groupOf}
             onOpen={(key) => {
               setError(null);
+              endNow.clearError();
               setStep({ at: 'person', key });
             }}
+            busy={endNow.busy}
+            onTakeBack={(o) => endNow.back(o.assignmentId, o.number)}
           />
         ) : null}
 
@@ -264,11 +264,12 @@ export default function DeskScreen() {
             today={today}
             lang={lang}
             groupOf={groupOf}
-            busy={worked.isPending || back.isPending}
-            onWorked={(o) => worked.mutate(o)}
-            onBack={(o) => back.mutate(o)}
-            onAct={(action, o) => setActing({ action, out: o })}
-            onFix={(o) => setFixing(o)}
+            busy={endNow.busy}
+            onWorked={(o) => endNow.worked(o.assignmentId, o.number)}
+            onBack={(o) => endNow.back(o.assignmentId, o.number)}
+            onAct={actOn}
+            onFix={(o) => setOpened({ out: o, what: 'fix' })}
+            onTransfer={(o) => setOpened({ out: o, what: 'transfer' })}
             onGive={() => setStep({ at: 'give', key: entry.key })}
           />
         ) : null}
@@ -314,46 +315,23 @@ export default function DeskScreen() {
         {step.at !== 'home' && !entry ? (
           <Text style={s.muted}>{t('territories.desk.gone')}</Text>
         ) : null}
-        {error ? <Text style={s.error}>{error}</Text> : null}
+        {error || endNow.error ? <Text style={s.error}>{error ?? endNow.error}</Text> : null}
       </KeyboardScroll>
 
-      {undo ? (
-        <View style={s.toast} accessibilityLiveRegion="polite">
-          <Text style={s.toastText}>{undo.text}</Text>
-          <Pressable
-            onPress={() => reopen.mutate(undo.assignmentId)}
-            disabled={reopen.isPending}
-            hitSlop={10}
-            accessibilityRole="button"
-          >
-            <Text style={s.toastUndo}>{t('territories.desk.undo')}</Text>
-          </Pressable>
-        </View>
-      ) : null}
+      {endNow.toast}
 
       <AssignmentSheet
         action={acting?.action ?? null}
-        assignment={
-          acting
-            ? {
-                id: acting.out.assignmentId,
-                assignedOn: acting.out.assignedOn,
-                dueOn: acting.out.dueOn,
-                completedOn: null,
-                returnedOn: null,
-                method: null,
-                extended: acting.out.extended,
-              }
-            : null
-        }
+        assignment={acting?.assignment ?? null}
         keeps
-        awaitsRecut={!!acting?.out.awaitsRecut}
+        awaitsRecut={!!acting?.awaitsRecut}
+        endKind={acting?.endKind}
         onClose={() => {
           setActing(null);
           void refresh();
         }}
       />
-      {fixing && fixQ.data && fixRow ? (
+      {opened?.what === 'fix' && fixing && fixQ.data && fixRow ? (
         <HolderSheet
           mode="edit"
           territoryId={fixing.territoryId}
@@ -361,9 +339,22 @@ export default function DeskScreen() {
           rows={fixQ.data.assignments}
           row={fixRow}
           onClose={() => {
-            setFixing(null);
+            setOpened(null);
             void refresh();
           }}
+        />
+      ) : null}
+      {opened?.what === 'transfer' && fixing && fixQ.data && fixRow ? (
+        <TransferSheet
+          territoryId={fixing.territoryId}
+          number={fixing.number}
+          current={fixRow}
+          noCalls={fixQ.data.noCalls.length}
+          onClose={() => {
+            setOpened(null);
+            void refresh();
+          }}
+          onPrint={Platform.OS === 'web' ? () => setPrintIds([fixing.territoryId]) : undefined}
         />
       ) : null}
       {printIds ? (
@@ -416,6 +407,8 @@ function Home({
   setQuery,
   groupOf,
   onOpen,
+  busy,
+  onTakeBack,
 }: {
   entries: DeskEntry[];
   desk: TerritoryDesk;
@@ -424,8 +417,14 @@ function Home({
   setQuery: (q: string) => void;
   groupOf: (id: string | null) => string | null;
   onOpen: (key: string) => void;
+  busy: boolean;
+  onTakeBack: (o: DeskOut) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // «Заберите участок» (4 December 2026): what is still on someone who left.
+  const takeBack = takeBackOf(desk.out);
+  // «Сверить перенесённые»: lines from paper with the day passed or none.
+  const toReconcile = desk.out.filter((o) => o.imported && (!o.dueOn || o.dueOn < today)).length;
   const qc = useQueryClient();
   // On a phone the days go under the name: beside it they cut the name short.
   const narrow = useWindowDimensions().width < 520;
@@ -469,9 +468,15 @@ function Home({
           {e.name}
         </Text>
         <Text style={s.sub} numberOfLines={1}>
-          {e.holds.length
-            ? e.holds.map((h) => h.number).join(', ')
-            : [groupOf(e.serviceGroupId), t('territories.desk.holdsNone')].filter(Boolean).join(' · ')}
+          {[
+            e.holds.length ? e.holds.map((h) => h.number).join(', ') : null,
+            !e.holds.length ? groupOf(e.serviceGroupId) : null,
+            !e.holds.length ? t('territories.desk.holdsNone') : null,
+            // Not «неактивен»: that is for the elders (4 December 2026).
+            e.state === 'paused' ? t('territories.desk.paused') : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
         {tone === 'late' && worked(e) !== null ? (
           <Text style={s.sub}>{t('territories.desk.workedPct', { pct: worked(e) })}</Text>
@@ -507,6 +512,52 @@ function Home({
         </View>
       ) : (
         <>
+          {takeBack.length ? (
+            <>
+              <Text style={[s.section, { color: LATE }]}>{t('territories.desk.takeBack')}</Text>
+              <View style={[s.card, s.takeCard]}>
+                {takeBack.map((o) => (
+                  <View key={o.assignmentId} style={s.takeRow}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.name} numberOfLines={1}>
+                        {o.number} · {o.holderName}
+                      </Text>
+                      <Text style={s.sub}>
+                        {o.leftOn
+                          ? t('territories.desk.takeBackLine', { date: formatDayShort(o.leftOn, i18n.language) })
+                          : t('territories.desk.takeBackNoDay')}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => onTakeBack(o)}
+                      disabled={busy}
+                      style={({ pressed }) => [s.takeGo, (pressed || busy) && { opacity: 0.7 }]}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t('territories.desk.takeBackGo')} ${o.number}`}
+                    >
+                      <Text style={s.takeGoText}>{t('territories.desk.takeBackGo')}</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            </>
+          ) : null}
+          {toReconcile ? (
+            <Pressable
+              onPress={() => router.push('/cart/territory-reconcile' as never)}
+              style={({ pressed }) => [s.card, s.recRow, pressed && { opacity: 0.7 }]}
+              accessibilityRole="link"
+            >
+              <View style={s.recIcon}>
+                <Ionicons name="document-text-outline" size={18} color={BRAND} />
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.name}>{t('territories.desk.reconcile')}</Text>
+                <Text style={s.sub}>{t('territories.desk.reconcileCount', { count: toReconcile })}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={MUTED} />
+            </Pressable>
+          ) : null}
           {asks.length ? (
             <>
               <Text style={s.section}>{t('territories.desk.asks', { count: asks.length })}</Text>
@@ -625,6 +676,7 @@ function Person({
   onBack,
   onAct,
   onFix,
+  onTransfer,
   onGive,
 }: {
   entry: DeskEntry;
@@ -635,8 +687,9 @@ function Person({
   busy: boolean;
   onWorked: (o: DeskOut) => void;
   onBack: (o: DeskOut) => void;
-  onAct: (a: AssignmentAction, o: DeskOut) => void;
+  onAct: (a: AssignmentAction, o: DeskOut, endKind?: 'completed' | 'returned') => void;
   onFix: (o: DeskOut) => void;
+  onTransfer: (o: DeskOut) => void;
   onGive: () => void;
 }) {
   const { t } = useTranslation();
@@ -653,7 +706,15 @@ function Person({
               .join(' · ') || ' '}
           </Text>
           <View style={s.pills}>
-            {!entry.publisherId ? (
+            {/* Someone not on the list of people one gives to: whether he
+                has the app is not known here, so nothing is said of it. */}
+            {entry.state === 'left' ? (
+              <Text style={[s.pill, s.pillLate]}>
+                {entry.holds[0]?.leftOn
+                  ? t('territories.desk.leftOn', { date: formatDayShort(entry.holds[0].leftOn, lang) })
+                  : t('territories.desk.leftShort')}
+              </Text>
+            ) : entry.state === 'paused' ? null : !entry.publisherId ? (
               <Text style={[s.pill, s.pillMuted]}>{t('territories.desk.noCard')}</Text>
             ) : entry.hasApp ? (
               <Text style={[s.pill, s.pillApp]}>{t('territories.desk.hasApp')}</Text>
@@ -692,56 +753,26 @@ function Person({
                             date: formatDayShort(o.dueOn, lang),
                           })
                         : null,
+                      late && days !== null ? t('territories.desk.lateDays', { count: -days }) : null,
                     ]
                       .filter(Boolean)
                       .join(' · ')}
                   </Text>
                 </View>
               </View>
-              <View style={s.acts}>
-                <Pressable
-                  onPress={() => onWorked(o)}
-                  onLongPress={() => onAct('complete', o)}
-                  disabled={busy}
-                  style={({ pressed }) => [s.act, s.actPrimary, pressed && { opacity: 0.75 }]}
-                  accessibilityRole="button"
-                  accessibilityHint={t('territories.desk.workedHint')}
-                >
-                  <Text style={[s.actText, { color: '#fff' }]}>{t('territories.desk.worked')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => onBack(o)}
-                  onLongPress={() => onAct('return', o)}
-                  disabled={busy}
-                  style={({ pressed }) => [s.act, pressed && { opacity: 0.75 }]}
-                  accessibilityRole="button"
-                >
-                  <Text style={s.actText}>{t('territories.desk.back')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => onAct('extend', o)}
-                  disabled={busy}
-                  style={({ pressed }) => [s.act, pressed && { opacity: 0.75 }]}
-                  accessibilityRole="button"
-                >
-                  <Text style={s.actText}>{t('territories.desk.extend')}</Text>
-                </Pressable>
-              </View>
-              <Pressable
-                onPress={() => onFix(o)}
-                disabled={busy}
-                hitSlop={6}
-                style={({ pressed }) => [s.fix, pressed && { opacity: 0.6 }]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="create-outline" size={15} color={BRAND} />
-                <Text style={s.fixText}>{t('territories.desk.fixLine')}</Text>
-              </Pressable>
+              <HeldActions
+                busy={busy}
+                onWorked={() => onWorked(o)}
+                onBack={() => onBack(o)}
+                onExtend={() => onAct('extend', o)}
+                onTransfer={() => onTransfer(o)}
+                onOtherDay={(k) => onAct('end', o, k)}
+                onFix={() => onFix(o)}
+              />
             </View>
           );
         })
       )}
-      {entry.holds.length ? <Text style={s.small}>{t('territories.desk.longPress')}</Text> : null}
 
       {year ? (
         <>
@@ -755,7 +786,14 @@ function Person({
         </>
       ) : null}
 
-      {entry.publisherId ? (
+      {entry.state === 'paused' ? (
+        <View style={[s.card, s.pausedCard]}>
+          <Ionicons name="pause-circle-outline" size={18} color={MUTED} />
+          <Text style={[s.sub, { flex: 1 }]}>{t('territories.desk.pausedGive')}</Text>
+        </View>
+      ) : entry.state === 'left' ? (
+        <Text style={s.small}>{t('territories.desk.leftGive')}</Text>
+      ) : entry.publisherId ? (
         <Pressable
           onPress={onGive}
           style={({ pressed }) => [s.cta, pressed && { opacity: 0.85 }]}
@@ -1061,20 +1099,13 @@ const s = StyleSheet.create({
   ring: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   ringText: { fontFamily: 'Manrope_800ExtraBold', fontSize: 12 },
   number: { fontFamily: 'Manrope_800ExtraBold', fontSize: 17, color: INK },
-  acts: { flexDirection: 'row', gap: 7, marginTop: 12 },
-  act: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: LINE,
-    backgroundColor: '#fff',
-  },
-  actPrimary: { backgroundColor: BRAND, borderColor: BRAND },
-  actText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: INK },
-  fix: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, alignSelf: 'flex-start' },
-  fixText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: BRAND },
+  takeCard: { borderLeftWidth: 4, borderLeftColor: LATE },
+  takeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
+  takeGo: { borderWidth: 1, borderColor: LATE, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  takeGoText: { fontFamily: 'Manrope_800ExtraBold', fontSize: 13, color: LATE },
+  recRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  recIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: '#ecfeff', alignItems: 'center', justifyContent: 'center' },
+  pausedCard: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
   cta: {
     flexDirection: 'row',
     gap: 8,
@@ -1102,23 +1133,4 @@ const s = StyleSheet.create({
   confirmTitle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 16, color: INK },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   groupText: { fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: INK },
-  toast: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 24,
-    maxWidth: 608,
-    alignSelf: 'center',
-    backgroundColor: INK,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    ...shadow,
-  },
-  toastText: { flex: 1, fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: '#fff' },
-  toastUndo: { fontFamily: 'Manrope_800ExtraBold', fontSize: 14, color: '#67e8f9' },
 });

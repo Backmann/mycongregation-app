@@ -64,6 +64,13 @@ export default function CartLayout() {
       <Stack.Screen name="territory/new" options={{ title: t('territories.title') }} />
       <Stack.Screen name="division/[id]" options={{ title: t('territories.division.entry') }} />
       <Stack.Screen name="desk" options={{ title: t('territories.desk.title') }} />
+      <Stack.Screen
+        name="territory-reconcile"
+        options={{
+          title: t('territories.reconcile.title'),
+          headerLeft: () => <BackButton fallback="/cart/desk" />,
+        }}
+      />
       <Stack.Screen name="recut/index" options={{ title: t('territories.recut.title') }} />
       <Stack.Screen name="recut/[id]" options={{ title: t('territories.recut.title') }} />
       <Stack.Screen name="recut/lines/[id]" options={{ title: t('territories.recut.title') }} />

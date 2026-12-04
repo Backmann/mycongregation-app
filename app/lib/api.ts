@@ -8333,6 +8333,11 @@ export interface TerritoryAssignmentRow {
    * 2026): `returnedOn` is the day; the S-13 reads «передан …».
    */
   transferred?: boolean;
+  /**
+   * Only the month of the end is known (4 December 2026, R-68): the day kept
+   * is the month's first, the S-13 and the screens print the month alone.
+   */
+  endedMonthOnly?: boolean;
   createdAt?: string;
 }
 
@@ -8458,6 +8463,21 @@ export interface MyServiceMeeting {
 }
 
 /** «Выдача и приём» (13 November 2026): everything the desk needs. */
+export interface TerritoryReconcile {
+  today: string;
+  lines: {
+    assignmentId: string;
+    territoryId: string;
+    number: string;
+    locality: string | null;
+    publisherId: string | null;
+    holderName: string;
+    forGroupName: string | null;
+    assignedOn: string;
+    dueOn: string | null;
+  }[];
+}
+
 export interface TerritoryDesk {
   today: string;
   /**
@@ -8505,6 +8525,16 @@ export interface TerritoryDesk {
     paperWanted: boolean;
     /** A decided re-cutting waits for it (17 November 2026); absent from an older server. */
     awaitsRecut?: boolean;
+    /** Brought over from the paper S-13 (4 December 2026). */
+    imported?: boolean;
+    /**
+     * The holder left the congregation or lost his account (`left`, with the
+     * day), or is not given new territories now (`paused`; elders' word —
+     * shown only as «новые участки сейчас не выдаются»). Absent from an
+     * older server.
+     */
+    holderState?: 'left' | 'paused' | null;
+    leftOn?: string | null;
   }[];
   history: {
     publisherId: string;
@@ -8584,6 +8614,8 @@ export interface TerritoryMe {
     returnedOn: string | null;
     transferred: boolean;
     method: TerritoryMethod | null;
+    /** Only the month of the end is known (R-68); absent from an older server. */
+    monthOnly?: boolean;
   }[];
   /** How far each territory he holds is worked, per cent; absent: unmarked. */
   progress: Record<string, number>;
@@ -8919,8 +8951,16 @@ export const territoriesApi = {
       locality?: string | null;
       kind?: "city" | "suburb" | "village" | null;
       note?: string | null;
+      /** Last worked before the kept service years, from paper; null clears. */
+      lastCompletedOn?: string | null;
     },
   ) => (await api.patch(`/territories/${id}`, body)).data,
+  /**
+   * «Сверить перенесённые» (4 December 2026, R-68): open lines from the
+   * paper S-13 whose day has passed or was never written. Keepers only.
+   */
+  reconcile: async (): Promise<TerritoryReconcile> =>
+    (await api.get<TerritoryReconcile>("/territories/reconcile")).data,
   archive: async (id: string) => (await api.post(`/territories/${id}/archive`)).data,
   /** A boundary drawn again (12 November 2026): what it does, saving, undo. */
   checkOutline: async (id: string, body: TerritoryOutlineBody): Promise<TerritoryOutlineReport> =>
@@ -9005,7 +9045,13 @@ export const territoriesApi = {
   ) => (await api.post<TerritoryAssignmentRow>(`/territories/${id}/assign`, body)).data,
   complete: async (
     assignmentId: string,
-    body: { completedOn?: string; method?: TerritoryMethod; again?: boolean } = {},
+    body: {
+      completedOn?: string;
+      method?: TerritoryMethod;
+      again?: boolean;
+      /** Only the month is known: completedOn is its first day (keepers). */
+      monthOnly?: boolean;
+    } = {},
   ) =>
     (
       await api.post<TerritoryAssignmentRow>(
@@ -9013,7 +9059,10 @@ export const territoriesApi = {
         body,
       )
     ).data,
-  giveBack: async (assignmentId: string, body: { returnedOn?: string } = {}) =>
+  giveBack: async (
+    assignmentId: string,
+    body: { returnedOn?: string; monthOnly?: boolean } = {},
+  ) =>
     (
       await api.post<TerritoryAssignmentRow>(
         `/territories/assignments/${assignmentId}/return`,
@@ -9031,7 +9080,8 @@ export const territoriesApi = {
     assignmentId: string,
     body: {
       assignedOn?: string;
-      dueOn?: string;
+      /** Null: no day (only to put back a line from paper as it came). */
+      dueOn?: string | null;
       completedOn?: string;
       returnedOn?: string;
       method?: TerritoryMethod;
@@ -9042,6 +9092,8 @@ export const territoriesApi = {
       holderName?: string;
       /** The group it was held for; null: his own. */
       forGroupId?: string | null;
+      /** The end day given is a month's first: only the month is known. */
+      monthOnly?: boolean;
     },
   ) =>
     (

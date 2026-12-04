@@ -30,6 +30,8 @@ import { RecutWaitingCard } from '../../../../components/territories/RecutWaitin
 import { RECUT_KEY } from '../../../../lib/recut';
 import { HolderSheet } from '../../../../components/territories/HolderSheet';
 import { TransferSheet } from '../../../../components/territories/TransferSheet';
+import { HeldActions, useEndNow } from '../../../../components/territories/HeldActions';
+import { daysBetween } from '../../../../lib/desk';
 import { keptFromOf } from '../../../../lib/territory-record';
 import {
   AssignmentSheet,
@@ -112,7 +114,10 @@ export default function TerritoryScreen() {
   const [acting, setActing] = useState<{
     action: AssignmentAction;
     row: TerritoryAssignmentRow;
+    endKind?: 'completed' | 'returned';
   } | null>(null);
+  // «Обработан» and «Вернуть» at once, as on the desk (4 December 2026).
+  const endNow = useEndNow((e) => setActing({ action: 'end', row: e.row, endKind: e.kind }));
   // A line of the S-13 by hand (17 November 2026): corrected, or from paper.
   const [record, setRecord] = useState<{ mode: 'edit' | 'past'; row: TerritoryAssignmentRow | null } | null>(null);
   const [handing, setHanding] = useState(false);
@@ -151,8 +156,13 @@ export default function TerritoryScreen() {
     today,
   );
   const route = routeLink(d.geometry);
+  const lateBy = current?.dueOn && current.dueOn < today ? daysBetween(current.dueOn, today) : 0;
+  // A day of which only the month is known prints as the month (R-68).
+  const endDay = (iso: string, monthOnly?: boolean) =>
+    monthOnly ? formatMonthYear(iso, lang) : formatDayShort(iso, lang);
 
   return (
+    <View style={s.screen}>
     <KeyboardScroll style={s.screen} contentContainerStyle={s.content}>
       <Stack.Screen options={{ title: d.number }} />
       {Platform.OS === 'web' ? (
@@ -266,30 +276,33 @@ export default function TerritoryScreen() {
               {current.holderName}
             </Text>
             <Text style={s.meta}>
-              {t('territories.detail.since', { date: formatDayShort(current.assignedOn, lang) })}
-              {current.dueOn
-                ? ` · ${t('territories.detail.due', { date: formatDayShort(current.dueOn, lang) })}`
-                : ''}
-              {current.extended ? ` · ${t('territories.detail.extended')}` : ''}
+              {[
+                t('territories.detail.since', { date: formatDayShort(current.assignedOn, lang) }),
+                current.dueOn
+                  ? t(lateBy ? 'territories.detail.wasDue' : 'territories.detail.due', {
+                      date: formatDayShort(current.dueOn, lang),
+                    })
+                  : null,
+                current.extended ? t('territories.detail.extended') : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
-            {a.keeps ? (
-              <View style={s.actions}>
-                <Action
-                  label={t('territories.action.complete.title')}
-                  onPress={() => setActing({ action: 'complete', row: current })}
-                  primary
-                />
-                <Action
-                  label={t('territories.action.extend.short')}
-                  onPress={() => setActing({ action: 'extend', row: current })}
-                />
-                <Action
-                  label={t('territories.action.return.title')}
-                  onPress={() => setActing({ action: 'return', row: current })}
-                />
-                <Action label={t('territories.transfer.open')} onPress={() => setHanding(true)} />
-              </View>
+            {lateBy ? (
+              <Text style={s.lateBy}>{t('territories.desk.lateDays', { count: lateBy })}</Text>
             ) : null}
+            {a.keeps ? (
+              <HeldActions
+                busy={endNow.busy}
+                onWorked={() => endNow.worked(current.id, d.number)}
+                onBack={() => endNow.back(current.id, d.number)}
+                onExtend={() => setActing({ action: 'extend', row: current })}
+                onTransfer={() => setHanding(true)}
+                onOtherDay={(k) => setActing({ action: 'end', row: current, endKind: k })}
+                onFix={() => setRecord({ mode: 'edit', row: current })}
+              />
+            ) : null}
+            {endNow.error ? <Text style={s.restoreError}>{endNow.error}</Text> : null}
             {a.keeps ? <ShareLink assignmentId={current.id} /> : null}
             {!business ? <DivisionButton territoryId={d.id} /> : null}
           </>
@@ -395,7 +408,7 @@ export default function TerritoryScreen() {
                   .sort((p, q) => ((p.createdAt ?? '') < (q.createdAt ?? '') ? -1 : 1))[0]
               : undefined;
             const end = x.completedOn
-              ? `${formatDayShort(x.completedOn, lang)} · ${t(`territories.method.${x.method ?? 'door_to_door'}`)}`
+              ? `${endDay(x.completedOn, x.endedMonthOnly)} · ${t(`territories.method.${x.method ?? 'door_to_door'}`)}`
               : x.returnedOn
                 ? x.transferred
                   ? `${formatDayShort(x.returnedOn, lang)} · ${
@@ -403,7 +416,7 @@ export default function TerritoryScreen() {
                         ? t('territories.line.transferredTo', { who: next.holderName })
                         : t('territories.line.transferred')
                     }`
-                  : t('territories.detail.returned', { date: formatDayShort(x.returnedOn, lang) })
+                  : t('territories.detail.returned', { date: endDay(x.returnedOn, x.endedMonthOnly) })
                 : t('territories.detail.stillHeld');
             return (
               <Pressable
@@ -493,9 +506,12 @@ export default function TerritoryScreen() {
         assignment={acting?.row ?? null}
         keeps={a.keeps}
         awaitsRecut={!!q.data?.awaitsRecut}
+        endKind={acting?.endKind}
         onClose={() => setActing(null)}
       />
     </KeyboardScroll>
+    {endNow.toast}
+    </View>
   );
 }
 
@@ -538,6 +554,7 @@ const s = StyleSheet.create({
   kicker: { fontFamily: 'Manrope_800ExtraBold', fontSize: 11, letterSpacing: 0.6, color: MUTED, textTransform: 'uppercase' },
   holder: { fontFamily: 'Manrope_700Bold', fontSize: 17, color: INK, marginTop: 4 },
   meta: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 3 },
+  lateBy: { fontFamily: 'Manrope_700Bold', fontSize: 12.5, color: '#c2410c', marginTop: 3 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   btn: { borderWidth: 1, borderColor: LINE, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: '#fff' },
   btnPrimary: { backgroundColor: BRAND, borderColor: BRAND },

@@ -14,7 +14,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '../Sheet';
 import { confirm } from '../ConfirmHost';
+import { DateField } from '../DateField';
 import { extractErrorMessage, territoriesApi, type TerritoryDetail } from '../../lib/api';
+import { formatDateISO } from '../../lib/dates';
+import { keptFromOf } from '../../lib/territory-record';
+import { addDaysISO, formatDayShort } from '../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 
 type Kind = 'city' | 'suburb' | 'village';
@@ -40,9 +44,19 @@ export function TerritoryCardSheet({
   visible: boolean;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const qc = useQueryClient();
   const { width } = useWindowDimensions();
+  // «Последняя обработка до …» (4 December 2026, R-68): the day last worked
+  // before the service years the S-13 keeps names for, from the paper sheet,
+  // with no name. Within the five years lines are kept; later than that it
+  // is a line of the S-13 («Добавить прошлую запись»).
+  const today = formatDateISO(new Date());
+  const keptFrom = keptFromOf(today);
+  const linesFrom = `${Number(keptFrom.slice(0, 4)) - 4}-09-01`;
+  const lastBefore = territory.lastCompletedOn && territory.lastCompletedOn < keptFrom ? territory.lastCompletedOn : '';
+  const [last, setLast] = useState('');
   const [number, setNumber] = useState('');
   const [locality, setLocality] = useState('');
   const [kind, setKind] = useState<Kind | null>(null);
@@ -56,10 +70,12 @@ export function TerritoryCardSheet({
     setLocality(territory.locality ?? '');
     setKind(territory.kind);
     setNote(territory.note ?? '');
+    setLast(lastBefore);
     setError(null);
-  }, [visible, territory]);
+  }, [visible, territory, lastBefore]);
 
-  const ready = !!number.trim() && !busy;
+  const lastWrong = !!last && (last < linesFrom || last >= keptFrom);
+  const ready = !!number.trim() && !busy && !lastWrong;
 
   const save = async () => {
     setBusy(true);
@@ -70,6 +86,9 @@ export function TerritoryCardSheet({
         locality: locality.trim() || null,
         kind,
         note: note.trim() || null,
+        // Only when changed: a later day of the S-13 is not overwritten by
+        // an empty field.
+        ...(last !== lastBefore ? { lastCompletedOn: last || null } : {}),
       });
       await qc.invalidateQueries({ queryKey: ['territories'] });
       onClose();
@@ -168,6 +187,16 @@ export function TerritoryCardSheet({
         ))}
       </View>
 
+      <Text style={s.label}>{t('territories.card.lastWorked', { date: formatDayShort(keptFrom, lang) })}</Text>
+      <DateField value={last} onChange={setLast} />
+      <Text style={[s.hint, lastWrong && s.wrong]}>
+        {t('territories.card.lastWorkedRange', {
+          from: formatDayShort(linesFrom, lang),
+          to: formatDayShort(addDaysISO(keptFrom, -1), lang),
+        })}
+      </Text>
+      <Text style={s.hint}>{t('territories.card.lastWorkedHint')}</Text>
+
       <Text style={s.label}>{t('territories.card.note')}</Text>
       <TextInput
         value={note}
@@ -200,6 +229,7 @@ const s = StyleSheet.create({
   },
   note: { minHeight: 80, textAlignVertical: 'top' },
   hint: { fontFamily: 'Manrope_500Medium', fontSize: 12, color: MUTED, marginTop: 5, lineHeight: 16 },
+  wrong: { color: '#b91c1c', fontFamily: 'Manrope_700Bold' },
   hintInline: { flex: 1, fontFamily: 'Manrope_500Medium', fontSize: 12, color: MUTED, lineHeight: 16 },
   sealed: { flexDirection: 'row', gap: 5, alignItems: 'center', marginTop: 5 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

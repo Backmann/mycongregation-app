@@ -218,6 +218,8 @@ export const SCREEN_ACCESS: Record<string, AccessRule> = {
   '/cart/territory/new': 'self',
   // The server decides: the desk is for those who keep the territories.
   '/cart/desk': 'self',
+  // Lines from the paper S-13 to reconcile (4 December 2026): the keepers.
+  '/cart/territory-reconcile': 'self',
   // The server decides: whoever sees the territory today (13 November 2026).
   '/cart/division/[id]': 'self',
   '/cart/my-territories': 'self',

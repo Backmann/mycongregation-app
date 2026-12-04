@@ -19,6 +19,14 @@ export interface DeskOut {
   paperWanted: boolean;
   /** A decided re-cutting waits for it (17 November 2026); absent from an older server. */
   awaitsRecut?: boolean;
+  /** Brought over from the paper S-13 (4 December 2026). */
+  imported?: boolean;
+  /**
+   * The holder left (`left`, since `leftOn`) or is not given new territories
+   * now (`paused`). Absent from an older server.
+   */
+  holderState?: 'left' | 'paused' | null;
+  leftOn?: string | null;
 }
 
 export interface DeskPerson {
@@ -50,6 +58,12 @@ export interface DeskEntry {
   late: number;
   /** Days left to his nearest day, when none is past; null: nothing due. */
   left: number | null;
+  /**
+   * Left the congregation (his territories are to be taken back), or not
+   * given new ones now — said only as «новые участки сейчас не выдаются»
+   * (4 December 2026). Null: neither.
+   */
+  state: 'left' | 'paused' | null;
 }
 
 /** Within this many days the day «is near» (the holder is told then too). */
@@ -90,6 +104,7 @@ export function entriesOf(
       holds: [],
       late: 0,
       left: null,
+      state: null,
     });
   }
   for (const o of out) {
@@ -108,10 +123,13 @@ export function entriesOf(
         holds: [],
         late: 0,
         left: null,
+        state: null,
       };
       entries.set(key, e);
     }
     e.holds.push(o);
+    if (o.holderState === 'left') e.state = 'left';
+    else if (o.holderState === 'paused' && e.state === null) e.state = 'paused';
   }
   for (const e of entries.values()) {
     e.holds.sort((a, b) => (a.dueOn ?? '9999').localeCompare(b.dueOn ?? '9999'));
@@ -125,8 +143,27 @@ export function entriesOf(
   return [...entries.values()];
 }
 
-/** Whom to go up to today: the days past, then the days near. */
+/**
+ * «Заберите участок» (4 December 2026): every territory still on someone who
+ * left, the longest gone first. Nothing to ask him about the day: the
+ * territory comes back.
+ */
+export function takeBackOf(out: DeskOut[]): DeskOut[] {
+  return out
+    .filter((o) => o.holderState === 'left')
+    .sort(
+      (a, b) =>
+        (a.leftOn ?? '').localeCompare(b.leftOn ?? '') ||
+        a.number.localeCompare(b.number, undefined, { numeric: true }),
+    );
+}
+
+/**
+ * Whom to go up to today: the days past, then the days near. Someone who
+ * left is not gone up to — his territories wait under «Заберите участок».
+ */
 export function attentionOf(entries: DeskEntry[]): { late: DeskEntry[]; soon: DeskEntry[] } {
+  entries = entries.filter((e) => e.state !== 'left');
   return {
     late: entries.filter((e) => e.late > 0).sort((a, b) => b.late - a.late || a.name.localeCompare(b.name)),
     soon: entries
