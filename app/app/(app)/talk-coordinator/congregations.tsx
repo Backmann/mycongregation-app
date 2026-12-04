@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CongregationProfile } from '../../../components/talk-coordinator/CongregationProfile';
 import { SplitView, splitPicked, useSplit } from '../../../components/talk-coordinator/SplitView';
+import { useChosen } from '../../../components/ListDetail';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
@@ -179,7 +180,9 @@ export default function CongregationsScreen() {
   };
   // Wide window: hooks before the loading return.
   const split = useSplit();
-  const [picked, setPicked] = useState<string | null>(null);
+  // The card open beside the list, in the address: a reload or a link
+  // keeps it (4 December 2026).
+  const [picked, setPicked] = useChosen('congregation');
   if (listQuery.isLoading) {
     return (
       <View style={styles.center}>

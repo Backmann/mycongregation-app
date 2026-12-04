@@ -75,6 +75,13 @@ check('объявления: образец — та же карточка, чт
 check('объявления: один черновик для шторки и панели', (ann.match(/useAnnouncementDraft\(/g) ?? []).length === 1);
 check('объявления: на планшете прежняя колонка чтения', /frameReading: \{ maxWidth: READING_WIDTH - 56 \}/.test(ann));
 
+// The talk coordinator's lists: the app's one layout, the choice in the
+// address (4 December 2026).
+check('речи: раскладка — общая ListDetail', /<ListDetail\b/.test(read('components', 'talk-coordinator', 'SplitView.tsx')));
+for (const [f, name] of [['speakers', 'speaker'], ['congregations', 'congregation'], ['our-speakers', 'speaker']]) {
+  check(`речи/${f}: выбранное в адресе`, read('app', '(app)', 'talk-coordinator', `${f}.tsx`).includes(`useChosen('${name}')`));
+}
+
 const prof = read('app', '(app)', 'profile', 'index.tsx');
 const wideAt = prof.indexOf('const wide = winWidth >= SIDE_NAV_FROM;');
 const userReturn = prof.indexOf('if (!user) return null;');

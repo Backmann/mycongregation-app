@@ -14,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { OurSpeakerProfile } from "../../../components/talk-coordinator/OurSpeakerProfile";
 import { SplitView, splitPicked, useSplit } from "../../../components/talk-coordinator/SplitView";
+import { useChosen } from "../../../components/ListDetail";
 import { Ionicons } from "@expo/vector-icons";
 import {
   ExternalCongregation,
@@ -263,7 +264,9 @@ export default function OurSpeakersScreen() {
 
   // Wide window: the list keeps its column, the card stands beside it.
   const split = useSplit();
-  const [picked, setPicked] = useState<string | null>(null);
+  // The card open beside the list, in the address: a reload or a link
+  // keeps it (4 December 2026).
+  const [picked, setPicked] = useChosen('speaker');
   const shown = split ? picked ?? rows[0]?.id ?? null : null;
   const listView = (
       <KeyboardScroll

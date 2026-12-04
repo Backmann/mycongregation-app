@@ -1,10 +1,11 @@
 import { type ReactNode } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SIDE_NAV_FROM } from "../../lib/screen-width";
+import { ListDetail, useSplit } from "../ListDetail";
 
 /**
- * LIST AND CARD SIDE BY SIDE (2 December 2026).
+ * LIST AND CARD SIDE BY SIDE (2 December 2026) — the talk coordinator's
+ * lists: visiting speakers, congregations, our speakers.
  *
  * The coordinator plans about a year ahead (live: 86 of 125 journal entries
  * lie ahead) and does it at a computer. A speaker's card used to be a screen
@@ -12,10 +13,14 @@ import { SIDE_NAV_FROM } from "../../lib/screen-width";
  * opening the next. From the width where the tabs become a side menu the
  * list keeps its column and the card stands beside it; a phone and a tablet
  * keep one column, exactly as before.
+ *
+ * Since 4 December 2026 it is the app's one list-and-item layout
+ * (components/ListDetail.tsx) with this section's look on the pane: the same
+ * widths and the same line where it splits as the tasks and the
+ * announcements, and the choice in the address — a reload or a link keeps
+ * the card that was open (it fell back to the first before).
  */
-export function useSplit(): boolean {
-  return useWindowDimensions().width >= SIDE_NAV_FROM;
-}
+export { useSplit };
 
 export function SplitView({
   list,
@@ -27,16 +32,20 @@ export function SplitView({
   emptyText: string;
 }) {
   return (
-    <View style={styles.row}>
-      <View style={styles.list}>{list}</View>
-      <View style={styles.pane} testID="split-pane">
-        {detail ?? (
-          <View style={styles.empty}>
-            <Ionicons name="hand-left-outline" size={22} color="#94a3b8" />
-            <Text style={styles.emptyText}>{emptyText}</Text>
+    <View style={styles.wrap}>
+      <ListDetail
+        list={list}
+        detail={
+          <View style={styles.pane} testID="split-pane">
+            {detail ?? (
+              <View style={styles.empty}>
+                <Ionicons name="hand-left-outline" size={22} color="#94a3b8" />
+                <Text style={styles.emptyText}>{emptyText}</Text>
+              </View>
+            )}
           </View>
-        )}
-      </View>
+        }
+      />
     </View>
   );
 }
@@ -48,8 +57,7 @@ export const splitPicked = {
 } as const;
 
 const styles = StyleSheet.create({
-  row: { flex: 1, flexDirection: "row", gap: 16, paddingHorizontal: 16, paddingBottom: 16 },
-  list: { width: 380, flexShrink: 0 },
+  wrap: { flex: 1, paddingHorizontal: 16, paddingBottom: 16 },
   pane: {
     flex: 1,
     minWidth: 0,
