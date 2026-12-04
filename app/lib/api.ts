@@ -4906,6 +4906,16 @@ export const meApi = {
     const { data } = await api.get<ElderTask[]>("/me/tasks");
     return data;
   },
+  /** «Сделано» for my part of a task (R-12). */
+  async taskDone(id: string): Promise<ElderTask> {
+    const { data } = await api.post<ElderTask>(`/me/tasks/${id}/done`);
+    return data;
+  },
+  /** «Отменить» after it. */
+  async taskUndone(id: string): Promise<ElderTask> {
+    const { data } = await api.delete<ElderTask>(`/me/tasks/${id}/done`);
+    return data;
+  },
   async publisher(): Promise<MyPublisherIdentityResponse> {
     const { data } =
       await api.get<MyPublisherIdentityResponse>("/me/publisher");
@@ -7658,6 +7668,49 @@ export type TaskArea =
 export type TaskAssigneeKind =
   "people" | "service_committee" | "body_of_elders";
 
+export type TaskCompletion = "any" | "each";
+
+export type TaskRecipientKind =
+  | "publisher"
+  | "responsibility"
+  | "service_group"
+  | "service_committee"
+  | "body_of_elders";
+
+export interface TaskPersonName {
+  id: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+/** One recipient of a task, as the server resolved it (R-12). */
+export interface TaskRecipient {
+  kind: TaskRecipientKind;
+  /** «p:<card>», «r:<responsibility>», «g:<group>», or the body's name. */
+  key: string;
+  /** For «publisher». */
+  publisher?: TaskPersonName;
+  /** For «responsibility»: its type. */
+  responsibility?: string;
+  /** For «service_group». */
+  serviceGroupId?: string;
+  name?: string | null;
+  /** Whom it reaches today; for a brother by name, absent. */
+  members?: TaskPersonName[];
+  /** Nobody holds it now: the service committee stands in. */
+  vacant?: boolean;
+  /** Marked done for this recipient. */
+  done: { by: string | null; at: string } | null;
+}
+
+/** «Кому» as the form sends it. */
+export interface TaskRecipientInput {
+  kind: TaskRecipientKind;
+  publisherId?: string;
+  responsibility?: string;
+  serviceGroupId?: string;
+}
+
 export interface ElderTask {
   id: string;
   title: string;
@@ -7669,6 +7722,20 @@ export interface ElderTask {
   assignees?: { id: string; firstName?: string; lastName?: string }[];
   /** Who it actually reaches, resolved by the server for the bodies too. */
   members?: { id: string; firstName?: string; lastName?: string }[];
+  /**
+   * Whom it is for, one by one, as the server resolved them today (R-12):
+   * brothers by name, offices, groups, the committee, the body. Absent from
+   * a server older than 4 December 2026.
+   */
+  recipients?: TaskRecipient[];
+  /** One is enough, or each recipient marks its own (R-12). */
+  completion?: TaskCompletion;
+  /** For «each»: recipients marked, of how many. */
+  progress?: { done: number; of: number };
+  /** In «Мои задачи» only: the recipients I am reached through. */
+  mine?: string[];
+  /** In «Мои задачи» only: my part is done. */
+  myDone?: boolean;
   dueDate: string | null;
   /** «19:00» — what «two hours before» counts back from. */
   dueTime: string | null;
@@ -7721,6 +7788,9 @@ export interface UpsertTaskInput {
   assigneePublisherId?: string | null;
   assigneeKind?: TaskAssigneeKind;
   assigneePublisherIds?: string[];
+  /** When sent, it decides whom (R-12); the old fields follow from it. */
+  recipients?: TaskRecipientInput[];
+  completion?: TaskCompletion;
   dueDate?: string | null;
   dueTime?: string | null;
   /** A period instead of a date; the server turns it into one on save. */
@@ -7823,6 +7893,14 @@ export const tasksApi = {
   },
   async update(id: string, input: UpsertTaskInput) {
     const { data } = await api.patch<ElderTask>(`/tasks/${id}`, input);
+    return data;
+  },
+  /** Whom «Кому» reaches now, and who of them is not an elder — before saving. */
+  async previewRecipients(recipients: TaskRecipientInput[]) {
+    const { data } = await api.post<{
+      recipients: TaskRecipient[];
+      members: (TaskPersonName & { elder: boolean })[];
+    }>("/tasks/recipients-preview", { recipients });
     return data;
   },
   async remove(id: string) {
