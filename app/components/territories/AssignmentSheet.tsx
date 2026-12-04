@@ -152,13 +152,18 @@ export function AssignmentSheet({
         try {
           return await territoriesApi.complete(assignment.id, { completedOn: day, method, again: true });
         } catch (e) {
-          await (assignment.completedOn
-            ? territoriesApi.complete(assignment.id, {
-                completedOn: assignment.completedOn,
-                method: assignment.method ?? 'door_to_door',
-              })
-            : territoriesApi.giveBack(assignment.id, { returnedOn: assignment.returnedOn ?? undefined })
-          ).catch(() => undefined);
+          try {
+            await (assignment.completedOn
+              ? territoriesApi.complete(assignment.id, {
+                  completedOn: assignment.completedOn,
+                  method: assignment.method ?? 'door_to_door',
+                })
+              : territoriesApi.giveBack(assignment.id, { returnedOn: assignment.returnedOn ?? undefined }));
+          } catch {
+            // Not put back either: said plainly — the territory is held
+            // again, and the screen shows it so (review, 4 December 2026).
+            throw new Error(`${extractErrorMessage(e)} ${t('territories.action.end.leftHeld')}`);
+          }
           throw e;
         }
       }
@@ -175,7 +180,11 @@ export function AssignmentSheet({
       });
     },
     onSuccess: done,
-    onError: (e) => setError(extractErrorMessage(e)),
+    onError: (e) => {
+      setError(extractErrorMessage(e));
+      // Whatever got through shows as it is now.
+      void qc.invalidateQueries({ queryKey: ['territories'] });
+    },
   });
   const remove = useMutation({
     mutationFn: (id: string) => territoriesApi.removeAssignment(id).then(() => id),

@@ -8390,6 +8390,11 @@ export interface TerritoryNoCallReview extends TerritoryNoCallRow {
 export interface TerritoryDetail {
   id: string;
   number: string;
+  /**
+   * The one holding it may keep it for working again (4 December 2026):
+   * only yes or no, never why. Absent from an older server.
+   */
+  holderMayKeep?: boolean;
   locality: string | null;
   kind: "city" | "suburb" | "village" | null;
   /** Residential or business (12 November 2026); never mixed. */

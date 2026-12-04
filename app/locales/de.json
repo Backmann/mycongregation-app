@@ -8022,7 +8022,8 @@
         "title": "Bearbeitet oder zurückgegeben",
         "confirm": "Speichern",
         "completed": "Bearbeitet",
-        "returned": "Unbearbeitet zurück"
+        "returned": "Unbearbeitet zurück",
+        "leftHeld": "Der Abschluss wurde zurückgenommen — das Gebiet gilt wieder als ausgegeben; bitte erneut markieren."
       }
     },
     "assign": {

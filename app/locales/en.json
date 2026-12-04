@@ -8022,7 +8022,8 @@
         "title": "Worked or handed back",
         "confirm": "Save",
         "completed": "Worked",
-        "returned": "Back unworked"
+        "returned": "Back unworked",
+        "leftHeld": "The end was undone — the territory shows as held again; mark it once more."
       }
     },
     "assign": {

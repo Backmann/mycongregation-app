@@ -118,6 +118,8 @@ export default function TerritoryScreen() {
   } | null>(null);
   // «Обработан» and «Вернуть» at once, as on the desk (4 December 2026).
   const endNow = useEndNow((e) => setActing({ action: 'end', row: e.row, endKind: e.kind }));
+  // «Оставить у него» only for someone who may be given it again.
+  const mayKeep = q.data?.holderMayKeep !== false;
   // A line of the S-13 by hand (17 November 2026): corrected, or from paper.
   const [record, setRecord] = useState<{ mode: 'edit' | 'past'; row: TerritoryAssignmentRow | null } | null>(null);
   const [handing, setHanding] = useState(false);
@@ -295,10 +297,10 @@ export default function TerritoryScreen() {
               <HeldActions
                 busy={endNow.busy}
                 onWorked={() =>
-                  endNow.worked({ assignmentId: current.id, number: d.number, awaitsRecut: !!d.awaitsRecut })
+                  endNow.worked({ assignmentId: current.id, number: d.number, awaitsRecut: !!d.awaitsRecut, mayKeep })
                 }
                 onBack={() =>
-                  endNow.back({ assignmentId: current.id, number: d.number, awaitsRecut: !!d.awaitsRecut })
+                  endNow.back({ assignmentId: current.id, number: d.number, awaitsRecut: !!d.awaitsRecut, mayKeep })
                 }
                 onExtend={() => setActing({ action: 'extend', row: current })}
                 onTransfer={() => setHanding(true)}
@@ -510,6 +512,7 @@ export default function TerritoryScreen() {
         assignment={acting?.row ?? null}
         keeps={a.keeps}
         awaitsRecut={!!q.data?.awaitsRecut}
+        mayKeep={mayKeep}
         endKind={acting?.endKind}
         onClose={() => setActing(null)}
       />
