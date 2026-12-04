@@ -38,6 +38,7 @@ need('lib/agendaPdf.ts', /opts\.whoOf\?\.\(task\)/, 'печать списка �
 const MINE = 'app/(app)/profile/my-tasks.tsx';
 need(MINE, /meApi\.taskDone\(/, '«Мои задачи» без «Сделано»');
 need(MINE, /meApi\.taskUndone\(/, '«Мои задачи» без «Отменить»');
+need(MINE, /keys: task\.marked \}/, '«Отменить» в полосе снимает больше, чем отметило это нажатие');
 never(MINE, /mine\.readOnly/, 'вернулся экран «только просмотр»');
 
 const LIB = 'lib/task-recipients.ts';
