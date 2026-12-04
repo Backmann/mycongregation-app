@@ -41,6 +41,8 @@ const OVERVIEW = new Set<string>([
   // Three cards side by side (30 October 2026).
   '/service-reports/s21-totals',
   '/talk-coordinator/log',
+  // The week beside the open announcement (4 December 2026).
+  '/announcements',
   // The coordinator's own page in two columns; its lists with the card beside
   // them (2 December 2026).
   '/talk-coordinator',

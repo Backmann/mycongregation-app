@@ -9758,6 +9758,17 @@
         "months": "months",
         "program": "program"
       }
+    },
+    "wide": {
+      "saved": "Saved",
+      "changed": "event changed",
+      "emptyTitle": "Choose an announcement",
+      "emptyHint": "Open one of the week’s announcements on the left, take a suggestion of the app, or add a new one to a meeting.",
+      "place": "{{day}} · item {{n}} of {{of}}",
+      "fromSuggestion": "From a suggestion of the app",
+      "becomes": "{{day}} · will be item {{n}}",
+      "asChairman": "As the chairman will see it",
+      "previewEmpty": "The announcement will appear here as the chairman sees it when conducting the meeting."
     }
   },
   "undo": {

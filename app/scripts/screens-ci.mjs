@@ -126,6 +126,8 @@ const SCREENS = [
   // The elders' tasks (3 December 2026): on a wide screen the list beside the
   // chosen task; the seed holds one late, one this week, one later, one done.
   ['tasks', '/tasks', 'admin'],
+  // The week beside the open announcement (4 December 2026; seed 6c).
+  ['announcements', '/announcements', 'admin'],
   // R-12: the doer's own «Сделано» — a part marked, a part open (seed 6b).
   ['my-tasks', '/profile/my-tasks', 'admin'],
   ...(RECUT ? [['recut-cut', `/cart/recut/${RECUT}`, 'admin']] : []),

@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useUndo } from '../../lib/undo';
-import { Sheet } from '../Sheet';
 import {
   announcementsApi,
-  type AnnouncementKind,
   type AnnouncementSuggestion,
   type AnnouncementSuggestions,
 } from '../../lib/api';
@@ -38,11 +35,23 @@ const dayShort = (iso: string, lang: string) =>
  * for field service, the accounts. Nothing is put on a list by itself: the
  * writer adds it, with his own words if he likes, or says «not needed».
  */
-export function SuggestionsCard({ data }: { data: AnnouncementSuggestions | undefined }) {
+export function SuggestionsCard({
+  data,
+  onTake,
+  chosenKey,
+  compact = false,
+}: {
+  data: AnnouncementSuggestions | undefined;
+  /** Opens it for writing — in the sheet on a phone, beside the week on a wide screen. */
+  onTake: (sg: AnnouncementSuggestion) => void;
+  /** The one open now, marked in the list. */
+  chosenKey?: string | null;
+  /** The week's narrow column: the words in two lines. */
+  compact?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const qc = useQueryClient();
-  const [open, setOpen] = useState<AnnouncementSuggestion | null>(null);
   const notNeeded = useMutation({
     mutationFn: (key: string) => announcementsApi.suggestionNotNeeded(key),
     onSuccess: () => reportSuccess(t('announcements.suggest.letGo')),
@@ -74,14 +83,16 @@ export function SuggestionsCard({ data }: { data: AnnouncementSuggestions | unde
             ? t('announcements.suggest.addBoth')
             : t('announcements.suggest.addFor', { day: dayShort(first.date, lang) });
         return (
-          <View key={sg.key} style={s.item}>
+          <View key={sg.key} style={[s.item, chosenKey === sg.key && s.itemChosen]}>
             <View style={s.tagRow}>
               <Text style={[s.tag, { color: look.fg, backgroundColor: look.bg }]}>
                 {t(`announcements.suggest.topic.${sg.topic}`)}
               </Text>
               <Text style={s.when}>{t(`announcements.suggest.stage.${sg.topic}.${sg.stage}`)}</Text>
             </View>
-            <Text style={s.text}>{sg.text}</Text>
+            <Text style={s.text} numberOfLines={compact ? 2 : undefined}>
+              {sg.text}
+            </Text>
             {sg.gaps.includes('time') ? (
               <Pressable
                 style={s.gap}
@@ -100,7 +111,7 @@ export function SuggestionsCard({ data }: { data: AnnouncementSuggestions | unde
               </View>
             ) : null}
             <View style={s.btns}>
-              <Pressable style={s.addBtn} onPress={() => setOpen(sg)} accessibilityRole="button">
+              <Pressable style={s.addBtn} onPress={() => onTake(sg)} accessibilityRole="button">
                 <Text style={s.addText}>{addLabel}</Text>
               </Pressable>
               <Pressable
@@ -134,110 +145,7 @@ export function SuggestionsCard({ data }: { data: AnnouncementSuggestions | unde
         </View>
       ) : null}
 
-      <TakeSheet suggestion={open} week={data.weekStartDate} onClose={() => setOpen(null)} />
     </View>
-  );
-}
-
-/** Adding one: the words to read, and the meetings — one or both. */
-function TakeSheet({
-  suggestion,
-  week,
-  onClose,
-}: {
-  suggestion: AnnouncementSuggestion | null;
-  week: string;
-  onClose: () => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const qc = useQueryClient();
-  const [text, setText] = useState('');
-  const [kinds, setKinds] = useState<AnnouncementKind[]>([]);
-  useEffect(() => {
-    if (!suggestion) return;
-    setText(suggestion.text);
-    setKinds(suggestion.defaultKinds);
-  }, [suggestion]);
-
-  const take = useMutation({
-    mutationFn: () =>
-      announcementsApi.takeSuggestion({ weekStartDate: week, key: suggestion!.key, kinds, text: text.trim() }),
-    onSuccess: () => {
-      reportSuccess(t('announcements.edit.added'));
-      onClose();
-    },
-    onSettled: () => void qc.invalidateQueries({ queryKey: ['announcements'] }),
-  });
-  const toggle = (k: AnnouncementKind) =>
-    setKinds((now) => (now.includes(k) ? now.filter((x) => x !== k) : [...now, k]));
-  const canSave = !!suggestion && kinds.length > 0 && text.trim().length > 0 && !take.isPending;
-
-  return (
-    <Sheet
-      visible={!!suggestion}
-      onClose={onClose}
-      title={t('announcements.edit.titleNew')}
-      variant="bottom"
-      closeLabel={t('common.cancel')}
-      footer={
-        <Pressable
-          style={[s.saveBtn, !canSave && { opacity: 0.5 }]}
-          disabled={!canSave}
-          onPress={() => take.mutate()}
-          accessibilityRole="button"
-        >
-          <Text style={s.saveText}>{t('announcements.suggest.add')}</Text>
-        </Pressable>
-      }
-    >
-      {suggestion ? (
-        <View style={{ gap: 18, paddingBottom: 8 }}>
-          <View style={s.from}>
-            <Ionicons name="sparkles-outline" size={18} color="#075985" />
-            <Text style={s.fromText}>
-              {t('announcements.suggest.from', { topic: t(`announcements.suggest.topic.${suggestion.topic}`) })}
-            </Text>
-          </View>
-          <View style={{ gap: 8 }}>
-            <Text style={s.lbl} nativeID="sug-text-label">
-              {t('announcements.suggest.yourWords')}
-            </Text>
-            <TextInput
-              accessibilityLabelledBy="sug-text-label"
-              style={s.input}
-              value={text}
-              onChangeText={setText}
-              multiline
-              textAlignVertical="top"
-              maxLength={19800}
-            />
-            <Text style={s.hint}>{t('announcements.suggest.wordsHint')}</Text>
-          </View>
-          <View style={{ gap: 8 }}>
-            <Text style={s.lbl}>{t('announcements.edit.meeting')}</Text>
-            <View style={s.segment}>
-              {suggestion.meetings.map((m) => {
-                const on = kinds.includes(m.kind);
-                return (
-                  <Pressable
-                    key={m.kind}
-                    onPress={() => toggle(m.kind)}
-                    style={[s.segBtn, on && s.segOn]}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
-                    aria-checked={on}
-                  >
-                    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={18} color={on ? BRAND : '#64748b'} />
-                    <Text style={[s.segText, on && s.segTextOn]}>{dayShort(m.date, i18n.language)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-          <Text style={s.hint}>{t('announcements.suggest.onceHint')}</Text>
-        </View>
-      ) : null}
-    </Sheet>
   );
 }
 
@@ -321,6 +229,7 @@ const s = StyleSheet.create({
   title: { fontFamily: 'Manrope_800ExtraBold', fontSize: 17, color: '#0f172a' },
   sub: { fontFamily: 'Manrope_500Medium', fontSize: 13, color: '#475569' },
   item: { gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderTopWidth: 1, borderTopColor: '#eef1f5' },
+  itemChosen: { backgroundColor: '#ecfeff' },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   tag: { fontFamily: 'Manrope_700Bold', fontSize: 12, borderRadius: 12, paddingHorizontal: 9, paddingVertical: 3, overflow: 'hidden' },
   when: { fontFamily: 'Manrope_500Medium', fontSize: 12, color: '#475569' },
