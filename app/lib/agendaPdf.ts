@@ -27,6 +27,8 @@ export function buildAgendaHtml(opts: {
    * only its kind as the title; printed raw it read «memorial_campaign».
    */
   titleOf: (task: ElderTask) => string;
+  /** Whom a task is for, said whole (R-12); the old single name otherwise. */
+  whoOf?: (task: ElderTask) => string | null;
   overdue: ElderTask[];
   dueSoon: ElderTask[];
   congregationName: string;
@@ -76,7 +78,7 @@ export function buildAgendaHtml(opts: {
     );
 
   const item = (task: ElderTask) => {
-    const who = nameOf(task.assigneePublisherId);
+    const who = opts.whoOf?.(task) ?? nameOf(task.assigneePublisherId);
     const bits = [areaLabel(task.area)];
     if (task.dueDate) bits.push(`${labels.due} ${formatDate(task.dueDate)}`);
     if (who) bits.push(who);

@@ -39,9 +39,18 @@ import {
   tasksApi,
   type ElderTask,
   type TaskArea,
+  type TaskCompletion,
+  type TaskRecipientInput,
 } from "../../../lib/api";
 import { Sheet } from "../../../components/Sheet";
 import { PublisherSelector } from "../../../components/PublisherSelector";
+import { TaskRecipientsField } from "../../../components/TaskRecipientsField";
+import {
+  recipientTitle,
+  recipientsOfTask,
+  sameRecipients,
+  whoLine,
+} from "../../../lib/task-recipients";
 import { DateField } from "../../../components/DateField";
 import { confirm } from "../../../components/ConfirmHost";
 import { AREA_BG, AREA_FG, AREAS, quarterLabel } from "../../../lib/task-areas";
@@ -194,6 +203,8 @@ export default function TasksScreen() {
 
   /** Whom it reaches, said the way a person would say it. */
   const whoLabel = (task: ElderTask): string => {
+    // Every kind of recipient, named, with who holds an office now (R-12).
+    if (task.recipients) return whoLine(task, t);
     if (task.assigneeKind === "service_committee") {
       return t("tasks.assignee.serviceCommittee");
     }
@@ -482,23 +493,21 @@ export default function TasksScreen() {
         {who ? (
           <View style={styles.whoRow}>
             <Ionicons
-              name={
-                task.assigneeKind === "people"
-                  ? "person-outline"
-                  : "people-outline"
-              }
+              name={byNameOnly(task) ? "person-outline" : "people-outline"}
               size={14}
-              color={task.assigneeKind === "people" ? "#64748b" : "#0369a1"}
+              color={byNameOnly(task) ? "#64748b" : "#0369a1"}
             />
-            <Text
-              style={[
-                styles.who,
-                task.assigneeKind !== "people" && styles.whoBody,
-              ]}
-            >
+            <Text style={[styles.who, !byNameOnly(task) && styles.whoBody]}>
               {who}
             </Text>
           </View>
+        ) : null}
+
+        {/* Each marks its own: how far it has got, as a bar and in words. */}
+        {task.status === "open" &&
+        task.completion === "each" &&
+        (task.progress?.of ?? 0) > 1 ? (
+          <Progress done={task.progress!.done} of={task.progress!.of} />
         ) : null}
       </Pressable>
     );
@@ -546,6 +555,8 @@ export default function TasksScreen() {
 
   const isMine = (x: ElderTask) => {
     if (!myPublisherId) return false;
+    // Everybody it reaches, offices and groups included (R-12).
+    if (x.recipients) return x.members?.some((p) => p.id === myPublisherId) ?? false;
     if (x.assigneeKind === "people") {
       return (
         x.assignees?.some((p) => p.id === myPublisherId) ||
@@ -780,6 +791,63 @@ function EmptyPane({
   );
 }
 
+/** Only brothers by name — the person icon; anything else is a body. */
+function byNameOnly(task: ElderTask): boolean {
+  if (task.recipients) return task.recipients.every((r) => r.kind === "publisher");
+  return task.assigneeKind === "people";
+}
+
+/** «2 из 4 сделано» with a thin bar — the list's way of saying it. */
+function Progress({ done, of }: { done: number; of: number }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.progressRow} testID="task-progress">
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${Math.round((done / of) * 100)}%` }]} />
+      </View>
+      <Text style={styles.progressText}>{t("tasks.progress", { done, of })}</Text>
+    </View>
+  );
+}
+
+/**
+ * Who has marked his part, recipient by recipient — what the body sees of
+ * the doers' own «Сделано» (R-12). Shown once there is something to say:
+ * several recipients, or a mark at all.
+ */
+function TaskMarks({ task }: { task: ElderTask }) {
+  const { t, i18n } = useTranslation();
+  const list = task.recipients ?? [];
+  if (list.length < 2 && !list.some((r) => r.done)) return null;
+  return (
+    <View style={styles.marks}>
+      <Text style={styles.label}>{t("tasks.marks.title")}</Text>
+      {list.map((r) => (
+        <View key={r.key} style={styles.markRow}>
+          <Ionicons
+            name={r.done ? "checkmark-circle" : "ellipse-outline"}
+            size={16}
+            color={r.done ? "#15803d" : "#94a3b8"}
+          />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.markTitle} numberOfLines={2}>
+              {recipientTitle(r, t)}
+            </Text>
+            <Text style={styles.markSub} numberOfLines={2}>
+              {r.done
+                ? t("tasks.marks.doneBy", {
+                    name: r.done.by ?? t("tasks.marks.someone"),
+                    date: dayjs(r.done.at).locale(i18n.language).format("D MMMM, HH:mm"),
+                  })
+                : t("tasks.marks.waiting")}
+            </Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 type Target = ElderTask | "new" | null;
 
 /**
@@ -798,8 +866,16 @@ function useTaskDraft(
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
   const [area, setArea] = useState<TaskArea>("other");
-  const [kind, setKind] = useState<TaskAssigneeKind>("people");
-  const [people, setPeople] = useState<string[]>([]);
+  const [recipients, setRecipients] = useState<TaskRecipientInput[]>([]);
+  const [completion, setCompletion] = useState<TaskCompletion>("any");
+  // The brothers named by themselves — what the accounts rules ask about.
+  const people = useMemo(
+    () =>
+      recipients
+        .filter((r) => r.kind === "publisher" && r.publisherId)
+        .map((r) => r.publisherId as string),
+    [recipients],
+  );
   const [dueDate, setDueDate] = useState<string | null>(null);
   const [dueTime, setDueTime] = useState<string>("");
   const [meetingId, setMeetingId] = useState<string | null>(null);
@@ -836,12 +912,8 @@ function useTaskDraft(
       title: editing?.title ?? "",
       details: editing?.details ?? "",
       area: editing?.area ?? ("other" as TaskArea),
-      kind: editing?.assigneeKind ?? ("people" as TaskAssigneeKind),
-      people: editing?.assignees?.length
-        ? editing.assignees.map((p) => p.id)
-        : editing?.assigneePublisherId
-          ? [editing.assigneePublisherId]
-          : [],
+      recipients: recipientsOfTask(editing),
+      completion: editing?.completion ?? ("any" as TaskCompletion),
       dueTime: editing?.dueTime ?? "",
       dueDate: editing?.dueDate ?? null,
       meetingId: editing?.eldersMeetingId ?? null,
@@ -856,8 +928,8 @@ function useTaskDraft(
     setTitle(initial.title);
     setDetails(initial.details);
     setArea(initial.area);
-    setKind(initial.kind);
-    setPeople(initial.people);
+    setRecipients(initial.recipients);
+    setCompletion(initial.completion);
     setDueTime(initial.dueTime);
     setDueDate(initial.dueDate);
     setMeetingId(initial.meetingId);
@@ -865,17 +937,16 @@ function useTaskDraft(
   if (!visible && loadedFor !== null) setLoadedFor(null);
 
   // Compared as they will be stored: the server trims the words and keeps the
-  // brothers in its own order, so «unsaved» right after a save was a lie
+  // recipients in its own order, so «unsaved» right after a save was a lie
   // (review, 3 December 2026).
-  const sorted = (ids: string[]) => [...ids].sort().join(",");
   const dirty =
     visible &&
     loadedFor === key &&
     (title.trim() !== initial.title.trim() ||
       details.trim() !== initial.details.trim() ||
       area !== initial.area ||
-      kind !== initial.kind ||
-      (kind === "people" && sorted(people) !== sorted(initial.people)) ||
+      !sameRecipients(recipients, initial.recipients) ||
+      completion !== initial.completion ||
       dueTime.trim() !== initial.dueTime.trim() ||
       dueDate !== initial.dueDate ||
       meetingId !== initial.meetingId);
@@ -888,8 +959,10 @@ function useTaskDraft(
         title: title.trim(),
         details: details.trim() || null,
         area,
-        assigneeKind: kind,
-        assigneePublisherIds: kind === "people" ? people : [],
+        // Whom, all kinds in one list (R-12); the server writes the old
+        // fields from it for whatever still reads them.
+        recipients,
+        completion,
         dueTime: dueTime.trim() || null,
         dueDate,
         eldersMeetingId: meetingId,
@@ -903,6 +976,8 @@ function useTaskDraft(
       setTitle(saved.title ?? "");
       setDetails(saved.details ?? "");
       setDueTime(saved.dueTime ?? "");
+      if (saved.recipients) setRecipients(recipientsOfTask(saved));
+      if (saved.completion) setCompletion(saved.completion);
       if (editing && saved.id === editing.id) setLoadedFor(saved.id);
       onSaved(saved);
     },
@@ -951,10 +1026,10 @@ function useTaskDraft(
     setDetails,
     area,
     setArea,
-    kind,
-    setKind,
-    people,
-    setPeople,
+    recipients,
+    setRecipients,
+    completion,
+    setCompletion,
     dueDate,
     setDueDate,
     meetingId,
@@ -1030,71 +1105,22 @@ function TaskFields({ d, inline }: { d: Draft; inline?: boolean }) {
         placeholderTextColor="#94a3b8"
       />
 
-      {/* Whom it is for, in the three shapes a task actually takes. The two
-          bodies carry no names on purpose: their members are read from
-          current assignments each time, so replacing the secretary moves the
-          task with the office rather than leaving it on the brother who
-          happened to hold it in May.
+      {/* Whom it is for — one field for every kind (R-12, 4 December 2026):
+          brothers by name, an office, a group, the committee, the body. The
+          offices and groups carry no names: the server reads who holds them
+          today, so replacing the secretary moves the task with the office.
 
-          The heading stood here TWICE — two edits made months apart, each
-          adding its own, and nobody reads a form closely enough to notice a
-          word repeated when it is the word they expect. */}
+          The heading stood here TWICE once — two edits made months apart,
+          each adding its own. One heading. */}
       <Text style={styles.label}>{t("tasks.form.assignee")}</Text>
-      <View style={styles.chipRow}>
-        {(["people", "service_committee", "body_of_elders"] as const).map((k) => (
-          <Pressable
-            key={k}
-            style={[styles.chip, d.kind === k && styles.chipOnTeal]}
-            onPress={() => d.setKind(k)}
-          >
-            <Text style={[styles.chipText, d.kind === k && styles.chipTextOn]}>
-              {k === "people"
-                ? t("tasks.form.assigneePeople")
-                : t(
-                    `tasks.assignee.${
-                      k === "service_committee" ? "serviceCommittee" : "bodyOfElders"
-                    }`,
-                  )}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {d.kind === "people" ? (
-        <>
-          {d.people.map((id, i) => (
-            <PublisherSelector
-              key={`${id}-${i}`}
-              boxed
-              label=""
-              value={id}
-              genderFilter="brother"
-              onChange={(next) =>
-                d.setPeople((list) =>
-                  next
-                    ? list.map((v, j) => (j === i ? next : v))
-                    : list.filter((_, j) => j !== i),
-                )
-              }
-              absenceDate={d.dueDate ?? undefined}
-            />
-          ))}
-          {/* One more slot, empty, rather than a count to set first: adding
-              a brother is the common act and it should take one tap. */}
-          {d.auditWarning ? <Text style={styles.warn}>{d.auditWarning}</Text> : null}
-          <PublisherSelector
-            key={`add-${d.people.length}`}
-            boxed
-            label=""
-            value={null}
-            genderFilter="brother"
-            onChange={(next) => next && d.setPeople((list) => [...list, next])}
-            absenceDate={d.dueDate ?? undefined}
-          />
-        </>
-      ) : (
-        <Text style={styles.hint}>{t("tasks.form.bodyHint")}</Text>
-      )}
+      <TaskRecipientsField
+        value={d.recipients}
+        onChange={d.setRecipients}
+        completion={d.completion}
+        onCompletion={d.setCompletion}
+        absenceDate={d.dueDate ?? undefined}
+      />
+      {d.auditWarning ? <Text style={styles.warn}>{d.auditWarning}</Text> : null}
 
       {/* Putting it on a meeting is what turns a note into work: the body
           will look at this list that evening whether or not anyone
@@ -1233,6 +1259,7 @@ function TaskPane({
       </View>
       <KeyboardScroll pad={false} contentContainerStyle={styles.paneBody}>
         <TaskFields d={d} inline />
+        {editing ? <TaskMarks task={editing} /> : null}
         {editing ? <TaskHistory task={editing} /> : null}
       </KeyboardScroll>
       <View style={styles.paneFoot}>
@@ -1326,6 +1353,21 @@ function TaskHistory({ task }: { task: ElderTask }) {
 }
 
 const styles = StyleSheet.create({
+  progressRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
+  progressTrack: {
+    flex: 1,
+    maxWidth: 160,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#e2e8f0",
+    overflow: "hidden",
+  },
+  progressFill: { height: 5, borderRadius: 3, backgroundColor: "#0e7490" },
+  progressText: { fontFamily: "Manrope_600SemiBold", fontSize: 12.5, color: "#0e7490" },
+  marks: { marginTop: 8, gap: 8 },
+  markRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
+  markTitle: { fontFamily: "Manrope_600SemiBold", fontSize: 13.5, color: "#0f172a" },
+  markSub: { fontFamily: "Manrope_400Regular", fontSize: 12.5, color: "#64748b", marginTop: 1 },
   container: { flex: 1, backgroundColor: "#f1f5f9" },
   // READING_WIDTH less the frame's own padding of 16 a side, as the profile.
   readingColumn: { width: "100%", maxWidth: READING_WIDTH - 32, alignSelf: "center" },

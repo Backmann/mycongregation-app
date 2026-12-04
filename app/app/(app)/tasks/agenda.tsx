@@ -28,6 +28,7 @@ import {
 } from '../../../lib/api';
 import { buildAgendaHtml } from '../../../lib/agendaPdf';
 import { taskTitle } from '../../../lib/task-title';
+import { whoLine } from '../../../lib/task-recipients';
 import { exportHtmlAsPdf, openPrintWindow } from '../../../lib/pdf';
 import { Sheet } from '../../../components/Sheet';
 import { PublisherSelector } from '../../../components/PublisherSelector';
@@ -105,6 +106,14 @@ export default function AgendaScreen() {
     queryFn: () => meetingSettingsApi.getOverview(),
     staleTime: 60 * 60 * 1000,
   });
+
+  /**
+   * Whom a task is for: every recipient, offices with who holds them now
+   * (R-12). Before, only the first brother named — a task for the
+   * committee read as nobody's.
+   */
+  const whoOf = (task: ElderTask): string | null =>
+    task.recipients ? whoLine(task, t) || null : nameOf(task.assigneePublisherId);
 
   const nameOf = useMemo(() => {
     const m = new Map<string, string>();
@@ -202,6 +211,7 @@ export default function AgendaScreen() {
     const html = buildAgendaHtml({
       meeting: agenda.meeting,
       titleOf: (task) => taskTitle(task, t, i18n.language),
+      whoOf,
       // Flattened for the sheet: it prints, it does not look anything up.
       place: meetingPlace,
       openingPrayerName: agenda.meeting?.openingPrayerPublisherId
@@ -249,7 +259,7 @@ export default function AgendaScreen() {
               {[
                 t(`tasks.areas.${task.area}`),
                 task.dueDate ? fmt(task.dueDate) : null,
-                nameOf(task.assigneePublisherId),
+                whoOf(task),
               ]
                 .filter(Boolean)
                 .join(' · ')}

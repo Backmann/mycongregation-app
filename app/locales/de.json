@@ -5164,7 +5164,6 @@
       "meeting": "Für welche Ältestenzusammenkunft",
       "noMeeting": "Noch keine",
       "assigneePeople": "Brüder",
-      "bodyHint": "Die Mitglieder ergeben sich aus den aktuellen Zuständigkeiten: Wechselt der Sekretär, geht die Aufgabe mit dem Amt über.",
       "audit": {
         "isSecretary": "Der Sekretär darf die Konten nicht prüfen. Wählen Sie einen anderen Bruder.",
         "keepsAccounts": "Der Rechnungsführer darf die Konten nicht prüfen. Wählen Sie einen anderen.",
@@ -5248,7 +5247,15 @@
       "title": "Meine Aufgaben",
       "count_one": "{{count}} Aufgabe",
       "count_other": "{{count}} Aufgaben",
-      "readOnly": "Die Ältestenschaft trägt die Erledigung ein — hier nur zur Ansicht."
+      "doneClosed": "Als erledigt markiert",
+      "doneMine": "Ihr Teil ist abgehakt",
+      "alsoFor": "Außerdem: {{names}} · {{rule}}",
+      "otherDone": "{{name}} – bereits abgehakt",
+      "partDoneFor": "Von Ihnen abgehakt für: {{what}}",
+      "partDone": "Ihr Teil ist erledigt",
+      "markFor": "Erledigt für: {{what}}",
+      "mark": "Erledigt",
+      "note": "Die Ältestenschaft sieht, wer wann abgehakt hat, und kann die Aufgabe wieder öffnen."
     },
     "markedDone": "Als erledigt markiert",
     "doneOn": "Erledigt am {{date}}, {{time}}",
@@ -5309,6 +5316,40 @@
         "assignees": "zuständig"
       },
       "createdOn": "Angelegt am {{date}}"
+    },
+    "recipients": {
+      "groupGone": "Gruppe gelöscht",
+      "vacantShort": "niemand zugeteilt",
+      "vacant": "Niemand zugeteilt – das Dienstkomitee sieht die Aufgabe",
+      "now": "derzeit: {{names}}",
+      "nobody": "Noch niemand. An eine Aufgabe ohne Zuständigen wird der Koordinator erinnert.",
+      "remove": "Entfernen",
+      "search": "Aufgabenbereich, Gruppe …",
+      "groupsAndBodies": "Gruppen und Gremien",
+      "allGroups": "Alle Gruppen – Aufseher und Gehilfen",
+      "allGroupsHint": "Gruppen: {{count}}",
+      "bodyHint": "alle Ältesten",
+      "offices": "Aufgabenbereiche",
+      "doneAdding": "Fertig",
+      "add": "Hinzufügen",
+      "whoReads": "Den Text der Aufgabe sehen die Zuständigen – insgesamt {{count}}, davon keine Ältesten: {{notElders}}.",
+      "brother": "Bruder namentlich"
+    },
+    "completion": {
+      "title": "Wann ist sie erledigt",
+      "any": "Einer genügt",
+      "each": "Jeder hakt selbst ab",
+      "anyHint": "Das erste „Erledigt“ schließt die Aufgabe für alle.",
+      "eachHint": "Jeder hakt für sich ab: eine Gruppe für ihre Gruppe, ein Aufgabenbereich für sich. Die Aufgabe schließt, wenn alle {{count}} abgehakt haben.",
+      "anyShort": "einer genügt",
+      "eachShort": "jeder hakt selbst ab"
+    },
+    "progress": "{{done}} von {{of}} erledigt",
+    "marks": {
+      "title": "Wer abgehakt hat",
+      "doneBy": "{{name}} · {{date}}",
+      "someone": "abgehakt",
+      "waiting": "noch offen"
     }
   },
   "pioneerSchool": {
@@ -6742,7 +6783,9 @@
       "SIGN_IN_CODE_OLD": "Dieser Code ist schon verbraucht oder abgelaufen. Erstellen Sie einen neuen auf dem Gerät, auf dem Sie angemeldet sind.",
       "SIGN_IN_CODE_WAIT": "Zu viele falsche Codes von dieser Adresse. Bitte 10 Minuten warten.",
       "SIGN_IN_CODE_INACTIVE": "Diese Anmeldung ist deaktiviert – dafür lässt sich kein Code erstellen.",
-      "SIGN_IN_CODE_STAGE": "Der Bühnenbildschirm wird eigens eingerichtet – er braucht keinen Code."
+      "SIGN_IN_CODE_STAGE": "Der Bühnenbildschirm wird eigens eingerichtet – er braucht keinen Code.",
+      "TASK_CLOSED": "Die Aufgabe ist bereits als erledigt markiert. Bitte laden Sie die Liste neu.",
+      "NOT_ON_TASK": "Diese Aufgabe ist Ihnen nicht mehr zugeteilt – vielleicht hat der Zuständige gewechselt. Bitte laden Sie die Liste neu."
     }
   },
   "stage": {

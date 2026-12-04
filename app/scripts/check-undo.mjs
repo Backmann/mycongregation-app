@@ -125,6 +125,7 @@ const NO_UNDO = {
   'cartWeeksApi.restore': 'brings back a cancelled day (itself an undo)',
   'meetingMovesApi.moveBack': 'takes a meeting back to its own day (itself an undo of the move)',
   'localNeedsApi.markPlanned': 'takes back «used» (itself an undo)',
+  'meApi.taskUndone': 'takes back a doer\'s «Сделано» (itself the undo; R-12)',
   'publishersApi.clearOverride': 'returns the status to the one the reports give',
   'publishersApi.endPioneerNoQuota': 'ends a period; the card writes it again in one step',
   'recutApi.unremark': 'one’s own remark taken back; written again in one step',

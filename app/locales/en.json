@@ -5164,7 +5164,6 @@
       "meeting": "Elders’ meeting",
       "noMeeting": "None yet",
       "assigneePeople": "Brothers",
-      "bodyHint": "The members are taken from the current assignments: if the secretary changes, the task moves to the new one.",
       "audit": {
         "isSecretary": "The secretary must not audit the accounts. Choose another brother.",
         "keepsAccounts": "The brother who keeps the accounts must not audit them. Choose another.",
@@ -5248,7 +5247,15 @@
       "title": "My tasks",
       "count_one": "{{count}} task",
       "count_other": "{{count}} tasks",
-      "readOnly": "The body of elders marks these done — this is a view only."
+      "doneClosed": "Marked done",
+      "doneMine": "Your part is marked",
+      "alsoFor": "Also: {{names}} · {{rule}}",
+      "otherDone": "{{name}} — already marked",
+      "partDoneFor": "Marked by you for: {{what}}",
+      "partDone": "Your part is done",
+      "markFor": "Done for: {{what}}",
+      "mark": "Done",
+      "note": "The body of elders sees who marked it and when, and can reopen it."
     },
     "markedDone": "Marked done",
     "doneOn": "Done {{date}}, {{time}}",
@@ -5309,6 +5316,40 @@
         "assignees": "who it is for"
       },
       "createdOn": "Set on {{date}}"
+    },
+    "recipients": {
+      "groupGone": "Group deleted",
+      "vacantShort": "nobody assigned",
+      "vacant": "Nobody assigned — the service committee sees the task",
+      "now": "now: {{names}}",
+      "nobody": "Nobody yet. The coordinator is reminded of a task nobody holds.",
+      "remove": "Remove",
+      "search": "Responsibility, group…",
+      "groupsAndBodies": "Groups and bodies",
+      "allGroups": "All groups — overseers and assistants",
+      "allGroupsHint": "groups: {{count}}",
+      "bodyHint": "all the elders",
+      "offices": "Responsibilities",
+      "doneAdding": "Done",
+      "add": "Add",
+      "whoReads": "Those it is for will read the task — {{count}} in all, not elders among them: {{notElders}}.",
+      "brother": "A brother by name"
+    },
+    "completion": {
+      "title": "When is it done",
+      "any": "One is enough",
+      "each": "Each marks his own",
+      "anyHint": "The first “Done” closes the task for everybody.",
+      "eachHint": "Each marks for himself: a group for its group, a responsibility for itself. The task closes when all {{count}} have marked.",
+      "anyShort": "one is enough",
+      "eachShort": "each marks his own"
+    },
+    "progress": "{{done}} of {{of}} done",
+    "marks": {
+      "title": "Who has marked it",
+      "doneBy": "{{name}} · {{date}}",
+      "someone": "marked",
+      "waiting": "not yet marked"
     }
   },
   "pioneerSchool": {
@@ -6742,7 +6783,9 @@
       "SIGN_IN_CODE_OLD": "This code has been used or has expired. Make a new one on the device where you are signed in.",
       "SIGN_IN_CODE_WAIT": "Too many wrong codes from this address. Please wait 10 minutes.",
       "SIGN_IN_CODE_INACTIVE": "This sign-in is switched off — no code can be made for it.",
-      "SIGN_IN_CODE_STAGE": "The stage screen is set up separately — it needs no code."
+      "SIGN_IN_CODE_STAGE": "The stage screen is set up separately — it needs no code.",
+      "TASK_CLOSED": "This task is already marked done. Refresh the list.",
+      "NOT_ON_TASK": "This task is no longer yours — perhaps the responsibility changed hands. Refresh the list."
     }
   },
   "stage": {
