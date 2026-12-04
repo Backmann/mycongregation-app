@@ -8516,7 +8516,9 @@
       "askSince": "days asking: {{count}}",
       "askGive": "Give…",
       "askNotNow": "None free for now",
-      "askToday": "asked today"
+      "askToday": "asked today",
+      "fixLine": "Correct the date or the record",
+      "fixGone": "This record is no longer there. Reload the page."
     },
     "handover": {
       "title": "How will they get the map?",
@@ -9163,7 +9165,11 @@
       "pastRule": "Not before {{date}}; nobody is notified. Records of one territory never overlap.",
       "added": "Record added. You can enter the next one.",
       "heldNow": "The territory is checked out now — «Still checked out» only on the last record.",
-      "addPast": "Add an earlier record"
+      "addPast": "Add an earlier record",
+      "dueFollowed": "Day to return it by recounted from the new date: {{date}} (was {{was}}).",
+      "dueFollowedSoon": "Day to return it by recounted: {{date}}, a month from today, because four months from the new date have passed or are about to (was {{was}}).",
+      "dueRecalc": "Recount the day from the new date → {{date}}",
+      "dueSoonerTold": "The day comes sooner, so the holder will be told if he has an account."
     },
     "ask": {
       "sent": "Request sent · {{date}}",

@@ -8516,7 +8516,9 @@
       "askSince": "Tage: {{count}}",
       "askGive": "Zuteilen…",
       "askNotNow": "Zurzeit keins frei",
-      "askToday": "heute gebeten"
+      "askToday": "heute gebeten",
+      "fixLine": "Datum oder Eintrag berichtigen",
+      "fixGone": "Diesen Eintrag gibt es nicht mehr – laden Sie die Seite neu."
     },
     "handover": {
       "title": "Wie bekommt er die Karte?",
@@ -9163,7 +9165,11 @@
       "pastRule": "Nicht vor {{date}}; niemand wird benachrichtigt. Einträge eines Gebiets überschneiden sich nie.",
       "added": "Eintrag hinzugefügt. Sie können den nächsten eintragen.",
       "heldNow": "Das Gebiet ist gerade ausgegeben — «Noch ausgegeben» nur beim letzten Eintrag.",
-      "addPast": "Früheren Eintrag hinzufügen"
+      "addPast": "Früheren Eintrag hinzufügen",
+      "dueFollowed": "Frist vom neuen Datum aus neu berechnet: {{date}} (vorher {{was}}).",
+      "dueFollowedSoon": "Frist neu berechnet: {{date}} – ein Monat ab heute, weil vier Monate ab dem neuen Datum vorbei oder fast vorbei sind (vorher {{was}}).",
+      "dueRecalc": "Frist vom neuen Datum aus berechnen → {{date}}",
+      "dueSoonerTold": "Die Frist wird früher – der Inhaber erhält eine Mitteilung, wenn er ein Konto hat."
     },
     "ask": {
       "sent": "Bitte gesendet · {{date}}",
