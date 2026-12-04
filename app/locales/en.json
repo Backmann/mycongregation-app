@@ -6785,7 +6785,10 @@
       "SIGN_IN_CODE_INACTIVE": "This sign-in is switched off — no code can be made for it.",
       "SIGN_IN_CODE_STAGE": "The stage screen is set up separately — it needs no code.",
       "TASK_CLOSED": "This task is already marked done. Refresh the list.",
-      "NOT_ON_TASK": "This task is no longer yours — perhaps the responsibility changed hands. Refresh the list."
+      "NOT_ON_TASK": "This task is no longer yours — perhaps the responsibility changed hands. Refresh the list.",
+      "TERRITORY_GIVE_BEFORE_BACK": "The territory came back on {{on}}; it can’t be given out before that day.",
+      "TERRITORY_DUE_PASSED": "The day to return it by has passed. Pick a day after today.",
+      "TERRITORY_BEFORE_SHAPE": "The territory has had these borders only since {{on}}; before that its houses were in other territories."
     }
   },
   "stage": {
@@ -8030,7 +8033,20 @@
       "overdue_one": "{{count}} overdue",
       "overdue_other": "{{count}} overdue",
       "months_one": "{{count}} month",
-      "months_other": "{{count}} months"
+      "months_other": "{{count}} months",
+      "givenOn": "Given out on",
+      "earlier": "An earlier day: this date goes into the S-13 and to the publisher.",
+      "from": "Not before {{date}} — it came back then.",
+      "problem": {
+        "future": "The day given out can’t be after today.",
+        "tooOld": "Not before {{date}}: the S-13 keeps names for the current and the previous service year.",
+        "beforeBack": "Not before {{date}} — it came back then.",
+        "duePassed": "The day to return it by has passed. Pick a day after today.",
+        "dueBeforeGiven": "The day to return it by must be after the day given out.",
+        "beforeShape": "Not before {{date}} — the territory has had these borders since then."
+      },
+      "soon": "Four months from that day ({{date}}) have passed or are about to. Set to a month from today; you can change it.",
+      "fromShape": "Not before {{date}} — the territory has had these borders since then."
     },
     "my": {
       "title": "My territories",

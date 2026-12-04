@@ -6785,7 +6785,10 @@
       "SIGN_IN_CODE_INACTIVE": "Diese Anmeldung ist deaktiviert – dafür lässt sich kein Code erstellen.",
       "SIGN_IN_CODE_STAGE": "Der Bühnenbildschirm wird eigens eingerichtet – er braucht keinen Code.",
       "TASK_CLOSED": "Die Aufgabe ist bereits als erledigt markiert. Bitte laden Sie die Liste neu.",
-      "NOT_ON_TASK": "Diese Aufgabe ist Ihnen nicht mehr zugeteilt – vielleicht hat der Zuständige gewechselt. Bitte laden Sie die Liste neu."
+      "NOT_ON_TASK": "Diese Aufgabe ist Ihnen nicht mehr zugeteilt – vielleicht hat der Zuständige gewechselt. Bitte laden Sie die Liste neu.",
+      "TERRITORY_GIVE_BEFORE_BACK": "Das Gebiet kam am {{on}} zurück – früher kann es nicht ausgegeben werden.",
+      "TERRITORY_DUE_PASSED": "Die Rückgabefrist ist schon vorbei – wählen Sie einen Tag nach heute.",
+      "TERRITORY_BEFORE_SHAPE": "Das Gebiet hat diese Grenzen erst seit dem {{on}} – vorher lagen seine Häuser in anderen Gebieten."
     }
   },
   "stage": {
@@ -8030,7 +8033,20 @@
       "overdue_one": "{{count}} überfällig",
       "overdue_other": "{{count}} überfällig",
       "months_one": "{{count}} Monat",
-      "months_other": "{{count}} Monate"
+      "months_other": "{{count}} Monate",
+      "givenOn": "Ausgegeben am",
+      "earlier": "Rückwirkend: Dieses Datum steht in der S-13 und beim Verkündiger.",
+      "from": "Nicht vor dem {{date}} – da kam das Gebiet zurück.",
+      "problem": {
+        "future": "Das Ausgabedatum kann nicht nach heute liegen.",
+        "tooOld": "Nicht vor dem {{date}}: Die S-13 hält Namen für das laufende und das vorige Dienstjahr.",
+        "beforeBack": "Nicht vor dem {{date}} – da kam das Gebiet zurück.",
+        "duePassed": "Die Rückgabefrist ist schon vorbei – wählen Sie einen Tag nach heute.",
+        "dueBeforeGiven": "Die Rückgabefrist muss nach dem Ausgabedatum liegen.",
+        "beforeShape": "Nicht vor dem {{date}} – seitdem hat das Gebiet diese Grenzen."
+      },
+      "soon": "Vier Monate ab diesem Tag ({{date}}) sind vorbei oder fast vorbei. Gesetzt auf einen Monat ab heute – änderbar.",
+      "fromShape": "Nicht vor dem {{date}} – seitdem hat das Gebiet diese Grenzen."
     },
     "my": {
       "title": "Meine Gebiete",
