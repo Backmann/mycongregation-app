@@ -45,7 +45,7 @@ export default function MyTasksScreen() {
 
   const undo = useMutation({
     meta: { inlineError: true },
-    mutationFn: (id: string) => meApi.taskUndone(id),
+    mutationFn: (v: { id: string; keys?: string[] }) => meApi.taskUndone(v.id, v.keys),
     onSettled: refresh,
   });
   const done = useMutation({
@@ -56,7 +56,8 @@ export default function MyTasksScreen() {
       offerUndo({
         message:
           task.status === 'done' ? t('tasks.mine.doneClosed') : t('tasks.mine.doneMine'),
-        undo: () => undo.mutateAsync(task.id),
+        // Only what this press marked — not a part marked earlier.
+        undo: () => undo.mutateAsync({ id: task.id, keys: task.marked }),
         icon: 'checkmark-circle-outline',
       });
     },
@@ -140,7 +141,7 @@ export default function MyTasksScreen() {
           const also = others(task);
           const busy =
             (done.isPending && done.variables === task.id) ||
-            (undo.isPending && undo.variables === task.id);
+            (undo.isPending && undo.variables?.id === task.id);
           return (
             <View key={task.id} style={[styles.card, late && styles.cardLate]}>
               <Text style={styles.title}>{titleOf(task)}</Text>
@@ -168,7 +169,8 @@ export default function MyTasksScreen() {
                     {part ? t('tasks.mine.partDoneFor', { what: part }) : t('tasks.mine.partDone')}
                   </Text>
                   <Pressable
-                    onPress={() => undo.mutate(task.id)}
+                    // The card takes back the whole of his part.
+                    onPress={() => undo.mutate({ id: task.id })}
                     disabled={busy}
                     hitSlop={8}
                     accessibilityRole="button"

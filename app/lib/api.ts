@@ -4911,9 +4911,14 @@ export const meApi = {
     const { data } = await api.post<ElderTask>(`/me/tasks/${id}/done`);
     return data;
   },
-  /** «Отменить» after it. */
-  async taskUndone(id: string): Promise<ElderTask> {
-    const { data } = await api.delete<ElderTask>(`/me/tasks/${id}/done`);
+  /**
+   * «Отменить» after it: with `keys`, only the recipients that «Сделано»
+   * marked; without, the whole of my part.
+   */
+  async taskUndone(id: string, keys?: string[]): Promise<ElderTask> {
+    const { data } = await api.delete<ElderTask>(`/me/tasks/${id}/done`, {
+      params: keys?.length ? { keys: keys.join(",") } : undefined,
+    });
     return data;
   },
   async publisher(): Promise<MyPublisherIdentityResponse> {
@@ -7736,6 +7741,8 @@ export interface ElderTask {
   mine?: string[];
   /** In «Мои задачи» only: my part is done. */
   myDone?: boolean;
+  /** After «Сделано»: the recipients that press marked. */
+  marked?: string[];
   dueDate: string | null;
   /** «19:00» — what «two hours before» counts back from. */
   dueTime: string | null;
