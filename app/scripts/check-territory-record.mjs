@@ -70,23 +70,30 @@ try {
   // Given out on an earlier day (R-50, 4 December 2026).
   const T = '2026-12-04';
   check('month on, end of month held', addMonthsISO('2027-01-31', 1), '2027-02-28');
-  check('given out today: four months on', giveDue(T, T, add, 120), { dueOn: '2027-04-03', ranOut: null });
-  check('given out in September: still four months on', giveDue('2026-09-12', T, add, 120), { dueOn: '2027-01-10', ranOut: null });
+  check('given out today: four months on', giveDue(T, T, add, 120), { dueOn: '2027-04-03', soon: null });
+  check('given out in September: still four months on', giveDue('2026-09-12', T, add, 120), { dueOn: '2027-01-10', soon: null });
   check('four months ran out: a month from today, and why', giveDue('2026-06-01', T, add, 120),
-    { dueOn: '2027-01-04', ranOut: '2026-09-29' });
-  check('ran out on the day itself counts as run out', giveDue('2026-08-06', T, add, 120),
-    { dueOn: '2027-01-04', ranOut: '2026-12-04' });
+    { dueOn: '2027-01-04', soon: '2026-09-29' });
+  check('four months end tomorrow: a month from today, and why', giveDue('2026-08-07', T, add, 120),
+    { dueOn: '2027-01-04', soon: '2026-12-05' });
+  check('four months end the same day as a month: no word', giveDue('2026-09-06', T, add, 120),
+    { dueOn: '2027-01-04', soon: null });
+  check('four months end a day after a month: those', giveDue('2026-09-07', T, add, 120),
+    { dueOn: '2027-01-05', soon: null });
+  const back = (on) => ({ on, why: 'back' });
   const G = (a, due, from) => giveProblem({ assignedOn: a, dueOn: due }, T, from)?.kind ?? null;
   check('give today', G(T, '2027-04-03', undefined), null);
-  check('give on the first kept day', G('2025-09-01', '2027-01-04', '2025-09-01'), null);
-  check('give before the kept years', G('2025-08-31', '2027-01-04', '2025-09-01'), 'tooOld');
-  check('give before it came back', G('2026-10-01', '2027-01-04', '2026-10-24'), 'beforeBack');
-  check('give the day it came back', G('2026-10-24', '2027-02-21', '2026-10-24'), null);
+  check('give on the first kept day', G('2025-09-01', '2027-01-04', { on: '2025-09-01', why: 'kept' }), null);
+  check('give before the kept years', G('2025-08-31', '2027-01-04', { on: '2025-09-01', why: 'kept' }), 'tooOld');
+  check('give before it came back', G('2026-10-01', '2027-01-04', back('2026-10-24')), 'beforeBack');
+  check('give the day it came back', G('2026-10-24', '2027-02-21', back('2026-10-24')), null);
+  check('give before its borders', G('2026-11-01', '2027-03-01', { on: '2026-11-14', why: 'shape' }), 'beforeShape');
+  check('a server day before the kept years is the kept years', G('2025-08-31', '2027-01-04', back('2024-05-01')), 'tooOld');
   check('older server: the kept years only', G('2025-08-31', '2027-01-04', undefined), 'tooOld');
   check('give tomorrow', G('2026-12-05', '2027-04-04', undefined), 'future');
   check('due passed', G('2026-06-01', '2026-12-04', undefined), 'duePassed');
   check('due before given', G('2026-11-01', '2026-10-01', undefined), 'dueBeforeGiven');
-  check('says from which day', giveProblem({ assignedOn: '2026-10-01', dueOn: '2027-01-04' }, T, '2026-10-24'),
+  check('says from which day', giveProblem({ assignedOn: '2026-10-01', dueOn: '2027-01-04' }, T, back('2026-10-24')),
     { kind: 'beforeBack', from: '2026-10-24' });
   const n = neighboursOf(rows[1], [rows[2], rows[0], rows[1]]);
   check('neighbours', [n.before?.id, n.after?.id], ['A', 'C']);

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { DateField } from '../DateField';
 import { addDaysISO, formatDayShort, TERM_DAYS } from '../../lib/territory-view';
-import { giveDue, giveProblem, keptFromOf, type GiveProblem } from '../../lib/territory-record';
+import { giveDue, giveProblem, type GiveFrom, type GiveProblem } from '../../lib/territory-record';
 import { MUTED } from '../reports/ReportBits';
 
 /**
@@ -15,36 +15,32 @@ import { MUTED } from '../reports/ReportBits';
  * «Выдача и приём»), so the two cannot say different things.
  *
  * The day to return it by follows the day given out until he sets it
- * himself; when four months from that day have run out, it is a month from
- * today (lib/territory-record giveDue), and the form says so.
+ * himself: four months on, never sooner than a month from today
+ * (lib/territory-record giveDue), and the form says when it is not four
+ * months on and why.
  */
-export function useGiveDays(today: string, giveFrom: string | null | undefined) {
-  const first = giveDue(today, today, addDaysISO, TERM_DAYS).dueOn;
-  const [assignedOn, setAssignedOn] = useState(today);
-  const [dueOn, setDueOn] = useState(first);
-  const [touched, setTouched] = useState(false);
+export function useGiveDays(today: string, giveFrom: GiveFrom | null | undefined) {
+  // What the keeper picked; null — the form's own day, which follows today
+  // (the congregation's, once the server has said it) and the day given out.
+  const [picked, setPicked] = useState<string | null>(null);
+  const [duePicked, setDuePicked] = useState<string | null>(null);
+  const assignedOn = picked ?? today;
   const auto = assignedOn ? giveDue(assignedOn, today, addDaysISO, TERM_DAYS) : null;
+  const dueOn = duePicked ?? auto?.dueOn ?? '';
   const problem: GiveProblem | null = giveProblem({ assignedOn, dueOn }, today, giveFrom);
   return {
     assignedOn,
     dueOn,
-    /** The four-month day that has passed, while the day is the form's own. */
-    ranOut: !touched && auto ? auto.ranOut : null,
+    /** The four-month day too near or past, while the day is the form's own. */
+    soon: duePicked === null && auto ? auto.soon : null,
     problem,
     /** Sent to the server only when not today: today is its own default. */
     earlier: assignedOn && assignedOn < today ? assignedOn : undefined,
-    setAssignedOn: (v: string) => {
-      setAssignedOn(v);
-      if (!touched && v) setDueOn(giveDue(v, today, addDaysISO, TERM_DAYS).dueOn);
-    },
-    setDueOn: (v: string) => {
-      setTouched(true);
-      setDueOn(v);
-    },
+    setAssignedOn: (v: string) => setPicked(v),
+    setDueOn: (v: string) => setDuePicked(v),
     reset: () => {
-      setAssignedOn(today);
-      setDueOn(first);
-      setTouched(false);
+      setPicked(null);
+      setDuePicked(null);
     },
   };
 }
@@ -61,7 +57,7 @@ export function GiveDays({
 }: {
   days: GiveDaysState;
   today: string;
-  giveFrom: string | null | undefined;
+  giveFrom: GiveFrom | null | undefined;
   dueLabel: string;
   /** Under the day to return it by (the form's «4 месяца»). */
   afterDue?: ReactNode;
@@ -76,14 +72,20 @@ export function GiveDays({
   const { t, i18n } = useTranslation();
   const day = (iso: string) => formatDayShort(iso, i18n.language);
   const earlier = !!days.assignedOn && days.assignedOn < today;
-  const kept = keptFromOf(today);
-  const back = giveFrom && giveFrom > kept ? giveFrom : null;
+  // Why not earlier, said only for a reason of this territory's own.
+  const bound = giveFrom && giveFrom.why !== 'kept' ? giveFrom : null;
   const p = days.problem;
   return (
     <View style={s.wrap}>
       <DateField label={t('territories.assign.givenOn')} value={days.assignedOn} onChange={days.setAssignedOn} />
       {earlier && !p ? <Text style={s.hint}>{t('territories.assign.earlier')}</Text> : null}
-      {earlier && back && !p ? <Text style={s.hint}>{t('territories.assign.from', { date: day(back) })}</Text> : null}
+      {earlier && bound && !p ? (
+        <Text style={s.hint}>
+          {t(bound.why === 'shape' ? 'territories.assign.fromShape' : 'territories.assign.from', {
+            date: day(bound.on),
+          })}
+        </Text>
+      ) : null}
       <View style={s.due}>
         <DateField label={dueLabel} value={days.dueOn} onChange={days.setDueOn} />
         {afterDue}
@@ -100,16 +102,16 @@ export function GiveNotes({ days }: { days: GiveDaysState }) {
   const p = days.problem;
   if (p) {
     const words =
-      p.kind === 'tooOld' || p.kind === 'beforeBack'
+      'from' in p
         ? t(`territories.assign.problem.${p.kind}`, { date: day(p.from) })
         : t(`territories.assign.problem.${p.kind}`);
     return <Text style={s.problem}>{words}</Text>;
   }
-  if (!days.ranOut) return null;
+  if (!days.soon) return null;
   return (
     <View style={s.warn}>
       <Ionicons name="alert-circle-outline" size={16} color={WARN} />
-      <Text style={s.warnText}>{t('territories.assign.ranOut', { date: day(days.ranOut) })}</Text>
+      <Text style={s.warnText}>{t('territories.assign.soon', { date: day(days.soon) })}</Text>
     </View>
   );
 }

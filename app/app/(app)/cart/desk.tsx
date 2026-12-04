@@ -748,7 +748,9 @@ function Give({
   const led = desk.groups.find((g) => g.overseerPublisherId === entry.publisherId) ?? null;
   // Since when and until when (R-50): the earliest day of the chosen
   // territory comes with the desk, so the form says it before «Выдать».
-  const giveFrom = chosen ? (desk.giveFromById?.[chosen.id] ?? desk.giveFrom) : undefined;
+  const giveFrom = chosen
+    ? (desk.giveFromById?.[chosen.id] ?? (desk.giveFrom ? { on: desk.giveFrom, why: 'kept' as const } : null))
+    : null;
   const days = useGiveDays(today, giveFrom);
   const ready = !!days.assignedOn && !!days.dueOn && !days.problem;
   const hasBusiness = rows.some((r) => r.category === 'business' && !r.holder);

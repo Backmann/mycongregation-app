@@ -110,44 +110,60 @@ export function addMonthsISO(date: string, months: number): string {
 
 /**
  * The day to return it by for a territory given out on `assignedOn`
- * (4 December 2026, R-50): four months on — or, when those have already run
- * out, a month from today, so a territory given out on an earlier day is
- * never overdue at once. `ranOut`: the four-month day that has passed, to
- * say why the day is not that one.
+ * (4 December 2026, R-50): four months on — but never sooner than a month
+ * from today, so a territory given out on an earlier day is neither overdue
+ * at once nor due tomorrow without a word (review of the same day). `soon`:
+ * the four-month day that was too near or already past, to say why the day
+ * is not that one. As the server's assign.
  */
 export function giveDue(
   assignedOn: string,
   today: string,
   addDays: (iso: string, n: number) => string,
   termDays: number,
-): { dueOn: string; ranOut: string | null } {
+): { dueOn: string; soon: string | null } {
   const term = addDays(assignedOn, termDays);
-  return term > today ? { dueOn: term, ranOut: null } : { dueOn: addMonthsISO(today, 1), ranOut: term };
+  const month = addMonthsISO(today, 1);
+  return term > month ? { dueOn: term, soon: null } : { dueOn: month, soon: term < month ? term : null };
+}
+
+/** The earliest day the server allows, and why (R-50). */
+export interface GiveFrom {
+  on: string;
+  why: 'kept' | 'back' | 'shape';
 }
 
 export type GiveProblem =
   | { kind: 'future' }
   | { kind: 'tooOld'; from: string }
   | { kind: 'beforeBack'; from: string }
+  | { kind: 'beforeShape'; from: string }
   | { kind: 'duePassed' }
   | { kind: 'dueBeforeGiven' };
 
 /**
  * What stops «Выдать», or null — the server's rules (assign), said before
  * the press. `giveFrom`: the earliest day the server allows for this
- * territory (the day it last came back, or the start of the kept years);
- * older servers send none, then the kept years.
+ * territory and why — the day it last came back, the day it got its present
+ * borders, or the start of the kept years; an older server sends none, then
+ * the kept years.
  */
 export function giveProblem(
   d: { assignedOn: string; dueOn: string },
   today: string,
-  giveFrom: string | null | undefined,
+  giveFrom: GiveFrom | null | undefined,
 ): GiveProblem | null {
   if (!d.assignedOn) return null;
   if (d.assignedOn > today) return { kind: 'future' };
   const kept = keptFromOf(today);
-  const from = giveFrom && giveFrom > kept ? giveFrom : kept;
-  if (d.assignedOn < from) return from > kept ? { kind: 'beforeBack', from } : { kind: 'tooOld', from };
+  const from: GiveFrom = giveFrom && giveFrom.on > kept ? giveFrom : { on: kept, why: 'kept' };
+  if (d.assignedOn < from.on) {
+    return from.why === 'back'
+      ? { kind: 'beforeBack', from: from.on }
+      : from.why === 'shape'
+        ? { kind: 'beforeShape', from: from.on }
+        : { kind: 'tooOld', from: from.on };
+  }
   if (d.dueOn && d.dueOn <= d.assignedOn) return { kind: 'dueBeforeGiven' };
   if (d.dueOn && d.dueOn <= today) return { kind: 'duePassed' };
   return null;

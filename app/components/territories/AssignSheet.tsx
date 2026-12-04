@@ -87,9 +87,14 @@ export function AssignSheet({
     queryFn: () => territoriesApi.candidates(territoryId),
     enabled: visible,
   });
-  // Since when and until when (R-50): the earliest day comes with the
-  // candidates, so the form says it before «Выдать».
-  const days = useGiveDays(today, q.data?.territory.giveFrom);
+  // Since when and until when (R-50): the earliest day, and the
+  // congregation's own today, come with the candidates — the form says it
+  // before «Выдать», counted from the same day as the server.
+  const day0 = q.data?.today ?? today;
+  const giveFrom = q.data?.territory.giveFrom
+    ? { on: q.data.territory.giveFrom, why: q.data.territory.giveFromWhy ?? ('back' as const) }
+    : null;
+  const days = useGiveDays(day0, giveFrom);
 
   useEffect(() => {
     if (!visible) return;
@@ -103,7 +108,6 @@ export function AssignSheet({
   }, [visible, today]);
 
   const person = q.data?.people.find((p) => p.publisherId === chosen) ?? null;
-  const giveFrom = q.data?.territory.giveFrom;
   const groups = q.data?.groups ?? [];
 
   // «Участок группы»: his own group unless another is picked; an overseer
@@ -144,7 +148,7 @@ export function AssignSheet({
     onError: (e) => setError(extractErrorMessage(e)),
   });
 
-  const months = Math.round((Date.parse(days.dueOn) - Date.parse(today)) / (30.4 * 86_400_000));
+  const months = Math.round((Date.parse(days.dueOn) - Date.parse(day0)) / (30.4 * 86_400_000));
   // Until the keeper has answered the warning, nothing is given out.
   const warned = !!waiting && !anyway;
   // Not given out before the draft has been asked (a keeper only; a refusal
@@ -275,7 +279,7 @@ export function AssignSheet({
 
       <GiveDays
         days={days}
-        today={today}
+        today={day0}
         giveFrom={giveFrom}
         dueLabel={t('territories.assign.dueOn')}
         notesBelow={false}
