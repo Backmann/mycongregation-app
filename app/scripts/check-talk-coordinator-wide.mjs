@@ -30,7 +30,8 @@ const check = (name, ok) => {
 };
 
 const split = read('components', 'talk-coordinator', 'SplitView.tsx');
-check('рядом — с ширины бокового меню', /width >= SIDE_NAV_FROM/.test(split));
+// Since 4 December 2026 the line is the app's one list-and-item layout's.
+check('рядом — с ширины бокового меню', /import \{ ListDetail, useSplit \} from "\.\.\/ListDetail"/.test(split) && /width >= SIDE_NAV_FROM/.test(read('components', 'ListDetail.tsx')));
 
 const widths = read('lib', 'screen-width.ts');
 for (const [file, card, route] of [
