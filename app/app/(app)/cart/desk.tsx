@@ -113,6 +113,7 @@ export default function DeskScreen() {
       'id' | 'assignedOn' | 'dueOn' | 'completedOn' | 'returnedOn' | 'method' | 'extended'
     >;
     awaitsRecut: boolean;
+    mayKeep?: boolean;
     endKind?: 'completed' | 'returned';
   } | null>(null);
   const actOn = (action: AssignmentAction, o: DeskOut, endKind?: 'completed' | 'returned') =>
@@ -128,6 +129,7 @@ export default function DeskScreen() {
         extended: o.extended,
       },
       awaitsRecut: !!o.awaitsRecut,
+      mayKeep: !!o.publisherId && !o.holderState,
       endKind,
     });
   const [error, setError] = useState<string | null>(null);
@@ -166,8 +168,22 @@ export default function DeskScreen() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['territories'] });
   // «Обработан» and «Вернуть» at once, with «Изменить» and «Отменить».
   const endNow = useEndNow((e) =>
-    setActing({ action: 'end', assignment: e.row, awaitsRecut: false, endKind: e.kind }),
+    setActing({
+      action: 'end',
+      assignment: e.row,
+      awaitsRecut: e.awaitsRecut,
+      mayKeep: e.mayKeep,
+      endKind: e.kind,
+    }),
   );
+  // What the sheet after a tap may offer: not «оставить у него» for someone
+  // who left or is not given new territories (independent review).
+  const target = (o: DeskOut) => ({
+    assignmentId: o.assignmentId,
+    number: o.number,
+    awaitsRecut: !!o.awaitsRecut,
+    mayKeep: !!o.publisherId && !o.holderState,
+  });
 
   if (accessQ.isLoading || (open && (deskQ.isLoading || listQ.isLoading))) {
     return (
@@ -253,7 +269,7 @@ export default function DeskScreen() {
               setStep({ at: 'person', key });
             }}
             busy={endNow.busy}
-            onTakeBack={(o) => endNow.back(o.assignmentId, o.number)}
+            onTakeBack={(o) => endNow.back(target(o))}
           />
         ) : null}
 
@@ -265,8 +281,8 @@ export default function DeskScreen() {
             lang={lang}
             groupOf={groupOf}
             busy={endNow.busy}
-            onWorked={(o) => endNow.worked(o.assignmentId, o.number)}
-            onBack={(o) => endNow.back(o.assignmentId, o.number)}
+            onWorked={(o) => endNow.worked(target(o))}
+            onBack={(o) => endNow.back(target(o))}
             onAct={actOn}
             onFix={(o) => setOpened({ out: o, what: 'fix' })}
             onTransfer={(o) => setOpened({ out: o, what: 'transfer' })}
@@ -325,6 +341,7 @@ export default function DeskScreen() {
         assignment={acting?.assignment ?? null}
         keeps
         awaitsRecut={!!acting?.awaitsRecut}
+        mayKeep={acting?.mayKeep !== false}
         endKind={acting?.endKind}
         onClose={() => {
           setActing(null);

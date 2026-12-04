@@ -39,11 +39,17 @@ export function AssignmentSheet({
   keeps,
   awaitsRecut = false,
   endKind = 'completed',
+  mayKeep = true,
   onClose,
 }: {
   action: AssignmentAction | null;
   /** For `end`: which of the two the sheet opens on. */
   endKind?: 'completed' | 'returned';
+  /**
+   * He may be given it again: false for someone who left or is not given
+   * new territories — «оставить у него» is not offered (independent review).
+   */
+  mayKeep?: boolean;
   assignment: Pick<
     TerritoryAssignmentRow,
     'id' | 'assignedOn' | 'dueOn' | 'completedOn' | 'returnedOn' | 'method' | 'extended'
@@ -73,8 +79,8 @@ export function AssignmentSheet({
   // A re-cutting decided while the sheet is open: the one choice left is
   // the one shown as chosen (independent review, 17 November 2026).
   useEffect(() => {
-    if (awaitsRecut) setAgain(false);
-  }, [awaitsRecut]);
+    if (awaitsRecut || !mayKeep) setAgain(false);
+  }, [awaitsRecut, mayKeep]);
   const [error, setError] = useState<string | null>(null);
   // Removing asks twice: the first tap only turns the button red.
   const [sure, setSure] = useState(false);
@@ -128,16 +134,33 @@ export function AssignmentSheet({
             ? territoriesApi.editAssignment(assignment.id, { returnedOn: day })
             : territoriesApi.giveBack(assignment.id, { returnedOn: day });
         }
-        const keep = again && !awaitsRecut;
+        const keep = again && !awaitsRecut && mayKeep;
         if (ended && !keep) {
           return territoriesApi.editAssignment(assignment.id, { completedOn: day, method });
         }
-        if (ended) await territoriesApi.editAssignment(assignment.id, { reopen: true });
-        return territoriesApi.complete(assignment.id, {
-          completedOn: day,
-          method,
-          ...(keep ? { again: true } : {}),
-        });
+        if (!ended) {
+          return territoriesApi.complete(assignment.id, {
+            completedOn: day,
+            method,
+            ...(keep ? { again: true } : {}),
+          });
+        }
+        // Kept for working again after a tap: the end undone (its marks
+        // back), then worked with a new line. Refused — the end as it was,
+        // never a line left held by accident (independent review).
+        await territoriesApi.unend(assignment.id);
+        try {
+          return await territoriesApi.complete(assignment.id, { completedOn: day, method, again: true });
+        } catch (e) {
+          await (assignment.completedOn
+            ? territoriesApi.complete(assignment.id, {
+                completedOn: assignment.completedOn,
+                method: assignment.method ?? 'door_to_door',
+              })
+            : territoriesApi.giveBack(assignment.id, { returnedOn: assignment.returnedOn ?? undefined })
+          ).catch(() => undefined);
+          throw e;
+        }
       }
       if (action === 'extend') {
         return territoriesApi.extend(assignment.id, keeps ? { dueOn: due } : {});
@@ -309,7 +332,7 @@ export function AssignmentSheet({
           {awaitsRecut ? (
             <Text style={s.lead}>{t('territories.action.complete.awaitsRecut')}</Text>
           ) : null}
-          {(awaitsRecut ? ([false] as const) : ([false, true] as const)).map((k) => (
+          {(awaitsRecut || !mayKeep ? ([false] as const) : ([false, true] as const)).map((k) => (
             <Pressable
               key={String(k)}
               onPress={() => setAgain(k)}

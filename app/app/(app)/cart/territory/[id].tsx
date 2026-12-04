@@ -294,8 +294,12 @@ export default function TerritoryScreen() {
             {a.keeps ? (
               <HeldActions
                 busy={endNow.busy}
-                onWorked={() => endNow.worked(current.id, d.number)}
-                onBack={() => endNow.back(current.id, d.number)}
+                onWorked={() =>
+                  endNow.worked({ assignmentId: current.id, number: d.number, awaitsRecut: !!d.awaitsRecut })
+                }
+                onBack={() =>
+                  endNow.back({ assignmentId: current.id, number: d.number, awaitsRecut: !!d.awaitsRecut })
+                }
                 onExtend={() => setActing({ action: 'extend', row: current })}
                 onTransfer={() => setHanding(true)}
                 onOtherDay={(k) => setActing({ action: 'end', row: current, endKind: k })}

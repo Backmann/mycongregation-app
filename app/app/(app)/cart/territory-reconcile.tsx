@@ -201,7 +201,9 @@ function LineCard({
     mutationFn: () =>
       answer?.kind === 'held'
         ? territoriesApi.editAssignment(line.assignmentId, { dueOn: answer.wasDue })
-        : territoriesApi.editAssignment(line.assignmentId, { reopen: true }),
+        : // The server's undo: the line from paper may end years back,
+          // past what a correction may reach (independent review).
+          territoriesApi.unend(line.assignmentId),
     onSuccess: () => {
       setError(null);
       onUndone();

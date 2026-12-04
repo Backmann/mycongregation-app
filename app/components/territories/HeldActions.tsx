@@ -93,6 +93,18 @@ export interface Ended {
   row: TerritoryAssignmentRow;
   number: string;
   kind: 'completed' | 'returned';
+  /** A decided re-cutting waits for it: not kept for working again. */
+  awaitsRecut: boolean;
+  /** He may be given it again (not someone who left, not «paused»). */
+  mayKeep: boolean;
+}
+
+/** The line ended by a tap, and what the sheet after it may offer. */
+export interface EndTarget {
+  assignmentId: string;
+  number: string;
+  awaitsRecut?: boolean;
+  mayKeep?: boolean;
 }
 
 /**
@@ -123,13 +135,15 @@ export function useEndNow(onChange: (e: Ended) => void) {
     setEnded(null);
   };
   const end = useMutation({
-    mutationFn: async (v: { assignmentId: string; number: string; kind: 'completed' | 'returned' }) => ({
+    mutationFn: async (v: EndTarget & { kind: 'completed' | 'returned' }): Promise<Ended> => ({
       row:
         v.kind === 'completed'
           ? await territoriesApi.complete(v.assignmentId, {})
           : await territoriesApi.giveBack(v.assignmentId, {}),
       number: v.number,
       kind: v.kind,
+      awaitsRecut: !!v.awaitsRecut,
+      mayKeep: v.mayKeep !== false,
     }),
     onSuccess: async (e) => {
       setError(null);
@@ -138,8 +152,9 @@ export function useEndNow(onChange: (e: Ended) => void) {
     },
     onError: (e) => setError(extractErrorMessage(e)),
   });
+  // The server's own undo: the walk marks and the meetings come back too.
   const reopen = useMutation({
-    mutationFn: (assignmentId: string) => territoriesApi.editAssignment(assignmentId, { reopen: true }),
+    mutationFn: (assignmentId: string) => territoriesApi.unend(assignmentId),
     onSuccess: async () => {
       hide();
       await refresh();
@@ -175,8 +190,8 @@ export function useEndNow(onChange: (e: Ended) => void) {
     </View>
   ) : null;
   return {
-    worked: (assignmentId: string, number: string) => end.mutate({ assignmentId, number, kind: 'completed' }),
-    back: (assignmentId: string, number: string) => end.mutate({ assignmentId, number, kind: 'returned' }),
+    worked: (target: EndTarget) => end.mutate({ ...target, kind: 'completed' }),
+    back: (target: EndTarget) => end.mutate({ ...target, kind: 'returned' }),
     busy: end.isPending || reopen.isPending,
     error,
     clearError: () => setError(null),

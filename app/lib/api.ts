@@ -9102,6 +9102,16 @@ export const territoriesApi = {
         body,
       )
     ).data,
+  /**
+   * «Отменить» right after «Обработан» / «Вернуть» (4 December 2026): held
+   * again as it was, its walk marks and meetings back; within ten minutes.
+   */
+  unend: async (assignmentId: string) =>
+    (
+      await api.post<TerritoryAssignmentRow>(
+        `/territories/assignments/${assignmentId}/unend`,
+      )
+    ).data,
   removeAssignment: async (assignmentId: string) =>
     (await api.delete(`/territories/assignments/${assignmentId}`)).data,
   /** «Отменить» after removing a line, within minutes: the same line. */

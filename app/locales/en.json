@@ -6789,7 +6789,8 @@
       "TERRITORY_GIVE_BEFORE_BACK": "The territory came back on {{on}}; it can’t be given out before that day.",
       "TERRITORY_DUE_PASSED": "The day to return it by has passed. Pick a day after today.",
       "TERRITORY_BEFORE_SHAPE": "The territory has had these borders only since {{on}}; before that its houses were in other territories.",
-      "TERRITORY_LAST_WORKED_RANGE": "The last day worked here can be from {{from}} up to (not including) {{before}}. Later: add a line to the territory’s lines."
+      "TERRITORY_LAST_WORKED_RANGE": "The last day worked here can be from {{from}} up to (not including) {{before}}. Later: add a line to the territory’s lines.",
+      "TERRITORY_END_UNDO_EXPIRED": "It can no longer be undone — more than ten minutes have passed or the line was changed since. Correct the line in the territory’s lines."
     }
   },
   "stage": {

@@ -6789,7 +6789,8 @@
       "TERRITORY_GIVE_BEFORE_BACK": "Das Gebiet kam am {{on}} zurück – früher kann es nicht ausgegeben werden.",
       "TERRITORY_DUE_PASSED": "Die Rückgabefrist ist schon vorbei – wählen Sie einen Tag nach heute.",
       "TERRITORY_BEFORE_SHAPE": "Das Gebiet hat diese Grenzen erst seit dem {{on}} – vorher lagen seine Häuser in anderen Gebieten.",
-      "TERRITORY_LAST_WORKED_RANGE": "Das Datum der letzten Bearbeitung geht hier vom {{from}} bis vor dem {{before}}. Später: eine Zeile bei den Ausgaben hinzufügen."
+      "TERRITORY_LAST_WORKED_RANGE": "Das Datum der letzten Bearbeitung geht hier vom {{from}} bis vor dem {{before}}. Später: eine Zeile bei den Ausgaben hinzufügen.",
+      "TERRITORY_END_UNDO_EXPIRED": "Rückgängig geht nicht mehr — mehr als zehn Minuten vorbei oder der Eintrag wurde seitdem geändert. Korrigieren Sie die Zeile bei den Ausgaben."
     }
   },
   "stage": {

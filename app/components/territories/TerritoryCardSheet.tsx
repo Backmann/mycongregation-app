@@ -74,7 +74,9 @@ export function TerritoryCardSheet({
     setError(null);
   }, [visible, territory, lastBefore]);
 
-  const lastWrong = !!last && (last < linesFrom || last >= keptFrom);
+  // Only a day changed here is held to the window: an older one brought in
+  // from paper stays as it is and does not stop the rest being saved.
+  const lastWrong = !!last && last !== lastBefore && (last < linesFrom || last >= keptFrom);
   const ready = !!number.trim() && !busy && !lastWrong;
 
   const save = async () => {
