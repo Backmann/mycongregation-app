@@ -232,7 +232,7 @@ export default function AnnouncementsScreen() {
                 >
                   <Text
                     style={[s.itemText, a.isLetter && s.itemLetter]}
-                    numberOfLines={split ? 2 : a.isLetter ? 2 : 6}
+                    numberOfLines={a.isLetter ? 2 : 6}
                   >
                     {a.isLetter ? firstLine(a.text) : a.text}
                   </Text>
@@ -371,7 +371,6 @@ export default function AnnouncementsScreen() {
               data={sugQ.data}
               onTake={(sg) => choose(`sug-${sg.key}`)}
               chosenKey={split && chosen?.startsWith('sug-') ? chosen.slice(4) : null}
-              compact={split}
             />
           ) : null}
 
@@ -585,7 +584,10 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f3f5f8' },
   content: { padding: 12, paddingBottom: 48 },
   frame: { width: '100%', maxWidth: 1100, alignSelf: 'center', gap: 14 },
-  frameReading: { maxWidth: READING_WIDTH - 32 },
+  // The reading column's 760 less its gutter (2 × 16) and this page's own
+  // padding (2 × 12): the tablet keeps exactly the width it had (screens CI,
+  // 4 December 2026 — 32 alone made it 24 px wider).
+  frameReading: { maxWidth: READING_WIDTH - 56 },
   contentSplit: { paddingHorizontal: 0, paddingTop: 0 },
   splitWrap: { padding: 12, paddingBottom: 0 },
   itemChosen: { backgroundColor: '#ecfeff', borderWidth: 2, borderColor: BRAND, padding: 10 },

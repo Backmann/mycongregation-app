@@ -73,7 +73,7 @@ check('объявления: несохранённое спрашивает', /
 check('объявления: стрелка шапки спрашивает', /guard=\{\(go\) => void leave\(go\)\}/.test(read('app', '(app)', 'announcements', '_layout.tsx')));
 check('объявления: образец — та же карточка, что у председателя', /<ReadCard\b/.test(ann) && /<ReadCard\b/.test(read('components', 'announcements', 'ReadList.tsx')));
 check('объявления: один черновик для шторки и панели', (ann.match(/useAnnouncementDraft\(/g) ?? []).length === 1);
-check('объявления: на планшете прежняя колонка чтения', /frameReading: \{ maxWidth: READING_WIDTH - 32 \}/.test(ann));
+check('объявления: на планшете прежняя колонка чтения', /frameReading: \{ maxWidth: READING_WIDTH - 56 \}/.test(ann));
 
 const prof = read('app', '(app)', 'profile', 'index.tsx');
 const wideAt = prof.indexOf('const wide = winWidth >= SIDE_NAV_FROM;');

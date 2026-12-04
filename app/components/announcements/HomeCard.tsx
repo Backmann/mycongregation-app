@@ -63,7 +63,10 @@ export function ChairAnnouncementsLine({
             .filter(Boolean)
             .join(' · ')}
         </Text>
-        <Text style={s.first} numberOfLines={1}>
+        {/* Whole, not cut at the window's edge: the first thing he is to say,
+            and a line cut off mid-word reads as broken (screens CI, 4 December
+            2026). A letter shows its title. */}
+        <Text style={s.first}>
           {m.items[0].isLetter ? firstLine(m.items[0].text) : m.items[0].text}
         </Text>
       </View>

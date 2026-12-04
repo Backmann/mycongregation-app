@@ -39,15 +39,12 @@ export function SuggestionsCard({
   data,
   onTake,
   chosenKey,
-  compact = false,
 }: {
   data: AnnouncementSuggestions | undefined;
   /** Opens it for writing — in the sheet on a phone, beside the week on a wide screen. */
   onTake: (sg: AnnouncementSuggestion) => void;
   /** The one open now, marked in the list. */
   chosenKey?: string | null;
-  /** The week's narrow column: the words in two lines. */
-  compact?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -90,9 +87,7 @@ export function SuggestionsCard({
               </Text>
               <Text style={s.when}>{t(`announcements.suggest.stage.${sg.topic}.${sg.stage}`)}</Text>
             </View>
-            <Text style={s.text} numberOfLines={compact ? 2 : undefined}>
-              {sg.text}
-            </Text>
+            <Text style={s.text}>{sg.text}</Text>
             {sg.gaps.includes('time') ? (
               <Pressable
                 style={s.gap}
