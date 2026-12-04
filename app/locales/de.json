@@ -8517,7 +8517,8 @@
       "askGive": "Zuteilen…",
       "askNotNow": "Zurzeit keins frei",
       "askToday": "heute gebeten",
-      "fixLine": "Datum oder Eintrag berichtigen"
+      "fixLine": "Datum oder Eintrag berichtigen",
+      "fixGone": "Diesen Eintrag gibt es nicht mehr – laden Sie die Seite neu."
     },
     "handover": {
       "title": "Wie bekommt er die Karte?",

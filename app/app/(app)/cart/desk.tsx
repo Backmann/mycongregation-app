@@ -102,6 +102,8 @@ export default function DeskScreen() {
   const [tab, setTab] = useState<'todo' | 'feed'>('todo');
   const [query, setQuery] = useState('');
   const [acting, setActing] = useState<{ action: AssignmentAction; out: DeskOut } | null>(null);
+  const [undo, setUndo] = useState<{ text: string; assignmentId: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   // «Исправить дату или запись» (4 December 2026): the same sheet as on the
   // territory's card, with every line of the territory to check against.
   const [fixing, setFixing] = useState<DeskOut | null>(null);
@@ -111,8 +113,18 @@ export default function DeskScreen() {
     enabled: !!fixing,
   });
   const fixRow = fixing ? (fixQ.data?.assignments.find((x) => x.id === fixing.assignmentId) ?? null) : null;
-  const [undo, setUndo] = useState<{ text: string; assignmentId: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Not loaded, or the line is gone meanwhile: said, not a press that does
+  // nothing (review, 4 December 2026).
+  useEffect(() => {
+    if (!fixing) return;
+    if (fixQ.isError) {
+      setError(extractErrorMessage(fixQ.error));
+      setFixing(null);
+    } else if (fixQ.data && !fixRow) {
+      setError(t('territories.desk.fixGone'));
+      setFixing(null);
+    }
+  }, [fixing, fixQ.isError, fixQ.error, fixQ.data, fixRow, t]);
   const [printIds, setPrintIds] = useState<string[] | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

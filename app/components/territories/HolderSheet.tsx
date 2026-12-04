@@ -168,9 +168,23 @@ export function HolderSheet({
         })
       : null;
   const offer = recalc && due !== recalc.dueOn ? recalc.dueOn : null;
-  // He is told a sooner day (the server): said here before «Сохранить».
+  // He is told a sooner day — by the server's rule: the day given out moved
+  // back on a territory still in his hands, the same card, a day still
+  // ahead. Said here before «Сохранить».
   const soonerTold =
-    mode === 'edit' && !!row?.dueOn && end === 'open' && !!due && due < row.dueOn && !holderChanged && !!row.publisherId;
+    mode === 'edit' &&
+    !!row &&
+    !row.completedOn &&
+    !row.returnedOn &&
+    end === 'open' &&
+    !!row.publisherId &&
+    (who !== 'off' ? publisherId === row.publisherId : false) &&
+    !!assigned &&
+    assigned < row.assignedOn &&
+    !!row.dueOn &&
+    !!due &&
+    due < row.dueOn &&
+    due > today;
 
   const chosenName =
     who === 'off'
@@ -442,8 +456,11 @@ export function HolderSheet({
             onChange={(v) => {
               setAssigned(v);
               if (mode === 'past' && v && !due) setDue(addDaysISO(v, TERM_DAYS));
-              // A term that was the usual one follows the corrected day.
-              if (follows && !dueTouched && v) setDue(giveDue(v, today, addDaysISO, TERM_DAYS).dueOn);
+              // A term that was the usual one follows the corrected day of a
+              // territory still held — and comes back with the day it had.
+              if (follows && !dueTouched && v && end === 'open') {
+                setDue(v === row!.assignedOn ? row!.dueOn! : giveDue(v, today, addDaysISO, TERM_DAYS).dueOn);
+              }
             }}
           />
         </View>

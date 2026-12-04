@@ -8517,7 +8517,8 @@
       "askGive": "Give…",
       "askNotNow": "None free for now",
       "askToday": "asked today",
-      "fixLine": "Correct the date or the record"
+      "fixLine": "Correct the date or the record",
+      "fixGone": "This record is no longer there. Reload the page."
     },
     "handover": {
       "title": "How will they get the map?",
