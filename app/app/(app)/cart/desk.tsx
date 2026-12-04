@@ -20,6 +20,7 @@ import { NoAccess } from '../../../components/NoAccess';
 import { GiveDays, useGiveDays } from '../../../components/territories/GiveDays';
 import { AssignmentSheet, type AssignmentAction } from '../../../components/territories/AssignmentSheet';
 import { HandOver } from '../../../components/territories/HandOver';
+import { HolderSheet } from '../../../components/territories/HolderSheet';
 import { PrintMapSheet } from '../../../components/territories/PrintMapSheet';
 import { HistoryFeed } from '../../../components/territories/HistoryFeed';
 import { SegmentedControl } from '../../../components/SegmentedControl';
@@ -101,6 +102,15 @@ export default function DeskScreen() {
   const [tab, setTab] = useState<'todo' | 'feed'>('todo');
   const [query, setQuery] = useState('');
   const [acting, setActing] = useState<{ action: AssignmentAction; out: DeskOut } | null>(null);
+  // «Исправить дату или запись» (4 December 2026): the same sheet as on the
+  // territory's card, with every line of the territory to check against.
+  const [fixing, setFixing] = useState<DeskOut | null>(null);
+  const fixQ = useQuery({
+    queryKey: ['territories', 'detail', fixing?.territoryId],
+    queryFn: () => territoriesApi.detail(fixing!.territoryId),
+    enabled: !!fixing,
+  });
+  const fixRow = fixing ? (fixQ.data?.assignments.find((x) => x.id === fixing.assignmentId) ?? null) : null;
   const [undo, setUndo] = useState<{ text: string; assignmentId: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [printIds, setPrintIds] = useState<string[] | null>(null);
@@ -246,6 +256,7 @@ export default function DeskScreen() {
             onWorked={(o) => worked.mutate(o)}
             onBack={(o) => back.mutate(o)}
             onAct={(action, o) => setActing({ action, out: o })}
+            onFix={(o) => setFixing(o)}
             onGive={() => setStep({ at: 'give', key: entry.key })}
           />
         ) : null}
@@ -330,6 +341,19 @@ export default function DeskScreen() {
           void refresh();
         }}
       />
+      {fixing && fixQ.data && fixRow ? (
+        <HolderSheet
+          mode="edit"
+          territoryId={fixing.territoryId}
+          number={fixing.number}
+          rows={fixQ.data.assignments}
+          row={fixRow}
+          onClose={() => {
+            setFixing(null);
+            void refresh();
+          }}
+        />
+      ) : null}
       {printIds ? (
         <PrintMapSheet
           targets={listQ.data.filter((r) => printIds.includes(r.id))}
@@ -588,6 +612,7 @@ function Person({
   onWorked,
   onBack,
   onAct,
+  onFix,
   onGive,
 }: {
   entry: DeskEntry;
@@ -599,6 +624,7 @@ function Person({
   onWorked: (o: DeskOut) => void;
   onBack: (o: DeskOut) => void;
   onAct: (a: AssignmentAction, o: DeskOut) => void;
+  onFix: (o: DeskOut) => void;
   onGive: () => void;
 }) {
   const { t } = useTranslation();
@@ -689,6 +715,16 @@ function Person({
                   <Text style={s.actText}>{t('territories.desk.extend')}</Text>
                 </Pressable>
               </View>
+              <Pressable
+                onPress={() => onFix(o)}
+                disabled={busy}
+                hitSlop={6}
+                style={({ pressed }) => [s.fix, pressed && { opacity: 0.6 }]}
+                accessibilityRole="button"
+              >
+                <Ionicons name="create-outline" size={15} color={BRAND} />
+                <Text style={s.fixText}>{t('territories.desk.fixLine')}</Text>
+              </Pressable>
             </View>
           );
         })
@@ -1025,6 +1061,8 @@ const s = StyleSheet.create({
   },
   actPrimary: { backgroundColor: BRAND, borderColor: BRAND },
   actText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: INK },
+  fix: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, alignSelf: 'flex-start' },
+  fixText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: BRAND },
   cta: {
     flexDirection: 'row',
     gap: 8,

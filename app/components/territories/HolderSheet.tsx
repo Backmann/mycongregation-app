@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Ionicons } from '@expo/vector-icons';
 import { useUndo } from '../../lib/undo';
 import { Sheet } from '../Sheet';
 import { DateField } from '../DateField';
@@ -22,7 +23,7 @@ import {
 } from '../../lib/api';
 import { formatDateISO } from '../../lib/dates';
 import { addDaysISO, formatDayShort, TERM_DAYS } from '../../lib/territory-view';
-import { keptFromOf, neighboursOf, recordProblem, type RecordDraft } from '../../lib/territory-record';
+import { giveDue, keptFromOf, neighboursOf, recordProblem, type RecordDraft } from '../../lib/territory-record';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { METHODS } from './AssignmentSheet';
 import { PersonPicker } from './PersonPicker';
@@ -74,6 +75,9 @@ export function HolderSheet({
   const [holderChanged, setHolderChanged] = useState(false);
   const [assigned, setAssigned] = useState('');
   const [due, setDue] = useState('');
+  // The day to return it by set here by hand: it no longer follows the day
+  // given out (4 December 2026).
+  const [dueTouched, setDueTouched] = useState(false);
   const [end, setEnd] = useState<End>('completed');
   const [endedOn, setEndedOn] = useState('');
   const [method, setMethod] = useState<TerritoryMethod>('door_to_door');
@@ -91,6 +95,7 @@ export function HolderSheet({
   const reset = () => {
     setError(null);
     setSure(false);
+    setDueTouched(false);
     if (mode === 'edit' && row) {
       setWho(row.publisherId === null ? 'off' : row.forGroupId ? 'group' : 'person');
       setPicking(false);
@@ -145,6 +150,27 @@ export function HolderSheet({
           : problem?.kind === 'endBeforeStart'
             ? t('territories.holder.endBeforeStart')
             : null;
+
+  // The day given out corrected on a territory still in his hands
+  // (4 December 2026): the term moves with it when it was the usual four
+  // months from the old day and was never extended; otherwise it stays, and
+  // the sheet offers the new one. As when giving out: never sooner than a
+  // month from today.
+  const follows =
+    mode === 'edit' && !!row && !row.extended && !!row.dueOn && row.dueOn === addDaysISO(row.assignedOn, TERM_DAYS);
+  const moved = mode === 'edit' && !!row && end === 'open' && !!assigned && assigned !== row.assignedOn;
+  const recalc = moved ? giveDue(assigned, today, addDaysISO, TERM_DAYS) : null;
+  const followed =
+    recalc && follows && !dueTouched && due === recalc.dueOn && row?.dueOn && due !== row.dueOn
+      ? t(recalc.soon ? 'territories.holder.dueFollowedSoon' : 'territories.holder.dueFollowed', {
+          date: day(due),
+          was: day(row.dueOn),
+        })
+      : null;
+  const offer = recalc && due !== recalc.dueOn ? recalc.dueOn : null;
+  // He is told a sooner day (the server): said here before «Сохранить».
+  const soonerTold =
+    mode === 'edit' && !!row?.dueOn && end === 'open' && !!due && due < row.dueOn && !holderChanged && !!row.publisherId;
 
   const chosenName =
     who === 'off'
@@ -416,13 +442,37 @@ export function HolderSheet({
             onChange={(v) => {
               setAssigned(v);
               if (mode === 'past' && v && !due) setDue(addDaysISO(v, TERM_DAYS));
+              // A term that was the usual one follows the corrected day.
+              if (follows && !dueTouched && v) setDue(giveDue(v, today, addDaysISO, TERM_DAYS).dueOn);
             }}
           />
         </View>
         <View style={{ flex: 1, minWidth: 150 }}>
-          <DateField label={t('territories.holder.due')} value={due} onChange={setDue} />
+          <DateField
+            label={t('territories.holder.due')}
+            value={due}
+            onChange={(v) => {
+              setDue(v);
+              setDueTouched(true);
+            }}
+          />
         </View>
       </View>
+      {followed ? <Text style={s.hint}>{followed}</Text> : null}
+      {offer ? (
+        <Pressable
+          onPress={() => {
+            setDue(offer);
+            setDueTouched(true);
+          }}
+          style={s.recalc}
+          accessibilityRole="button"
+        >
+          <Ionicons name="refresh" size={15} color={BRAND} />
+          <Text style={s.recalcText}>{t('territories.holder.dueRecalc', { date: day(offer) })}</Text>
+        </Pressable>
+      ) : null}
+      {soonerTold ? <Text style={s.hint}>{t('territories.holder.dueSoonerTold')}</Text> : null}
 
       <Text style={s.label}>{t('territories.holder.end')}</Text>
       <View style={s.chips}>
@@ -489,6 +539,8 @@ const s = StyleSheet.create({
   nearKey: { fontFamily: 'Manrope_700Bold' },
   label: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: INK, marginTop: 16, marginBottom: 8 },
   hint: { fontFamily: 'Manrope_500Medium', fontSize: 12, color: MUTED, marginTop: 6, lineHeight: 17 },
+  recalc: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, alignSelf: 'flex-start' },
+  recalcText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: BRAND },
   input: {
     borderWidth: 1,
     borderColor: LINE,
