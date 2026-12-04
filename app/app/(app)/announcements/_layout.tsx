@@ -5,17 +5,26 @@ import { headerOptions, HEADER_ICON } from '../../../lib/header';
 import { useMayOpen } from '../../../lib/useMayOpen';
 import { BackButton } from '../../../components/BackButton';
 import { screenGate } from '../../../components/ScreenGate';
+import { UnsavedScope, useLeave } from '../../../components/ListDetail';
+
+/** The header's arrow, asking first when an announcement holds unsaved words. */
+function AnnouncementsBack() {
+  const leave = useLeave();
+  return <BackButton fallback="/publishers" toParent guard={(go) => void leave(go)} />;
+}
 
 export default function AnnouncementsLayout() {
   const { t } = useTranslation();
   const mayOpen = useMayOpen();
   return (
+    // The question about unsaved words reaches the header and both panes.
+    <UnsavedScope>
     <Stack screenOptions={headerOptions} screenLayout={screenGate('/announcements')}>
       <Stack.Screen
         name="index"
         options={{
           title: t('announcements.title'),
-          headerLeft: () => <BackButton fallback="/publishers" toParent />,
+          headerLeft: () => <AnnouncementsBack />,
           headerRight: mayOpen('/announcements/templates')
             ? () => (
                 <Pressable
@@ -47,5 +56,6 @@ export default function AnnouncementsLayout() {
         }}
       />
     </Stack>
+    </UnsavedScope>
   );
 }

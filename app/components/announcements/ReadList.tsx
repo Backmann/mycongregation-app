@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -57,7 +57,7 @@ export function ReadList({
    */
   tick?: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const key = ['announcements', 'meeting', week, kind];
   const q = useQuery({
@@ -141,42 +141,8 @@ export function ReadList({
         }
 
         const letterWhole = isNow || open.has(a.id) || !tick;
-        const label = a.byRule
-          ? t('announcements.read.byRule')
-          : a.isLetter
-            ? t('announcements.read.kindLetter')
-            : t('announcements.read.kindPlain');
-
         return (
-          <View key={a.id} style={[s.card, a.byRule && s.cardRule, a.read && s.cardRead, isNow && s.cardNow]}>
-            <View style={s.cardHead}>
-              <View style={[s.badge, big && s.badgeBig, a.byRule && s.badgeRule, a.read && s.badgeDone]}>
-                {a.read ? (
-                  <Ionicons name="checkmark" size={big ? 22 : 18} color="#fff" />
-                ) : (
-                  <Text style={[s.badgeNum, big && s.badgeNumBig]}>{n}</Text>
-                )}
-              </View>
-              <Text style={[s.kind, a.byRule && { color: RULE.fg }]}>{label}</Text>
-              {isNow ? <Text style={s.nowTag}>{t('announcements.read.now')}</Text> : null}
-            </View>
-
-            {a.carriedFrom ? (
-              <Text style={s.carried}>
-                {t('announcements.read.carried', { date: dayMonth(a.carriedFrom, i18n.language) })}
-              </Text>
-            ) : null}
-
-            {a.isLetter && title ? <Text style={[s.letterTitle, big && s.letterTitleBig]}>{title}</Text> : null}
-            {body ? (
-              <Text
-                style={[s.text, big && s.textBig, a.isLetter && s.letterBody, a.read && s.textRead]}
-                numberOfLines={a.isLetter && !letterWhole ? 3 : undefined}
-              >
-                {body}
-              </Text>
-            ) : null}
-
+          <ReadCard key={a.id} a={a} n={n} big={big} now={isNow} whole={letterWhole}>
             {a.isLetter && body && !isNow && tick ? (
               <Pressable
                 style={s.letterBtn}
@@ -212,13 +178,77 @@ export function ReadList({
                 </Text>
               </Pressable>
             ) : null}
-          </View>
+          </ReadCard>
         );
       })}
 
       {items.length ? (
         <Text style={s.hint}>{tick ? t('announcements.read.hint') : t('announcements.read.hintAhead')}</Text>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * One announcement as the chairman sees it: the number, what it is, the words
+ * large — at the meeting (ReadList) and as the writers' preview beside the
+ * text they are writing (4 December 2026). One drawing for both, so the
+ * preview cannot promise another look than the evening gives.
+ */
+export function ReadCard({
+  a,
+  n,
+  big,
+  now = false,
+  whole = true,
+  children,
+}: {
+  a: Pick<Announcement, 'text' | 'isLetter' | 'byRule' | 'read' | 'carriedFrom'>;
+  n: number;
+  big: boolean;
+  now?: boolean;
+  /** A letter whole, or its first lines. */
+  whole?: boolean;
+  children?: ReactNode;
+}) {
+  const { t, i18n } = useTranslation();
+  const title = a.isLetter ? firstLine(a.text) : '';
+  const body = a.isLetter ? afterFirstLine(a.text) : a.text;
+  const label = a.byRule
+    ? t('announcements.read.byRule')
+    : a.isLetter
+      ? t('announcements.read.kindLetter')
+      : t('announcements.read.kindPlain');
+  return (
+    <View style={[s.card, a.byRule && s.cardRule, a.read && s.cardRead, now && s.cardNow]}>
+      <View style={s.cardHead}>
+        <View style={[s.badge, big && s.badgeBig, a.byRule && s.badgeRule, a.read && s.badgeDone]}>
+          {a.read ? (
+            <Ionicons name="checkmark" size={big ? 22 : 18} color="#fff" />
+          ) : (
+            <Text style={[s.badgeNum, big && s.badgeNumBig]}>{n}</Text>
+          )}
+        </View>
+        <Text style={[s.kind, a.byRule && { color: RULE.fg }]}>{label}</Text>
+        {now ? <Text style={s.nowTag}>{t('announcements.read.now')}</Text> : null}
+      </View>
+
+      {a.carriedFrom ? (
+        <Text style={s.carried}>
+          {t('announcements.read.carried', { date: dayMonth(a.carriedFrom, i18n.language) })}
+        </Text>
+      ) : null}
+
+      {a.isLetter && title ? <Text style={[s.letterTitle, big && s.letterTitleBig]}>{title}</Text> : null}
+      {body ? (
+        <Text
+          style={[s.text, big && s.textBig, a.isLetter && s.letterBody, a.read && s.textRead]}
+          numberOfLines={a.isLetter && !whole ? 3 : undefined}
+        >
+          {body}
+        </Text>
+      ) : null}
+      {children}
     </View>
   );
 }

@@ -9758,6 +9758,17 @@
         "months": "Monate",
         "program": "Programm"
       }
+    },
+    "wide": {
+      "saved": "Gespeichert",
+      "changed": "Ereignis geändert",
+      "emptyTitle": "Bekanntmachung auswählen",
+      "emptyHint": "Öffnen Sie links eine Bekanntmachung der Woche, übernehmen Sie einen Vorschlag der App oder fügen Sie eine neue für eine Zusammenkunft hinzu.",
+      "place": "{{day}} · Punkt {{n}} von {{of}}",
+      "fromSuggestion": "Aus einem Vorschlag der App",
+      "becomes": "{{day}} · wird Punkt {{n}}",
+      "asChairman": "So sieht es der Vorsitzende",
+      "previewEmpty": "Hier erscheint die Bekanntmachung so, wie der Vorsitzende sie beim Leiten der Zusammenkunft sieht."
     }
   },
   "undo": {

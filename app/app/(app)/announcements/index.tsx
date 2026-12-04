@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -8,17 +8,27 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SIDE_NAV_FROM } from '../../../lib/screen-width';
+import { READING_WIDTH, SIDE_NAV_FROM, WIDE_FROM } from '../../../lib/screen-width';
+import { router, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
-import { Editor } from '../../../components/announcements/Editor';
+import {
+  AnnouncementFields,
+  AnnouncementFooter,
+  PreviewWords,
+  PrivacyNote,
+  useAnnouncementDraft,
+  type AnnouncementDraft,
+  type DraftTarget,
+} from '../../../components/announcements/Editor';
 import { StaleMark, SuggestionsCard } from '../../../components/announcements/Suggestions';
-import { ANN, dayMonth } from '../../../components/announcements/ReadList';
+import { ANN, ReadCard, dayMonth } from '../../../components/announcements/ReadList';
+import { ListDetail, useChosen, useLeave, useSplit, useUnsaved } from '../../../components/ListDetail';
+import { Sheet } from '../../../components/Sheet';
 import {
   announcementsApi,
-  type Announcement,
   type AnnouncementKind,
   type AnnouncementMeeting,
   type AnnouncementUnread,
@@ -29,6 +39,7 @@ import { formatWeekRange } from '../../../lib/week-range';
 import { failsScreen } from '../../../lib/screen-failure';
 import { reportSuccess } from '../../../lib/error-bus';
 import { BRAND } from '../../../lib/header';
+import { ariaPressed } from '../../../lib/aria';
 
 /** «Среда», not «среда», at the head of a card. */
 const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -50,8 +61,18 @@ export default function AnnouncementsScreen() {
   const qc = useQueryClient();
   const { width } = useWindowDimensions();
   const thisMonday = formatDateISO(startOfWeekMonday(new Date()));
-  const [offset, setOffset] = useState(0);
-  const monday = formatDateISO(addDays(parseISODate(thisMonday), 7 * offset));
+  const split = useSplit();
+  // The week and what is open in it live in the address (4 December 2026):
+  // a reload or a link keeps both. A week before this one is not offered.
+  const [weekParam] = useChosen('week');
+  const [chosen, setChosen] = useChosen('a');
+  const monday =
+    weekParam && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) && weekParam > thisMonday
+      ? formatDateISO(startOfWeekMonday(parseISODate(weekParam)))
+      : thisMonday;
+  const offset = Math.round(
+    (parseISODate(monday).getTime() - parseISODate(thisMonday).getTime()) / (7 * 86400000),
+  );
 
   // The page's week and the next one: «на ближайшую встречу» may lie there.
   const q = useQuery({
@@ -74,12 +95,57 @@ export default function AnnouncementsScreen() {
   const current = offset === 0 ? q.data : nowQ.data;
   const week = q.data?.weeks[0] ?? null;
   const today = q.data?.today ?? thisMonday;
-  const target = current ? nextMeeting(current.weeks, today) : null;
+  const nextMeet = current ? nextMeeting(current.weeks, today) : null;
 
-  const [editor, setEditor] = useState<{
-    kind: AnnouncementKind | null;
-    editing: (Announcement & { kind: AnnouncementKind }) | null;
-  } | null>(null);
+  /**
+   * What is open, from the address: «new-midweek», «new-weekend», «new»,
+   * «sug-<key>» for a suggestion, or an announcement's id. Not found — taken
+   * elsewhere, deleted, another week — means nothing is open.
+   */
+  const open: DraftTarget | null = useMemo(() => {
+    if (!chosen) return null;
+    if (chosen === 'new') return { mode: 'new', kind: null };
+    if (chosen === 'new-midweek' || chosen === 'new-weekend') {
+      return { mode: 'new', kind: chosen === 'new-midweek' ? 'midweek' : 'weekend' };
+    }
+    if (chosen.startsWith('sug-')) {
+      const sg = sugQ.data?.items.find((x) => x.key === chosen.slice(4));
+      return sg ? { mode: 'suggestion', suggestion: sg } : null;
+    }
+    for (const m of week?.meetings ?? []) {
+      const i = m.items.findIndex((a) => a.id === chosen);
+      if (i >= 0) return { mode: 'edit', item: { ...m.items[i], kind: m.kind }, n: i + 1, of: m.items.length };
+    }
+    return null;
+  }, [chosen, week, sugQ.data]);
+
+  const d = useAnnouncementDraft(
+    open,
+    monday,
+    week?.meetings ?? [],
+    (ids) => setChosen(ids[0] ?? null),
+    () => setChosen(null),
+  );
+  useUnsaved(d.dirty, d.save, d.discard);
+  const leave = useLeave();
+  /** Open another — after asking, when the one open holds unsaved words. */
+  const choose = (next: string | null) => {
+    if (next === chosen) return;
+    void leave(() => setChosen(next));
+  };
+  const toWeek = (iso: string) =>
+    void leave(() => router.setParams({ week: iso === thisMonday ? undefined : iso, a: undefined } as never));
+  // Leaving the screen with unsaved words: the same question.
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', (e) => {
+        if (!d.dirty) return;
+        e.preventDefault();
+        void leave(() => navigation.dispatch(e.data.action));
+      }),
+    [navigation, d.dirty, leave],
+  );
 
   const refresh = () => void qc.invalidateQueries({ queryKey: ['announcements'] });
   const orderMut = useMutation({
@@ -105,7 +171,9 @@ export default function AnnouncementsScreen() {
       : t(`announcements.kind.${m.kind}`);
 
   const unread = q.data?.unread ?? [];
-  const twoColumns = width >= TWO_COLUMNS_FROM;
+  // Two meetings side by side — in the phone shape on a wide tablet; beside
+  // the open announcement the week is one column.
+  const twoColumns = width >= TWO_COLUMNS_FROM && !split;
   // A wide window: the buttons of an unread notice keep their own width at
   // the right (2 December 2026) — full-width brown bars, five in a row, were
   // a wall of colour.
@@ -150,18 +218,22 @@ export default function AnnouncementsScreen() {
         ) : (
           <View>
             {m.items.map((a, i) => (
-              <View key={a.id} style={[s.item, i > 0 && s.itemLine]}>
+              <View key={a.id} style={[s.item, i > 0 && s.itemLine, split && chosen === a.id && s.itemChosen]}>
                 <View style={[s.itemNum, a.read && s.itemNumRead]}>
                   <Text style={s.itemNumText}>{i + 1}</Text>
                 </View>
                 <View style={{ flex: 1, gap: 8 }}>
                 <Pressable
                   style={{ gap: 6 }}
-                  onPress={() => setEditor({ kind: m.kind, editing: { ...a, kind: m.kind } })}
+                  onPress={() => choose(a.id)}
                   accessibilityRole="button"
                   accessibilityHint={t('announcements.editHint')}
+                  {...ariaPressed(split && chosen === a.id)}
                 >
-                  <Text style={[s.itemText, a.isLetter && s.itemLetter]} numberOfLines={a.isLetter ? 2 : 6}>
+                  <Text
+                    style={[s.itemText, a.isLetter && s.itemLetter]}
+                    numberOfLines={a.isLetter ? 2 : 6}
+                  >
                     {a.isLetter ? firstLine(a.text) : a.text}
                   </Text>
                   <View style={s.tags}>
@@ -175,9 +247,11 @@ export default function AnnouncementsScreen() {
                     {a.read ? <Text style={[s.tag, s.tagRead]}>{t('announcements.tag.read')}</Text> : null}
                   </View>
                 </Pressable>
-                {stale.has(a.id) ? <StaleMark id={a.id} reason={stale.get(a.id)!} /> : null}
+                {stale.has(a.id) && !split ? <StaleMark id={a.id} reason={stale.get(a.id)!} /> : null}
+                {stale.has(a.id) && split ? <Text style={[s.tag, s.tagWarm, { alignSelf: 'flex-start' }]}>{t('announcements.wide.changed')}</Text> : null}
                 </View>
-                {m.items.length > 1 ? (
+                {/* Beside the open one the order is changed in its pane. */}
+                {m.items.length > 1 && !split ? (
                   <View style={s.orderBtns}>
                     <Pressable
                       disabled={i === 0 || orderMut.isPending}
@@ -206,7 +280,7 @@ export default function AnnouncementsScreen() {
 
         <Pressable
           style={s.addBtn}
-          onPress={() => setEditor({ kind: m.kind, editing: null })}
+          onPress={() => choose(`new-${m.kind}`)}
           accessibilityRole="button"
         >
           <Ionicons name="add" size={20} color="#fff" />
@@ -218,13 +292,18 @@ export default function AnnouncementsScreen() {
 
   const weekTitle = useMemo(() => formatWeekRange(parseISODate(monday), lang), [monday, lang]);
 
-  return (
-    <View style={s.container}>
+  const suggestionDay = (iso: string) =>
+    parseISODate(iso).toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+  // A tablet keeps the reading column it had: the route is a wide one now for
+  // the two panes (the same as the tasks, 3 December 2026).
+  const tabletColumn = !split && width >= WIDE_FROM;
+
+  const weekColumn = (
       <KeyboardScroll
-        contentContainerStyle={s.content}
+        contentContainerStyle={[s.content, split && s.contentSplit]}
         refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
       >
-        <View style={s.frame}>
+        <View style={[s.frame, tabletColumn && s.frameReading]}>
           <View style={s.weekHead}>
             <View style={{ flex: 1 }}>
               <Text style={s.lbl}>
@@ -239,7 +318,7 @@ export default function AnnouncementsScreen() {
             <Pressable
               style={[s.navBtn, offset <= 0 && s.orderOff]}
               disabled={offset <= 0}
-              onPress={() => setOffset((o) => Math.max(0, o - 1))}
+              onPress={() => toWeek(formatDateISO(addDays(parseISODate(monday), -7)))}
               accessibilityRole="button"
               accessibilityLabel={t('announcements.prevWeek')}
             >
@@ -247,7 +326,7 @@ export default function AnnouncementsScreen() {
             </Pressable>
             <Pressable
               style={s.navBtn}
-              onPress={() => setOffset((o) => o + 1)}
+              onPress={() => toWeek(formatDateISO(addDays(parseISODate(monday), 7)))}
               accessibilityRole="button"
               accessibilityLabel={t('announcements.nextWeekBtn')}
             >
@@ -265,14 +344,14 @@ export default function AnnouncementsScreen() {
                 {a.isLetter ? firstLine(a.text) : a.text}
               </Text>
               <View style={[s.unreadBtns, compactBtns && s.unreadBtnsWide]}>
-                {target ? (
+                {nextMeet ? (
                   <Pressable
                     style={[s.unreadMain, compactBtns && s.unreadMainWide]}
                     disabled={carryMut.isPending}
-                    onPress={() => carryMut.mutate({ a, to: target })}
+                    onPress={() => carryMut.mutate({ a, to: nextMeet })}
                     accessibilityRole="button"
                   >
-                    <Text style={s.unreadMainText}>{t('announcements.unread.to', { day: dayShort(target) })}</Text>
+                    <Text style={s.unreadMainText}>{t('announcements.unread.to', { day: dayShort(nextMeet) })}</Text>
                   </Pressable>
                 ) : null}
                 <Pressable
@@ -287,7 +366,13 @@ export default function AnnouncementsScreen() {
             </View>
           ))}
 
-          {week?.meetingsHeld !== false ? <SuggestionsCard data={sugQ.data} /> : null}
+          {week?.meetingsHeld !== false ? (
+            <SuggestionsCard
+              data={sugQ.data}
+              onTake={(sg) => choose(`sug-${sg.key}`)}
+              chosenKey={split && chosen?.startsWith('sug-') ? chosen.slice(4) : null}
+            />
+          ) : null}
 
           {q.isLoading || !week ? (
             <ActivityIndicator size="large" style={{ marginTop: 32 }} />
@@ -316,18 +401,169 @@ export default function AnnouncementsScreen() {
           )}
         </View>
       </KeyboardScroll>
+  );
 
-      {week ? (
-        <Editor
-          visible={!!editor}
-          onClose={() => setEditor(null)}
-          week={monday}
-          meetings={week.meetings}
-          initialKind={editor?.kind ?? null}
-          editing={editor?.editing ?? null}
-          dayLabel={dayShort}
+  const move = (dir: -1 | 1) => {
+    if (open?.mode !== 'edit') return;
+    const m = week?.meetings.find((x) => x.kind === open.item.kind);
+    if (!m) return;
+    orderMut.mutate({ kind: m.kind, ids: moved(m.items.map((i) => i.id), open.item.id, dir) });
+  };
+
+  if (split) {
+    return (
+      <View style={[s.container, s.splitWrap]}>
+        <ListDetail
+          list={weekColumn}
+          detail={
+            open && week ? (
+              <AnnouncementPane
+                d={d}
+                open={open}
+                meetings={week.meetings}
+                dayShort={dayShort}
+                suggestionDay={suggestionDay}
+                stale={open.mode === 'edit' ? (stale.get(open.item.id) ?? null) : null}
+                onMove={move}
+                moving={orderMut.isPending}
+              />
+            ) : (
+              <View style={[s.pane, s.emptyPane]}>
+                <View style={s.emptyIcon}>
+                  <Ionicons name="megaphone-outline" size={28} color={BRAND} />
+                </View>
+                <Text style={s.emptyTitle}>{t('announcements.wide.emptyTitle')}</Text>
+                <Text style={s.emptyHint}>{t('announcements.wide.emptyHint')}</Text>
+              </View>
+            )
+          }
         />
-      ) : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={s.container}>
+      {weekColumn}
+      <Sheet
+        visible={!!open && !!week}
+        onClose={() => void leave(() => setChosen(null))}
+        title={
+          open?.mode === 'edit' ? t('announcements.edit.titleEdit') : t('announcements.edit.titleNew')
+        }
+        variant="bottom"
+        closeLabel={t('common.cancel')}
+        footer={<AnnouncementFooter d={d} />}
+      >
+        <View style={{ gap: 18, paddingBottom: 8 }}>
+          <AnnouncementFields d={d} dayLabel={dayShort} suggestionDay={suggestionDay} />
+          {open?.mode !== 'suggestion' ? <PreviewWords letter={d.letter} /> : null}
+          <PrivacyNote />
+        </View>
+      </Sheet>
+    </View>
+  );
+}
+
+/**
+ * The open announcement beside the week (4 December 2026): what it is and
+ * where it stands in the list, the fields, and — the point of the room —
+ * the announcement exactly as the chairman will see it while it is written.
+ */
+function AnnouncementPane({
+  d,
+  open,
+  meetings,
+  dayShort,
+  suggestionDay,
+  stale,
+  onMove,
+  moving,
+}: {
+  d: AnnouncementDraft;
+  open: DraftTarget;
+  meetings: AnnouncementMeeting[];
+  dayShort: (m: AnnouncementMeeting) => string;
+  suggestionDay: (iso: string) => string;
+  stale: 'changed' | 'moved' | 'gone' | null;
+  onMove: (dir: -1 | 1) => void;
+  moving: boolean;
+}) {
+  const { t } = useTranslation();
+  const editing = open.mode === 'edit' ? open : null;
+  const meetingOf = (kind: string | null) => meetings.find((m) => m.kind === kind) ?? null;
+  const at = editing ? meetingOf(editing.item.kind) : d.where !== 'both' ? meetingOf(d.where) : null;
+  const head =
+    open.mode === 'edit'
+      ? t('announcements.wide.place', { day: at ? dayShort(at) : '', n: open.n, of: open.of })
+      : open.mode === 'suggestion'
+        ? t('announcements.wide.fromSuggestion')
+        : at
+          ? t('announcements.wide.becomes', { day: dayShort(at), n: at.items.length + 1 })
+          : t('announcements.edit.both');
+  const headLine = head.charAt(0).toUpperCase() + head.slice(1);
+  // The number it will carry when read out.
+  const n = editing ? editing.n : (at?.items.length ?? 0) + 1;
+  const words = open.mode === 'suggestion' ? d.text.trim() : d.words;
+
+  return (
+    <View style={s.pane}>
+      <View style={s.paneHead}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={s.paneSub}>{headLine}</Text>
+          <Text style={s.paneTitle}>
+            {open.mode === 'edit' ? t('announcements.edit.titleEdit') : t('announcements.edit.titleNew')}
+          </Text>
+        </View>
+        {editing && editing.of > 1 ? (
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Pressable
+              disabled={editing.n === 1 || moving}
+              onPress={() => onMove(-1)}
+              style={[s.orderBtn, editing.n === 1 && s.orderOff]}
+              accessibilityRole="button"
+              accessibilityLabel={t('announcements.up')}
+            >
+              <Ionicons name="chevron-up" size={18} color="#334155" />
+            </Pressable>
+            <Pressable
+              disabled={editing.n === editing.of || moving}
+              onPress={() => onMove(1)}
+              style={[s.orderBtn, editing.n === editing.of && s.orderOff]}
+              accessibilityRole="button"
+              accessibilityLabel={t('announcements.down')}
+            >
+              <Ionicons name="chevron-down" size={18} color="#334155" />
+            </Pressable>
+          </View>
+        ) : null}
+      </View>
+      <KeyboardScroll pad={false} contentContainerStyle={s.paneBody}>
+        {editing && stale ? <StaleMark id={editing.item.id} reason={stale} /> : null}
+        <AnnouncementFields d={d} dayLabel={dayShort} suggestionDay={suggestionDay} />
+        <View style={{ gap: 10 }}>
+          <Text style={s.lbl}>{t('announcements.wide.asChairman')}</Text>
+          {words ? (
+            <ReadCard
+              a={{
+                text: words,
+                isLetter: open.mode !== 'suggestion' && d.letter,
+                byRule: editing?.item.byRule ?? false,
+                read: false,
+                carriedFrom: editing?.item.carriedFrom ?? null,
+              }}
+              n={n}
+              big
+            />
+          ) : (
+            <Text style={s.meetSub}>{t('announcements.wide.previewEmpty')}</Text>
+          )}
+        </View>
+        <PrivacyNote />
+      </KeyboardScroll>
+      <View style={s.paneFoot}>
+        <AnnouncementFooter d={d} inline />
+      </View>
     </View>
   );
 }
@@ -348,6 +584,23 @@ const s = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f3f5f8' },
   content: { padding: 12, paddingBottom: 48 },
   frame: { width: '100%', maxWidth: 1100, alignSelf: 'center', gap: 14 },
+  // The reading column's 760 less its gutter (2 × 16) and this page's own
+  // padding (2 × 12): the tablet keeps exactly the width it had (screens CI,
+  // 4 December 2026 — 32 alone made it 24 px wider).
+  frameReading: { maxWidth: READING_WIDTH - 56 },
+  contentSplit: { paddingHorizontal: 0, paddingTop: 0 },
+  splitWrap: { padding: 12, paddingBottom: 0 },
+  itemChosen: { backgroundColor: '#ecfeff', borderWidth: 2, borderColor: BRAND, padding: 10 },
+  pane: { flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 18, borderTopRightRadius: 18, borderWidth: 1, borderColor: '#e2e8f0' },
+  paneHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#eef2f6' },
+  paneSub: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#475569' },
+  paneTitle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 19, color: '#0f172a' },
+  paneBody: { padding: 20, gap: 18 },
+  paneFoot: { paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#eef2f6' },
+  emptyPane: { alignItems: 'center', justifyContent: 'center', gap: 10, padding: 32 },
+  emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#ecfeff', alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 17, color: '#0f172a', textAlign: 'center' },
+  emptyHint: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: '#475569', textAlign: 'center', maxWidth: 360, lineHeight: 20 },
   weekHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 4, paddingTop: 8 },
   lbl: { fontFamily: 'Manrope_800ExtraBold', fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: '#475569' },
   weekTitle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 26, color: '#0f172a', letterSpacing: -0.4 },

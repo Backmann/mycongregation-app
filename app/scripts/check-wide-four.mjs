@@ -66,6 +66,15 @@ for (const [file, fn] of [['agenda.tsx', 'MeetingForm']]) {
 const ann = read('app', '(app)', 'announcements', 'index.tsx');
 check('объявления: кнопки своей ширины на широком', /compactBtns && s\.unreadMainWide/.test(ann) && /unreadMainWide: \{ flexGrow: 0/.test(ann));
 
+// The week beside the open announcement (4 December 2026).
+check('объявления: обзорная ширина', read('lib', 'screen-width.ts').includes("'/announcements',"));
+check('объявления: неделя и объявление рядом', /<ListDetail\b/.test(ann) && /useChosen\('a'\)/.test(ann) && /useChosen\('week'\)/.test(ann));
+check('объявления: несохранённое спрашивает', /useUnsaved\(d\.dirty, d\.save, d\.discard\)/.test(ann) && /beforeRemove/.test(ann));
+check('объявления: стрелка шапки спрашивает', /guard=\{\(go\) => void leave\(go\)\}/.test(read('app', '(app)', 'announcements', '_layout.tsx')));
+check('объявления: образец — та же карточка, что у председателя', /<ReadCard\b/.test(ann) && /<ReadCard\b/.test(read('components', 'announcements', 'ReadList.tsx')));
+check('объявления: один черновик для шторки и панели', (ann.match(/useAnnouncementDraft\(/g) ?? []).length === 1);
+check('объявления: на планшете прежняя колонка чтения', /frameReading: \{ maxWidth: READING_WIDTH - 56 \}/.test(ann));
+
 const prof = read('app', '(app)', 'profile', 'index.tsx');
 const wideAt = prof.indexOf('const wide = winWidth >= SIDE_NAV_FROM;');
 const userReturn = prof.indexOf('if (!user) return null;');
@@ -81,4 +90,4 @@ if (failures) {
   console.error(`✗ Широкий экран четырёх разделов: ${failures} ошибок.`);
   process.exit(1);
 }
-console.log(`OK: широкий экран четырёх разделов — ${passed} проверок.`);
+console.log(`OK: широкий экран четырёх разделов и объявлений — ${passed} проверок.`);
