@@ -3236,6 +3236,25 @@ export const cleaningApi = {
   },
 };
 
+/** A cleaning instruction picture and its signed address (cleaning R-10). */
+export interface GuideImageLink {
+  name: string;
+  sha256: string;
+  /** Relative to the API base: `/guide-images/file/<name>?v=…&exp=…&sig=…`. */
+  url: string;
+}
+
+export const guideImagesApi = {
+  async list(): Promise<GuideImageLink[]> {
+    const { data } = await api.get<GuideImageLink[]>("/guide-images");
+    return data;
+  },
+  /** The full address of a picture, for the image loader. */
+  absolute(url: string): string {
+    return `${String(api.defaults.baseURL ?? "").replace(/\/$/, "")}${url}`;
+  },
+};
+
 /** The four kinds of equipment the branch offers (S-80). */
 export type CartLocationKind = "cart" | "stand" | "kiosk" | "table";
 
