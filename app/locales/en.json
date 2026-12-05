@@ -2212,7 +2212,8 @@
       "tbd": "Day to be agreed",
       "set": "Pick a day",
       "clear": "Clear",
-      "label": "Cleaning day"
+      "label": "Cleaning day",
+      "groupIsTold": "The whole group is told the day and the time at once."
     },
     "slotHints": {
       "after_meeting": "After the midweek and weekend meeting",
@@ -2229,6 +2230,9 @@
       "none": "No date set yet",
       "open": "Open event",
       "set": "Set a date"
+    },
+    "done": {
+      "label": "Cleaning"
     }
   },
   "cleaningGuide": {
@@ -3233,7 +3237,10 @@
       "territory": "Territory {{number}} · return by {{date}}",
       "territoryNoDate": "Territory {{number}}",
       "territoryReview": "«Do not call» addresses to review: {{count}}",
-      "territoryOverdue": "Territory {{number}} · was due back {{date}}"
+      "territoryOverdue": "Territory {{number}} · was due back {{date}}",
+      "cleaningDay": "Choose the weekly cleaning day (week of {{range}})",
+      "cleaningGaps_one": "Cleaning: {{count}} week without a group",
+      "cleaningGaps_other": "Cleaning: {{count}} weeks without a group"
     },
     "weekOf": "Week of {{date}}",
     "kinds": {
@@ -3415,7 +3422,24 @@
       "atSchool": "You are at the school that day"
     },
     "timeLater": "time to be announced",
-    "placeLater": "place to be announced"
+    "placeLater": "place to be announced",
+    "weeklyCleaning": {
+      "band": "Weekly cleaning",
+      "thisWeek": "this week",
+      "nextWeek": "next week",
+      "noDay": "No day chosen yet",
+      "week": "Week of {{range}}",
+      "askLeader": "the group overseer chooses the day",
+      "how": "How to clean",
+      "pickDay": "Choose the day",
+      "changeDay": "Change the day",
+      "markDone": "Done",
+      "undoDone": "Undo «Done»",
+      "done": "Cleaning done",
+      "doneTitle": "Cleaning done?",
+      "shortageLabel": "What ran out (optional)",
+      "shortagePlaceholder": "e.g. gloves, glass cleaner"
+    }
   },
   "halls": {
     "title": "Kingdom Halls",
@@ -4786,7 +4810,10 @@
       "letter": "Letter",
       "carried": "Moved",
       "elsewhere": "Elsewhere",
-      "publicTalkNumbers": "Talk repertoire"
+      "publicTalkNumbers": "Talk repertoire",
+      "done": "Done",
+      "shortage": "What ran out",
+      "thoroughPlannedAt": "Weekly cleaning day"
     },
     "noValue": "empty",
     "changedNoValues": "changed (values are not kept)",
@@ -6111,7 +6138,22 @@
     "print": "Print the cleaning schedule",
     "windows": "Windows: {{list}}",
     "past": "Past",
-    "showPast": "Show past weeks"
+    "showPast": "Show past weeks",
+    "doneMark": "✓ done",
+    "shortage": "ran out: {{text}}",
+    "notMarked": "«Done» not marked",
+    "fill": {
+      "open": "Fill the quarter",
+      "title": "Fill the quarter",
+      "hint": "{{range}} — by the groups' turn, separately for the cleaning after meetings and the weekly one. Filled weeks stay; tap a new cell to change it.",
+      "week": "Week",
+      "after": "After meetings",
+      "weekly": "Weekly",
+      "noMeetings": "no meetings",
+      "tapHint": "Next group",
+      "write_one": "Save {{count}} assignment",
+      "write_other": "Save {{count}} assignments"
+    }
   },
   "dutiesScreen": {
     "congress": "{{event}} — no meetings",
@@ -6790,7 +6832,12 @@
       "TERRITORY_DUE_PASSED": "The day to return it by has passed. Pick a day after today.",
       "TERRITORY_BEFORE_SHAPE": "The territory has had these borders only since {{on}}; before that its houses were in other territories.",
       "TERRITORY_LAST_WORKED_RANGE": "The last day worked here can be from {{from}} up to (not including) {{before}}. Later: add a line to the territory’s lines.",
-      "TERRITORY_END_UNDO_EXPIRED": "It can no longer be undone — more than ten minutes have passed or the line was changed since. Correct the line in the territory’s lines."
+      "TERRITORY_END_UNDO_EXPIRED": "It can no longer be undone — more than ten minutes have passed or the line was changed since. Correct the line in the territory’s lines.",
+      "CLEANING_NOT_ASSIGNED": "No weekly cleaning is assigned for this week.",
+      "CLEANING_DONE_FORBIDDEN": "Only this week's group, its overseer or the cleaning coordinator can mark it done.",
+      "CLEANING_DONE_OUT_OF_TIME": "«Done» can be marked from the first day of the week until two weeks after.",
+      "CLEANING_GROUP_UNKNOWN": "There is no such group.",
+      "CLEANING_NOT_MONDAY": "A week is given by its Monday."
     }
   },
   "stage": {

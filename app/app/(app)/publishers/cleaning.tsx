@@ -21,6 +21,7 @@ import { formatWeekRange } from '../../../lib/week-range';
 import { FONT } from '../../../lib/typography';
 import { HEADER_ICON } from '../../../lib/header';
 import { CleaningWeekEditor } from '../../../components/CleaningWeekEditor';
+import { FillQuarterDialog } from '../../../components/cleaning/FillQuarterDialog';
 import { WindowsLine, WindowsPlanDialog } from '../../../components/WindowsPlan';
 import { failsScreen } from '../../../lib/screen-failure';
 import { formatDay, formatDayRange } from '../../../lib/date-range';
@@ -106,7 +107,17 @@ export default function CleaningScreen() {
   const groups = groupsQ.data?.data ?? [];
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
   const myGroupId = myPublisher?.serviceGroupId ?? null;
-  const overseerOf = new Set(groups.filter((g) => !!myPublisherId && g.overseerPublisherId === myPublisherId).map((g) => g.id));
+  // The overseer and his assistant choose the group's day (cleaning R-02).
+  const overseerOf = new Set(
+    groups
+      .filter(
+        (g) =>
+          !!myPublisherId &&
+          (g.overseerPublisherId === myPublisherId || g.assistantPublisherId === myPublisherId),
+      )
+      .map((g) => g.id),
+  );
+  const [fillOpen, setFillOpen] = useState(false);
   const coordinator = perms.canEditCleaning;
 
   const byWeek = new Map<string, CleaningAssignment[]>();
@@ -200,6 +211,18 @@ export default function CleaningScreen() {
     if (weekly) {
       const when = weekly.thoroughPlannedAt ? dayOf(weekly.thoroughPlannedAt) : t('cleaningHall.dayNotSet');
       lines.push({ text: t('cleaningHall.weekly', { group: groupName.get(weekly.serviceGroupId!) ?? '—', when }), style: styles.sub });
+      // «Убрано» and what ran out (cleaning R-06) — the coordinator's to see;
+      // a past week nobody marked is said, without any reminder sent.
+      if (weekly.doneAt) {
+        lines.push({
+          text: weekly.shortage
+            ? `${t('cleaningHall.doneMark')} · ${t('cleaningHall.shortage', { text: weekly.shortage })}`
+            : t('cleaningHall.doneMark'),
+          style: styles.done,
+        });
+      } else if (coordinator && week < thisMonday) {
+        lines.push({ text: t('cleaningHall.notMarked'), style: styles.sub });
+      }
     } else if (coordinator) {
       lines.push({ text: t('cleaningHall.weeklyMissing'), style: styles.sub });
     }
@@ -269,6 +292,16 @@ export default function CleaningScreen() {
   const list = (
     <ScrollView style={wide ? styles.listPane : styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.column}>
+        {coordinator ? (
+          <Pressable
+            style={({ pressed }) => [styles.fill, pressed && styles.pressed]}
+            onPress={() => setFillOpen(true)}
+            accessibilityRole="button"
+          >
+            <Ionicons name="calendar-outline" size={18} color="#fff" />
+            <Text style={styles.fillText}>{t('cleaningHall.fill.open')}</Text>
+          </Pressable>
+        ) : null}
         <Pressable
           style={({ pressed }) => [styles.more, pressed && styles.pressed]}
           onPress={() => setPastCount((n) => n + PAST_STEP)}
@@ -299,6 +332,14 @@ export default function CleaningScreen() {
           <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
         </Pressable>
       </View>
+      {coordinator ? (
+        <FillQuarterDialog
+          visible={fillOpen}
+          from={thisMonday}
+          groups={groups}
+          onClose={() => setFillOpen(false)}
+        />
+      ) : null}
     </ScrollView>
   );
 
@@ -340,6 +381,19 @@ export default function CleaningScreen() {
 }
 
 const styles = StyleSheet.create({
+  fill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: ACC,
+    borderRadius: 12,
+    minHeight: 46,
+    paddingHorizontal: 16,
+    marginBottom: 4,
+  },
+  fillText: { color: '#fff', fontFamily: 'Manrope_800ExtraBold', fontSize: 14.5 },
+  done: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#15803d' },
   screen: { flex: 1, backgroundColor: '#f1f5f9' },
   content: { paddingBottom: 40, alignItems: 'center' },
   column: { width: '100%', maxWidth: 720 },

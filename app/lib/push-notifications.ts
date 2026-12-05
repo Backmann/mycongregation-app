@@ -330,6 +330,11 @@ export function routeForNotification(
     case 'cleaning_weekly_monday':
     case 'cleaning_weekly_planned':
     case 'cleaning_general_planned':
+    // The weekly cleaning made visible (5 December 2026): the day chosen,
+    // «choose the day», still no day — the week they are about.
+    case 'cleaning_weekly_day':
+    case 'cleaning_weekly_pick':
+    case 'cleaning_weekly_no_day':
       return {
         path: '/publishers/cleaning-week',
         params: data.weekStart ? { week: data.weekStart } : {},

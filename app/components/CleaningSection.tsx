@@ -10,18 +10,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useMyPublisher } from '../lib/useMyPublisher';
 import { useMayOpen } from '../lib/useMayOpen';
 import { usePermissions } from '../lib/permissions';
 import { mayKeepEvent } from '../lib/event-view';
 import { addDays, formatDateISO, parseISODate } from '../lib/dates';
 import { HallPlan } from './HallPlan';
-import { TimeField } from './TimeField';
 import { MyDot } from './MyDot';
 import { MyGlowRow } from './MyGlowRow';
 import { CLEANING_SHADES } from '../lib/section-colors';
 import { Dialog } from './Dialog';
+import { PlanDayDialog } from './cleaning/PlanDayDialog';
 import { ChipRow, PersonChip } from './PersonChip';
 import {
   CleaningAssignment,
@@ -29,7 +29,6 @@ import {
   Publisher,
   ServiceGroup,
   cleaningApi,
-  extractErrorMessage,
   serviceGroupsApi,
   specialEventsApi,
 } from '../lib/api';
@@ -307,13 +306,6 @@ function GuideLink({ freq }: { freq: 'zsk' | 'weekly' | 'yearly' }) {
 }
 
 
-/** Local YYYY-MM-DD for a Date. */
-function isoDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${dd}`;
-}
 
 /**
  * Extras under the weekly (thorough) slot row: which hall-plan windows to
@@ -339,59 +331,21 @@ function ThoroughExtras({
   onSetWindows: (windows: number[] | null) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const queryClient = useQueryClient();
   const [windowsOpen, setWindowsOpen] = useState(false);
   const [draftWindows, setDraftWindows] = useState<number[]>([]);
   const [planOpen, setPlanOpen] = useState(false);
-  const [draftDay, setDraftDay] = useState<string>('');
-  const [draftTime, setDraftTime] = useState<string>('18:00');
-  const [planError, setPlanError] = useState<string | null>(null);
 
   const windows = assignment?.windows ?? [];
   const plannedAt = assignment?.thoroughPlannedAt ?? null;
   const hasGroup = !!assignment?.serviceGroupId;
-  const isMyGroupOverseer =
-    !!myPublisherId && group?.overseerPublisherId === myPublisherId;
-  const canPlan = hasGroup && (canEdit || isMyGroupOverseer);
+  // The overseer of the group and his assistant (cleaning R-02).
+  const isMyGroupLeader =
+    !!myPublisherId &&
+    (group?.overseerPublisherId === myPublisherId ||
+      group?.assistantPublisherId === myPublisherId);
+  const canPlan = hasGroup && (canEdit || isMyGroupLeader);
 
-  const planMutation = useMutation({
-    // Shown in place by this form — keep it out of the error strip.
-    meta: { inlineError: true },
-    mutationFn: (plannedAtIso: string | null) =>
-      cleaningApi.planThorough({
-        weekStartDate: weekStart,
-        plannedAt: plannedAtIso,
-      }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cleaning', weekStart] });
-      setPlanOpen(false);
-      setPlanError(null);
-    },
-    onError: (e) => setPlanError(extractErrorMessage(e)),
-  });
-
-  const weekDays = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(`${weekStart}T00:00:00`);
-    d.setDate(d.getDate() + i);
-    return d;
-  });
-
-  const openPlan = () => {
-    if (plannedAt) {
-      const d = new Date(plannedAt);
-      setDraftDay(isoDate(d));
-      setDraftTime(
-        `${String(d.getHours()).padStart(2, '0')}:${String(
-          d.getMinutes(),
-        ).padStart(2, '0')}`,
-      );
-    } else {
-      setDraftDay('');
-      setDraftTime('18:00');
-    }
-    setPlanError(null);
-    setPlanOpen(true);
-  };
+  const openPlan = () => setPlanOpen(true);
 
   const fmtPlanned = (iso: string) => {
     const d = new Date(iso);
@@ -485,6 +439,19 @@ function ThoroughExtras({
         </View>
       ) : null}
 
+      {assignment?.doneAt ? (
+        <View style={styles.extraItem}>
+          <Text style={styles.extraLabel}>{t('cleaning.done.label')}</Text>
+          <View style={styles.extraContent}>
+            <Text style={styles.doneValue}>
+              {assignment.shortage
+                ? `${t('cleaningHall.doneMark')} · ${t('cleaningHall.shortage', { text: assignment.shortage })}`
+                : t('cleaningHall.doneMark')}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+
       {/* Окна: карта зала */}
       <Dialog
         visible={windowsOpen}
@@ -522,63 +489,13 @@ function ThoroughExtras({
             />
       </Dialog>
 
-      {/* День еженедельной уборки */}
-      <Dialog
+      {/* День еженедельной уборки — общее окно (cleaning R-03). */}
+      <PlanDayDialog
         visible={planOpen}
-        title={t('cleaning.plan.title')}
-        icon="time-outline"
-        iconTint="#0284c7"
-        iconBg="#e0f2fe"
-        cancelLabel={t('common.cancel')}
-        confirmLabel={t('common.save')}
-        confirmDisabled={!draftDay || !draftTime}
-        pending={planMutation.isPending}
-        extraLabel={plannedAt ? t('cleaning.plan.clear') : undefined}
-        onExtra={plannedAt ? () => planMutation.mutate(null) : undefined}
-        onConfirm={() =>
-          planMutation.mutate(
-            new Date(`${draftDay}T${draftTime}:00`).toISOString(),
-          )
-        }
-        onCancel={() => setPlanOpen(false)}
-      >
-            <View style={styles.dayRow}>
-              {weekDays.map((d) => {
-                const iso = isoDate(d);
-                const active = iso === draftDay;
-                return (
-                  <Pressable
-                    key={iso}
-                    style={[styles.dayChip, active && styles.dayChipActive]}
-                    onPress={() => setDraftDay(iso)}
-                  >
-                    <Text
-                      style={[
-                        styles.dayChipText,
-                        active && styles.dayChipTextActive,
-                      ]}
-                    >
-                      {d.toLocaleDateString(i18n.language, {
-                        weekday: 'short',
-                      })}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.dayChipNum,
-                        active && styles.dayChipTextActive,
-                      ]}
-                    >
-                      {d.getDate()}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <TimeField value={draftTime} onChange={setDraftTime} />
-            {planError ? (
-              <Text style={styles.planError}>{planError}</Text>
-            ) : null}
-      </Dialog>
+        weekStart={weekStart}
+        plannedAt={plannedAt}
+        onClose={() => setPlanOpen(false)}
+      />
     </View>
   );
 }
@@ -801,6 +718,7 @@ const styles = StyleSheet.create({
   dayChipNum: { fontSize: 13.5, fontFamily: 'Manrope_800ExtraBold', color: '#0f172a' },
   dayChipTextActive: { color: '#fff' },
   planError: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#b91c1c' },
+  doneValue: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#15803d' },
   guideLinkRow: {
     flexDirection: 'row',
     alignItems: 'center',
