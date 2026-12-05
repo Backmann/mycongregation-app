@@ -2212,7 +2212,8 @@
       "tbd": "Tag wird abgestimmt",
       "set": "Tag wählen",
       "clear": "Zurücksetzen",
-      "label": "Reinigungstag"
+      "label": "Reinigungstag",
+      "groupIsTold": "Die ganze Gruppe erhält sofort eine Nachricht mit Tag und Uhrzeit."
     },
     "slotHints": {
       "after_meeting": "Nach der Zusammenkunft (unter der Woche + Wochenende)",
@@ -2229,6 +2230,9 @@
       "none": "Noch kein Termin",
       "open": "Ereignis öffnen",
       "set": "Termin festlegen"
+    },
+    "done": {
+      "label": "Reinigung"
     }
   },
   "cleaningGuide": {
@@ -3233,7 +3237,10 @@
       "territory": "Gebiet {{number}} · zurück bis {{date}}",
       "territoryNoDate": "Gebiet {{number}}",
       "territoryReview": "«Nicht besuchen»-Adressen zur Prüfung: {{count}}",
-      "territoryOverdue": "Gebiet {{number}} · Rückgabe war fällig am {{date}}"
+      "territoryOverdue": "Gebiet {{number}} · Rückgabe war fällig am {{date}}",
+      "cleaningDay": "Tag der wöchentlichen Reinigung wählen (Woche ab {{range}})",
+      "cleaningGaps_one": "Reinigung: {{count}} Woche ohne Gruppe",
+      "cleaningGaps_other": "Reinigung: {{count}} Wochen ohne Gruppe"
     },
     "weekOf": "Woche ab {{date}}",
     "kinds": {
@@ -3415,7 +3422,24 @@
       "atSchool": "An diesem Tag sind Sie in der Schule"
     },
     "timeLater": "Uhrzeit folgt",
-    "placeLater": "Ort folgt"
+    "placeLater": "Ort folgt",
+    "weeklyCleaning": {
+      "band": "Wöchentliche Reinigung",
+      "thisWeek": "diese Woche",
+      "nextWeek": "nächste Woche",
+      "noDay": "Noch kein Tag gewählt",
+      "week": "Woche {{range}}",
+      "askLeader": "den Tag wählt der Gruppenaufseher",
+      "how": "So wird gereinigt",
+      "pickDay": "Tag wählen",
+      "changeDay": "Tag ändern",
+      "markDone": "Gereinigt",
+      "undoDone": "„Gereinigt“ zurücknehmen",
+      "done": "Reinigung erledigt",
+      "doneTitle": "Reinigung erledigt?",
+      "shortageLabel": "Was hat gefehlt (optional)",
+      "shortagePlaceholder": "z. B. Handschuhe, Glasreiniger"
+    }
   },
   "halls": {
     "title": "Königreichssäle",
@@ -4786,7 +4810,10 @@
       "letter": "Brief",
       "carried": "Verschoben",
       "elsewhere": "An einem anderen Ort",
-      "publicTalkNumbers": "Vorträge (Repertoire)"
+      "publicTalkNumbers": "Vorträge (Repertoire)",
+      "done": "Gereinigt",
+      "shortage": "Was gefehlt hat",
+      "thoroughPlannedAt": "Tag der wöchentlichen Reinigung"
     },
     "noValue": "leer",
     "changedNoValues": "geändert (Werte werden nicht gespeichert)",
@@ -6111,7 +6138,22 @@
     "print": "Reinigungsplan drucken",
     "windows": "Fenster: {{list}}",
     "past": "Vergangen",
-    "showPast": "Vergangene Wochen anzeigen"
+    "showPast": "Vergangene Wochen anzeigen",
+    "doneMark": "✓ gereinigt",
+    "shortage": "gefehlt: {{text}}",
+    "notMarked": "„Gereinigt“ nicht markiert",
+    "fill": {
+      "open": "Quartal füllen",
+      "title": "Quartal füllen",
+      "hint": "{{range}} — reihum nach Gruppen, getrennt für die Reinigung nach den Zusammenkünften und die wöchentliche. Gefüllte Wochen bleiben; ein neues Feld wechselt per Tippen.",
+      "week": "Woche",
+      "after": "Nach Zusammenkünften",
+      "weekly": "Wöchentlich",
+      "noMeetings": "keine Zusammenkünfte",
+      "tapHint": "Nächste Gruppe",
+      "write_one": "{{count}} Zuteilung speichern",
+      "write_other": "{{count}} Zuteilungen speichern"
+    }
   },
   "dutiesScreen": {
     "congress": "{{event}} — keine Zusammenkünfte",
@@ -6790,7 +6832,12 @@
       "TERRITORY_DUE_PASSED": "Die Rückgabefrist ist schon vorbei – wählen Sie einen Tag nach heute.",
       "TERRITORY_BEFORE_SHAPE": "Das Gebiet hat diese Grenzen erst seit dem {{on}} – vorher lagen seine Häuser in anderen Gebieten.",
       "TERRITORY_LAST_WORKED_RANGE": "Das Datum der letzten Bearbeitung geht hier vom {{from}} bis vor dem {{before}}. Später: eine Zeile bei den Ausgaben hinzufügen.",
-      "TERRITORY_END_UNDO_EXPIRED": "Rückgängig geht nicht mehr — mehr als zehn Minuten vorbei oder der Eintrag wurde seitdem geändert. Korrigieren Sie die Zeile bei den Ausgaben."
+      "TERRITORY_END_UNDO_EXPIRED": "Rückgängig geht nicht mehr — mehr als zehn Minuten vorbei oder der Eintrag wurde seitdem geändert. Korrigieren Sie die Zeile bei den Ausgaben.",
+      "CLEANING_NOT_ASSIGNED": "Für diese Woche ist keine wöchentliche Reinigung zugeteilt.",
+      "CLEANING_DONE_FORBIDDEN": "„Gereinigt“ markieren kann nur die Gruppe dieser Woche, ihr Aufseher oder der Reinigungskoordinator.",
+      "CLEANING_DONE_OUT_OF_TIME": "„Gereinigt“ kann ab dem ersten Tag der Woche bis zwei Wochen danach markiert werden.",
+      "CLEANING_GROUP_UNKNOWN": "Diese Gruppe gibt es nicht.",
+      "CLEANING_NOT_MONDAY": "Eine Woche wird mit ihrem Montag angegeben."
     }
   },
   "stage": {

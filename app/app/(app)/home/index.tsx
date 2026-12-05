@@ -93,6 +93,7 @@ import { awaySegments, digestHome, entryTime, isOver, isOwnEntry, isPlainMeeting
 import { partDisplay } from "../../../lib/part-display";
 import { MyGlowRow } from "../../../components/MyGlowRow";
 import { WindowsPlanDialog } from "../../../components/WindowsPlan";
+import { WeeklyCleaningCard } from "../../../components/home/WeeklyCleaningCard";
 import { SECTION_COLORS, SectionKind } from "../../../lib/section-colors";
 import { MEETING_INK, MEETING_TILE, MeetingTone } from "../../../lib/palette";
 import { inviteesOf } from "../../../lib/invitations";
@@ -742,6 +743,39 @@ function TodoSection() {
                   : t("home.pending.territoryNoDate", { number: item.title ?? "" })
               }
               onPress={() => router.push("/cart/my-territories" as never)}
+            />
+          );
+        }
+        // The group's weekly cleaning without a day — for its leaders, from
+        // a week before (cleaning R-03, 5 December 2026).
+        if (item.kind === "cleaning_day") {
+          return (
+            <Strip
+              key={`cleaning-day-${item.id}`}
+              icon="calendar-clear-outline"
+              tone={item.overdue ? "due" : "plain"}
+              text={t("home.pending.cleaningDay", {
+                range: dayMonth(item.dueOn ?? ""),
+              })}
+              onPress={() =>
+                router.push(
+                  `/publishers/cleaning-week?week=${item.id ?? ""}` as never,
+                )
+              }
+            />
+          );
+        }
+        // Empty cleaning weeks soon — for the coordinator (R-05).
+        if (item.kind === "cleaning_gaps") {
+          return (
+            <Strip
+              key="cleaning-gaps"
+              icon="sparkles-outline"
+              tone={item.overdue ? "due" : "plain"}
+              text={t("home.pending.cleaningGaps", {
+                count: Number(item.title ?? 0),
+              })}
+              onPress={() => router.push("/publishers/cleaning" as never)}
             />
           );
         }
@@ -3159,6 +3193,12 @@ export default function HomeScreen() {
     />
   ) : null;
 
+  // The group's weekly cleaning, from a week before its week (cleaning
+  // R-01, 5 December 2026) — under the card, or in its place.
+  const weeklyCleaning = data.loading ? null : (
+    <WeeklyCleaningCard withLabel={!digest.next} onWindows={setWindows} />
+  );
+
   // The three lists after the card — lib/home-digest.ts splitHome.
   const nextKey = digest.next?.key ?? null;
   const split = splitHome(data.timeline, nextKey);
@@ -3423,6 +3463,7 @@ export default function HomeScreen() {
                 <ConductLiveCard />
                 <ConductLiveCard kind="weekend" />
                 {next}
+                {weeklyCleaning}
                 {removedBlock}
                 <HoursCard onSaved={logUndo.saved} />
                 <TodoSection />
@@ -3441,6 +3482,7 @@ export default function HomeScreen() {
               <ConductLiveCard />
               <ConductLiveCard kind="weekend" />
               {next}
+              {weeklyCleaning}
               {removedBlock}
               <HoursCard onSaved={logUndo.saved} />
               <TodoSection />

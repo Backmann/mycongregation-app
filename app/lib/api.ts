@@ -3024,8 +3024,23 @@ export interface CleaningAssignment {
   windows: number[] | null;
   /** When the assigned group plans to do the thorough cleaning (ISO). */
   thoroughPlannedAt: string | null;
+  /**
+   * «Убрано» (cleaning R-06): when, by whom, what ran out. Missing from
+   * servers before 5 December 2026.
+   */
+  doneAt?: string | null;
+  doneByUserId?: string | null;
+  shortage?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** One week of «Заполнить квартал» (cleaning R-05). */
+export interface CleaningFillWeek {
+  weekStartDate: string;
+  /** Null: no meeting that week, nothing to clean after. */
+  afterMeeting: { serviceGroupId: string | null; existing: boolean } | null;
+  thorough: { serviceGroupId: string | null; existing: boolean };
 }
 
 export interface CleaningWeek {
@@ -3106,6 +3121,17 @@ export interface CongregationSummary {
   cleaning: {
     thisWeek: { afterMeeting: string | null; thorough: string | null; meetingsHeld: boolean };
     mine: { weekStart: string; slot: string; plannedAt: string | null } | null;
+    /**
+     * The own group's weekly cleaning this week or next (cleaning R-01).
+     * Missing from servers before 5 December 2026.
+     */
+    weekly?: {
+      weekStart: string;
+      plannedAt: string | null;
+      windows: number[];
+      doneAt: string | null;
+      canPick: boolean;
+    } | null;
   };
   meetingPlace: {
     midweekDow: number;
@@ -3178,6 +3204,35 @@ export const cleaningApi = {
     slotType: CleaningSlotType,
   ): Promise<void> {
     await api.delete("/cleaning", { params: { weekStartDate, slotType } });
+  },
+  /** «Убрано», or taken back; `shortage` — what ran out (cleaning R-06). */
+  async markDone(input: {
+    weekStartDate: string;
+    done: boolean;
+    shortage?: string | null;
+  }): Promise<CleaningAssignment> {
+    const { data } = await api.patch<CleaningAssignment>(
+      "/cleaning/thorough-done",
+      input,
+    );
+    return data;
+  },
+  /** «Заполнить квартал»: what it would write, nothing written (R-05). */
+  async fillPreview(from: string): Promise<CleaningFillWeek[]> {
+    const { data } = await api.get<CleaningFillWeek[]>("/cleaning/fill-preview", {
+      params: { from },
+    });
+    return data;
+  },
+  /** Writes what was kept of the preview, into empty weeks only. */
+  async fill(
+    items: { weekStartDate: string; slotType: CleaningSlotType; serviceGroupId: string }[],
+  ): Promise<{ written: number; skipped: number }> {
+    const { data } = await api.post<{ written: number; skipped: number }>(
+      "/cleaning/fill",
+      { items },
+    );
+    return data;
   },
 };
 
@@ -4708,7 +4763,16 @@ export type NotificationCategory = keyof NotificationPreferences;
 export interface MePendingItem {
   /** 'aux_application': an application waiting for this brother's answer (29 October 2026); `title` is the applicant's name. */
   /** 'territory_review': «не посещать» addresses up for review (12 November 2026); `title` is how many. */
-  kind: "contacts" | "task" | "aux_application" | "territory" | "territory_review";
+  kind:
+    | "contacts"
+    | "task"
+    | "aux_application"
+    | "territory"
+    | "territory_review"
+    // The weekly cleaning (cleaning R-03, R-05, 5 December 2026): «choose the
+    // day» for the group's leaders, empty weeks for the coordinator.
+    | "cleaning_day"
+    | "cleaning_gaps";
   id?: string;
   title?: string;
   /** A task the app raised: its kind and period, from which its name is written. */
