@@ -35,6 +35,7 @@ import {
   VisitWeek,
 } from './EventDetailSections';
 import { programmeLinkOf, mayKeepEvent } from '../lib/event-view';
+import { GeneralCleaningPanel } from './cleaning/GeneralCleaningPanel';
 import { routeLink } from '../lib/route-link';
 import { inviteesOf } from '../lib/invitations';
 import { usePermissions } from '../lib/permissions';
@@ -390,6 +391,14 @@ export function SpecialEventDetail({
           </View>
           <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
         </Pressable>
+      ) : null}
+
+      {/* The general cleaning knows how to clean (cleaning R-11, R-12). */}
+      {event.type === 'general_cleaning' && !isRemoved ? (
+        <GeneralCleaningPanel
+          event={event}
+          mayKeep={mayKeepEvent(perms, 'general_cleaning')}
+        />
       ) : null}
 
       {/* The keeper's part of a visit: where they stay, who comes. */}

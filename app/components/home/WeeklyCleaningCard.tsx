@@ -72,6 +72,56 @@ export function WeeklyCleaningCard({
 
   if (!weekly) return null;
 
+  // A general cleaning covers the week (cleaning R-11): the weekly one is
+  // part of it — no day, no «Убрано»; the way to the general cleaning.
+  if (weekly.general) {
+    const g = weekly.general;
+    const gWhen = [
+      new Date(`${g.date}T12:00:00`).toLocaleDateString(lang, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }),
+      g.time,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    return (
+      <View style={st.section}>
+        {withLabel ? (
+          <Text style={st.label} accessibilityRole="header">
+            {t('home.next.title')}
+          </Text>
+        ) : null}
+        <View style={[st.card, { borderLeftColor: BLUE }]}>
+          <View style={[st.band, { backgroundColor: BLUE_SOFT }]}>
+            <Ionicons name="sparkles-outline" size={16} color={BLUE_INK} />
+            <Text style={st.bandText}>{t('home.weeklyCleaning.band')}</Text>
+            <Text style={st.bandRel}>
+              {t('home.weeklyCleaning.week', { range: weekRange(weekly.weekStart, lang) })}
+            </Text>
+          </View>
+          <View style={st.inner}>
+            <Text style={st.coveredMain}>{t('home.weeklyCleaning.covered')}</Text>
+            <Text style={st.sub}>
+              {t('home.weeklyCleaning.coveredWhen', { when: gWhen })}
+            </Text>
+            <View style={st.actions}>
+              <Pressable
+                style={({ pressed }) => [st.primary, pressed && { opacity: 0.85 }]}
+                onPress={() => router.push(`/special-events/${g.eventId}` as never)}
+                accessibilityRole="button"
+              >
+                <Ionicons name="sparkles-outline" size={16} color="#fff" />
+                <Text style={st.primaryText}>{t('home.weeklyCleaning.openGeneral')}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   const today = formatDateISO(new Date());
   const begun = today >= weekly.weekStart;
   const planned = weekly.plannedAt ? new Date(weekly.plannedAt) : null;
@@ -251,6 +301,7 @@ const st = StyleSheet.create({
     fontFamily: 'Manrope_800ExtraBold',
     color: '#0f172a',
   },
+  coveredMain: { fontSize: 17, lineHeight: 23, fontFamily: 'Manrope_800ExtraBold', color: '#0f172a' },
   doneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   doneText: { fontSize: 18, fontFamily: 'Manrope_800ExtraBold', color: '#166534' },
   sub: { fontFamily: 'Manrope_400Regular', fontSize: 14, color: '#334155' },

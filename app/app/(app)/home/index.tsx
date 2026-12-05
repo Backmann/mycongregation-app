@@ -30,6 +30,7 @@ import {
   useReportCollection,
 } from "../../../components/ReportCollectionCard";
 import { usePermissions } from "../../../lib/permissions";
+import { mayKeepEvent } from "../../../lib/event-view";
 import { useMayOpen } from "../../../lib/useMayOpen";
 import { FieldMeetingBlock, type FieldHelper, type FieldWho } from "../../../components/FieldMeetingBlock";
 import {
@@ -760,6 +761,28 @@ function TodoSection() {
               onPress={() =>
                 router.push(
                   `/publishers/cleaning-week?week=${item.id ?? ""}` as never,
+                )
+              }
+            />
+          );
+        }
+        // No general cleaning before the Memorial / in a year (R-13).
+        if (item.kind === "cleaning_general_missing") {
+          return (
+            <Strip
+              key="cleaning-general-missing"
+              icon="sparkles-outline"
+              text={
+                item.dueOn
+                  ? t("home.pending.generalMissing", { date: dayMonth(item.dueOn) })
+                  : t("home.pending.generalMissingYear")
+              }
+              onPress={() =>
+                router.push(
+                  (mayOpen("/special-events/new") &&
+                  mayKeepEvent(perms, "general_cleaning")
+                    ? "/special-events/new?kind=general_cleaning"
+                    : "/special-events") as never,
                 )
               }
             />

@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { generalCovering } from "./general-cover";
 import { cleaningApi, extractErrorMessage, MeetingSettingsVersion, serviceGroupsApi, SpecialEvent } from "./api";
 import { addDays, addWeeks, formatDateISO, startOfWeekMonday } from "./dates";
 import { exportHtmlAsPdf, openPrintWindow } from "./pdf";
@@ -135,6 +136,11 @@ export async function printCleaningQuarter({
                 e.date.slice(0, 10) <= sun,
             );
             valueByWeek[iso] = ev ? t("cleaning.allCongregation") : null;
+            return;
+          }
+          // A week the general cleaning covers has no weekly one (R-11).
+          if (slot === "thorough" && generalCovering(events ?? [], iso)) {
+            valueByWeek[iso] = t("cleaning.generalEvent.covers");
             return;
           }
           const a = (wk?.assignments ?? []).find((x) => x.slotType === slot);

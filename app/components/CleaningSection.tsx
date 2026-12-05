@@ -22,6 +22,7 @@ import { MyGlowRow } from './MyGlowRow';
 import { CLEANING_SHADES } from '../lib/section-colors';
 import { Dialog } from './Dialog';
 import { PlanDayDialog } from './cleaning/PlanDayDialog';
+import { generalCovering } from '../lib/general-cover';
 import { ChipRow, PersonChip } from './PersonChip';
 import {
   CleaningAssignment,
@@ -343,7 +344,14 @@ function ThoroughExtras({
     !!myPublisherId &&
     (group?.overseerPublisherId === myPublisherId ||
       group?.assistantPublisherId === myPublisherId);
-  const canPlan = hasGroup && (canEdit || isMyGroupLeader);
+  // A week the general cleaning covers has no day of its own (R-11).
+  const eventsQ = useQuery({
+    queryKey: ['special-events', 'all'],
+    queryFn: () => specialEventsApi.list({ all: true }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const covering = generalCovering(eventsQ.data, weekStart);
+  const canPlan = hasGroup && !covering && (canEdit || isMyGroupLeader);
 
   const openPlan = () => setPlanOpen(true);
 
@@ -413,7 +421,9 @@ function ThoroughExtras({
         <View style={styles.extraItem}>
           <Text style={styles.extraLabel}>{t('cleaning.plan.label')}</Text>
           <View style={styles.extraContent}>
-            {plannedAt ? (
+            {covering ? (
+              <Text style={styles.doneValue}>{t('cleaningHall.coveredByGeneral')}</Text>
+            ) : plannedAt ? (
               <Text style={styles.extraValue}>{fmtPlanned(plannedAt)}</Text>
             ) : (
               <Text style={styles.extraMuted}>{t('cleaning.plan.tbd')}</Text>

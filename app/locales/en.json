@@ -2229,7 +2229,8 @@
     "generalEvent": {
       "none": "No date set yet",
       "open": "Open event",
-      "set": "Set a date"
+      "set": "Set a date",
+      "covers": "general cleaning"
     },
     "done": {
       "label": "Cleaning"
@@ -2348,7 +2349,17 @@
     "stepOf": "step {{n}} of {{total}}",
     "back": "Back",
     "next": "Next ›",
-    "doneNext": "✓ Done · next"
+    "doneNext": "✓ Done · next",
+    "nextGeneral": "Next general cleaning",
+    "noGeneral": "Set a general cleaning",
+    "eventBlock": {
+      "title": "How to clean",
+      "summary": "Areas: {{zones}} · steps: {{steps}} — the weekly ones and the yearly extras. Each area names its bucket and cloth colour.",
+      "open": "Open the checklist",
+      "afterTitle": "After the cleaning",
+      "afterHint": "«Done» and «what ran out» from the cleaning day until two weeks after.",
+      "weeklyCovered": "No weekly cleaning is assigned to groups this week — it is part of the general one."
+    }
   },
   "service": {
     "hubTitle": "Ministry",
@@ -3244,7 +3255,9 @@
       "territoryOverdue": "Territory {{number}} · was due back {{date}}",
       "cleaningDay": "Choose the weekly cleaning day (week of {{range}})",
       "cleaningGaps_one": "Cleaning: {{count}} week without a group",
-      "cleaningGaps_other": "Cleaning: {{count}} weeks without a group"
+      "cleaningGaps_other": "Cleaning: {{count}} weeks without a group",
+      "generalMissing": "No general cleaning set before the Memorial ({{date}})",
+      "generalMissingYear": "No general cleaning set"
     },
     "weekOf": "Week of {{date}}",
     "kinds": {
@@ -3442,7 +3455,10 @@
       "done": "Cleaning done",
       "doneTitle": "Cleaning done?",
       "shortageLabel": "What ran out (optional)",
-      "shortagePlaceholder": "e.g. gloves, glass cleaner"
+      "shortagePlaceholder": "e.g. gloves, glass cleaner",
+      "covered": "General cleaning this week — the weekly one is part of it",
+      "coveredWhen": "Your group does not clean separately. General cleaning: {{when}}.",
+      "openGeneral": "General cleaning"
     }
   },
   "halls": {
@@ -6156,8 +6172,10 @@
       "noMeetings": "no meetings",
       "tapHint": "Next group",
       "write_one": "Save {{count}} assignment",
-      "write_other": "Save {{count}} assignments"
-    }
+      "write_other": "Save {{count}} assignments",
+      "general": "general cleaning"
+    },
+    "coveredByGeneral": "✨ general cleaning — the weekly one is part of it"
   },
   "dutiesScreen": {
     "congress": "{{event}} — no meetings",
@@ -6841,7 +6859,9 @@
       "CLEANING_DONE_FORBIDDEN": "Only this week's group, its overseer or the cleaning coordinator can mark it done.",
       "CLEANING_DONE_OUT_OF_TIME": "«Done» can be marked from the first day of the week until two weeks after.",
       "CLEANING_GROUP_UNKNOWN": "There is no such group.",
-      "CLEANING_NOT_MONDAY": "A week is given by its Monday."
+      "CLEANING_NOT_MONDAY": "A week is given by its Monday.",
+      "CLEANING_COVERED_BY_GENERAL": "There is a general cleaning this week — the weekly one is part of it, no day is needed.",
+      "CLEANING_NOT_GENERAL": "This event is not a general cleaning."
     }
   },
   "stage": {
