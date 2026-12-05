@@ -6788,7 +6788,9 @@
       "NOT_ON_TASK": "This task is no longer yours — perhaps the responsibility changed hands. Refresh the list.",
       "TERRITORY_GIVE_BEFORE_BACK": "The territory came back on {{on}}; it can’t be given out before that day.",
       "TERRITORY_DUE_PASSED": "The day to return it by has passed. Pick a day after today.",
-      "TERRITORY_BEFORE_SHAPE": "The territory has had these borders only since {{on}}; before that its houses were in other territories."
+      "TERRITORY_BEFORE_SHAPE": "The territory has had these borders only since {{on}}; before that its houses were in other territories.",
+      "TERRITORY_LAST_WORKED_RANGE": "The last day worked here can be from {{from}} up to (not including) {{before}}. Later: add a line to the territory’s lines.",
+      "TERRITORY_END_UNDO_EXPIRED": "It can no longer be undone — more than ten minutes have passed or the line was changed since. Correct the line in the territory’s lines."
     }
   },
   "stage": {
@@ -7930,8 +7932,8 @@
     },
     "tone": {
       "held": "Checked out",
-      "overdue": "Over 4 months",
-      "idle": "Free over a year",
+      "overdue": "Day passed",
+      "idle": "Not worked for over a year",
       "free": "Free"
     },
     "filter": {
@@ -7967,7 +7969,8 @@
       "historyNone": "No assignments",
       "historyKept": "Records can be corrected and added for the current and the previous service year (from {{date}}) — as long as the S-13 keeps names. Earlier: only the date last worked.",
       "returned": "returned unworked {{date}}",
-      "stillHeld": "checked out"
+      "stillHeld": "checked out",
+      "wasDue": "was due {{date}}"
     },
     "method": {
       "door_to_door": "door to door",
@@ -7984,7 +7987,10 @@
         "backHint": "The territory becomes free for others. If you have a paper map, give it back.",
         "again": "Keep it to work again",
         "againHint": "A new S-13 line starts from this day, again for 4 months.",
-        "awaitsRecut": "This territory waits for a re-cutting approved by the service committee — return it to the territory servant."
+        "awaitsRecut": "This territory waits for a re-cutting approved by the service committee — return it to the territory servant.",
+        "backKeeper": "The territory is free",
+        "backKeeperHint": "It can go to someone else. Take the paper map back from the holder.",
+        "againKeeper": "Leave it with him to work again"
       },
       "return": {
         "title": "Return unworked",
@@ -8011,7 +8017,14 @@
       "completedOn": "Date worked",
       "returnedOn": "Date returned",
       "dueOn": "Return by",
-      "method": "How it was worked"
+      "method": "How it was worked",
+      "end": {
+        "title": "Worked or handed back",
+        "confirm": "Save",
+        "completed": "Worked",
+        "returned": "Back unworked",
+        "leftHeld": "The end was undone — the territory shows as held again; mark it once more."
+      }
     },
     "assign": {
       "title": "Assign territory",
@@ -8207,7 +8220,10 @@
       "archiveBody": "The territory leaves the list and the map. Its S-13 history stays and its number becomes free. It can be brought back from the archive.",
       "archiveHeld": "A territory can be archived once nobody holds it.",
       "archivedSince": "Archived since {{date}} — its S-13 history is kept.",
-      "restore": "Bring back into use"
+      "restore": "Bring back into use",
+      "lastWorked": "Last worked before {{date}}",
+      "lastWorkedRange": "From {{from}} to {{to}}. Later: «Add a past line» in the lines below.",
+      "lastWorkedHint": "From the paper S-13, if there are no lines since. Counted in coverage and on the S-13; no name needed."
     },
     "category": {
       "residential": "Territories",
@@ -8452,14 +8468,11 @@
       "bannerHint": "Whom to give to, whom to take back from",
       "giveTo": "Give to {{name}}",
       "gone": "This person is no longer on the list.",
-      "workedToast": "Territory {{number}} marked as worked",
-      "backToast": "Territory {{number}} taken back",
-      "undo": "Undo",
       "holdsNone": "No territories held",
       "noCard": "no card",
       "search": "Name or territory number",
       "nobody": "Nobody found",
-      "lateNone": "Nothing overdue",
+      "lateNone": "Nobody is past the day",
       "soonNone": "Nothing due in the next two weeks",
       "homeHint": "Find the person to see what they hold and give a new territory.",
       "pioneer": "pioneer",
@@ -8469,11 +8482,6 @@
       "since": "since {{date}}",
       "wasDue": "was due {{date}}",
       "due": "due {{date}}",
-      "worked": "Worked",
-      "workedHint": "Mark the territory worked today",
-      "back": "Take back",
-      "extend": "Extend",
-      "longPress": "Another date: press and hold the button.",
       "year": "This service year",
       "yearLine": "worked {{worked}} · back unworked {{back}}",
       "give": "Give a territory — {{name}}",
@@ -8493,8 +8501,8 @@
       "lateDays_other": "{{count}} days overdue",
       "leftDays_one": "{{count}} day left",
       "leftDays_other": "{{count}} days left",
-      "late_one": "Overdue — {{count}} person",
-      "late_other": "Overdue — {{count}} people",
+      "late_one": "Day passed — {{count}} person",
+      "late_other": "Day passed — {{count}} people",
       "soon_one": "Due soon — {{count}} person",
       "soon_other": "Due soon — {{count}} people",
       "avgDays_one": "{{count}} day on average",
@@ -8517,8 +8525,19 @@
       "askGive": "Give…",
       "askNotNow": "None free for now",
       "askToday": "asked today",
-      "fixLine": "Correct the date or the record",
-      "fixGone": "This record is no longer there. Reload the page."
+      "fixGone": "This record is no longer there. Reload the page.",
+      "leftGive": "New territories go only to people in the congregation.",
+      "leftOn": "left {{date}}",
+      "leftShort": "left",
+      "paused": "not given new territories now",
+      "pausedGive": "New territories are not given out now. What he holds can be taken back as usual.",
+      "reconcile": "Reconcile lines from paper",
+      "reconcileCount_one": "{{count}} line from paper, day passed or not written",
+      "reconcileCount_other": "{{count}} lines from paper, day passed or not written",
+      "takeBack": "Take the territory back",
+      "takeBackGo": "Take back",
+      "takeBackLine": "left {{date}} · still holds it",
+      "takeBackNoDay": "left · still holds it"
     },
     "handover": {
       "title": "How will they get the map?",
@@ -9112,7 +9131,6 @@
       "offList": "not in the list"
     },
     "transfer": {
-      "open": "Hand on to someone else…",
       "title": "Hand on the territory",
       "now": "Checked out now",
       "whom": "To whom",
@@ -9239,6 +9257,58 @@
       "replace": "Replace the boundary",
       "history": "The old boundary stays in the history.",
       "noArea": "the file holds no area"
+    },
+    "held": {
+      "worked": "Worked",
+      "workedHint": "Mark worked today. Long press: another day.",
+      "back": "Back",
+      "backHint": "Mark handed back today, unworked. Long press: another day.",
+      "extend": "Extend",
+      "transfer": "Hand to someone else…",
+      "otherDay": "Worked or handed back on another day…",
+      "fix": "Correct the day given out or the line",
+      "workedToast": "{{number}} worked today",
+      "backToast": "{{number}} handed back today",
+      "change": "Change",
+      "undo": "Undo"
+    },
+    "reconcile": {
+      "title": "Reconcile lines from paper",
+      "lead": "These territories came from the paper S-13 and their day has passed or was never written. Ask the holder and mark how it really is: still with him, worked, or back. Each answer can be undone, and all of it shows in «What is happening». Nothing is sent to the holders while reconciling.",
+      "progress": "{{done}} of {{total}} reconciled",
+      "countHeld_one": "still with the holder {{count}}",
+      "countHeld_other": "still with the holder {{count}}",
+      "countWorked_one": "worked {{count}}",
+      "countWorked_other": "worked {{count}}",
+      "countBack_one": "back {{count}}",
+      "countBack_other": "back {{count}}",
+      "none": "Nothing to reconcile: every line from paper is still within its day.",
+      "fromPaper": "from paper",
+      "lateBy_one": "day passed {{count}} day ago",
+      "lateBy_other": "day passed {{count}} days ago",
+      "noDue": "no day written on paper",
+      "given": "given out {{date}}",
+      "wasDue": "was due {{date}}",
+      "check": "Reconcile",
+      "held": "Still with him",
+      "heldHint": "a new day",
+      "worked": "Worked",
+      "workedHint": "when",
+      "back": "Back",
+      "backHint": "when",
+      "newDue": "Back by",
+      "heldNote": "Nothing is sent to {{name}}; he sees the new day in the app.",
+      "workedOn": "Day worked",
+      "backOn": "Day handed back",
+      "monthOnly": "Only the month is remembered",
+      "monthOnlyHint": "If nobody remembers the day, tick this and the month is written.",
+      "monthOnlyNote": "The month is written: {{month}}. The S-13 prints it so.",
+      "save": "Save",
+      "doneHeld": "Still with the holder · back by {{date}}",
+      "doneWorked": "Worked {{date}} — the territory is free",
+      "doneBack": "Back {{date}} — the territory is free",
+      "undo": "Undo",
+      "weekly": "On Mondays the territory servant and his assistant get a summary — only when there is something to do: a day passed, a holder left, lines to reconcile, or someone asks for a territory. In an empty week nothing comes."
     }
   },
   "notFoundPage": {

@@ -108,6 +108,8 @@ const SCREENS = [
   ['my-territories', '/cart/my-territories', 'publisher'],
   // The desk (13 November 2026): on a phone the days beside a name cut it short.
   ['desk', '/cart/desk', 'admin'],
+  // Lines from paper to reconcile (4 December 2026): T03 came over overdue.
+  ['territory-reconcile', '/cart/territory-reconcile', 'admin'],
   // The draft of re-cutting (15 November 2026): the overview and one cut.
   ['recut', '/cart/recut', 'admin'],
   // The circuit overseer's visit schedule (17 November 2026): it showed none

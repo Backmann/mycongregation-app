@@ -156,6 +156,37 @@ try {
     S.s13Lines({ serviceYear: 2027, territories: [{ number: 'T1', lastCompletedBefore: null, assignments: [] }] }, W)[0].under,
     '',
   );
+  // Only the month is known (4 December 2026, R-68): the cell prints the
+  // month, not the first day kept on the server; a full day as before.
+  const monthly = S.s13Lines(
+    {
+      serviceYear: 2025,
+      territories: [
+        {
+          number: 'T1',
+          lastCompletedBefore: null,
+          assignments: [
+            a('Белова Анна', '2024-10-03', '2025-01-01', { monthOnly: true }),
+            a('Орлов Иван', '2025-02-01', '2025-03-01'),
+          ],
+        },
+      ],
+    },
+    { ...W, month: (iso) => `M${iso.slice(0, 7)}` },
+  );
+  check(
+    'a month alone prints as the month; a day as the day',
+    monthly[0].cells.map((c) => c.worked),
+    ['M2025-01', '01.03.25'],
+  );
+  check(
+    'without the month words (an older caller) the day as before',
+    S.s13Lines(
+      { serviceYear: 2025, territories: [{ number: 'T1', lastCompletedBefore: null, assignments: [a('Белова Анна', '2024-10-03', '2025-01-01', { monthOnly: true })] }] },
+      W,
+    )[0].cells[0].worked,
+    '01.01.25',
+  );
 } finally {
   rmSync(out, { recursive: true, force: true });
 }

@@ -20,6 +20,7 @@ import {
   daysBetween,
   DUE_SOON_DAYS,
   formatDayShort,
+  formatMonthYear,
   routeLink,
   TONE_COLOR,
 } from '../../../lib/territory-view';
@@ -208,13 +209,15 @@ function Past({ me }: { me: TerritoryMe }) {
     <View style={[cardStyles.card, { gap: 2 }]}>
       <Text style={s.kicker}>{t('territories.my.past')}</Text>
       {me.past.map((p, i) => {
+        // Only the month known (R-68): the month, not a made-up day.
+        const day = (iso: string) => (p.monthOnly ? formatMonthYear(iso, lang) : formatDayShort(iso, lang));
         const end = p.completedOn
-          ? `${formatDayShort(p.completedOn, lang)} · ${t('territories.my.pastWorked')}${
+          ? `${day(p.completedOn)} · ${t('territories.my.pastWorked')}${
               p.method ? `, ${t(`territories.method.${p.method}`)}` : ''
             }`
           : p.transferred
-            ? `${formatDayShort(p.returnedOn!, lang)} · ${t('territories.line.transferred')}`
-            : `${formatDayShort(p.returnedOn!, lang)} · ${t('territories.my.pastReturned')}`;
+            ? `${day(p.returnedOn!)} · ${t('territories.line.transferred')}`
+            : `${day(p.returnedOn!)} · ${t('territories.my.pastReturned')}`;
         return (
           <View key={`${p.number}-${p.assignedOn}-${i}`} style={s.pastRow}>
             <Text style={s.pastNumber}>{p.number}</Text>

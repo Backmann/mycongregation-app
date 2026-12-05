@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next';
+import i18n from './i18n';
+import { formatMonthYear } from './territory-view';
 import {
   CELLS_PER_LINE,
   LINES_PER_SHEET,
@@ -20,6 +22,7 @@ export function buildS13Html(data: S13Data, t: TFunction): string {
     group: t('territories.s13.groupShort'),
     campaign: t('territories.s13.campaign'),
     archived: t('territories.s13.archivedShort'),
+    month: (iso) => formatMonthYear(iso, i18n.language),
   });
   const away = s13PutAway(data);
   const year = `${data.serviceYear - 1}/${String(data.serviceYear).slice(2)}`;

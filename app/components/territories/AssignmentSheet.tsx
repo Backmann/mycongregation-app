@@ -15,7 +15,7 @@ import { formatDateISO } from '../../lib/dates';
 import { addDaysISO } from '../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 
-export type AssignmentAction = 'complete' | 'return' | 'extend' | 'edit';
+export type AssignmentAction = 'complete' | 'return' | 'extend' | 'edit' | 'end';
 
 export const METHODS: TerritoryMethod[] = ['door_to_door', 'letters', 'campaign', 'other'];
 
@@ -28,16 +28,28 @@ export const METHODS: TerritoryMethod[] = ['door_to_door', 'letters', 'campaign'
  *  - extend — «Нужно ещё время»: the holder asks once for a month (no day to
  *    pick), a keeper sets any later day;
  *  - edit — a keeper's correction of the dates or the method, or removing a
- *    line made by mistake (current service year; the server checks).
+ *    line made by mistake (current service year; the server checks);
+ *  - end — a keeper's «Обработан или вернули в другой день…» (4 December
+ *    2026): one sheet for both, switched at the top; on a line just ended
+ *    by a tap («Изменить» in the strip) it corrects that end.
  */
 export function AssignmentSheet({
   action,
   assignment,
   keeps,
   awaitsRecut = false,
+  endKind = 'completed',
+  mayKeep = true,
   onClose,
 }: {
   action: AssignmentAction | null;
+  /** For `end`: which of the two the sheet opens on. */
+  endKind?: 'completed' | 'returned';
+  /**
+   * He may be given it again: false for someone who left or is not given
+   * new territories — «оставить у него» is not offered (independent review).
+   */
+  mayKeep?: boolean;
   assignment: Pick<
     TerritoryAssignmentRow,
     'id' | 'assignedOn' | 'dueOn' | 'completedOn' | 'returnedOn' | 'method' | 'extended'
@@ -67,19 +79,22 @@ export function AssignmentSheet({
   // A re-cutting decided while the sheet is open: the one choice left is
   // the one shown as chosen (independent review, 17 November 2026).
   useEffect(() => {
-    if (awaitsRecut) setAgain(false);
-  }, [awaitsRecut]);
+    if (awaitsRecut || !mayKeep) setAgain(false);
+  }, [awaitsRecut, mayKeep]);
   const [error, setError] = useState<string | null>(null);
   // Removing asks twice: the first tap only turns the button red.
   const [sure, setSure] = useState(false);
 
+  // `end`: worked or back, switched at the top of the sheet.
+  const [ending, setEnding] = useState<'completed' | 'returned'>('completed');
   useEffect(() => {
     if (!action || !assignment) return;
     setError(null);
     setSure(false);
     setAgain(false);
+    setEnding(endKind);
     setDay(
-      action === 'edit'
+      action === 'edit' || action === 'end'
         ? (assignment.completedOn ?? assignment.returnedOn ?? today)
         : today,
     );
@@ -91,7 +106,7 @@ export function AssignmentSheet({
     setMethod(assignment.method ?? 'door_to_door');
     setAssigned(assignment.assignedOn);
     setEnd(assignment.completedOn ? 'completed' : assignment.returnedOn ? 'returned' : 'open');
-  }, [action, assignment, today]);
+  }, [action, assignment, today, endKind]);
 
   const done = () => {
     void qc.invalidateQueries({ queryKey: ['territories'] });
@@ -110,6 +125,48 @@ export function AssignmentSheet({
       if (action === 'return') {
         return territoriesApi.giveBack(assignment.id, { returnedOn: day });
       }
+      if (action === 'end') {
+        // Already ended by a tap: the end corrected in place, unless it is
+        // to be kept for working again — that is a new line from the day.
+        const ended = !!(assignment.completedOn || assignment.returnedOn);
+        if (ending === 'returned') {
+          return ended
+            ? territoriesApi.editAssignment(assignment.id, { returnedOn: day })
+            : territoriesApi.giveBack(assignment.id, { returnedOn: day });
+        }
+        const keep = again && !awaitsRecut && mayKeep;
+        if (ended && !keep) {
+          return territoriesApi.editAssignment(assignment.id, { completedOn: day, method });
+        }
+        if (!ended) {
+          return territoriesApi.complete(assignment.id, {
+            completedOn: day,
+            method,
+            ...(keep ? { again: true } : {}),
+          });
+        }
+        // Kept for working again after a tap: the end undone (its marks
+        // back), then worked with a new line. Refused — the end as it was,
+        // never a line left held by accident (independent review).
+        await territoriesApi.unend(assignment.id);
+        try {
+          return await territoriesApi.complete(assignment.id, { completedOn: day, method, again: true });
+        } catch (e) {
+          try {
+            await (assignment.completedOn
+              ? territoriesApi.complete(assignment.id, {
+                  completedOn: assignment.completedOn,
+                  method: assignment.method ?? 'door_to_door',
+                })
+              : territoriesApi.giveBack(assignment.id, { returnedOn: assignment.returnedOn ?? undefined }));
+          } catch {
+            // Not put back either: said plainly — the territory is held
+            // again, and the screen shows it so (review, 4 December 2026).
+            throw new Error(`${extractErrorMessage(e)} ${t('territories.action.end.leftHeld')}`);
+          }
+          throw e;
+        }
+      }
       if (action === 'extend') {
         return territoriesApi.extend(assignment.id, keeps ? { dueOn: due } : {});
       }
@@ -123,7 +180,11 @@ export function AssignmentSheet({
       });
     },
     onSuccess: done,
-    onError: (e) => setError(extractErrorMessage(e)),
+    onError: (e) => {
+      setError(extractErrorMessage(e));
+      // Whatever got through shows as it is now.
+      void qc.invalidateQueries({ queryKey: ['territories'] });
+    },
   });
   const remove = useMutation({
     mutationFn: (id: string) => territoriesApi.removeAssignment(id).then(() => id),
@@ -145,6 +206,9 @@ export function AssignmentSheet({
   if (!action || !assignment) return null;
   const busy = save.isPending || remove.isPending;
   const title = t(`territories.action.${action}.title`);
+  // Worked, as `complete` asks it; back, as `return`.
+  const worked = action === 'complete' || (action === 'end' && ending === 'completed');
+  const back = action === 'return' || (action === 'end' && ending === 'returned');
   const holderExtends = action === 'extend' && !keeps;
 
   return (
@@ -214,10 +278,29 @@ export function AssignmentSheet({
         </>
       ) : null}
 
-      {action === 'complete' || action === 'return' || (action === 'edit' && end !== 'open') ? (
+      {action === 'end' ? (
+        <View style={s.chips} accessibilityRole="radiogroup">
+          {(['completed', 'returned'] as const).map((k) => (
+            <Pressable
+              key={k}
+              onPress={() => setEnding(k)}
+              style={[s.chip, s.chipWide, ending === k && s.chipOn]}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: ending === k }}
+              aria-checked={ending === k}
+            >
+              <Text style={[s.chipText, ending === k && s.chipTextOn]}>
+                {t(`territories.action.end.${k}`)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {worked || back || (action === 'edit' && end !== 'open') ? (
         <DateField
           label={
-            action === 'return' || (action === 'edit' && end === 'returned')
+            back || (action === 'edit' && end === 'returned')
               ? t('territories.action.returnedOn')
               : t('territories.action.completedOn')
           }
@@ -230,7 +313,7 @@ export function AssignmentSheet({
         <DateField label={t('territories.action.dueOn')} value={due} onChange={setDue} />
       ) : null}
 
-      {action === 'complete' || (action === 'edit' && end === 'completed') ? (
+      {worked || (action === 'edit' && end === 'completed') ? (
         <View style={s.methods}>
           <Text style={s.label}>{t('territories.action.method')}</Text>
           <View style={s.chips}>
@@ -252,13 +335,13 @@ export function AssignmentSheet({
         </View>
       ) : null}
 
-      {action === 'complete' ? (
+      {worked ? (
         <View style={s.methods}>
           <Text style={s.label}>{t('territories.action.complete.next')}</Text>
           {awaitsRecut ? (
             <Text style={s.lead}>{t('territories.action.complete.awaitsRecut')}</Text>
           ) : null}
-          {(awaitsRecut ? ([false] as const) : ([false, true] as const)).map((k) => (
+          {(awaitsRecut || !mayKeep ? ([false] as const) : ([false, true] as const)).map((k) => (
             <Pressable
               key={String(k)}
               onPress={() => setAgain(k)}
@@ -268,17 +351,22 @@ export function AssignmentSheet({
               aria-checked={again === k}
             >
               <Text style={[s.optionTitle, again === k && s.optionTitleOn]}>
-                {k ? t('territories.action.complete.again') : t('territories.action.complete.back')}
+                {/* The keeper is not the one who gives it back (4 December 2026). */}
+                {keeps
+                  ? t(k ? 'territories.action.complete.againKeeper' : 'territories.action.complete.backKeeper')
+                  : t(k ? 'territories.action.complete.again' : 'territories.action.complete.back')}
               </Text>
               <Text style={[s.optionHint, again === k && s.optionHintOn]}>
-                {k ? t('territories.action.complete.againHint') : t('territories.action.complete.backHint')}
+                {keeps
+                  ? t(k ? 'territories.action.complete.againHint' : 'territories.action.complete.backKeeperHint')
+                  : t(k ? 'territories.action.complete.againHint' : 'territories.action.complete.backHint')}
               </Text>
             </Pressable>
           ))}
         </View>
       ) : null}
 
-      {action === 'return' ? <Text style={s.lead}>{t('territories.action.return.hint')}</Text> : null}
+      {back ? <Text style={s.lead}>{t('territories.action.return.hint')}</Text> : null}
     </Sheet>
   );
 }
@@ -289,6 +377,7 @@ const s = StyleSheet.create({
   methods: { marginTop: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 10 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: LINE },
+  chipWide: { flex: 1, alignItems: 'center', paddingVertical: 10 },
   chipOn: { backgroundColor: BRAND, borderColor: BRAND },
   chipText: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: INK },
   chipTextOn: { color: '#fff' },

@@ -60,6 +60,22 @@ try {
   check('find by a territory he holds', D.searchDesk(entries, 'hamm17').map((e) => e.name), ['Петров Иван']);
   check('nothing typed, nothing found', D.searchDesk(entries, '  '), []);
 
+  // Someone who left, and someone not given new ones (4 December 2026): the
+  // first waits under «Заберите участок», not among the late; the second
+  // stays where his days put him.
+  const out2 = [
+    { ...held(5, 'T07', 'p4', '2026-10-01', 'Сидоров Олег'), holderState: 'left', leftOn: '2026-11-28' },
+    { ...held(6, 'T09', 'p4', '2027-01-01', 'Сидоров Олег'), holderState: 'left', leftOn: '2026-11-28' },
+    { ...held(7, 'T11', 'p5', '2026-11-01', 'Петров Лев'), holderState: 'paused' },
+    { ...held(8, 'T02', 'p1', '2026-11-03'), holderState: null },
+    { ...held(9, 'T03', 'p6', '2026-11-02', 'Раньше Ушёл'), holderState: 'left', leftOn: '2026-10-02' },
+  ];
+  const e2 = D.entriesOf(people, out2, today);
+  const by2 = (k) => e2.find((e) => e.key === k);
+  check('left, paused, neither', [by2('p4').state, by2('p5').state, by2('p1').state], ['left', 'paused', null]);
+  check('the one who left is not among the late', D.attentionOf(e2).late.map((e) => e.name), ['Петров Лев', 'Петров Иван']);
+  check('take back: every territory on someone who left, longest gone first', D.takeBackOf(out2).map((o) => o.number), ['T03', 'T07', 'T09']);
+
   const rows = [
     { id: 'r1', number: 'Hamm08', locality: null, lastCompletedOn: '2026-06-11', holder: null },
     { id: 'r2', number: 'Hamm63', locality: null, lastCompletedOn: '2025-03-01', holder: null },
@@ -91,9 +107,14 @@ try {
 
   // Every word the screen uses, in every language.
   const used = new Set();
-  for (const f of ['app/(app)/cart/desk.tsx', 'components/territories/HandOver.tsx']) {
+  for (const f of [
+    'app/(app)/cart/desk.tsx',
+    'components/territories/HandOver.tsx',
+    'components/territories/HeldActions.tsx',
+    'app/(app)/cart/territory-reconcile.tsx',
+  ]) {
     const text = readFileSync(join(ROOT, f), 'utf8');
-    for (const m of text.matchAll(/'(territories\.(?:desk|handover)\.[A-Za-z.]+)'/g)) used.add(m[1]);
+    for (const m of text.matchAll(/'(territories\.(?:desk|handover|held|reconcile)\.[A-Za-z.]+)'/g)) used.add(m[1]);
   }
   check('the screen uses its words', used.size > 20, true);
   const forms = { ru: ['one', 'few', 'many', 'other'], de: ['one', 'other'], en: ['one', 'other'] };

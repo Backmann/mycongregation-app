@@ -6788,7 +6788,9 @@
       "NOT_ON_TASK": "Diese Aufgabe ist Ihnen nicht mehr zugeteilt – vielleicht hat der Zuständige gewechselt. Bitte laden Sie die Liste neu.",
       "TERRITORY_GIVE_BEFORE_BACK": "Das Gebiet kam am {{on}} zurück – früher kann es nicht ausgegeben werden.",
       "TERRITORY_DUE_PASSED": "Die Rückgabefrist ist schon vorbei – wählen Sie einen Tag nach heute.",
-      "TERRITORY_BEFORE_SHAPE": "Das Gebiet hat diese Grenzen erst seit dem {{on}} – vorher lagen seine Häuser in anderen Gebieten."
+      "TERRITORY_BEFORE_SHAPE": "Das Gebiet hat diese Grenzen erst seit dem {{on}} – vorher lagen seine Häuser in anderen Gebieten.",
+      "TERRITORY_LAST_WORKED_RANGE": "Das Datum der letzten Bearbeitung geht hier vom {{from}} bis vor dem {{before}}. Später: eine Zeile bei den Ausgaben hinzufügen.",
+      "TERRITORY_END_UNDO_EXPIRED": "Rückgängig geht nicht mehr — mehr als zehn Minuten vorbei oder der Eintrag wurde seitdem geändert. Korrigieren Sie die Zeile bei den Ausgaben."
     }
   },
   "stage": {
@@ -7930,8 +7932,8 @@
     },
     "tone": {
       "held": "Ausgegeben",
-      "overdue": "Über 4 Monate",
-      "idle": "Über ein Jahr frei",
+      "overdue": "Frist vorbei",
+      "idle": "Über ein Jahr nicht bearbeitet",
       "free": "Frei"
     },
     "filter": {
@@ -7967,7 +7969,8 @@
       "historyNone": "Keine Ausgaben",
       "historyKept": "Korrigieren und ergänzen lässt sich das laufende und das vorige Dienstjahr (ab {{date}}) — so lange bewahrt das S-13 Namen auf. Davor: nur das Datum der letzten Bearbeitung.",
       "returned": "unbearbeitet zurück {{date}}",
-      "stillHeld": "ausgegeben"
+      "stillHeld": "ausgegeben",
+      "wasDue": "Frist war {{date}}"
     },
     "method": {
       "door_to_door": "von Haus zu Haus",
@@ -7984,7 +7987,10 @@
         "backHint": "Das Gebiet wird für andere frei. Wenn Sie eine Papierkarte haben, geben Sie sie zurück.",
         "again": "Zum erneuten Bearbeiten behalten",
         "againHint": "Im S-13 beginnt ab diesem Tag eine neue Zeile, wieder für 4 Monate.",
-        "awaitsRecut": "Dieses Gebiet wartet auf eine vom Dienstkomitee beschlossene Neuaufteilung — geben Sie es dem Gebietsdiener zurück."
+        "awaitsRecut": "Dieses Gebiet wartet auf eine vom Dienstkomitee beschlossene Neuaufteilung — geben Sie es dem Gebietsdiener zurück.",
+        "backKeeper": "Gebiet ist frei",
+        "backKeeperHint": "Es kann an jemand anderen gehen. Die Papierkarte vom Inhaber zurücknehmen.",
+        "againKeeper": "Bei ihm lassen zum erneuten Bearbeiten"
       },
       "return": {
         "title": "Unbearbeitet zurückgeben",
@@ -8011,7 +8017,14 @@
       "completedOn": "Bearbeitet am",
       "returnedOn": "Zurückgegeben am",
       "dueOn": "Zurück bis",
-      "method": "Wie bearbeitet"
+      "method": "Wie bearbeitet",
+      "end": {
+        "title": "Bearbeitet oder zurückgegeben",
+        "confirm": "Speichern",
+        "completed": "Bearbeitet",
+        "returned": "Unbearbeitet zurück",
+        "leftHeld": "Der Abschluss wurde zurückgenommen — das Gebiet gilt wieder als ausgegeben; bitte erneut markieren."
+      }
     },
     "assign": {
       "title": "Gebiet ausgeben",
@@ -8207,7 +8220,10 @@
       "archiveBody": "Das Gebiet verschwindet aus der Liste und von der Karte. Der S-13-Verlauf bleibt, die Nummer wird frei. Es kann aus dem Archiv zurückgeholt werden.",
       "archiveHeld": "Archivieren geht, sobald niemand das Gebiet hat.",
       "archivedSince": "Archiviert seit {{date}} — der S-13-Verlauf bleibt erhalten.",
-      "restore": "Wieder verwenden"
+      "restore": "Wieder verwenden",
+      "lastWorked": "Zuletzt bearbeitet vor {{date}}",
+      "lastWorkedRange": "Vom {{from}} bis {{to}}. Später: «Früheren Eintrag hinzufügen» bei den Ausgaben.",
+      "lastWorkedHint": "Von der Papier-S-13, wenn es seitdem keine Einträge gibt. Zählt in der Abdeckung und auf der S-13; ohne Namen."
     },
     "category": {
       "residential": "Gebiete",
@@ -8452,14 +8468,11 @@
       "bannerHint": "Wem ausgeben, von wem zurücknehmen",
       "giveTo": "Ausgeben an {{name}}",
       "gone": "Diese Person ist nicht mehr in der Liste.",
-      "workedToast": "Gebiet {{number}} als bearbeitet vermerkt",
-      "backToast": "Gebiet {{number}} zurückgenommen",
-      "undo": "Rückgängig",
       "holdsNone": "Keine Gebiete",
       "noCard": "ohne Karte",
       "search": "Name oder Gebietsnummer",
       "nobody": "Niemand gefunden",
-      "lateNone": "Nichts überfällig",
+      "lateNone": "Bei niemandem ist die Frist vorbei",
       "soonNone": "In den nächsten zwei Wochen ist nichts fällig",
       "homeHint": "Person suchen: Sie sehen, was sie hat, und können ein neues Gebiet ausgeben.",
       "pioneer": "Pionier",
@@ -8469,11 +8482,6 @@
       "since": "seit {{date}}",
       "wasDue": "fällig war {{date}}",
       "due": "bis {{date}}",
-      "worked": "Bearbeitet",
-      "workedHint": "Gebiet heute als bearbeitet vermerken",
-      "back": "Zurück",
-      "extend": "Verlängern",
-      "longPress": "Anderes Datum: Taste lange drücken.",
       "year": "Dieses Dienstjahr",
       "yearLine": "bearbeitet {{worked}} · unbearbeitet zurück {{back}}",
       "give": "Gebiet ausgeben — {{name}}",
@@ -8493,8 +8501,8 @@
       "lateDays_other": "{{count}} Tage überfällig",
       "leftDays_one": "noch {{count}} Tag",
       "leftDays_other": "noch {{count}} Tage",
-      "late_one": "Überfällig — {{count}} Person",
-      "late_other": "Überfällig — {{count}} Personen",
+      "late_one": "Frist vorbei — {{count}} Person",
+      "late_other": "Frist vorbei — {{count}} Personen",
       "soon_one": "Bald fällig — {{count}} Person",
       "soon_other": "Bald fällig — {{count}} Personen",
       "avgDays_one": "im Schnitt {{count}} Tag",
@@ -8517,8 +8525,19 @@
       "askGive": "Zuteilen…",
       "askNotNow": "Zurzeit keins frei",
       "askToday": "heute gebeten",
-      "fixLine": "Datum oder Eintrag berichtigen",
-      "fixGone": "Diesen Eintrag gibt es nicht mehr – laden Sie die Seite neu."
+      "fixGone": "Diesen Eintrag gibt es nicht mehr – laden Sie die Seite neu.",
+      "leftGive": "Neue Gebiete gehen nur an Personen in der Versammlung.",
+      "leftOn": "weggezogen {{date}}",
+      "leftShort": "weggezogen",
+      "paused": "bekommt zurzeit keine neuen Gebiete",
+      "pausedGive": "Neue Gebiete werden zurzeit nicht ausgegeben. Was er hat, kann wie gewohnt zurückgenommen werden.",
+      "reconcile": "Übernommene abgleichen",
+      "reconcileCount_one": "{{count}} Eintrag vom Papier, Frist vorbei oder nicht notiert",
+      "reconcileCount_other": "{{count}} Einträge vom Papier, Frist vorbei oder nicht notiert",
+      "takeBack": "Gebiet zurückholen",
+      "takeBackGo": "Zurücknehmen",
+      "takeBackLine": "weggezogen {{date}} · Gebiet noch bei ihm",
+      "takeBackNoDay": "weggezogen · Gebiet noch bei ihm"
     },
     "handover": {
       "title": "Wie bekommt er die Karte?",
@@ -9112,7 +9131,6 @@
       "offList": "nicht in der Liste"
     },
     "transfer": {
-      "open": "An jemand anderen weitergeben…",
       "title": "Gebiet weitergeben",
       "now": "Jetzt ausgegeben",
       "whom": "An wen",
@@ -9239,6 +9257,58 @@
       "replace": "Grenze ersetzen",
       "history": "Die alte Grenze bleibt in der Geschichte.",
       "noArea": "die Datei enthält keine Fläche"
+    },
+    "held": {
+      "worked": "Bearbeitet",
+      "workedHint": "Heute als bearbeitet markieren. Lange drücken: ein anderer Tag.",
+      "back": "Zurück",
+      "backHint": "Heute als unbearbeitet zurückgegeben markieren. Lange drücken: ein anderer Tag.",
+      "extend": "Verlängern",
+      "transfer": "An jemand anderen…",
+      "otherDay": "An einem anderen Tag bearbeitet oder zurückgegeben…",
+      "fix": "Ausgabedatum oder Eintrag korrigieren",
+      "workedToast": "{{number}} heute bearbeitet",
+      "backToast": "{{number}} heute zurückgegeben",
+      "change": "Ändern",
+      "undo": "Rückgängig"
+    },
+    "reconcile": {
+      "title": "Übernommene Einträge abgleichen",
+      "lead": "Diese Gebiete kamen von der Papier-S-13, und ihre Frist ist vorbei oder nicht notiert. Fragen Sie den Inhaber und tragen Sie ein, wie es wirklich ist: noch bei ihm, bearbeitet oder zurück. Jede Antwort lässt sich rückgängig machen, alles erscheint unter «Was passiert». Die Inhaber bekommen beim Abgleich nichts zugeschickt.",
+      "progress": "{{done}} von {{total}} abgeglichen",
+      "countHeld_one": "noch beim Inhaber {{count}}",
+      "countHeld_other": "noch beim Inhaber {{count}}",
+      "countWorked_one": "bearbeitet {{count}}",
+      "countWorked_other": "bearbeitet {{count}}",
+      "countBack_one": "zurück {{count}}",
+      "countBack_other": "zurück {{count}}",
+      "none": "Nichts abzugleichen: bei allen Einträgen vom Papier ist die Frist noch nicht vorbei.",
+      "fromPaper": "vom Papier",
+      "lateBy_one": "Frist vor {{count}} Tag vorbei",
+      "lateBy_other": "Frist vor {{count}} Tagen vorbei",
+      "noDue": "keine Frist auf dem Papier",
+      "given": "ausgegeben {{date}}",
+      "wasDue": "Frist war {{date}}",
+      "check": "Abgleichen",
+      "held": "Noch bei ihm",
+      "heldHint": "neue Frist",
+      "worked": "Bearbeitet",
+      "workedHint": "wann",
+      "back": "Zurück",
+      "backHint": "wann",
+      "newDue": "Zurück bis",
+      "heldNote": "{{name}} bekommt nichts; die neue Frist sieht er in der App.",
+      "workedOn": "Bearbeitet am",
+      "backOn": "Zurück am",
+      "monthOnly": "Nur der Monat ist bekannt",
+      "monthOnlyHint": "Wenn sich niemand an den Tag erinnert: ankreuzen, dann wird der Monat eingetragen.",
+      "monthOnlyNote": "Eingetragen wird der Monat: {{month}}. So steht es auch auf der S-13.",
+      "save": "Speichern",
+      "doneHeld": "Noch beim Inhaber · zurück bis {{date}}",
+      "doneWorked": "Bearbeitet {{date}} — Gebiet ist frei",
+      "doneBack": "Zurück {{date}} — Gebiet ist frei",
+      "undo": "Rückgängig",
+      "weekly": "Montags bekommen der Gebietsdiener und sein Gehilfe eine Übersicht — nur wenn etwas zu tun ist: Frist vorbei, Inhaber weggezogen, Abgleich offen oder jemand bittet um ein Gebiet. In einer leeren Woche kommt nichts."
     }
   },
   "notFoundPage": {

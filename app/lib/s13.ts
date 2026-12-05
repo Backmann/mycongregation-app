@@ -22,6 +22,11 @@ export interface S13Assignment {
   assignedOn: string;
   completedOn: string | null;
   method: string | null;
+  /**
+   * Only the month of the work is known (4 December 2026, R-68): the cell
+   * prints the month, not its first day. Absent from an older server.
+   */
+  monthOnly?: boolean;
 }
 
 export interface S13Data {
@@ -116,7 +121,13 @@ export function surnames(names: string[]): Map<string, string> {
 /** The sheet's lines in order, before cutting into sheets. */
 export function s13Lines(
   data: S13Data,
-  words: { group: string; campaign: string; archived?: string },
+  words: {
+    group: string;
+    campaign: string;
+    archived?: string;
+    /** '2025-01-01' → «янв. 2025»: a day of which only the month is known. */
+    month?: (iso: string) => string;
+  },
 ): S13Line[] {
   const all = data.territories.flatMap((t) => t.assignments.map((a) => a.holderName));
   const label = surnames(all);
@@ -132,7 +143,10 @@ export function s13Lines(
       return {
         name,
         received: shortDay(a.assignedOn),
-        worked: shortDay(a.completedOn),
+        worked:
+          a.monthOnly && a.completedOn && words.month
+            ? words.month(a.completedOn)
+            : shortDay(a.completedOn),
       };
     });
     const chunks: S13Cell[][] = [];
