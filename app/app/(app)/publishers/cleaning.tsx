@@ -22,6 +22,7 @@ import { FONT } from '../../../lib/typography';
 import { HEADER_ICON } from '../../../lib/header';
 import { CleaningWeekEditor } from '../../../components/CleaningWeekEditor';
 import { FillQuarterDialog } from '../../../components/cleaning/FillQuarterDialog';
+import { generalCovering } from '../../../lib/general-cover';
 import { WindowsLine, WindowsPlanDialog } from '../../../components/WindowsPlan';
 import { failsScreen } from '../../../lib/screen-failure';
 import { formatDay, formatDayRange } from '../../../lib/date-range';
@@ -208,7 +209,11 @@ export default function CleaningScreen() {
       title = t('cleaningHall.afterMissing');
       titleStyle = coordinator ? styles.titleWarn : styles.titleSoft;
     }
-    if (weekly) {
+    // The general cleaning covers the week: no weekly one (R-11).
+    const covering = generalCovering(eventsQ.data, week);
+    if (covering) {
+      lines.push({ text: t('cleaningHall.coveredByGeneral'), style: styles.done });
+    } else if (weekly) {
       const when = weekly.thoroughPlannedAt ? dayOf(weekly.thoroughPlannedAt) : t('cleaningHall.dayNotSet');
       lines.push({ text: t('cleaningHall.weekly', { group: groupName.get(weekly.serviceGroupId!) ?? '—', when }), style: styles.sub });
       // «Убрано» and what ran out (cleaning R-06) — the coordinator's to see;
@@ -231,9 +236,20 @@ export default function CleaningScreen() {
         .filter(Boolean)
         .join(', ');
       lines.push({ text: t('cleaningHall.general', { when }), style: styles.sub });
+      // «Убрано» after it and what ran out (R-12) — the coordinator's to see.
+      if (general.cleaningDoneAt) {
+        lines.push({
+          text: general.cleaningShortage
+            ? `${t('cleaningHall.doneMark')} · ${t('cleaningHall.shortage', { text: general.cleaningShortage })}`
+            : t('cleaningHall.doneMark'),
+          style: styles.done,
+        });
+      }
     }
     // «Yours» — the group's own weeks, and the overseer's day to set.
-    if (weekly && overseerOf.has(weekly.serviceGroupId!) && !weekly.thoroughPlannedAt) {
+    if (covering) {
+      // Nothing of the group's own to plan in a covered week.
+    } else if (weekly && overseerOf.has(weekly.serviceGroupId!) && !weekly.thoroughPlannedAt) {
       lines.push({ text: t('cleaningHall.mineWeeklyPlan'), style: styles.mineWarn });
     } else if (weekly && myGroupId && weekly.serviceGroupId === myGroupId) {
       lines.push({ text: t('cleaningHall.mineWeekly'), style: styles.mine });

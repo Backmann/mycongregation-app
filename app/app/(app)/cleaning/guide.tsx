@@ -11,7 +11,12 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
+import { specialEventsApi } from '../../../lib/api';
+import { mayKeepEvent } from '../../../lib/event-view';
+import { usePermissions } from '../../../lib/permissions';
+import { useMayOpen } from '../../../lib/useMayOpen';
 import { useTranslation } from 'react-i18next';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -116,6 +121,8 @@ export default function CleaningGuideScreen() {
             })}
           </View>
 
+          {freq === 'yearly' ? <NextGeneral /> : null}
+
           <View style={st.summary}>
             <Text style={st.summaryTitle}>{t(`cleaningGuide.kindTitle.${freq}`)}</Text>
             <Text style={st.summaryText}>
@@ -205,6 +212,65 @@ export default function CleaningGuideScreen() {
         onDone={(name) => toggle(name, true)}
       />
     </View>
+  );
+}
+
+/**
+ * «Ближайшая: …» on the general cleaning's tab (cleaning R-11): the guide
+ * knows the event it is the checklist of. Nothing set — whoever keeps it is
+ * offered to set one.
+ */
+function NextGeneral() {
+  const { t, i18n } = useTranslation();
+  const perms = usePermissions();
+  const mayOpen = useMayOpen();
+  const q = useQuery({
+    queryKey: ['special-events', 'all'],
+    queryFn: () => specialEventsApi.list({ all: true }),
+    staleTime: 5 * 60 * 1000,
+  });
+  const today = formatDateISO(new Date());
+  const next = (q.data ?? [])
+    .filter(
+      (e) =>
+        e.type === 'general_cleaning' &&
+        !e.deletedAt &&
+        (e.endDate ?? e.date).slice(0, 10) >= today,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const mayPlan = mayOpen('/special-events/new') && mayKeepEvent(perms, 'general_cleaning');
+  if (!next && !mayPlan) return null;
+  const when = next
+    ? [
+        new Date(`${next.date.slice(0, 10)}T12:00:00`).toLocaleDateString(i18n.language, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        }),
+        next.time?.trim() || null,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : null;
+  return (
+    <Pressable
+      style={({ pressed }) => [st.nextGeneral, pressed && { opacity: 0.85 }]}
+      onPress={() =>
+        router.push(
+          (next ? `/special-events/${next.id}` : '/special-events/new?kind=general_cleaning') as never,
+        )
+      }
+      accessibilityRole="link"
+    >
+      <Ionicons name="calendar-outline" size={20} color="#047857" />
+      <View style={{ flex: 1 }}>
+        <Text style={st.nextLabel}>
+          {next ? t('cleaningGuide.nextGeneral') : t('cleaningGuide.noGeneral')}
+        </Text>
+        {when ? <Text style={st.nextWhen}>{when}</Text> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color="#047857" />
+    </Pressable>
   );
 }
 
@@ -395,6 +461,19 @@ const st = StyleSheet.create({
   segText: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: MUTED },
   segTextOn: { fontFamily: 'Manrope_800ExtraBold', color: BRAND },
   summary: { backgroundColor: '#fff', borderRadius: 18, padding: 16, gap: 6 },
+  nextGeneral: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderLeftWidth: 5,
+    borderLeftColor: '#10b981',
+  },
+  nextLabel: { fontFamily: 'Manrope_800ExtraBold', fontSize: 12, color: '#047857', letterSpacing: 0.5, textTransform: 'uppercase' },
+  nextWhen: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15.5, color: INK, marginTop: 2 },
   summaryTitle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 19, color: INK },
   summaryText: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: '#334155', lineHeight: 20 },
   progressTrack: { height: 8, borderRadius: 4, backgroundColor: '#e2e8f0', overflow: 'hidden', marginTop: 4 },

@@ -3041,6 +3041,8 @@ export interface CleaningFillWeek {
   /** Null: no meeting that week, nothing to clean after. */
   afterMeeting: { serviceGroupId: string | null; existing: boolean } | null;
   thorough: { serviceGroupId: string | null; existing: boolean };
+  /** A general cleaning covers the week: no weekly cleaning (R-11). */
+  general?: { eventId: string; date: string; time: string | null } | null;
 }
 
 export interface CleaningWeek {
@@ -3131,6 +3133,8 @@ export interface CongregationSummary {
       windows: number[];
       doneAt: string | null;
       canPick: boolean;
+      /** A general cleaning covers that week (cleaning R-11). */
+      general?: { eventId: string; date: string; time: string | null } | null;
     } | null;
   };
   meetingPlace: {
@@ -4452,6 +4456,12 @@ export interface SpecialEvent {
   /** A circuit overseer's visit: null while its week is a draft. */
   coPublishedAt?: string | null;
   createdAt: string;
+  /**
+   * A general cleaning done (cleaning R-12): when, and what ran out. Missing
+   * from servers before 5 December 2026.
+   */
+  cleaningDoneAt?: string | null;
+  cleaningShortage?: string | null;
   updatedAt: string;
   deletedAt: string | null;
 }
@@ -4791,7 +4801,9 @@ export interface MePendingItem {
     // The weekly cleaning (cleaning R-03, R-05, 5 December 2026): «choose the
     // day» for the group's leaders, empty weeks for the coordinator.
     | "cleaning_day"
-    | "cleaning_gaps";
+    | "cleaning_gaps"
+    // No general cleaning before the Memorial / in the coming year (R-13).
+    | "cleaning_general_missing";
   id?: string;
   title?: string;
   /** A task the app raised: its kind and period, from which its name is written. */
@@ -5565,6 +5577,17 @@ export interface BusyInvited {
 }
 
 export const specialEventsApi = {
+  /** «Убрано» after a general cleaning, with what ran out (cleaning R-12). */
+  async markCleaningDone(
+    id: string,
+    input: { done: boolean; shortage?: string | null },
+  ): Promise<SpecialEvent> {
+    const { data } = await api.patch<SpecialEvent>(
+      `/special-events/${id}/cleaning-done`,
+      input,
+    );
+    return data;
+  },
   /**
    * Who of the invited is busy when, between two days (10 November 2026) —
    * for those who plan; an empty list for anyone else.

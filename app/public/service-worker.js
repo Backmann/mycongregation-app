@@ -222,6 +222,8 @@ function routeForNotification(data) {
     case 'cleaning_weekly_day':
     case 'cleaning_weekly_pick':
     case 'cleaning_weekly_no_day':
+    case 'cleaning_weekly_covered':
+    case 'cleaning_weekly_back':
       return {
         path: '/publishers/cleaning-week',
         params: data.weekStart ? { week: data.weekStart } : {},

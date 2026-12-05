@@ -2229,7 +2229,8 @@
     "generalEvent": {
       "none": "Noch kein Termin",
       "open": "Ereignis öffnen",
-      "set": "Termin festlegen"
+      "set": "Termin festlegen",
+      "covers": "Grundreinigung"
     },
     "done": {
       "label": "Reinigung"
@@ -2348,7 +2349,17 @@
     "stepOf": "Schritt {{n}} von {{total}}",
     "back": "Zurück",
     "next": "Weiter ›",
-    "doneNext": "✓ Erledigt · weiter"
+    "doneNext": "✓ Erledigt · weiter",
+    "nextGeneral": "Nächste Grundreinigung",
+    "noGeneral": "Grundreinigung planen",
+    "eventBlock": {
+      "title": "So wird gereinigt",
+      "summary": "Bereiche: {{zones}} · Schritte: {{steps}} — wöchentliche und zusätzliche jährliche. Jeder Bereich nennt die Farbe von Eimer und Tüchern.",
+      "open": "Checkliste öffnen",
+      "afterTitle": "Nach der Reinigung",
+      "afterHint": "„Gereinigt“ und „was gefehlt hat“ ab dem Reinigungstag bis zwei Wochen danach.",
+      "weeklyCovered": "In dieser Woche wird keine wöchentliche Reinigung zugeteilt — sie gehört zur Grundreinigung."
+    }
   },
   "service": {
     "hubTitle": "Dienst",
@@ -3244,7 +3255,9 @@
       "territoryOverdue": "Gebiet {{number}} · Rückgabe war fällig am {{date}}",
       "cleaningDay": "Tag der wöchentlichen Reinigung wählen (Woche ab {{range}})",
       "cleaningGaps_one": "Reinigung: {{count}} Woche ohne Gruppe",
-      "cleaningGaps_other": "Reinigung: {{count}} Wochen ohne Gruppe"
+      "cleaningGaps_other": "Reinigung: {{count}} Wochen ohne Gruppe",
+      "generalMissing": "Vor dem Gedächtnismahl ({{date}}) ist keine Grundreinigung geplant",
+      "generalMissingYear": "Keine Grundreinigung geplant"
     },
     "weekOf": "Woche ab {{date}}",
     "kinds": {
@@ -3442,7 +3455,10 @@
       "done": "Reinigung erledigt",
       "doneTitle": "Reinigung erledigt?",
       "shortageLabel": "Was hat gefehlt (optional)",
-      "shortagePlaceholder": "z. B. Handschuhe, Glasreiniger"
+      "shortagePlaceholder": "z. B. Handschuhe, Glasreiniger",
+      "covered": "Diese Woche ist Grundreinigung — die wöchentliche gehört dazu",
+      "coveredWhen": "Ihre Gruppe reinigt nicht extra. Grundreinigung: {{when}}.",
+      "openGeneral": "Grundreinigung"
     }
   },
   "halls": {
@@ -6156,8 +6172,10 @@
       "noMeetings": "keine Zusammenkünfte",
       "tapHint": "Nächste Gruppe",
       "write_one": "{{count}} Zuteilung speichern",
-      "write_other": "{{count}} Zuteilungen speichern"
-    }
+      "write_other": "{{count}} Zuteilungen speichern",
+      "general": "Grundreinigung"
+    },
+    "coveredByGeneral": "✨ Grundreinigung — die wöchentliche gehört dazu"
   },
   "dutiesScreen": {
     "congress": "{{event}} — keine Zusammenkünfte",
@@ -6841,7 +6859,9 @@
       "CLEANING_DONE_FORBIDDEN": "„Gereinigt“ markieren kann nur die Gruppe dieser Woche, ihr Aufseher oder der Reinigungskoordinator.",
       "CLEANING_DONE_OUT_OF_TIME": "„Gereinigt“ kann ab dem ersten Tag der Woche bis zwei Wochen danach markiert werden.",
       "CLEANING_GROUP_UNKNOWN": "Diese Gruppe gibt es nicht.",
-      "CLEANING_NOT_MONDAY": "Eine Woche wird mit ihrem Montag angegeben."
+      "CLEANING_NOT_MONDAY": "Eine Woche wird mit ihrem Montag angegeben.",
+      "CLEANING_COVERED_BY_GENERAL": "Diese Woche ist Grundreinigung — die wöchentliche gehört dazu, kein Tag nötig.",
+      "CLEANING_NOT_GENERAL": "Dieses Ereignis ist keine Grundreinigung."
     }
   },
   "stage": {

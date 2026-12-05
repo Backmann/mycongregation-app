@@ -84,6 +84,9 @@ export function FillQuarterDialog({
     });
 
   const cell = (w: CleaningFillWeek, slot: 'after_meeting' | 'thorough') => {
+    // The general cleaning covers the week: no weekly one (R-11).
+    if (slot === 'thorough' && w.general)
+      return <Text style={st.general}>{t('cleaningHall.fill.general')}</Text>;
     const v = slot === 'after_meeting' ? w.afterMeeting : w.thorough;
     if (!v) return <Text style={st.none}>{t('cleaningHall.fill.noMeetings')}</Text>;
     if (v.existing) return <Text style={st.kept}>{name(v.serviceGroupId)}</Text>;
@@ -175,6 +178,7 @@ const st = StyleSheet.create({
   week: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: '#0f172a' },
   kept: { fontFamily: 'Manrope_500Medium', fontSize: 13, color: '#94a3b8' },
   none: { fontFamily: 'Manrope_500Medium', fontSize: 12, color: '#94a3b8' },
+  general: { fontFamily: 'Manrope_700Bold', fontSize: 12.5, color: '#047857' },
   newCell: {
     alignSelf: 'flex-start',
     backgroundColor: '#e0f2fe',
