@@ -1,223 +1,148 @@
 /**
- * Kingdom Hall cleaning guide: job-card data derived from the congregation's
- * cleaning instructions. Step pictograms are bundled WebP tiles under
- * assets/cleaning/; captions live in i18n under cleaningGuide.steps.*.
+ * The Kingdom Hall cleaning instructions (cleaning R-07…R-10, 5 December
+ * 2026), as the job cards lay them out: six zones, each with its steps for
+ * the cleaning after a meeting («jede ZSK»), the weekly one («Wöchentlich»)
+ * and the general one («Jährlich»).
  *
- * The color per category is not decoration — it mirrors the real color-coding
- * of buckets/cloths used in the hall (red = toilet, yellow = sanitary,
- * blue = surfaces, green = kitchen), so the UI must keep it.
+ * The pictures are not in this repository (R-10): the server keeps them once
+ * for the platform and hands out signed addresses (lib/guide-images.ts).
+ * Here only their NAMES — `wc-weekly-2` — which are also the keys of the
+ * captions under cleaningGuide.captions.
+ *
+ * The colour of a zone is not decoration: it is the colour of the bucket and
+ * the cloths used there (sheet of rules, page 8) — red for the toilets,
+ * yellow for the sanitary surfaces, blue for floors, furniture and glass,
+ * green for the kitchen. Each zone says it in words too (R-09).
  */
 
 export type CleaningFrequency = 'zsk' | 'weekly' | 'yearly';
 
-export const CLEANING_FREQUENCIES: CleaningFrequency[] = [
-  'zsk',
-  'weekly',
-  'yearly',
-];
+export const CLEANING_FREQUENCIES: CleaningFrequency[] = ['zsk', 'weekly', 'yearly'];
 
-export interface CleaningStep {
-  /** i18n suffix under cleaningGuide.steps.<category>, e.g. 'zsk1'. */
-  key: string;
-  image: number; // static require() id
-}
+export type ZoneId = 'wc' | 'sanitary' | 'floors' | 'furniture' | 'glass' | 'kitchen';
+export type ClothColour = 'red' | 'yellow' | 'blue' | 'green';
 
-export interface CleaningCategory {
-  id: 'wc' | 'sanitary' | 'floors' | 'furniture' | 'glass' | 'kitchen';
-  /** Real bucket/cloth color used in the hall for this area. */
+export interface CleaningZone {
+  id: ZoneId;
+  /** The bucket's and the cloths' colour in the hall. */
+  cloth: ClothColour;
   color: string;
-  /** Soft background tint for the category card. */
   tint: string;
-  /** Width / height of this category's materials strip. */
-  materialsAspect: number;
   icon: string; // Ionicons name
-  materials: number;
-  steps: Partial<Record<CleaningFrequency, CleaningStep[]>>;
+  /** Width / height of the zone's tools band (`<zone>-tools`). */
+  toolsAspect: number;
+  /** Picture names, in the order they are done. */
+  steps: Partial<Record<CleaningFrequency, string[]>>;
 }
 
-export const TECHNIK_BLOCKS: {
-  key: 'ladder' | 'rules';
-  image: number;
-  aspect: number;
-}[] = [
-  {
-    key: 'rules',
-    image: require('../assets/cleaning/technik-rules.webp'),
-    aspect: 5.81,
-  },
-  {
-    key: 'ladder',
-    image: require('../assets/cleaning/technik-ladder.webp'),
-    aspect: 3.11,
-  },
-];
+const n = (zone: ZoneId, freq: CleaningFrequency, count: number) =>
+  Array.from({ length: count }, (_, i) => `${zone}-${freq}-${i + 1}`);
 
-function steps(
-  category: string,
-  freq: CleaningFrequency,
-  images: number[],
-): CleaningStep[] {
-  return images.map((image, i) => ({ key: `${freq}${i + 1}`, image }));
-}
-
-/**
- * General cleaning is not a separate routine: it is the weekly one plus a few
- * extra steps. The data stores only those extras under `yearly`, so anything
- * asking for the general cleaning gets the weekly steps first and the extras
- * after — and a category with no extras still belongs to it.
- */
-export function stepsFor(
-  category: CleaningCategory,
-  freq: CleaningFrequency,
-): { base: CleaningStep[]; extra: CleaningStep[] } {
-  if (freq === 'yearly') {
-    return {
-      base: category.steps.weekly ?? [],
-      extra: category.steps.yearly ?? [],
-    };
-  }
-  return { base: category.steps[freq] ?? [], extra: [] };
-}
-
-/** Whether a category takes part in a given cleaning at all. */
-export function hasFreq(
-  category: CleaningCategory,
-  freq: CleaningFrequency,
-): boolean {
-  if (freq === 'yearly') {
-    return !!(category.steps.weekly || category.steps.yearly);
-  }
-  return !!category.steps[freq];
-}
-
-export const CLEANING_CATEGORIES: CleaningCategory[] = [
+export const CLEANING_ZONES: CleaningZone[] = [
   {
     id: 'wc',
+    toolsAspect: 6.69,
+    cloth: 'red',
     color: '#dc2626',
     tint: '#fef2f2',
-    materialsAspect: 5.357,
     icon: 'water-outline',
-    materials: require('../assets/cleaning/wc-materials.webp'),
-    steps: {
-      zsk: steps('wc', 'zsk', [
-        require('../assets/cleaning/wc-zsk-1.webp'),
-        require('../assets/cleaning/wc-zsk-2.webp'),
-        require('../assets/cleaning/wc-zsk-3.webp'),
-        require('../assets/cleaning/wc-zsk-4.webp'),
-      ]),
-      weekly: steps('wc', 'weekly', [
-        require('../assets/cleaning/wc-weekly-1.webp'),
-        require('../assets/cleaning/wc-weekly-2.webp'),
-        require('../assets/cleaning/wc-weekly-3.webp'),
-        require('../assets/cleaning/wc-weekly-4.webp'),
-        require('../assets/cleaning/wc-weekly-5.webp'),
-      ]),
-    },
+    steps: { zsk: n('wc', 'zsk', 4), weekly: n('wc', 'weekly', 5) },
   },
   {
     id: 'sanitary',
-    color: '#d97706',
-    tint: '#fffbeb',
-    materialsAspect: 3.293,
+    toolsAspect: 5.3,
+    cloth: 'yellow',
+    color: '#ca8a04',
+    tint: '#fefce8',
     icon: 'hand-left-outline',
-    materials: require('../assets/cleaning/sanitary-materials.webp'),
     steps: {
-      zsk: steps('sanitary', 'zsk', [
-        require('../assets/cleaning/sanitary-zsk-1.webp'),
-        require('../assets/cleaning/sanitary-zsk-2.webp'),
-        require('../assets/cleaning/sanitary-zsk-3.webp'),
-      ]),
-      weekly: steps('sanitary', 'weekly', [
-        require('../assets/cleaning/sanitary-weekly-1.webp'),
-        require('../assets/cleaning/sanitary-weekly-2.webp'),
-        require('../assets/cleaning/sanitary-weekly-3.webp'),
-        require('../assets/cleaning/sanitary-weekly-4.webp'),
-      ]),
-      yearly: steps('sanitary', 'yearly', [
-        require('../assets/cleaning/sanitary-yearly-1.webp'),
-        require('../assets/cleaning/sanitary-yearly-2.webp'),
-        require('../assets/cleaning/sanitary-yearly-3.webp'),
-      ]),
+      zsk: n('sanitary', 'zsk', 3),
+      weekly: n('sanitary', 'weekly', 4),
+      yearly: n('sanitary', 'yearly', 3),
     },
   },
   {
     id: 'floors',
+    toolsAspect: 4.53,
+    cloth: 'blue',
     color: '#2563eb',
     tint: '#eff6ff',
-    materialsAspect: 5.425,
     icon: 'grid-outline',
-    materials: require('../assets/cleaning/floors-materials.webp'),
     steps: {
-      zsk: steps('floors', 'zsk', [
-        require('../assets/cleaning/floors-zsk-1.webp'),
-        require('../assets/cleaning/floors-zsk-2.webp'),
-        require('../assets/cleaning/floors-zsk-3.webp'),
-      ]),
-      weekly: steps('floors', 'weekly', [
-        require('../assets/cleaning/floors-weekly-1.webp'),
-      ]),
+      zsk: n('floors', 'zsk', 3),
+      // The weekly floor is the Russian card «Böden» in its order (R-07):
+      // the mopping of every meeting, the vacuum of the week, then the tools.
+      weekly: ['floors-zsk-1', 'floors-zsk-2', 'floors-weekly-1', 'floors-zsk-3'],
     },
   },
   {
     id: 'furniture',
-    color: '#0284c7',
-    tint: '#f0f9ff',
-    materialsAspect: 5.04,
-    icon: 'business-outline',
-    materials: require('../assets/cleaning/furniture-materials.webp'),
+    toolsAspect: 4.83,
+    cloth: 'blue',
+    color: '#2563eb',
+    tint: '#eff6ff',
+    icon: 'easel-outline',
     steps: {
-      zsk: steps('furniture', 'zsk', [
-        require('../assets/cleaning/furniture-zsk-1.webp'),
-        require('../assets/cleaning/furniture-zsk-2.webp'),
-        require('../assets/cleaning/furniture-zsk-3.webp'),
-        require('../assets/cleaning/furniture-zsk-4.webp'),
-      ]),
-      weekly: steps('furniture', 'weekly', [
-        require('../assets/cleaning/furniture-weekly-1.webp'),
-        require('../assets/cleaning/furniture-weekly-2.webp'),
-        require('../assets/cleaning/furniture-weekly-3.webp'),
-      ]),
-      yearly: steps('furniture', 'yearly', [
-        require('../assets/cleaning/furniture-yearly-1.webp'),
-        require('../assets/cleaning/furniture-yearly-2.webp'),
-        require('../assets/cleaning/furniture-yearly-3.webp'),
-        require('../assets/cleaning/furniture-yearly-4.webp'),
-      ]),
+      zsk: n('furniture', 'zsk', 4),
+      weekly: n('furniture', 'weekly', 3),
+      yearly: n('furniture', 'yearly', 4),
     },
   },
   {
     id: 'glass',
-    color: '#0891b2',
-    tint: '#ecfeff',
-    materialsAspect: 5.063,
-    icon: 'tablet-portrait-outline',
-    materials: require('../assets/cleaning/glass-materials.webp'),
-    steps: {
-      zsk: steps('glass', 'zsk', [
-        require('../assets/cleaning/glass-zsk-1.webp'),
-        require('../assets/cleaning/glass-zsk-2.webp'),
-      ]),
-      weekly: steps('glass', 'weekly', [
-        require('../assets/cleaning/glass-weekly-1.webp'),
-        require('../assets/cleaning/glass-weekly-2.webp'),
-        require('../assets/cleaning/glass-weekly-3.webp'),
-        require('../assets/cleaning/glass-weekly-4.webp'),
-      ]),
-    },
+    toolsAspect: 5.7,
+    cloth: 'blue',
+    color: '#2563eb',
+    tint: '#eff6ff',
+    icon: 'browsers-outline',
+    steps: { zsk: n('glass', 'zsk', 2), weekly: n('glass', 'weekly', 4) },
   },
   {
     id: 'kitchen',
+    toolsAspect: 5.11,
+    cloth: 'green',
     color: '#16a34a',
     tint: '#f0fdf4',
-    materialsAspect: 5.537,
-    icon: 'restaurant-outline',
-    materials: require('../assets/cleaning/kitchen-materials.webp'),
-    steps: {
-      weekly: steps('kitchen', 'weekly', [
-        require('../assets/cleaning/kitchen-weekly-1.webp'),
-        require('../assets/cleaning/kitchen-weekly-2.webp'),
-        require('../assets/cleaning/kitchen-weekly-3.webp'),
-      ]),
-    },
+    icon: 'cafe-outline',
+    steps: { weekly: n('kitchen', 'weekly', 3) },
   },
 ];
+
+/**
+ * The steps of one cleaning in one zone. The general cleaning is the weekly
+ * one plus the yearly extras (R-07): `extra` holds those.
+ */
+export function stepsFor(
+  zone: CleaningZone,
+  freq: CleaningFrequency,
+): { base: string[]; extra: string[] } {
+  if (freq === 'yearly') return { base: zone.steps.weekly ?? [], extra: zone.steps.yearly ?? [] };
+  return { base: zone.steps[freq] ?? [], extra: [] };
+}
+
+/** Whether a zone takes part in a given cleaning at all. */
+export function hasFreq(zone: CleaningZone, freq: CleaningFrequency): boolean {
+  const { base, extra } = stepsFor(zone, freq);
+  return base.length + extra.length > 0;
+}
+
+/** «Important for everybody»: a picture of the rules sheet and its words. */
+export const IMPORTANT: { image: string; key: string }[] = [
+  { image: 'tech-4', key: 'safety.i1' },
+  { image: 'tech-5', key: 'safety.i2' },
+  { image: 'tech-8', key: 'principles.i3' },
+  { image: 'tech-7', key: 'safety.i5' },
+  { image: 'tech-12', key: 'principles.i1' },
+  { image: 'tech-1', key: 'safety.i3' },
+];
+
+/** The steps of a cleaning, zone by zone — for counting and the viewer. */
+export function allSteps(freq: CleaningFrequency): { zone: CleaningZone; name: string; extra: boolean }[] {
+  return CLEANING_ZONES.flatMap((zone) => {
+    const { base, extra } = stepsFor(zone, freq);
+    return [
+      ...base.map((name) => ({ zone, name, extra: false })),
+      ...extra.map((name) => ({ zone, name, extra: true })),
+    ];
+  });
+}

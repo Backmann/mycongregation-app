@@ -2238,11 +2238,6 @@
   "cleaningGuide": {
     "title": "Richtig reinigen",
     "materials": "Was Sie brauchen",
-    "freq": {
-      "zsk": "Nach der Zusammenkunft",
-      "weekly": "Wöchentlich",
-      "yearly": "Einmal im Jahr"
-    },
     "categories": {
       "wc": "WC & Urinale",
       "sanitary": "Sanitärflächen",
@@ -2275,76 +2270,85 @@
       "title": "Sicherheit",
       "i1": "Schutzhandschuhe tragen",
       "i2": "Beim Wischen das Schild „Vorsicht! Nass“ aufstellen",
-      "i3": "Leitern sicher nutzen: zur Leiter gewandt, nie auf der obersten Stufe",
+      "i3": "Leitern sicher benutzen.",
       "i4": "Staubsaugerkabel so legen, dass niemand stolpert",
       "i5": "Mittel in den Lappen sprühen, nicht auf die Fläche"
     },
-    "technik": {
-      "rules": "Wichtige Regeln",
-      "ladder": "Arbeiten auf der Leiter"
-    },
-    "steps": {
-      "wc": {
-        "zsk1": "Reiniger ins WC geben und mit der Bürste reinigen",
-        "zsk2": "Brille, Deckel und Spülkasten mit rotem Lappen abwischen",
-        "zsk3": "Reiniger ins Urinal geben und mit der Bürste reinigen",
-        "zsk4": "Urinal außen und die Trennwand daneben abwischen",
-        "weekly1": "Reiniger in WC und Urinal geben, 5 Minuten einwirken lassen",
-        "weekly2": "Mit Handschuhen Brille beidseitig, Rand und Wand daneben reinigen",
-        "weekly3": "WC außen rundum waschen, auch Bürste und Halter",
-        "weekly4": "Mit Handschuhen das Urinal innen mit dem Pad reinigen",
-        "weekly5": "Urinal außen, Trennwand und Wand ringsum waschen"
-      },
-      "sanitary": {
-        "zsk1": "Türgriffe beidseitig abwischen",
-        "zsk2": "Waschbecken, Armatur und Ablage darüber abwischen",
-        "zsk3": "Spender, Halter und Kabinengriffe abwischen",
-        "weekly1": "Tür komplett waschen, mit Griffen und Kanten",
-        "weekly2": "Becken mit Pad und Reiniger schrubben",
-        "weekly3": "Becken, Ablage und Wand ringsum waschen, auch unten",
-        "weekly4": "Kabinenwände, Spender und Halter waschen",
-        "yearly1": "Türen rundum gründlich reinigen",
-        "yearly2": "Seifen- und Papierspender innen und außen waschen",
-        "yearly3": "Alle Flächen im Sanitärraum waschen: Wände, Türen, Kabinen"
-      },
-      "floors": {
-        "zsk1": "Zuerst Ränder und Ecken wischen",
-        "zsk2": "Gesamte Fläche in Achterbewegung wischen",
-        "zsk3": "Mopps zum Trocknen aufhängen, benutzte in die Wäsche",
-        "weekly1": "Teppichflächen saugen"
-      },
-      "furniture": {
-        "zsk1": "Türen und Türgriffe abwischen",
-        "zsk2": "Rednerpult und Ständer abwischen",
-        "zsk3": "Garderobenstangen abwischen",
-        "zsk4": "Schränke außen und Griffe abwischen",
-        "weekly1": "Sitzflächen und Lehnen der Stühle abbürsten",
-        "weekly2": "Rednerpult und Ständer feucht reinigen",
-        "weekly3": "Garderobenstangen und Haken waschen",
-        "yearly1": "Stühle komplett waschen, mit Gestell und Beinen",
-        "yearly2": "Polster mit der Düse absaugen",
-        "yearly3": "Alle Türen rundum gründlich waschen",
-        "yearly4": "Schränke ausräumen, innen und außen waschen"
-      },
-      "glass": {
-        "zsk1": "Flecken am Spiegel entfernen — Mittel in den Lappen sprühen",
-        "zsk2": "Fingerabdrücke an Glastüren entfernen",
-        "weekly1": "Spiegel komplett waschen, mit Rahmen",
-        "weekly2": "Scheibe mit dem Einwascher aus dem Eimer einwaschen",
-        "weekly3": "Mit dem Abzieher abziehen, Gummi nach jedem Zug abwischen",
-        "weekly4": "Rahmen und Fensterbänke waschen, Lappen ausspülen"
-      },
-      "kitchen": {
-        "weekly1": "Fronten, Griffe und Geräte außen abwischen",
-        "weekly2": "Küchenboden feucht wischen",
-        "weekly3": "Fliesenspiegel und Arbeitsflächen waschen"
-      }
-    },
     "rowSubtitle": "Wie und wo reinigen: Karten, Technik, Sicherheit",
-    "showingFor": "Angezeigt: {{freq}}",
-    "showAll": "Ganzer Leitfaden",
-    "showThisOnly": "Nur diese Reinigung",
-    "yearlyExtra": "Zusätzlich bei der Grundreinigung"
+    "yearlyExtra": "Zusätzlich bei der Grundreinigung",
+    "captions": {
+      "wc-zsk-1": "Reiniger in die Toilette geben und mit der Bürste reinigen.",
+      "wc-zsk-2": "Toilette außen in der Reihenfolge der Nummern abwischen – vom Spülkasten nach unten. Das Tuch in den Eimer für benutzte Tücher.",
+      "wc-zsk-3": "Reiniger ins Urinal geben und mit der Bürste reinigen.",
+      "wc-zsk-4": "Urinal und Wand ringsum in der Reihenfolge der Nummern abwischen. Das Tuch in den Eimer für benutzte Tücher.",
+      "wc-weekly-1": "Reiniger in Toilette und Urinal geben, 5 Minuten einwirken lassen und mit der Bürste reinigen.",
+      "wc-weekly-2": "Mit Handschuhen Trennwand und Wand hinter der Toilette in der Reihenfolge der Nummern abwischen, dann die Toilette innen.",
+      "wc-weekly-3": "Toilette außen in der Reihenfolge der Nummern abwischen – vom Spülkasten bis zum Boden. Das Tuch in den Eimer für benutzte Tücher.",
+      "wc-weekly-4": "Mit Handschuhen das Urinal innen mit dem Schwamm reinigen.",
+      "wc-weekly-5": "Urinal, Wand ringsum und Trennwand in der Reihenfolge der Nummern abwischen.",
+      "sanitary-zsk-1": "Die Türklinke abwischen.",
+      "sanitary-zsk-2": "Waschbecken, Armatur und Wand ringsum abwischen. Das Tuch in den Eimer für benutzte Tücher.",
+      "sanitary-zsk-3": "Die Klinke der Kabinentür abwischen.",
+      "sanitary-weekly-1": "Die Tür abwischen: Klinke und Zarge.",
+      "sanitary-weekly-2": "Das Waschbecken mit Scheuermittel reinigen.",
+      "sanitary-weekly-3": "Waschbecken, Ablage und Wand ringsum abwischen.",
+      "sanitary-weekly-4": "Die Kabinentür oben und die Klinke abwischen.",
+      "sanitary-yearly-1": "Die ganze Tür abwischen: Türblatt, Klinke und oben.",
+      "sanitary-yearly-2": "Seifen- und Handtuchspender abwischen.",
+      "sanitary-yearly-3": "Wände und Kabinentüren abwischen.",
+      "floors-zsk-1": "Zuerst den Boden entlang der Wände wischen: alle Ränder des Raumes.",
+      "floors-zsk-2": "Dann den übrigen Boden wischen – die ganze Fläche nacheinander.",
+      "floors-zsk-3": "Reinigungsgeräte säubern: den Mopp auswaschen und zum Trocknen aufhängen, das Schmutzwasser ausgießen, Eimer und Wagen reinigen und wegräumen.",
+      "floors-weekly-1": "Alle Teppiche und Schmutzfangmatten gründlich saugen.",
+      "furniture-zsk-1": "Türgriffe und Türkanten abwischen.",
+      "furniture-zsk-2": "Tische und Rednerpult oben abwischen.",
+      "furniture-zsk-3": "Die Garderobenablage oben abwischen.",
+      "furniture-zsk-4": "Schrankgriffe abwischen. Das Tuch in den Eimer für benutzte Tücher.",
+      "furniture-weekly-1": "Sitzflächen und Lehnen der Stühle mit der Bürste reinigen.",
+      "furniture-weekly-2": "Tische und Rednerpult ganz abwischen.",
+      "furniture-weekly-3": "Die ganze Garderobe abwischen: Ablage und Pfosten.",
+      "furniture-yearly-1": "Stühle abwischen: Armlehnen und Beine.",
+      "furniture-yearly-2": "Die Stühle absaugen.",
+      "furniture-yearly-3": "Die Türen ganz abwischen: Türblatt, Griffe und Zarge.",
+      "furniture-yearly-4": "Schränke ausräumen und die Fächer innen abwischen.",
+      "glass-zsk-1": "Flecken auf dem Spiegel suchen und abwischen; den Reiniger auf das Tuch, nicht auf das Glas.",
+      "glass-zsk-2": "Flecken auf der Glastür suchen und ebenso abwischen.",
+      "glass-weekly-1": "Den Spiegelrahmen abwischen.",
+      "glass-weekly-2": "Das Fenster mit Wasser benetzen.",
+      "glass-weekly-3": "Das Wasser mit dem Abzieher von oben nach unten abziehen und die Fensterbank trocknen.",
+      "glass-weekly-4": "Rahmen und Fensterbank abwischen. Das Tuch in den Eimer für benutzte Tücher.",
+      "kitchen-weekly-1": "Griffe, Knöpfe, Wasserkocher und Arbeitsplatte abwischen – alle markierten Stellen.",
+      "kitchen-weekly-2": "Den Boden wischen; das Schild „Vorsicht! Nass“ aufstellen.",
+      "kitchen-weekly-3": "Fliesen über der Arbeitsplatte, Spüle und Armatur abwischen."
+    },
+    "kind": {
+      "zsk": "Nach der ZK",
+      "weekly": "Wöchentlich",
+      "yearly": "Jährlich"
+    },
+    "kindTitle": {
+      "zsk": "Reinigung nach der Zusammenkunft",
+      "weekly": "Wöchentliche Reinigung",
+      "yearly": "Jährliche Reinigung"
+    },
+    "summary": "Bereiche: {{zones}} · Schritte: {{steps}}. Teilt die Bereiche auf; jeder hakt seine Schritte ab.",
+    "progress": "Erledigt {{done}} von {{total}}",
+    "important": "Wichtig für alle",
+    "picturesFailed": "Die Bilder wurden nicht geladen – Verbindung prüfen und die Seite neu öffnen.",
+    "left_one": "noch {{count}}",
+    "left_other": "noch {{count}}",
+    "zoneDone": "✓ fertig",
+    "cloth": {
+      "red": "Roter Eimer und rote Tücher – nur für die Toiletten.",
+      "yellow": "Gelber Eimer und gelbe Tücher – nur für die Sanitärflächen.",
+      "blue": "Blauer Eimer und blaue Tücher – für Böden, Möbel und Glas.",
+      "green": "Grüner Eimer und grüne Tücher – nur für die Küche."
+    },
+    "markDone": "Schritt abhaken",
+    "stepOf": "Schritt {{n}} von {{total}}",
+    "back": "Zurück",
+    "next": "Weiter ›",
+    "doneNext": "✓ Erledigt · weiter"
   },
   "service": {
     "hubTitle": "Dienst",
