@@ -134,7 +134,7 @@
     },
     "neverUsedNoAttempts": "A password is set, but this person has never signed in — and there have been no failed attempts with their name or address. So they have not tried yet, or are typing a different name.",
     "endAll": "Sign out on all devices",
-    "endAllHint": "For a lost phone: the sign-in ends everywhere, the password stays. The person gets a notification and an email.",
+    "endAllHint": "For a lost phone: the sign-in ends everywhere, the password stays. The person gets a notification and, if there is an address, an email.",
     "endAllTitle": "Sign out on all devices?",
     "endAllBody": "{{name}} will need to sign in again on every device. The password does not change."
   },
