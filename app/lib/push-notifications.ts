@@ -249,6 +249,15 @@ export function routeForNotification(
     // can be ended if it was not him.
     case 'sign_in_new':
       return { path: '/profile', params: {} };
+    // An administrator made or unmade (users audit, 6 December 2026). The
+    // server marks the notice of an administrator (`list`): his tap opens
+    // the list of sign-ins, where the role is seen and put right. The
+    // others told — the coordinator of the body of elders who is not one,
+    // a person no longer one — open their profile.
+    case 'admin_changed':
+      return data.list
+        ? { path: '/publishers/admin-users', params: {} }
+        : { path: '/profile', params: {} };
     case 'field_service_meeting':
       return { path: '/cart/field-service', params: {} };
     // The stand: everything about a week opens that week; the permit of a

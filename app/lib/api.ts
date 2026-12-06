@@ -1354,6 +1354,17 @@ export const authApi = {
   },
 
   /**
+   * «Выйти на всех других устройствах»: every sign-in but this one, at once
+   * (users audit, 6 December 2026).
+   */
+  async signOutOthers(): Promise<{ ended: number }> {
+    const { data } = await api.post<{ ended: number }>(
+      "/auth/sessions/end-others",
+    );
+    return data;
+  },
+
+  /**
    * A code to sign in on another device: ten minutes, once. A new one ends
    * the one before it.
    */
@@ -1421,6 +1432,16 @@ export const usersApi = {
   async signInCodeFor(userId: string): Promise<SignInCodeMade> {
     const { data } = await api.post<SignInCodeMade>(
       `/users/${userId}/sign-in-code`,
+    );
+    return data;
+  },
+  /**
+   * «Выйти на всех устройствах» for somebody — a lost phone (users audit,
+   * 6 December 2026). The password stays; he is told.
+   */
+  async endAllSessions(userId: string): Promise<{ ended: number }> {
+    const { data } = await api.post<{ ended: number }>(
+      `/users/${userId}/sessions/end`,
     );
     return data;
   },
@@ -4224,7 +4245,6 @@ export const publishersApi = {
       reason: RemovalReason;
       date?: string;
       note?: string;
-      closeAccount?: boolean;
     },
   ): Promise<Publisher> {
     const { data } = await api.post<Publisher>(

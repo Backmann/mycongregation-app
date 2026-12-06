@@ -37,6 +37,7 @@ import type {
   SignInCodeMade,
 } from "../lib/api";
 import { codePageLink } from "../lib/sign-in-code";
+import { useAuth } from "../lib/auth";
 import i18n from "../lib/i18n";
 
 /** The four reasons the server records (UsersService.noteFailedLogin). */
@@ -65,6 +66,13 @@ export function PublisherAccessContent({
   const [disableConfirm, setDisableConfirm] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [loginNameOpen, setLoginNameOpen] = useState(false);
+  /**
+   * «Выйти на всех устройствах» — a lost phone of somebody with no other
+   * device (users audit, 6 December 2026). Not on one's own card: that is
+   * «Выйти на всех других устройствах» in the profile.
+   */
+  const { user: me } = useAuth();
+  const [endAllConfirm, setEndAllConfirm] = useState(false);
   /**
    * The code lives here and nowhere else: the server stores only its hash, so
    * once this is cleared it cannot be shown again — a new one has to be issued,
@@ -126,6 +134,15 @@ export function PublisherAccessContent({
     meta: { inlineError: true },
     mutationFn: () => usersApi.signInCodeFor(publisher.userId!),
     onSuccess: (made) => setSignCode(made),
+  });
+
+  const endAllMutation = useMutation({
+    meta: { inlineError: true },
+    mutationFn: () => usersApi.endAllSessions(publisher.userId!),
+    onSuccess: () => {
+      setEndAllConfirm(false);
+      invalidate();
+    },
   });
 
   const revokeMutation = useMutation({
@@ -286,6 +303,25 @@ export function PublisherAccessContent({
             places={access.signedIn}
             emptyText={t("places.cardNone")}
           />
+          {publisher.userId &&
+          publisher.userId !== me?.id &&
+          access.signedIn.length > 0 ? (
+            <>
+              <Pressable
+                style={styles.secondaryBtn}
+                onPress={() => {
+                  endAllMutation.reset();
+                  setEndAllConfirm(true);
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.secondaryBtnText, styles.dangerText]}>
+                  {t("publisherAccess.endAll")}
+                </Text>
+              </Pressable>
+              <Text style={styles.hint}>{t("publisherAccess.endAllHint")}</Text>
+            </>
+          ) : null}
         </View>
       ) : null}
       {access.hasPassword === false && !access.invitePendingUntil ? (
@@ -661,6 +697,29 @@ export function PublisherAccessContent({
         expiresAt={issued?.inviteExpiresAt ?? null}
         onClose={() => setIssued(null)}
       />
+
+      <Dialog
+        visible={endAllConfirm}
+        title={t("publisherAccess.endAllTitle")}
+        icon="log-out-outline"
+        iconTint="#dc2626"
+        iconBg="#fee2e2"
+        cancelLabel={t("publisherAccess.cancel")}
+        confirmLabel={t("publisherAccess.endAll")}
+        confirmDanger
+        pending={endAllMutation.isPending}
+        onConfirm={() => endAllMutation.mutate()}
+        onCancel={() => setEndAllConfirm(false)}
+      >
+        <Text style={dialogText.body}>
+          {t("publisherAccess.endAllBody", { name: publisher.displayName })}
+        </Text>
+        {endAllMutation.isError ? (
+          <Text style={styles.error}>
+            {extractErrorMessage(endAllMutation.error)}
+          </Text>
+        ) : null}
+      </Dialog>
 
       <Dialog
         visible={disableConfirm}

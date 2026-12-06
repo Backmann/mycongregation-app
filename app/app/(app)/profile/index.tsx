@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Platform,
   Pressable,
   ScrollView,
@@ -128,6 +129,31 @@ export default function ProfileScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [queryClient],
   );
+  // «Выйти на всех других устройствах» (users audit, 6 December 2026): a lost
+  // phone and a tablet at home should not need one tap each, or an elder.
+  const [signingOutOthers, setSigningOutOthers] = useState(false);
+  const signOutOthers = useCallback(
+    async () => {
+      const ok = await confirm({
+        title: t("places.signOutOthersAsk"),
+        body: t("places.signOutOthersBody"),
+        confirmLabel: t("places.signOutOthers"),
+        danger: true,
+      });
+      if (!ok) return;
+      setSigningOutOthers(true);
+      try {
+        await authApi.signOutOthers();
+      } catch (err) {
+        notify(t("common.error"), extractErrorMessage(err));
+      } finally {
+        setSigningOutOthers(false);
+        void queryClient.invalidateQueries({ queryKey: ["auth", "sessions"] });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [queryClient],
+  );
   const myTasksQuery = useQuery({
     queryKey: ["me", "tasks"],
     queryFn: () => meApi.tasks(),
@@ -234,6 +260,25 @@ export default function ProfileScreen() {
                   onSignOut={(p) => void signOutThere(p)}
                   signingOut={signingOut}
                 />
+                {signedIn.filter((p) => !p.current && p.id).length > 1 ? (
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.othersOut,
+                      pressed && { opacity: 0.6 },
+                    ]}
+                    onPress={() => void signOutOthers()}
+                    disabled={signingOutOthers}
+                    accessibilityRole="button"
+                  >
+                    {signingOutOthers ? (
+                      <ActivityIndicator size="small" color="#b91c1c" />
+                    ) : (
+                      <Text style={styles.othersOutText}>
+                        {t("places.signOutOthers")}
+                      </Text>
+                    )}
+                  </Pressable>
+                ) : null}
               </View>
               <Text style={styles.placesHint}>{t("places.hint")}</Text>
             </>
@@ -654,6 +699,24 @@ const styles = StyleSheet.create({
   cols: { flexDirection: "row", alignItems: "flex-start", gap: 20, paddingHorizontal: 4 },
   colLeft: { flex: 1, minWidth: 0 },
   colRight: { flex: 1, minWidth: 0 },
+  othersOut: {
+    alignSelf: "flex-start",
+    marginTop: 4,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 36,
+    justifyContent: "center",
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    backgroundColor: "#fff",
+  },
+  othersOutText: {
+    fontSize: 13,
+    color: "#b91c1c",
+    fontFamily: "Manrope_600SemiBold",
+  },
   placesHint: {
     fontFamily: "Manrope_400Regular",
     paddingHorizontal: 20,
