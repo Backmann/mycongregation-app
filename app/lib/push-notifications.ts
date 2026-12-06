@@ -185,12 +185,9 @@ export function routeForNotification(
         : null;
     // taskId travels with these, but there is no screen that opens one task
     // by id. His own list is the closest true answer.
+    // The reminders «задача на завтра / скоро / просрочена» never had a sender
+    // and were taken off both lists (notifications audit, 6 December 2026).
     case 'task_assigned':
-    // «Задача на завтра» was missing from this list from the start, so the
-    // one reminder a brother has a whole evening to act on led nowhere.
-    case 'task_tomorrow':
-    case 'task_soon':
-    case 'task_overdue':
       return { path: '/profile/my-tasks', params: {} };
     case 'agenda_approved':
     case 'elders_meeting_tomorrow':

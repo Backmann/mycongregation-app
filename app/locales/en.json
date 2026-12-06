@@ -5147,25 +5147,29 @@
     "categories": {
       "assignments": "My assignments",
       "ministry": "Ministry",
-      "cleaning": "Cleaning",
+      "cleaning": "Your group's cleaning",
       "reports": "Report",
       "admin": "Administrative",
       "events": "Congregation events"
     },
     "hints": {
-      "assignments": "Your meeting assignments",
+      "assignments": "Parts, duties, talks, your time at the cart",
       "ministry": "Field service meetings and the cart",
-      "cleaning": "When your group cleans",
+      "cleaning": "Choose the day, your day, cleaning after the meeting",
       "reports": "A reminder to submit your report",
       "admin": "For overseers and the secretary",
       "events": "New, changed, and a reminder the evening before"
     },
-    "allOff": "You have turned everything off",
+    "allOff": "You've turned off everything that can be turned off. Your assignments and your group's cleaning always come.",
     "device": {
       "title": "This device",
       "reason": "Reason: {{error}}",
       "androidHint": "On Android this usually means the build has no Firebase configuration. It takes a rebuild — an over-the-air update cannot fix it."
-    }
+    },
+    "always": "Always on",
+    "alwaysBadge": "always",
+    "alwaysNote": "These are your own tasks, so they can't be missed. To silence the app entirely, use your phone's settings.",
+    "choice": "Your choice"
   },
   "serviceOverseer": {
     "title": "Service overseer",
@@ -6319,6 +6323,23 @@
         "unsupported": "The browser does not support notifications",
         "no_token": "The phone did not issue a notification key",
         "unknown": "No device at all; the reason will be known once the person opens the app"
+      },
+      "nothingAtAll": "Nothing gets through, not even an email",
+      "byLetter": "Gets emails instead",
+      "noMail": "No email address: remind in person",
+      "openCard": "Open card",
+      "volumeTitle": "Last {{days}} days",
+      "sent": "Sent",
+      "undelivered": "Not delivered",
+      "perPerson": "Average per person: {{average}}; most for one: {{most}}",
+      "categories": {
+        "assignments": "My assignments",
+        "cleaning": "Group cleaning",
+        "ministry": "Ministry",
+        "events": "Congregation events",
+        "reports": "Report",
+        "admin": "Administrative",
+        "other": "Other"
       }
     },
     "ladder": {

@@ -5147,25 +5147,29 @@
     "categories": {
       "assignments": "Meine Zuteilungen",
       "ministry": "Predigtdienst",
-      "cleaning": "Reinigung",
+      "cleaning": "Reinigung Ihrer Gruppe",
       "reports": "Bericht",
       "admin": "Verwaltung",
       "events": "Ereignisse der Versammlung"
     },
     "hints": {
-      "assignments": "Was Ihnen in den Zusammenkünften zugeteilt wurde",
+      "assignments": "Programmpunkte, Dienste, Vorträge, Ihre Zeit am Trolley",
       "ministry": "Predigtdienst-Zusammenkünfte und Trolley",
-      "cleaning": "Wenn Ihre Gruppe reinigt",
+      "cleaning": "Tag wählen, Ihr Tag, Reinigung nach der Zusammenkunft",
       "reports": "Erinnerung an Ihren Bericht",
       "admin": "Für Aufseher und den Sekretär",
       "events": "Neue, Änderungen und Erinnerung am Vorabend"
     },
-    "allOff": "Sie haben alles ausgeschaltet",
+    "allOff": "Sie haben alles ausgeschaltet, was sich ausschalten lässt. Ihre Zuteilungen und die Reinigung Ihrer Gruppe kommen immer.",
     "device": {
       "title": "Dieses Gerät",
       "reason": "Grund: {{error}}",
       "androidHint": "Unter Android fehlt dann meist die Firebase-Konfiguration im Build. Das erfordert einen neuen Build; ein Over-the-Air-Update hilft hier nicht."
-    }
+    },
+    "always": "Kommen immer",
+    "alwaysBadge": "immer",
+    "alwaysNote": "Das sind Ihre Aufgaben – sie dürfen nicht untergehen. Die App ganz stummschalten können Sie in den Einstellungen des Telefons.",
+    "choice": "Nach Ihrer Wahl"
   },
   "serviceOverseer": {
     "title": "Dienstaufseher",
@@ -6319,6 +6323,23 @@
         "unsupported": "Der Browser unterstützt keine Benachrichtigungen",
         "no_token": "Das Telefon hat keinen Schlüssel ausgestellt",
         "unknown": "Kein Gerät vorhanden; der Grund wird bekannt, sobald die Person die App öffnet"
+      },
+      "nothingAtAll": "Es kommt nichts an, auch keine E-Mail",
+      "byLetter": "Statt Benachrichtigungen: E-Mails",
+      "noMail": "Keine E-Mail-Adresse – persönlich erinnern",
+      "openCard": "Karte öffnen",
+      "volumeTitle": "In {{days}} Tagen",
+      "sent": "Gesendet",
+      "undelivered": "Nicht angekommen",
+      "perPerson": "Im Schnitt pro Person: {{average}}; am meisten: {{most}}",
+      "categories": {
+        "assignments": "Meine Zuteilungen",
+        "cleaning": "Reinigung der Gruppen",
+        "ministry": "Predigtdienst",
+        "events": "Ereignisse der Versammlung",
+        "reports": "Bericht",
+        "admin": "Verwaltung",
+        "other": "Sonstiges"
       }
     },
     "ladder": {

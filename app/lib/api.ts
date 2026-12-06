@@ -4784,6 +4784,16 @@ export interface NotificationPreferences {
 export type NotificationCategory = keyof NotificationPreferences;
 
 /**
+ * Categories nobody can switch off: one's own assignments and one's group's
+ * cleaning (notifications R-37, 6 December 2026). The server holds the same
+ * list (ALWAYS_ON_CATEGORIES); the gate compares them. One per line, quoted.
+ */
+export const ALWAYS_ON_CATEGORIES: readonly NotificationCategory[] = [
+  'assignments',
+  'cleaning',
+];
+
+/**
  * What is waiting for the signed-in person — contacts to confirm, tasks that
  * are due. Not to be confused with PendingAttendance, which is about meetings
  * whose figure has not been entered. The report is NOT here: it has a card of
@@ -6642,6 +6652,8 @@ export interface NotificationReachRow {
   phones: number;
   browsers: number;
   upcoming: number;
+  /** A letter stands in for the device: a login with an address (R-40). */
+  letters: boolean;
   lastTest: { at: string; status: string } | null;
 }
 
@@ -6689,10 +6701,26 @@ export interface NoticeStatus {
 
 export type ReminderLadder = "full" | "short";
 
+/** How much the congregation was told over the last days — counts only (R-42). */
+export interface NotificationVolume {
+  days: number;
+  total: number;
+  undelivered: number;
+  byCategory: Record<NotificationCategory | "other", number>;
+  people: number;
+  averagePerPerson: number;
+  mostForOne: number;
+}
+
 export const notificationsApi = {
   /** Admin only: who the congregation's notifications reach. */
   async reach(): Promise<NotificationReach> {
     const { data } = await api.get<NotificationReach>("/notifications/reach");
+    return data;
+  },
+  /** Admin only: how much was said over the last 30 days. */
+  async volume(): Promise<NotificationVolume> {
+    const { data } = await api.get<NotificationVolume>("/notifications/volume");
     return data;
   },
 };

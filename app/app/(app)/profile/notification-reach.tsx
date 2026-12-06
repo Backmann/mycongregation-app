@@ -1,8 +1,12 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Redirect } from 'expo-router';
-import { NotificationReachRow, notificationsApi } from '../../../lib/api';
+import { Redirect, router } from 'expo-router';
+import {
+  NotificationCategory,
+  NotificationReachRow,
+  notificationsApi,
+} from '../../../lib/api';
 import { usePermissions } from '../../../lib/permissions';
 import { LoadError } from '../../../components/LoadError';
 import { failsScreen } from '../../../lib/screen-failure';
@@ -24,6 +28,13 @@ export default function NotificationReachScreen() {
     throwOnError: failsScreen,
     queryKey: ['notifications', 'reach'],
     queryFn: () => notificationsApi.reach(),
+    enabled: perms.isAdmin,
+  });
+  // How much the congregation was told (R-42): counts only. A failure here
+  // leaves the list itself standing.
+  const volume = useQuery({
+    queryKey: ['notifications', 'volume'],
+    queryFn: () => notificationsApi.volume(),
     enabled: perms.isAdmin,
   });
 
@@ -84,6 +95,34 @@ export default function NotificationReachScreen() {
     return parts.join(' · ');
   };
 
+  // What to do about it (R-40): a letter already stands in, there is no
+  // address to write to, or there is no login and so no road at all.
+  const remedyOf = (
+    r: NotificationReachRow,
+  ): { text: string; warn: boolean; card: boolean } | null => {
+    if (r.receives) return null;
+    if (!r.hasLogin) {
+      return { text: t('notifyDevice.reach.nothingAtAll'), warn: true, card: true };
+    }
+    return r.letters
+      ? { text: t('notifyDevice.reach.byLetter'), warn: false, card: false }
+      : { text: t('notifyDevice.reach.noMail'), warn: true, card: true };
+  };
+
+  const v = volume.data;
+  const volumeRows: (NotificationCategory | 'other')[] = [
+    'assignments',
+    'cleaning',
+    'ministry',
+    'events',
+    'reports',
+    'admin',
+    'other',
+  ];
+  const volumeMax = v
+    ? Math.max(1, ...volumeRows.map((k) => v.byCategory[k] ?? 0))
+    : 1;
+
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content}>
       <View style={s.summary}>
@@ -103,12 +142,84 @@ export default function NotificationReachScreen() {
         </Text>
       </View>
 
+      {v ? (
+        <View style={s.summary}>
+          <Text style={s.summaryTitle}>
+            {t('notifyDevice.reach.volumeTitle', { days: v.days })}
+          </Text>
+          <View style={s.metrics}>
+            <View style={s.metric}>
+              <Text style={s.metricLabel}>{t('notifyDevice.reach.sent')}</Text>
+              <Text style={s.metricValue}>{v.total}</Text>
+            </View>
+            <View style={s.metric}>
+              <Text style={s.metricLabel}>
+                {t('notifyDevice.reach.undelivered')}
+              </Text>
+              <Text style={s.metricValue}>{v.undelivered}</Text>
+            </View>
+          </View>
+          {volumeRows
+            .filter((k) => (v.byCategory[k] ?? 0) > 0)
+            .map((k) => (
+              <View key={k} style={s.barRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.barLabel}>
+                    {t(`notifyDevice.reach.categories.${k}`)}
+                  </Text>
+                  <View style={s.barTrack}>
+                    <View
+                      style={[
+                        s.bar,
+                        { width: `${Math.round((v.byCategory[k] / volumeMax) * 100)}%` },
+                      ]}
+                    />
+                  </View>
+                </View>
+                <Text style={s.barValue}>{v.byCategory[k]}</Text>
+              </View>
+            ))}
+          {v.people > 0 ? (
+            <Text style={s.summarySub}>
+              {t('notifyDevice.reach.perPerson', {
+                average: v.averagePerPerson.toLocaleString(i18n.language),
+                most: v.mostForOne,
+              })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
       <View style={s.card}>
         {data.rows.map((r, idx) => (
           <View key={r.publisherId} style={[s.row, idx > 0 && s.rowDivided]}>
             <View style={{ flex: 1 }}>
               <Text style={s.name}>{r.displayName}</Text>
               <Text style={s.line}>{lineOf(r)}</Text>
+              {(() => {
+                const remedy = remedyOf(r);
+                if (!remedy) return null;
+                return (
+                  <>
+                    <Text style={[s.remedy, remedy.warn ? s.remedyWarn : s.remedyOk]}>
+                      {remedy.text}
+                    </Text>
+                    {remedy.card ? (
+                      <Pressable
+                        onPress={() =>
+                          router.push(`/publishers/${r.publisherId}` as never)
+                        }
+                        accessibilityRole="button"
+                        style={({ pressed }) => [s.cardButton, pressed && { opacity: 0.7 }]}
+                      >
+                        <Text style={s.cardButtonText}>
+                          {t('notifyDevice.reach.openCard')}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </>
+                );
+              })()}
             </View>
             <View style={[s.pill, r.receives ? s.pillOk : s.pillNo]}>
               <Text
@@ -156,6 +267,28 @@ const s = StyleSheet.create({
     fontFamily: 'Manrope_600SemiBold',
   },
   line: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#64748b', marginTop: 2, lineHeight: 17 },
+  remedy: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, marginTop: 3, lineHeight: 17 },
+  remedyWarn: { color: '#b45309' },
+  remedyOk: { color: '#15803d' },
+  cardButton: {
+    alignSelf: 'flex-start',
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  cardButtonText: { fontFamily: 'Manrope_600SemiBold', fontSize: 12.5, color: '#0369a1' },
+  metrics: { flexDirection: 'row', gap: 8, marginTop: 6, marginBottom: 4 },
+  metric: { flex: 1, backgroundColor: '#f1f5f9', borderRadius: 10, padding: 10 },
+  metricLabel: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: '#64748b' },
+  metricValue: { fontFamily: 'Manrope_700Bold', fontSize: 20, color: '#0f172a' },
+  barRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 6 },
+  barLabel: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#475569', marginBottom: 3 },
+  barTrack: { height: 6, borderRadius: 3, backgroundColor: '#e2e8f0', overflow: 'hidden' },
+  bar: { height: 6, borderRadius: 3, backgroundColor: '#0ea5e9' },
+  barValue: { fontFamily: 'Manrope_600SemiBold', fontSize: 12.5, color: '#0f172a', minWidth: 28, textAlign: 'right' },
   pill: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   pillOk: { backgroundColor: '#dcfce7' },
   pillNo: { backgroundColor: '#fee2e2' },

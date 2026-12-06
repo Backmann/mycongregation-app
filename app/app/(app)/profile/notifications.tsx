@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  ALWAYS_ON_CATEGORIES,
   extractErrorMessage,
   meApi,
   NotificationCategory,
@@ -262,12 +263,17 @@ function LadderChoice() {
 
 const CATEGORIES: { key: NotificationCategory; icon: string }[] = [
   { key: 'assignments', icon: 'mic-outline' },
-  { key: 'events', icon: 'megaphone-outline' },
-  { key: 'ministry', icon: 'navigate-outline' },
   { key: 'cleaning', icon: 'sparkles-outline' },
+  { key: 'ministry', icon: 'navigate-outline' },
+  { key: 'events', icon: 'megaphone-outline' },
   { key: 'reports', icon: 'document-text-outline' },
   { key: 'admin', icon: 'shield-checkmark-outline' },
 ];
+
+// One's own assignments and one's group's cleaning come always (R-37): no
+// switch, a lock and a word why. The rest is the person's choice.
+const ALWAYS = CATEGORIES.filter((c) => ALWAYS_ON_CATEGORIES.includes(c.key));
+const CHOICE = CATEGORIES.filter((c) => !ALWAYS_ON_CATEGORIES.includes(c.key));
 
 /**
  * What each person hears about.
@@ -331,7 +337,7 @@ export default function NotificationPreferencesScreen() {
 
   const prefs = prefsQuery.data;
   const allOff = useMemo(
-    () => !!prefs && CATEGORIES.every((c) => prefs[c.key] === false),
+    () => !!prefs && CHOICE.every((c) => prefs[c.key] === false),
     [prefs],
   );
 
@@ -349,10 +355,39 @@ export default function NotificationPreferencesScreen() {
 
       <LadderChoice />
 
-      <Text style={styles.hint}>{t('notificationPrefs.hint')}</Text>
-
+      <Text style={styles.section}>{t('notificationPrefs.always')}</Text>
       <View style={styles.card}>
-        {CATEGORIES.map((c, idx) => (
+        {ALWAYS.map((c, idx) => (
+          <View
+            key={c.key}
+            style={[styles.row, idx > 0 && styles.rowDivided]}
+          >
+            <View style={styles.rowIcon}>
+              <Ionicons name={c.icon as never} size={19} color="#0ea5e9" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle}>
+                {t(`notificationPrefs.categories.${c.key}`)}
+              </Text>
+              <Text style={styles.rowSubtitle}>
+                {t(`notificationPrefs.hints.${c.key}`)}
+              </Text>
+            </View>
+            <View style={styles.always}>
+              <Ionicons name="lock-closed-outline" size={13} color="#64748b" />
+              <Text style={styles.alwaysText}>
+                {t('notificationPrefs.alwaysBadge')}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+      <Text style={styles.hint}>{t('notificationPrefs.alwaysNote')}</Text>
+
+      <Text style={styles.section}>{t('notificationPrefs.choice')}</Text>
+      <Text style={styles.hint}>{t('notificationPrefs.hint')}</Text>
+      <View style={styles.card}>
+        {CHOICE.map((c, idx) => (
           <View
             key={c.key}
             style={[styles.row, idx > 0 && styles.rowDivided]}
@@ -513,6 +548,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Manrope_600SemiBold',
   },
   rowSubtitle: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#64748b', marginTop: 1 },
+  section: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 13,
+    color: '#64748b',
+    marginTop: 4,
+    marginLeft: 2,
+  },
+  always: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  alwaysText: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#64748b' },
   radioRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   radioText: { fontFamily: 'Manrope_400Regular', fontSize: 14.5, color: '#0f172a' },
   allOff: {
