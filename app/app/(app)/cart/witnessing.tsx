@@ -368,7 +368,7 @@ export default function WitnessingScreen() {
   return (
     <KeyboardScroll style={styles.container} contentContainerStyle={styles.content}>
       {canManage && (
-        <Pressable style={styles.placesRow} onPress={() => router.push('/cart/locations' as never)}>
+        <Pressable style={styles.placesRow} onPress={() => router.push('/cart/locations')}>
           <View style={styles.placesIcon}>
             <Ionicons name="location-outline" size={18} color="#0369a1" />
           </View>
@@ -521,7 +521,7 @@ export default function WitnessingScreen() {
                 </Pressable>
               )}
               {mayOpen('/cart/witnessing-archive') && (
-                <Pressable style={styles.linkRow} onPress={() => router.push('/cart/witnessing-archive' as never)}>
+                <Pressable style={styles.linkRow} onPress={() => router.push('/cart/witnessing-archive')}>
                   <Ionicons name="archive-outline" size={18} color="#0e7490" />
                   <Text style={styles.linkText}>{t('witnessing.archive')}</Text>
                 </Pressable>
@@ -538,7 +538,7 @@ export default function WitnessingScreen() {
               style={styles.dayCard}
               onPress={() =>
                 canManage && mayOpen('/cart/witnessing-day')
-                  ? router.push({ pathname: '/cart/witnessing-day', params: { week: weekISO, day: d.id } } as never)
+                  ? router.push({ pathname: '/cart/witnessing-day', params: { week: weekISO, day: d.id } })
                   : setSheetDayId({ week: weekISO, day: d.id })
               }
             >
@@ -631,7 +631,7 @@ export default function WitnessingScreen() {
                 </Pressable>
               </View>
               {mayOpen('/cart/witnessing-archive') && (
-                <Pressable style={styles.linkRow} onPress={() => router.push('/cart/witnessing-archive' as never)}>
+                <Pressable style={styles.linkRow} onPress={() => router.push('/cart/witnessing-archive')}>
                   <Ionicons name="archive-outline" size={18} color="#0e7490" />
                   <Text style={styles.linkText}>{t('witnessing.archive')}</Text>
                 </Pressable>
@@ -708,7 +708,7 @@ export default function WitnessingScreen() {
           {locationsQuery.isLoading ? (
             <ActivityIndicator color="#0e7490" />
           ) : (locationsQuery.data ?? []).length === 0 ? (
-            <Pressable onPress={() => router.push('/cart/locations' as never)}>
+            <Pressable onPress={() => router.push('/cart/locations')}>
               <Text style={styles.linkText}>{t('witnessing.noLocations')}</Text>
             </Pressable>
           ) : (

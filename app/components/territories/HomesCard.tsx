@@ -41,7 +41,7 @@ export function HomesCard({ territoryId }: { territoryId: string }) {
         </View>
       ) : null}
       <Pressable
-        onPress={() => router.push(`/cart/territory/homes/${territoryId}` as never)}
+        onPress={() => router.push(`/cart/territory/homes/${territoryId}`)}
         style={s.open}
         accessibilityRole="button"
       >

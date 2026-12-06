@@ -155,7 +155,7 @@ function MonthCard({ standing }: { standing: MyReportStanding | undefined }) {
               style={styles.primary}
               accessibilityRole="button"
               onPress={() =>
-                router.push(`/service-reports/new?reportMonth=${data.reportMonth}` as any)
+                router.push(`/service-reports/new?reportMonth=${data.reportMonth}`)
               }
             >
               <Text style={styles.primaryText}>{t('reports.entry.submit')}</Text>
@@ -181,7 +181,7 @@ function MonthCard({ standing }: { standing: MyReportStanding | undefined }) {
             <Pressable
               style={styles.soft}
               accessibilityRole="button"
-              onPress={() => router.push(`/service-reports/new?id=${data.reportId}` as any)}
+              onPress={() => router.push(`/service-reports/new?id=${data.reportId}`)}
             >
               <Ionicons name="create-outline" size={15} color={BRAND} />
               <Text style={styles.softText}>
@@ -283,7 +283,7 @@ export default function ServiceReportsListScreen() {
       headerRight: somethingToFile
         ? () => (
             <Pressable
-              onPress={() => router.push('/service-reports/new' as any)}
+              onPress={() => router.push('/service-reports/new')}
               style={{ paddingHorizontal: 8 }}
               hitSlop={8}
               accessibilityLabel={t('reports.title.new')}
@@ -397,7 +397,7 @@ export default function ServiceReportsListScreen() {
                   })
                 : undefined
             }
-            onPress={() => router.push('/service-reports/group' as any)}
+            onPress={() => router.push('/service-reports/group')}
           />
         ) : null}
         {/* The attendance sheet is for the elders and for those who
@@ -406,14 +406,14 @@ export default function ServiceReportsListScreen() {
           <SectionRow
             icon="people-circle-outline"
             label={t('attendance.pageTitle')}
-            onPress={() => router.push('/service-reports/attendance' as any)}
+            onPress={() => router.push('/service-reports/attendance')}
           />
         ) : null}
         {mayOpen('/service-reports/summary') ? (
           <SectionRow
             icon="stats-chart-outline"
             label={t('reports.summary.title')}
-            onPress={() => router.push('/service-reports/summary' as any)}
+            onPress={() => router.push('/service-reports/summary')}
           />
         ) : null}
         {/* The annual report stays the secretary's. */}
@@ -427,14 +427,14 @@ export default function ServiceReportsListScreen() {
               from: annualYear,
               to: annualYear + 1,
             })}
-            onPress={() => router.push('/service-reports/annual' as any)}
+            onPress={() => router.push('/service-reports/annual')}
           />
         ) : null}
         {mayOpen('/service-reports/activity') ? (
           <SectionRow
             icon="pulse-outline"
             label={t('reports.title.activity')}
-            onPress={() => router.push('/service-reports/activity' as any)}
+            onPress={() => router.push('/service-reports/activity')}
           />
         ) : null}
 
@@ -493,7 +493,7 @@ function ReportRow({ report }: { report: ServiceReport }) {
       </View>
       {report.canEdit ? (
         <Pressable
-          onPress={() => router.push(`/service-reports/new?id=${report.id}` as any)}
+          onPress={() => router.push(`/service-reports/new?id=${report.id}`)}
           style={styles.editBtn}
           hitSlop={8}
           accessibilityLabel={i18n.t('reports.entry.change')}

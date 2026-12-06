@@ -115,7 +115,7 @@ export function TerritoryCardSheet({
       await territoriesApi.archive(territory.id);
       await qc.invalidateQueries({ queryKey: ['territories'] });
       onClose();
-      router.replace('/cart/territories' as never);
+      router.replace('/cart/territories');
     } catch (e) {
       setError(extractErrorMessage(e));
     } finally {

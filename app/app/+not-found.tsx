@@ -23,7 +23,7 @@ export default function NotFound() {
         <Text style={s.title}>{t('notFoundPage.title')}</Text>
         <Text style={s.body}>{t('notFoundPage.body')}</Text>
         <Pressable
-          onPress={() => router.replace('/' as never)}
+          onPress={() => router.replace('/')}
           style={({ pressed }) => [s.btn, pressed && { opacity: 0.85 }]}
           accessibilityRole="link"
         >

@@ -40,7 +40,7 @@ export function ReplacedMeetingNotice({
       </Text>
       <Pressable
         style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-        onPress={() => router.push(`/special-events/${event.id}` as any)}
+        onPress={() => router.push(`/special-events/${event.id}`)}
       >
         <View style={styles.headerRow}>
           <Ionicons name="megaphone" size={18} color="#b45309" />

@@ -183,7 +183,7 @@ export default function MyAuxScreen() {
           </View>
           <Pressable
             style={styles.btn}
-            onPress={() => router.push(`/service-reports/new?id=${r.reportId}` as never)}
+            onPress={() => router.push(`/service-reports/new?id=${r.reportId}`)}
             accessibilityRole="button"
           >
             <Text style={styles.btnText}>{t('auxApp.my.reportHoursBtn')}</Text>
@@ -205,7 +205,7 @@ export default function MyAuxScreen() {
             <View style={styles.two}>
               <Pressable
                 style={[styles.ghost, { flex: 1 }]}
-                onPress={() => router.push(`/cart/aux-apply?id=${pending.id}` as never)}
+                onPress={() => router.push(`/cart/aux-apply?id=${pending.id}`)}
                 accessibilityRole="button"
               >
                 <Text style={styles.ghostText}>{t('auxApp.my.change')}</Text>
@@ -332,7 +332,7 @@ export default function MyAuxScreen() {
           {canApply ? (
             <Pressable
               style={styles.btn}
-              onPress={() => router.push('/cart/aux-apply' as never)}
+              onPress={() => router.push('/cart/aux-apply')}
               accessibilityRole="button"
             >
               <Text style={styles.btnText}>{t('auxApp.my.apply')}</Text>
@@ -344,7 +344,7 @@ export default function MyAuxScreen() {
       {(serving?.current || anyAhead) && canApply ? (
         <Pressable
           style={styles.row}
-          onPress={() => router.push('/cart/aux-apply' as never)}
+          onPress={() => router.push('/cart/aux-apply')}
           accessibilityRole="button"
         >
           <Ionicons name="add-circle-outline" size={22} color={BRAND} />

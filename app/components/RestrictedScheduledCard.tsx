@@ -104,7 +104,7 @@ export function RestrictedScheduledCard() {
       ))}
       {mayOpen('/talk-coordinator/log') ? (
         <Pressable
-          onPress={() => router.push('/talk-coordinator/log' as never)}
+          onPress={() => router.push('/talk-coordinator/log')}
           hitSlop={6}
           style={styles.link}
         >

@@ -9,5 +9,5 @@ import { Redirect } from 'expo-router';
  * old link or bookmark lands there instead of on a blank form.
  */
 export default function NewAssignmentScreen() {
-  return <Redirect href={'/schedule/edit' as never} />;
+  return <Redirect href={'/schedule/edit'} />;
 }

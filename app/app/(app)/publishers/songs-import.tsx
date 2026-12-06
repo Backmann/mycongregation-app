@@ -215,7 +215,7 @@ function ResultSummary({ result }: { result: BulkImportResult }) {
         style={styles.doneButton}
         // Back to the contents it was opened from (it lived in the Profile
         // until 22 September and sent people there).
-        onPress={() => router.replace('/publishers' as any)}
+        onPress={() => router.replace('/publishers')}
       >
         <Text style={styles.doneButtonText}>{t('songsImport.ok')}</Text>
       </Pressable>

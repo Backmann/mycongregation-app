@@ -70,7 +70,7 @@ class Boundary extends React.Component<
                 style={styles.crashBtn}
                 onPress={() => {
                   this.setState({ error: null });
-                  router.replace('/home' as never);
+                  router.replace('/home');
                 }}
                 accessibilityRole="button"
               >

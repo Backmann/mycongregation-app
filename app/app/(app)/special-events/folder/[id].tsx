@@ -366,7 +366,7 @@ export default function CoFolderScreen() {
           <Text style={[s.checkText, { color: MUTED }]}>{t('coFolder.checks.allGood')}</Text>
         </View>
       ) : mayOpen('/cart/co-schedule') ? (
-        <Pressable onPress={() => router.push('/cart/co-schedule' as never)} accessibilityRole="link">
+        <Pressable onPress={() => router.push('/cart/co-schedule')} accessibilityRole="link">
           <Text style={s.link}>{t('coFolder.checks.toSchedule')}</Text>
         </Pressable>
       ) : null}

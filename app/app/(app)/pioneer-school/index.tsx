@@ -61,7 +61,7 @@ export default function PioneerSchoolsScreen() {
     onSuccess: (school) => {
       qc.invalidateQueries({ queryKey: ['pioneer-school'] });
       setOpen(false);
-      router.push(`/pioneer-school/${school.id}` as never);
+      router.push(`/pioneer-school/${school.id}`);
     },
   });
   if (query.isLoading) {
@@ -87,7 +87,7 @@ export default function PioneerSchoolsScreen() {
             </Pressable>
             <Pressable
               style={styles.secondaryBtn}
-              onPress={() => router.push('/pioneer-school/helpers' as never)}
+              onPress={() => router.push('/pioneer-school/helpers')}
             >
               <Ionicons name="people-outline" size={18} color="#0ea5e9" />
               <Text style={styles.secondaryBtnText}>
@@ -104,7 +104,7 @@ export default function PioneerSchoolsScreen() {
             <Pressable
               key={s.id}
               style={styles.card}
-              onPress={() => router.push(`/pioneer-school/${s.id}` as never)}
+              onPress={() => router.push(`/pioneer-school/${s.id}`)}
             >
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{s.title}</Text>

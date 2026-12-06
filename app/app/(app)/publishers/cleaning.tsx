@@ -142,7 +142,7 @@ export default function CleaningScreen() {
 
   const open = (week: string) => {
     if (wide) setChosen(week);
-    else router.push(`/publishers/cleaning-week?week=${week}` as never);
+    else router.push(`/publishers/cleaning-week?week=${week}`);
   };
 
   const dayOf = (iso: string) =>
@@ -336,7 +336,7 @@ export default function CleaningScreen() {
         <Text style={styles.label}>{t('cleaningHall.guideSection')}</Text>
         <Pressable
           style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          onPress={() => router.push('/cleaning/guide' as never)}
+          onPress={() => router.push('/cleaning/guide')}
           accessibilityRole="button"
         >
           <View style={styles.body}>

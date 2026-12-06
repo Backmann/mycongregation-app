@@ -51,7 +51,7 @@ export function MergeHistory({ publisherId }: { publisherId: string }) {
       {mayOpen('/publishers/merge') ? (
         <Pressable
           onPress={() =>
-            router.push(`/publishers/merge?kept=${publisherId}` as never)
+            router.push(`/publishers/merge?kept=${publisherId}`)
           }
           hitSlop={6}
           testID="card-merge"

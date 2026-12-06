@@ -14,7 +14,7 @@ export default function NewPublisherScreen() {
     onSuccess: (publisher) => {
       queryClient.invalidateQueries({ queryKey: ['publishers'] });
       // Replace = no back to empty form
-      router.replace(`/publishers/${publisher.id}` as any);
+      router.replace(`/publishers/${publisher.id}`);
     },
   });
 

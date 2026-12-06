@@ -87,7 +87,7 @@ export default function AuxiliaryPioneersThisMonthScreen() {
         )}
 
         <Pressable
-          onPress={() => router.push('/cart/field-service' as never)}
+          onPress={() => router.push('/cart/field-service')}
           style={({ pressed }) => [styles.way, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel={t('fieldService.title')}

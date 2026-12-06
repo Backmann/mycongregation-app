@@ -214,7 +214,7 @@ export default function MyHoursScreen() {
             <>
               <Pressable
                 style={styles.btn}
-                onPress={() => router.push(`/service-reports/new?reportMonth=${m.month}-01` as never)}
+                onPress={() => router.push(`/service-reports/new?reportMonth=${m.month}-01`)}
                 accessibilityRole="button"
                 testID="hours-submit"
               >

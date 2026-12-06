@@ -90,7 +90,7 @@ function ResetPasswordScreen() {
       await adoptSession(session.accessToken, session.refreshToken, session.user, {
         firstSignIn: session.firstSignIn,
       });
-      router.replace('/(app)/home' as never);
+      router.replace('/(app)/home');
     } catch (e) {
       const weak = weakPasswordProblem(e);
       setError(
@@ -119,7 +119,7 @@ function ResetPasswordScreen() {
               <Pressable
                 style={styles.button}
                 onPress={() =>
-                  router.replace('/(auth)/forgot-password' as never)
+                  router.replace('/(auth)/forgot-password')
                 }
               >
                 <Text style={styles.buttonText}>

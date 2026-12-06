@@ -6,6 +6,7 @@ import { addDaysISO, mayKeepEvent } from '../lib/event-view';
 import { formatDateISO } from '../lib/dates';
 import { usePermissions } from '../lib/permissions';
 import { useMayOpen } from '../lib/useMayOpen';
+import { runtimePath, type RoutePath } from '../lib/route-path';
 
 /** The campaign the form starts with: three weeks up to the Memorial (R-40). */
 export const CAMPAIGN_DAYS_BEFORE = 21;
@@ -28,9 +29,10 @@ export function MemorialCampaignLine({ date }: { date: string }) {
   const threeWeeks = addDaysISO(date, -CAMPAIGN_DAYS_BEFORE);
   const today = formatDateISO(new Date());
   const start = threeWeeks < today ? (today <= date ? today : date) : threeWeeks;
-  const href =
-    `/special-events/new?kind=campaign&date=${start}&endDate=${date}` +
-    `&title=${encodeURIComponent(t('tasks.memorialCampaign.eventTitle'))}`;
+  const href = runtimePath(
+    `${'/special-events/new' satisfies RoutePath}?kind=campaign&date=${start}&endDate=${date}` +
+      `&title=${encodeURIComponent(t('tasks.memorialCampaign.eventTitle'))}`,
+  );
   return (
     <View style={styles.box}>
       <Text style={styles.muted}>{t('tasks.memorialCampaign.body', { day })}</Text>
@@ -39,7 +41,7 @@ export function MemorialCampaignLine({ date }: { date: string }) {
           the server refuses him the campaign. */}
       {mayOpen('/special-events/new') && mayKeepEvent(perms, 'campaign') ? (
         <Pressable
-          onPress={() => router.push(href as never)}
+          onPress={() => router.push(href)}
           hitSlop={6}
           accessibilityRole="link"
         >

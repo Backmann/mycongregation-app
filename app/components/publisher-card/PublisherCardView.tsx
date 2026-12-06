@@ -903,7 +903,7 @@ function AuxBlock({ publisherId }: { publisherId: string }) {
             <Pressable
               key={a.id}
               style={styles.auxAppRow}
-              onPress={() => router.push(`/cart/aux-application/${a.id}` as never)}
+              onPress={() => router.push(`/cart/aux-application/${a.id}`)}
               accessibilityRole="link"
             >
               <Ionicons name="document-text-outline" size={16} color="#0369a1" />

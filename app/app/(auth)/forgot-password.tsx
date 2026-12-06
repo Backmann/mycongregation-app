@@ -36,7 +36,7 @@ export default function ForgotPasswordScreen() {
   const [hasEmail, setHasEmail] = useState<boolean | null>(null);
 
   const canSubmit = login.trim().length >= 3 && !submitting;
-  const toCode = () => router.push('/(auth)/invite?mode=reset' as never);
+  const toCode = () => router.push('/(auth)/invite?mode=reset');
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -147,7 +147,7 @@ export default function ForgotPasswordScreen() {
 
           <Pressable
             style={styles.backLink}
-            onPress={() => router.replace('/(auth)/login' as never)}
+            onPress={() => router.replace('/(auth)/login')}
             hitSlop={6}
           >
             <Ionicons name="arrow-back" size={15} color="#0369a1" />

@@ -169,7 +169,7 @@ function GroupCard({
         pressed && openable && styles.pressed,
       ]}
       disabled={!openable}
-      onPress={onPress ?? (() => router.push(`/service-groups/${group.id}` as never))}
+      onPress={onPress ?? (() => router.push(`/service-groups/${group.id}`))}
       testID={`group-card-${group.id}`}
     >
       <View style={styles.cardHead}>

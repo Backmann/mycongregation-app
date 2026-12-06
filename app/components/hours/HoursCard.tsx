@@ -86,7 +86,7 @@ export function HoursCard({
         style={styles.main}
         onPress={() => {
           seen();
-          router.push(`/cart/my-hours?month=${m.month}` as never);
+          router.push(`/cart/my-hours?month=${m.month}`);
         }}
         accessibilityRole="button"
         testID="hours-card"

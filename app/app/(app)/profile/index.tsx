@@ -212,7 +212,7 @@ export default function ProfileScreen() {
           <View style={[styles.card, { marginBottom: 10 }]}>
             <Pressable
               style={styles.row}
-              onPress={() => router.push("/profile/other-device" as never)}
+              onPress={() => router.push("/profile/other-device")}
               accessibilityRole="button"
             >
               <View style={styles.rowIcon}>
@@ -344,7 +344,7 @@ export default function ProfileScreen() {
             <View style={styles.card}>
               <Pressable
                 style={styles.row}
-                onPress={() => router.push("/profile/my-tasks" as never)}
+                onPress={() => router.push("/profile/my-tasks")}
               >
                 <View style={styles.rowIcon}>
                   <Ionicons name="checkbox-outline" size={20} color="#0ea5e9" />
@@ -404,7 +404,7 @@ export default function ProfileScreen() {
                 styles.row,
                 pressed && styles.rowPressed,
               ]}
-              onPress={() => router.push("/profile/notifications" as never)}
+              onPress={() => router.push("/profile/notifications")}
             >
               <View style={styles.rowIcon}>
                 <Ionicons
@@ -448,7 +448,7 @@ export default function ProfileScreen() {
                   styles.row,
                   pressed && styles.rowPressed,
                 ]}
-                onPress={() => router.push("/profile/calendar" as never)}
+                onPress={() => router.push("/profile/calendar")}
               >
                 <View style={styles.rowIcon}>
                   <Ionicons name="calendar-outline" size={20} color="#0ea5e9" />
@@ -482,7 +482,7 @@ export default function ProfileScreen() {
                     styles.row,
                     pressed && styles.rowPressed,
                   ]}
-                  onPress={() => router.push("/profile/contacts" as never)}
+                  onPress={() => router.push("/profile/contacts")}
                 >
                   <View style={styles.rowIcon}>
                     <Ionicons name="call-outline" size={20} color="#0ea5e9" />
@@ -521,7 +521,7 @@ export default function ProfileScreen() {
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-            onPress={() => router.push("/profile/delete-account" as any)}
+            onPress={() => router.push("/profile/delete-account")}
           >
             <View style={styles.rowIcon}>
               <Ionicons name="trash-outline" size={20} color="#dc2626" />
@@ -564,7 +564,7 @@ export default function ProfileScreen() {
                 styles.row,
                 pressed && styles.rowPressed,
               ]}
-              onPress={() => router.push("/profile/change-password" as any)}
+              onPress={() => router.push("/profile/change-password")}
             >
               <View style={styles.rowIcon}>
                 <Ionicons name="key-outline" size={20} color="#0ea5e9" />
@@ -586,7 +586,7 @@ export default function ProfileScreen() {
           <Text style={styles.sectionLabel} accessibilityRole="header">{t("legal.sectionLabel")}</Text>
           <Pressable
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-            onPress={() => router.push("/legal" as any)}
+            onPress={() => router.push("/legal")}
           >
             <View style={styles.rowIcon}>
               <Ionicons

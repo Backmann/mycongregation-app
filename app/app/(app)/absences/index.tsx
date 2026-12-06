@@ -125,7 +125,7 @@ export default function AbsencesListScreen() {
     return (
       <Pressable
         key={a.id}
-        onPress={() => router.push(`/absences/${a.id}` as never)}
+        onPress={() => router.push(`/absences/${a.id}`)}
         style={({ pressed }) => [styles.card, a.deletedAt && styles.cardRemoved, pressed && styles.pressed]}
         testID={`absence-${a.id}`}
       >
@@ -221,7 +221,7 @@ export default function AbsencesListScreen() {
           foot; those who keep everyone's have the plus in the header, and
           meet the button only on an empty list (decided 24 August). */}
       {!past && (mineOnly || shown.length === 0) ? (
-        <Pressable onPress={() => router.push('/absences/new' as never)} style={({ pressed }) => [styles.add, pressed && styles.pressed]} testID="absences-add">
+        <Pressable onPress={() => router.push('/absences/new')} style={({ pressed }) => [styles.add, pressed && styles.pressed]} testID="absences-add">
           <Ionicons name="add" size={18} color="#fff" />
           <Text style={styles.addText}>{t('absences.add')}</Text>
         </Pressable>

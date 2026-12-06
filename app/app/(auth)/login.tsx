@@ -18,6 +18,7 @@ import { extractErrorMessage } from '../../lib/api';
 import { LanguagePills } from '../../components/LanguagePills';
 import { useTranslation } from 'react-i18next';
 import BrandLockup from '../../components/BrandLockup';
+import { runtimePath } from '../../lib/route-path';
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -40,7 +41,7 @@ export default function LoginScreen() {
     setError(null);
     try {
       await signIn(login.trim(), password);
-      router.replace((returnPath(next) ?? '/(app)/home') as any);
+      router.replace(runtimePath(returnPath(next) ?? '/(app)/home'));
     } catch (e) {
       // 401 is «no» and nothing more — deliberately, so this page cannot be
       // used to find out whose address exists. But «Invalid credentials» is a
@@ -100,7 +101,7 @@ export default function LoginScreen() {
           </View>
 
           <Pressable
-            onPress={() => router.push('/(auth)/invite' as never)}
+            onPress={() => router.push('/(auth)/invite')}
             style={styles.inviteCard}
           >
             <Ionicons name="mail-open-outline" size={20} color="#0e7490" />
@@ -118,7 +119,7 @@ export default function LoginScreen() {
           {/* Signed in on another phone or computer: a code from there, no
               password here (3 December 2026). */}
           <Pressable
-            onPress={() => router.push('/(auth)/code' as never)}
+            onPress={() => router.push('/(auth)/code')}
             style={[styles.inviteCard, styles.codeCard]}
             accessibilityRole="button"
           >
@@ -225,7 +226,7 @@ export default function LoginScreen() {
               <Text style={styles.hintText}>{t('auth.noAccountHint')}</Text>
             </View>
             <Pressable
-              onPress={() => router.push('/(auth)/forgot-password' as never)}
+              onPress={() => router.push('/(auth)/forgot-password')}
               hitSlop={6}
             >
               <Text
@@ -240,7 +241,7 @@ export default function LoginScreen() {
           </View>
 
           <Pressable
-            onPress={() => router.push('/legal' as never)}
+            onPress={() => router.push('/legal')}
             hitSlop={6}
             style={styles.legalLinkWrap}
           >

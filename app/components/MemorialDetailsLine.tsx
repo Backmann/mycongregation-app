@@ -35,7 +35,7 @@ export function MemorialDetailsLine({ date }: { date: string }) {
         </Text>
       ) : null}
       <Pressable
-        onPress={() => router.push(`/special-events/${e.id}` as never)}
+        onPress={() => router.push(`/special-events/${e.id}`)}
         hitSlop={6}
         accessibilityRole="link"
       >

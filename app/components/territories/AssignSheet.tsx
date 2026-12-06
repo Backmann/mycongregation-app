@@ -226,7 +226,7 @@ export function AssignSheet({
             busy={hold.isPending}
             onOpen={() => {
               onClose();
-              router.push(`/cart/recut/${waiting.proposalId}` as never);
+              router.push(`/cart/recut/${waiting.proposalId}`);
             }}
             onHold={() => hold.mutate({ proposalId: waiting.proposalId })}
             onAnyway={() => setAnyway(true)}

@@ -289,7 +289,7 @@ export default function TerritoriesScreen() {
         <>
           {mine.length > 0 ? (
             <Pressable
-              onPress={() => router.push('/cart/my-territories' as never)}
+              onPress={() => router.push('/cart/my-territories')}
               style={s.mineBanner}
               accessibilityRole="button"
             >
@@ -307,7 +307,7 @@ export default function TerritoriesScreen() {
             // «Выдача и приём» (13 November 2026): from the person to the
             // territories, with who is late or nearly due.
             <Pressable
-              onPress={() => router.push('/cart/desk' as never)}
+              onPress={() => router.push('/cart/desk')}
               style={({ pressed }) => [s.deskBanner, pressed && { opacity: 0.85 }]}
               accessibilityRole="button"
             >
@@ -334,7 +334,7 @@ export default function TerritoriesScreen() {
           {/* The draft of re-cutting (15 November 2026): for whoever sees
               all the territories; nothing in it changes a territory. */}
           <Pressable
-            onPress={() => router.push('/cart/recut' as never)}
+            onPress={() => router.push('/cart/recut')}
             style={({ pressed }) => [s.recutBanner, pressed && { opacity: 0.85 }]}
             accessibilityRole="button"
           >
@@ -480,7 +480,7 @@ export default function TerritoriesScreen() {
                 <TerritoryMap
                   shapes={shapes}
                   boundary={boundaryQ.data?.geometry ?? null}
-                  onSelect={(id) => router.push(`/cart/territory/${id}` as never)}
+                  onSelect={(id) => router.push(`/cart/territory/${id}`)}
                   height={twoCols ? 560 : wide ? 440 : 300}
                   spots={spotsShown ? gapsQ.data?.spots : undefined}
                   place={mapPlace}
@@ -506,7 +506,7 @@ export default function TerritoriesScreen() {
             ) : null}
             {a.keeps && Platform.OS === 'web' ? (
               <Pressable
-                onPress={() => router.push('/cart/territory/new' as never)}
+                onPress={() => router.push('/cart/territory/new')}
                 style={s.campaignBtn}
                 accessibilityRole="button"
               >
@@ -568,7 +568,7 @@ export default function TerritoriesScreen() {
                 review, 17 November 2026): the list for the circuit
                 overseer's visit. */}
             <Pressable
-              onPress={() => router.push('/cart/territory-coverage' as never)}
+              onPress={() => router.push('/cart/territory-coverage')}
               style={s.campaignBtn}
               accessibilityRole="link"
             >
@@ -577,7 +577,7 @@ export default function TerritoriesScreen() {
             </Pressable>
             {a.keeps ? (
               <Pressable
-                onPress={() => router.push('/cart/territory-boundary' as never)}
+                onPress={() => router.push('/cart/territory-boundary')}
                 style={s.campaignBtn}
                 accessibilityRole="link"
               >
@@ -613,7 +613,7 @@ export default function TerritoriesScreen() {
                 <TerritoryMap
                   shapes={shapes}
                   boundary={boundaryQ.data?.geometry ?? null}
-                  onSelect={(id) => router.push(`/cart/territory/${id}` as never)}
+                  onSelect={(id) => router.push(`/cart/territory/${id}`)}
                   height={twoCols ? 560 : wide ? 440 : 300}
                   spots={spotsShown ? gapsQ.data?.spots : undefined}
                   place={mapPlace}
@@ -663,7 +663,7 @@ export default function TerritoriesScreen() {
             ) : null}
             {a.keeps && Platform.OS === 'web' ? (
               <Pressable
-                onPress={() => router.push('/cart/territory/new' as never)}
+                onPress={() => router.push('/cart/territory/new')}
                 style={s.campaignBtn}
                 accessibilityRole="button"
               >
@@ -725,7 +725,7 @@ export default function TerritoriesScreen() {
                 review, 17 November 2026): the list for the circuit
                 overseer's visit. */}
             <Pressable
-              onPress={() => router.push('/cart/territory-coverage' as never)}
+              onPress={() => router.push('/cart/territory-coverage')}
               style={s.campaignBtn}
               accessibilityRole="link"
             >
@@ -734,7 +734,7 @@ export default function TerritoriesScreen() {
             </Pressable>
             {a.keeps ? (
               <Pressable
-                onPress={() => router.push('/cart/territory-boundary' as never)}
+                onPress={() => router.push('/cart/territory-boundary')}
                 style={s.campaignBtn}
                 accessibilityRole="link"
               >
@@ -914,7 +914,7 @@ export default function TerritoriesScreen() {
             key={x.id}
             onPress={() => {
               setShowArchived(false);
-              router.push(`/cart/territory/${x.id}` as never);
+              router.push(`/cart/territory/${x.id}`);
             }}
             style={s.archRow}
             accessibilityRole="button"
@@ -970,7 +970,7 @@ function Row({
   const h = row.holder;
   return (
     <Pressable
-      onPress={() => router.push(`/cart/territory/${row.id}` as never)}
+      onPress={() => router.push(`/cart/territory/${row.id}`)}
       style={({ pressed }) => [s.row, pressed && s.pressed]}
       accessibilityRole="button"
     >

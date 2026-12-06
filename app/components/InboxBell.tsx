@@ -34,7 +34,7 @@ export function InboxBell() {
 
   return (
     <Pressable
-      onPress={() => router.push('/home/inbox' as never)}
+      onPress={() => router.push('/home/inbox')}
       hitSlop={10}
       style={({ pressed }) => [styles.bell, pressed && { opacity: 0.7 }]}
       accessibilityRole="button"

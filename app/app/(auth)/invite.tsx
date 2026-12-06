@@ -179,7 +179,7 @@ export default function InviteScreen() {
                   session.refreshToken,
                   session.user,
                   { firstSignIn: session.firstSignIn },
-                ).then(() => router.replace('/(app)/home' as never));
+                ).then(() => router.replace('/(app)/home'));
               }}
             >
               <Text style={styles.buttonText}>
@@ -351,7 +351,7 @@ export default function InviteScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => router.replace('/(auth)/login' as never)}
+            onPress={() => router.replace('/(auth)/login')}
             hitSlop={6}
           >
             <Text style={styles.back}>{t('auth.invite.backToLogin')}</Text>

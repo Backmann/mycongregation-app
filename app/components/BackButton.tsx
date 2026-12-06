@@ -3,6 +3,7 @@ import { performBack } from './NavHistory';
 import { Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
+import type { RoutePath } from '../lib/route-path';
 
 /**
  * The header's back arrow (19 October 2026): one step back in where the
@@ -25,7 +26,7 @@ export function BackButton({
   color,
   guard,
 }: {
-  fallback: string;
+  fallback: RoutePath;
   /** Kept for the call sites; back follows the person's own way now (lib/nav-history.ts). */
   toParent?: boolean;
   color?: string;
@@ -52,7 +53,7 @@ export function BackButton({
           // whoever opened it (`from`), or the section's own (`fallback`) — is
           // the answer only when there is no history: the app opened right here.
           if (!performBack(typeof from === 'string' && from ? from : fallback)) {
-            router.replace(fallback as never);
+            router.replace(fallback);
           }
         };
         if (guard) guard(go);

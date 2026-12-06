@@ -18,6 +18,7 @@ import { extractErrorMessage, recutApi, type RecutView } from '../../../../lib/a
 import { navHistory, siblingStep } from '../../../../lib/nav-history';
 import { km, PART_COLORS, RECUT_KEY, reviewStep, whereOf } from '../../../../lib/recut';
 import { formatDayShort, siteOrigin } from '../../../../lib/territory-view';
+import type { RoutePath } from '../../../../lib/route-path';
 
 const BG = '#f1f5f9';
 const OK = '#15803d';
@@ -40,9 +41,9 @@ export default function RecutProposalScreen() {
   // otherwise opened on top — so back leads where he came from, as
   // everywhere in the app (lib/nav-history.ts siblingStep).
   const openProposal = (pid: string) => {
-    const path = `/cart/recut/${pid}`;
+    const path: RoutePath = `/cart/recut/${pid}`;
     if (siblingStep(navHistory(), path) === 'back') goBack('/cart/recut');
-    else router.push(path as never);
+    else router.push(path);
   };
   const qc = useQueryClient();
   const viewQ = useQuery({
@@ -183,7 +184,7 @@ export default function RecutProposalScreen() {
           <Text style={s.h1}>{title}</Text>
           {view.canEdit ? <RecutApplyCard p={p} /> : null}
           <Pressable
-            onPress={() => router.push('/cart/territories' as never)}
+            onPress={() => router.push('/cart/territories')}
             style={({ pressed }) => [s.btnGhost, { alignSelf: 'flex-start' }, pressed && s.pressed]}
             accessibilityRole="link"
           >
@@ -268,7 +269,7 @@ export default function RecutProposalScreen() {
             ) : null}
             {p.kind === 'cut' && view.canEdit && p.state === 'open' && !p.blocks.includes('gone') ? (
               <Pressable
-                onPress={() => router.push(`/cart/recut/lines/${p.id}` as never)}
+                onPress={() => router.push(`/cart/recut/lines/${p.id}`)}
                 style={s.editLines}
                 accessibilityRole="button"
               >

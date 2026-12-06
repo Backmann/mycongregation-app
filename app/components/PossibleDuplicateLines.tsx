@@ -47,7 +47,7 @@ export function PossibleDuplicateLines({ taskId }: { taskId: string }) {
       {[x, y].map((c) => (
         <Pressable
           key={c.id}
-          onPress={() => router.push(`/publishers/${c.id}` as never)}
+          onPress={() => router.push(`/publishers/${c.id}`)}
           style={styles.card}
           accessibilityRole="link"
         >

@@ -27,7 +27,7 @@ export default function AbsencesLayout() {
           // servant entered these.
           headerRight: () => (
             <Pressable
-              onPress={() => router.push('/absences/new' as any)}
+              onPress={() => router.push('/absences/new')}
               style={{ paddingHorizontal: 12 }}
               hitSlop={8}
             >

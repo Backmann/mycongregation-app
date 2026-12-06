@@ -195,7 +195,7 @@ export default function DutiesScreen() {
 
   const open = (week: string, meeting: DutyMeeting) => {
     if (wide) setChosen({ week, meeting });
-    else router.push(`/publishers/duties-meeting?week=${week}&meeting=${meeting}` as never);
+    else router.push(`/publishers/duties-meeting?week=${week}&meeting=${meeting}`);
   };
 
   // The coming weeks, one card each (27 October 2026, Lionel chose it from
@@ -364,7 +364,7 @@ export default function DutiesScreen() {
                     {placesInHeader ? (
                       <Pressable
                         testID="duty-places-door"
-                        onPress={() => router.push('/publishers/duty-places' as never)}
+                        onPress={() => router.push('/publishers/duty-places')}
                         style={styles.headerIcon}
                         hitSlop={8}
                         accessibilityRole="button"
@@ -395,7 +395,7 @@ export default function DutiesScreen() {
             <View style={styles.monthSwitch}>{modeSwitch}</View>
             {mayOpen('/publishers/duty-places') ? (
               <Pressable
-                onPress={() => router.push('/publishers/duty-places' as never)}
+                onPress={() => router.push('/publishers/duty-places')}
                 style={({ pressed }) => [styles.placesBtn, pressed && styles.pressed]}
                 testID="duty-places-door"
               >

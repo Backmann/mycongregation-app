@@ -204,7 +204,7 @@ export default function RecutScreen() {
                 <Text style={s.quiet}>{t('territories.recut.review.hint')}</Text>
                 <View style={s.btnRow}>
                   <Pressable
-                    onPress={() => router.push(`/cart/recut/${review.next!.id}` as never)}
+                    onPress={() => router.push(`/cart/recut/${review.next!.id}`)}
                     style={({ pressed }) => [s.btn, { maxWidth: '100%' }, pressed && s.pressed]}
                     accessibilityRole="button"
                   >
@@ -435,7 +435,7 @@ export default function RecutScreen() {
             <TerritoryMap
               shapes={shapes}
               height={360}
-              onSelect={(id) => router.push(`/cart/recut/${id}` as never)}
+              onSelect={(id) => router.push(`/cart/recut/${id}`)}
             />
             <View style={s.legend}>
               <View style={s.legendItem}>
@@ -483,7 +483,7 @@ export default function RecutScreen() {
               first={byId.get(p.territories[0]?.id ?? '')}
               byId={byId}
               lang={lang}
-              onOpen={() => router.push(`/cart/recut/${p.id}` as never)}
+              onOpen={() => router.push(`/cart/recut/${p.id}`)}
             />
           ))
         )}

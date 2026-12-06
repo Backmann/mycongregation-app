@@ -196,7 +196,7 @@ export default function ScheduleEditScreen() {
       ? params.week
       : null;
   return (
-    <Redirect href={(week ? `/schedule?week=${week}` : "/schedule") as never} />
+    <Redirect href={week ? `/schedule?week=${week}` : "/schedule"} />
   );
 }
 

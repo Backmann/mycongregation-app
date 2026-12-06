@@ -249,7 +249,7 @@ export function VisitWeek({
               <Pressable
                 key={g.id}
                 disabled={!logOpen}
-                onPress={() => router.push('/talk-coordinator/log' as never)}
+                onPress={() => router.push('/talk-coordinator/log')}
                 accessibilityRole={logOpen ? 'link' : undefined}
               >
                 <Text style={styles.aside}>
@@ -279,7 +279,7 @@ export function VisitTools() {
   return (
     <Section title={t('specialEvents.page.duringVisit')}>
       <Pressable
-        onPress={() => router.push('/cart/co-schedule' as never)}
+        onPress={() => router.push('/cart/co-schedule')}
         style={({ pressed }) => [styles.card, styles.linkRow, pressed && styles.pressed]}
       >
         <Ionicons name="navigate-outline" size={20} color="#15803d" />
@@ -326,7 +326,7 @@ export function PastVisits({
           return (
             <Pressable
               key={e.id}
-              onPress={() => router.push(`/special-events/${e.id}` as never)}
+              onPress={() => router.push(`/special-events/${e.id}`)}
               style={({ pressed }) => [styles.linkRow, i > 0 && styles.meetingBorder, pressed && styles.pressed]}
             >
               <View style={{ flex: 1 }}>

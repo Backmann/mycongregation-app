@@ -439,7 +439,7 @@ export function SpeakerProfile({
         onPress={() =>
           onEdit
             ? onEdit()
-            : router.push(`/talk-coordinator/speakers?edit=${speaker.id}` as any)
+            : router.push(`/talk-coordinator/speakers?edit=${speaker.id}`)
         }
       >
         <Ionicons name="create-outline" size={18} color="#0369a1" />

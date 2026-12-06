@@ -7,6 +7,7 @@ import type { TerritoryChecks, TerritoryGaps, TerritoryRow } from '../../lib/api
 import { formatDayShort } from '../../lib/territory-view';
 import { groupDigits } from '../../lib/territory-place';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
+import type { RoutePath } from '../../lib/route-path';
 
 /** A neighbour farther than this is not offered to take the houses in. */
 export const NEIGHBOUR_REACH_M = 300;
@@ -94,9 +95,9 @@ export function ChecksSheet({
   const web = Platform.OS === 'web';
   const wide = useWindowDimensions().width >= 900;
   const idOf = (number: string) => rows.find((r) => r.number === number)?.id ?? null;
-  const go = (path: string) => {
+  const go = (path: RoutePath) => {
     onClose();
-    router.push(path as never);
+    router.push(path);
   };
   const outline = (number: string) => {
     const id = idOf(number);

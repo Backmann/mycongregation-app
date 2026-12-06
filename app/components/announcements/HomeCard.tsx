@@ -45,7 +45,7 @@ export function ChairAnnouncementsLine({
     <Pressable
       style={({ pressed }) => [s.line, pressed && { opacity: 0.7 }]}
       onPress={() =>
-        router.push(`/announcements/meeting?week=${m.weekStartDate}&kind=${m.kind}` as never)
+        router.push(`/announcements/meeting?week=${m.weekStartDate}&kind=${m.kind}`)
       }
       accessibilityRole="button"
     >

@@ -656,7 +656,7 @@ function UserCard({
           {user.publisherName ? (
             <Pressable
               onPress={() =>
-                router.push(`/publishers/${user.publisherId}` as never)
+                router.push(`/publishers/${user.publisherId}`)
               }
               hitSlop={6}
               style={styles.personRow}

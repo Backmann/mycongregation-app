@@ -28,7 +28,7 @@ export default function AnnouncementsLayout() {
           headerRight: mayOpen('/announcements/templates')
             ? () => (
                 <Pressable
-                  onPress={() => router.push('/announcements/templates' as never)}
+                  onPress={() => router.push('/announcements/templates')}
                   style={{ paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' }}
                   hitSlop={8}
                   accessibilityRole="button"

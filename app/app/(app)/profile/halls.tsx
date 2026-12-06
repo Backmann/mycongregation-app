@@ -6,5 +6,5 @@ import { Redirect } from 'expo-router';
  * stays alive for bookmarks; no notification leads here.
  */
 export default function Moved() {
-  return <Redirect href={'/publishers/meeting-settings' as never} />;
+  return <Redirect href={'/publishers/meeting-settings'} />;
 }

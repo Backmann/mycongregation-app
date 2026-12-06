@@ -91,7 +91,7 @@ export default function TasksLayout() {
                       // other header in the app wraps its icon this way, and
                       // this one did not, so it sat flush and looked clipped.
                       <Pressable
-                        onPress={() => router.push('/tasks/agenda' as never)}
+                        onPress={() => router.push('/tasks/agenda')}
                         style={{ paddingHorizontal: 10 }}
                         hitSlop={8}
                         accessibilityLabel={t('tasks.agenda.open')}

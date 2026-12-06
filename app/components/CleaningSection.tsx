@@ -294,7 +294,7 @@ function GuideLink({ freq }: { freq: 'zsk' | 'weekly' | 'yearly' }) {
   return (
     <Pressable
       style={styles.guideLinkRow}
-      onPress={() => router.push(`/cleaning/guide?freq=${freq}` as any)}
+      onPress={() => router.push(`/cleaning/guide?freq=${freq}`)}
       hitSlop={6}
     >
       <Ionicons name="book-outline" size={13} color="#0369a1" />

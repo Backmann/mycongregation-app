@@ -359,7 +359,7 @@ function PublisherRow({
         chosen && styles.rowChosen,
       ]}
       disabled={!canOpenCard}
-      onPress={onOpen ?? (() => router.push(`/publishers/${publisher.id}` as any))}
+      onPress={onOpen ?? (() => router.push(`/publishers/${publisher.id}`))}
     >
       <View style={[styles.avatar, gendered(publisher.gender)]}>
         <Text style={styles.avatarText}>{initials}</Text>

@@ -375,9 +375,9 @@ function openItem(
   if (item.kind === 'event' && select) {
     select(item.event.id);
   } else if (item.kind === 'event') {
-    router.push(`/special-events/${item.event.id}` as never);
+    router.push(`/special-events/${item.event.id}`);
   } else if (link) {
-    router.push(`/schedule?week=${link.week}&meeting=${link.meeting}` as never);
+    router.push(`/schedule?week=${link.week}&meeting=${link.meeting}`);
   }
 }
 

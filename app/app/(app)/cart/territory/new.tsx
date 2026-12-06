@@ -163,7 +163,7 @@ export default function NewTerritoryScreen() {
         geometry: roundGeometry(drawn),
       });
       await qc.invalidateQueries({ queryKey: ['territories'] });
-      router.replace(`/cart/territory/${r.id}` as never);
+      router.replace(`/cart/territory/${r.id}`);
     } catch (e) {
       setError(extractErrorMessage(e));
     } finally {

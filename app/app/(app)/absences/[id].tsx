@@ -73,7 +73,7 @@ export default function AbsenceDetailScreen() {
           await qc.invalidateQueries({ queryKey: ["absences"] });
         },
       });
-      router.replace("/absences" as any);
+      router.replace("/absences");
     },
   });
 

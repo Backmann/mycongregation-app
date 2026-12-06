@@ -91,7 +91,7 @@ export default function TerritoryCoverageScreen() {
           data.items.map((i) => (
             <Pressable
               key={i.territoryId}
-              onPress={() => router.push(`/cart/territory/${i.territoryId}` as never)}
+              onPress={() => router.push(`/cart/territory/${i.territoryId}`)}
               style={({ pressed }) => [s.row, pressed && { opacity: 0.6 }]}
               accessibilityRole="link"
             >

@@ -29,6 +29,7 @@ import { useAllPublishers } from '../../../lib/useAllPublishers';
 import { capitalizeFirst } from '../../../lib/relative-time';
 import { FONT } from '../../../lib/typography';
 import { useMeetingMoves } from '../../../lib/useMeetingMoves';
+import { runtimePath, type RoutePath } from '../../../lib/route-path';
 
 /**
  * THE COORDINATOR'S DESK (Lionel, 25 October 2026).
@@ -143,7 +144,9 @@ export default function TalkCoordinatorScreen() {
   const guestCount = (speakers.data ?? []).filter((s) => !s.circuitOverseer).length;
   const congCount = (congs.data ?? []).length;
 
-  const openLog = (q = '') => router.push(`/talk-coordinator/log${q}` as never);
+  // The query is built by the callers below; the path itself is checked.
+  const openLog = (q = '') =>
+    router.push(runtimePath(`${'/talk-coordinator/log' satisfies RoutePath}${q}`));
 
   // Wide window: the next eight weekends beside the desk (2 December 2026).
   const wide = useSplit();
@@ -357,14 +360,14 @@ export default function TalkCoordinatorScreen() {
                   ? t('talkCoordinator.desk.guestsSub', { count: guestCount })
                   : t('talkCoordinator.speakers.subtitle')
               }
-              onPress={() => router.push('/talk-coordinator/speakers' as never)}
+              onPress={() => router.push('/talk-coordinator/speakers')}
             />
             <Row
               icon="paper-plane-outline"
               color="#0f766e"
               title={t('talkCoordinator.ourSpeakers.title')}
               subtitle={t('talkCoordinator.desk.oursSub')}
-              onPress={() => router.push('/talk-coordinator/our-speakers' as never)}
+              onPress={() => router.push('/talk-coordinator/our-speakers')}
             />
             <Row
               icon="business-outline"
@@ -375,7 +378,7 @@ export default function TalkCoordinatorScreen() {
                   ? t('talkCoordinator.desk.congsSub', { count: congCount })
                   : t('talkCoordinator.congregations.subtitle')
               }
-              onPress={() => router.push('/talk-coordinator/congregations' as never)}
+              onPress={() => router.push('/talk-coordinator/congregations')}
             />
           </View>
         </View>

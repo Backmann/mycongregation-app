@@ -425,7 +425,7 @@ export default function NotificationPreferencesScreen() {
             styles.row,
             pressed && { opacity: 0.7 },
           ]}
-          onPress={() => router.push('/profile/notification-reach' as never)}
+          onPress={() => router.push('/profile/notification-reach')}
           accessibilityRole="button"
         >
           <View style={styles.rowIcon}>
