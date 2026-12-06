@@ -133,7 +133,7 @@ export default function InboxScreen() {
         {someMissed ? (
           <Pressable
             style={({ pressed }) => [styles.missed, pressed && styles.pressed]}
-            onPress={() => router.push('/profile/notifications' as never)}
+            onPress={() => router.push('/profile/notifications')}
             accessibilityRole="link"
           >
             <Ionicons name="alert-circle-outline" size={18} color="#92400e" />
@@ -184,6 +184,7 @@ export default function InboxScreen() {
                     style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
                     onPress={() =>
                       router.push({
+                        // The route table is checked by the gate (check-notification-routes).
                         pathname: route.path as never,
                         params: route.params,
                       })

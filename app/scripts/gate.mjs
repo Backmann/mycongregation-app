@@ -44,6 +44,9 @@ const STEPS = [
   // writes the form's default back (spiritual status, 13 July–30 October).
   ['Поля формы карточки', 'node', ['scripts/check-publisher-form-initial.mjs']],
   ['Типы маршрутов', 'node', ['scripts/gen-route-types.mjs']],
+  // No cast silences the path check (6 December 2026: 222 had).
+  ['Переходы проверяются', 'node', ['scripts/check-typed-navigation.mjs', '--self-test']],
+  ['Переходы проверяются', 'node', ['scripts/check-typed-navigation.mjs']],
   ['Проверка типов', 'npx', ['tsc', '--noEmit']],
   ['expo lint', 'npm', ['run', 'lint']],
   // `expo lint` walks only /app and /components; this covers lib/, scripts/

@@ -76,7 +76,7 @@ export function NoCallReview() {
         return (
           <View key={n.id} style={s.row}>
             <Pressable
-              onPress={() => router.push(`/cart/territory/${n.territoryId}` as never)}
+              onPress={() => router.push(`/cart/territory/${n.territoryId}`)}
               accessibilityRole="link"
             >
               <Text style={s.address}>

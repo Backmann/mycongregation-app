@@ -397,7 +397,7 @@ export default function RetireTalksScreen() {
           {retireMutation.isSuccess && mayOpen('/publishers/public-talks') ? (
             <Pressable
               style={styles.backBtn}
-              onPress={() => router.replace('/publishers/public-talks' as never)}
+              onPress={() => router.replace('/publishers/public-talks')}
             >
               <Text style={styles.backBtnText}>
                 {t('publicTalks.retire.backToCatalogue')}

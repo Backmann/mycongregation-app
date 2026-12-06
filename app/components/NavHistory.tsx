@@ -17,6 +17,7 @@ import {
   tabOf,
   type NavEntry,
 } from '../lib/nav-history';
+import { runtimePath, type RoutePath } from '../lib/route-path';
 
 /**
  * The screen side of lib/nav-history.ts: it writes down every place the
@@ -121,7 +122,7 @@ export function performBack(fallback: string | null): boolean {
       router.dismiss();
       return true;
     case 'popTo':
-      router.dismissTo(plan.href as never);
+      router.dismissTo(runtimePath(plan.href));
       return true;
     case 'leave': {
       const cur = navHistory()[navHistory().length - 1];
@@ -134,7 +135,7 @@ export function performBack(fallback: string | null): boolean {
       // ITS stack — by the stack's key, not «whatever is on screen», which by
       // then is the other section. Done the other way round, the pop landed
       // and the second move was lost (the stand, 19 October 2026).
-      router.navigate(plan.href as never);
+      router.navigate(runtimePath(plan.href));
       if (plan.pop && stack.key && container) {
         const key = stack.key;
         const c = container;
@@ -165,8 +166,8 @@ export function performBack(fallback: string | null): boolean {
  * same step as the header's arrow, and where there is nowhere to step, the
  * screen's section.
  */
-export function goBack(fallback: string): void {
-  if (!performBack(fallback)) router.replace(fallback as never);
+export function goBack(fallback: RoutePath): void {
+  if (!performBack(fallback)) router.replace(fallback);
 }
 
 /** Mounted once, inside the signed-in app. */

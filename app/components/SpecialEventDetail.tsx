@@ -329,7 +329,7 @@ export function SpecialEventDetail({
           icon="calendar-outline"
           label={t(isCoVisit ? 'specialEvents.page.weekInProgramme' : 'specialEvents.page.meetingInProgramme')}
           onPress={() =>
-            router.push(`/schedule?week=${link.week}&meeting=${link.meeting}` as never)
+            router.push(`/schedule?week=${link.week}&meeting=${link.meeting}`)
           }
         />
       ) : null}

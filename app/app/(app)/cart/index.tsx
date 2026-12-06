@@ -209,7 +209,7 @@ export default function ServiceHubScreen() {
   const showMine = ta?.seesAll ? holdsOwn : myTerritories.length > 0 || !!ta?.mayAsk;
   const territories: Door[] = [
     ...(ta?.seesAll
-      ? [
+      ? ([
           {
             key: 'territories',
             title: t('territories.title'),
@@ -218,10 +218,10 @@ export default function ServiceHubScreen() {
               : t('territories.door.import'),
             href: '/cart/territories',
           },
-        ]
+        ] satisfies Door[])
       : []),
     ...(showMine
-      ? [
+      ? ([
           {
             key: 'myTerritories',
             title: t('territories.my.title'),
@@ -229,7 +229,7 @@ export default function ServiceHubScreen() {
               myTerritories.length > 0 ? t('territories.door.mine') : t('territories.door.ask'),
             href: '/cart/my-territories',
           },
-        ]
+        ] satisfies Door[])
       : []),
   ];
   const cart: Door = {

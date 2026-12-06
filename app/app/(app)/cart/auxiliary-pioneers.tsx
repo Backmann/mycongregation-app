@@ -316,7 +316,7 @@ export default function AuxiliaryPioneersScreen() {
                 <Pressable
                   key={a.id}
                   style={[styles.appRow, mine && styles.appRowMine]}
-                  onPress={() => router.push(`/cart/aux-application/${a.id}` as never)}
+                  onPress={() => router.push(`/cart/aux-application/${a.id}`)}
                   accessibilityRole="button"
                 >
                   <View style={{ flex: 1 }}>
@@ -477,7 +477,7 @@ export default function AuxiliaryPioneersScreen() {
           style={styles.choice}
           onPress={() => {
             setChooseAdd(false);
-            router.push('/cart/aux-paper' as never);
+            router.push('/cart/aux-paper');
           }}
           accessibilityRole="button"
           testID="aux-add-paper"

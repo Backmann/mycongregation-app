@@ -474,7 +474,7 @@ export default function ResponsibilitiesScreen() {
         onRevoke: (userId: string) => confirmRevoke(pickerFor, userId),
         onOpenCard: (publisherId: string) => {
           closePicker();
-          router.push(`/publishers/${publisherId}` as never);
+          router.push(`/publishers/${publisherId}`);
         },
       }
     : null;

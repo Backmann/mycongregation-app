@@ -89,7 +89,7 @@ export function NoConnectionScreen() {
         )}
       </Pressable>
       <Pressable
-        onPress={() => router.replace('/(auth)/login' as never)}
+        onPress={() => router.replace('/(auth)/login')}
         hitSlop={8}
         accessibilityRole="link"
       >

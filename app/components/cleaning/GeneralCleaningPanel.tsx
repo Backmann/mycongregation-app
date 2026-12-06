@@ -71,7 +71,7 @@ export function GeneralCleaningPanel({
         <Text style={st.text}>{t('cleaningGuide.eventBlock.summary', { zones, steps })}</Text>
         <Pressable
           style={({ pressed }) => [st.primary, pressed && { opacity: 0.85 }]}
-          onPress={() => router.push('/cleaning/guide?freq=yearly' as never)}
+          onPress={() => router.push('/cleaning/guide?freq=yearly')}
           accessibilityRole="button"
         >
           <Ionicons name="book-outline" size={16} color="#fff" />

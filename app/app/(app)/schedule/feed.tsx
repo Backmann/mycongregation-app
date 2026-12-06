@@ -7,5 +7,5 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
  */
 export default function MovedFeed() {
   const params = useLocalSearchParams();
-  return <Redirect href={{ pathname: '/schedule', params } as never} />;
+  return <Redirect href={{ pathname: '/schedule', params }} />;
 }

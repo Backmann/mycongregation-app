@@ -12,7 +12,7 @@ export function DivisionButton({ territoryId }: { territoryId: string }) {
   const { t } = useTranslation();
   return (
     <Pressable
-      onPress={() => router.push(`/cart/division/${territoryId}` as never)}
+      onPress={() => router.push(`/cart/division/${territoryId}`)}
       style={({ pressed }) => [s.row, pressed && { opacity: 0.8 }]}
       accessibilityRole="button"
     >

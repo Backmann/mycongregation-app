@@ -20,7 +20,7 @@ export default function SpecialEventsLayout() {
           headerRight: mayOpen('/special-events/new')
             ? () => (
                 <Pressable
-                  onPress={() => router.push('/special-events/new' as any)}
+                  onPress={() => router.push('/special-events/new')}
                   style={{ paddingHorizontal: 10 }}
                   hitSlop={8}
                   accessibilityLabel={t('specialEvents.actions.create')}

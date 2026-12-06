@@ -207,7 +207,7 @@ export default function NotificationReachScreen() {
                     {remedy.card ? (
                       <Pressable
                         onPress={() =>
-                          router.push(`/publishers/${r.publisherId}` as never)
+                          router.push(`/publishers/${r.publisherId}`)
                         }
                         accessibilityRole="button"
                         style={({ pressed }) => [s.cardButton, pressed && { opacity: 0.7 }]}

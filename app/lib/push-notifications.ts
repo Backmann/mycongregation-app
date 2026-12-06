@@ -460,7 +460,8 @@ export function usePushNotifications() {
       const route = routeForNotification(data ?? {});
       if (route) {
         router.push({
-          pathname: route.path as any,
+          // The route table is checked by the gate (check-notification-routes).
+          pathname: route.path as never,
           params: route.params,
         });
       }

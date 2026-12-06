@@ -45,7 +45,7 @@ need(P, 'нужен признак loaded (ответ об обязанност�
 const S = 'app/(app)/schedule/edit.tsx';
 need(S, 'экран должен впускать по правилу', /if \(perms\.canOpenProgrammeEditor\) return <ProgrammeEditor \/>;/);
 need(S, 'экран должен ждать, пока права не известны', /if \(!perms\.loaded\) return null;/);
-need(S, 'остальных экран должен уводить в «Программу»', /<Redirect href=\{\(week \? `\/schedule\?week=\$\{week\}` : "\/schedule"\) as never\} \/>/);
+need(S, 'остальных экран должен уводить в «Программу»', /<Redirect href=\{week \? `\/schedule\?week=\$\{week\}` : "\/schedule"\} \/>/);
 need(S, 'сам редактор не должен быть экраном по умолчанию', /\bfunction ProgrammeEditor\(\) \{/);
 if (/export default function ProgrammeEditor/.test(read(S))) {
   problems.push(`${S}: редактор снова стал экраном по умолчанию — проверка на входе обойдена`);

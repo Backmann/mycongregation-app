@@ -111,7 +111,7 @@ export default function MergeCardsScreen() {
       // list read their own caches, and showed «no sign-in» until a reload.
       qc.invalidateQueries({ queryKey: ['publisher-access'] });
       qc.invalidateQueries({ queryKey: ['users'] });
-      router.replace(`/publishers/${kept}` as never);
+      router.replace(`/publishers/${kept}`);
     },
     onError: (e: unknown) => {
       const code = (e as { response?: { data?: { code?: string } } })?.response

@@ -109,7 +109,7 @@ export function WeeklyCleaningCard({
             <View style={st.actions}>
               <Pressable
                 style={({ pressed }) => [st.primary, pressed && { opacity: 0.85 }]}
-                onPress={() => router.push(`/special-events/${g.eventId}` as never)}
+                onPress={() => router.push(`/special-events/${g.eventId}`)}
                 accessibilityRole="button"
               >
                 <Ionicons name="sparkles-outline" size={16} color="#fff" />
@@ -172,7 +172,7 @@ export function WeeklyCleaningCard({
           <View style={st.actions}>
             <Pressable
               style={({ pressed }) => [st.primary, pressed && { opacity: 0.85 }]}
-              onPress={() => router.push('/cleaning/guide?freq=weekly' as never)}
+              onPress={() => router.push('/cleaning/guide?freq=weekly')}
               accessibilityRole="button"
             >
               <Ionicons name="book-outline" size={16} color="#fff" />

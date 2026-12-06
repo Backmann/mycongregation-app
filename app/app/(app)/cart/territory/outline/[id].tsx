@@ -521,7 +521,7 @@ export default function OutlineScreen() {
               setReshaped(text);
               setPick(null);
               setTool('points');
-              if (keptId !== main.id) router.replace(`/cart/territory/outline/${keptId}` as never);
+              if (keptId !== main.id) router.replace(`/cart/territory/outline/${keptId}`);
             }}
           />
           <UndoReshape territory={main} onDone={(text) => setReshaped(text)} />

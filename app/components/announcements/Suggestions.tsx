@@ -92,7 +92,7 @@ export function SuggestionsCard({
               <Pressable
                 style={s.gap}
                 disabled={!sg.eventId}
-                onPress={() => sg.eventId && router.push(`/special-events/${sg.eventId}` as never)}
+                onPress={() => sg.eventId && router.push(`/special-events/${sg.eventId}`)}
                 accessibilityRole={sg.eventId ? 'link' : undefined}
               >
                 <Ionicons name="alert-circle-outline" size={16} color="#78350f" />

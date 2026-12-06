@@ -443,7 +443,7 @@ function ReportDone() {
   });
   return (
     <Pressable
-      onPress={() => router.push("/service-reports" as never)}
+      onPress={() => router.push("/service-reports")}
       style={({ pressed }) => [s.reportDone, pressed && { opacity: 0.6 }]}
       accessibilityRole="link"
     >
@@ -572,7 +572,7 @@ function TodoSection() {
         ]
           .filter(Boolean)
           .join(" · ")}
-        onPress={() => router.push("/announcements" as never)}
+        onPress={() => router.push("/announcements")}
       />,
     );
   }
@@ -584,7 +584,7 @@ function TodoSection() {
         icon="calendar-clear-outline"
         text={t("home.todo.notHeld", { count: notHeldCount })}
         onPress={() =>
-          router.push(`/schedule/edit?week=${first.weekStartDate}` as never)
+          router.push(`/schedule/edit?week=${first.weekStartDate}`)
         }
       />,
     );
@@ -620,7 +620,7 @@ function TodoSection() {
           ),
         ].join(" · ")}
         onPress={() =>
-          router.push(`/service-reports/summary?from=${encodeURIComponent("/home")}` as never)
+          router.push(`/service-reports/summary?from=${encodeURIComponent("/home")}`)
         }
       />,
     );
@@ -634,7 +634,7 @@ function TodoSection() {
           count: attention.notReady,
           window: t("home.attention.window", { count: attention.weeks }),
         })}
-        onPress={() => router.push("/schedule/edit" as never)}
+        onPress={() => router.push("/schedule/edit")}
       />,
     );
   }
@@ -644,7 +644,7 @@ function TodoSection() {
         key="tasks"
         icon="alarm-outline"
         text={t("home.attention.tasksOverdue", { count: attention.overdue })}
-        onPress={() => router.push("/tasks" as never)}
+        onPress={() => router.push("/tasks")}
       />,
     );
   }
@@ -654,7 +654,7 @@ function TodoSection() {
         key="talks"
         icon="close-circle-outline"
         text={t("home.attention.restrictedTalks", { count: attention.talks })}
-        onPress={() => router.push("/publishers/public-talks-retire" as never)}
+        onPress={() => router.push("/publishers/public-talks-retire")}
       />,
     );
   }
@@ -743,7 +743,7 @@ function TodoSection() {
                     )
                   : t("home.pending.territoryNoDate", { number: item.title ?? "" })
               }
-              onPress={() => router.push("/cart/my-territories" as never)}
+              onPress={() => router.push("/cart/my-territories")}
             />
           );
         }
@@ -798,7 +798,7 @@ function TodoSection() {
               text={t("home.pending.cleaningGaps", {
                 count: Number(item.title ?? 0),
               })}
-              onPress={() => router.push("/publishers/cleaning" as never)}
+              onPress={() => router.push("/publishers/cleaning")}
             />
           );
         }
@@ -810,7 +810,7 @@ function TodoSection() {
               icon="hand-left-outline"
               tone={item.overdue ? "due" : "plain"}
               text={t("home.pending.territoryReview", { count: Number(item.title ?? 0) })}
-              onPress={() => router.push("/cart/territories" as never)}
+              onPress={() => router.push("/cart/territories")}
             />
           );
         }
@@ -822,7 +822,7 @@ function TodoSection() {
               icon="ribbon-outline"
               text={t("home.pending.auxApplication", { name: item.title ?? "" })}
               onPress={() =>
-                router.push(`/cart/aux-application/${item.id}` as never)
+                router.push(`/cart/aux-application/${item.id}`)
               }
             />
           );
@@ -874,7 +874,7 @@ function TodoSection() {
         <Strip
           icon="ellipsis-horizontal"
           text={t("home.pending.more", { count: pending.more })}
-          onPress={() => router.push("/profile/my-tasks" as never)}
+          onPress={() => router.push("/profile/my-tasks")}
         />
       ) : null}
       {dutyShown.length ? (
@@ -928,7 +928,7 @@ function ownKind(en: TimelineEntry): SectionKind {
 function openEntry(en: TimelineEntry) {
   if (en.type === "meeting") {
     if (en.replacedBy && !en.memorial) {
-      router.push(`/special-events/${en.replacedBy.id}` as never);
+      router.push(`/special-events/${en.replacedBy.id}`);
       return;
     }
     if (!en.weekStartISO) return;
@@ -947,7 +947,7 @@ function openEntry(en: TimelineEntry) {
     return;
   }
   if (en.type === "event" || en.type === "visit") {
-    router.push(`/special-events/${en.event.id}` as never);
+    router.push(`/special-events/${en.event.id}`);
   }
 }
 
@@ -1196,7 +1196,7 @@ function CalendarLine() {
   if (state === "off") {
     return (
       <Pressable
-        onPress={() => router.push("/profile/calendar" as never)}
+        onPress={() => router.push("/profile/calendar")}
         style={({ pressed }) => [s.calLine, s.calOffBtn, pressed && { opacity: 0.6 }]}
         accessibilityRole="link"
         hitSlop={4}
@@ -1242,7 +1242,7 @@ function NextCard({
         <SectionLabel>{t("home.next.title")}</SectionLabel>
         <Pressable
           style={({ pressed }) => [s.quietCard, pressed && { opacity: 0.7 }]}
-          onPress={() => router.push("/home/my-assignments" as never)}
+          onPress={() => router.push("/home/my-assignments")}
           accessibilityRole="link"
         >
           <Text style={s.quietTitle}>{t("home.next.nothingNear")}</Text>
@@ -3294,7 +3294,7 @@ export default function HomeScreen() {
           </Fragment>
         ))}
       <Pressable
-        onPress={() => router.push("/home/my-assignments" as never)}
+        onPress={() => router.push("/home/my-assignments")}
         style={({ pressed }) => [s.allMine, s.cardFoot, pressed && { opacity: 0.6 }]}
         accessibilityRole="link"
       >
@@ -3394,7 +3394,7 @@ export default function HomeScreen() {
           );
         })}
         <Pressable
-          onPress={() => router.push("/schedule" as never)}
+          onPress={() => router.push("/schedule")}
           style={({ pressed }) => [s.allMine, s.cardFoot, pressed && { opacity: 0.6 }]}
           accessibilityRole="link"
         >
@@ -3428,7 +3428,7 @@ export default function HomeScreen() {
         return (
           <Pressable
             key={e.id}
-            onPress={() => router.push(`/special-events/${e.id}` as never)}
+            onPress={() => router.push(`/special-events/${e.id}`)}
             style={({ pressed }) => [
               s.banner,
               congress && s.bannerCongress,

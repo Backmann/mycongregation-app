@@ -84,7 +84,7 @@ export function VisitFolderCard({ eventId }: { eventId: string }) {
         </Text>
       )}
       <Pressable
-        onPress={() => router.push(`/special-events/folder/${eventId}` as never)}
+        onPress={() => router.push(`/special-events/folder/${eventId}`)}
         style={({ pressed }) => [s.open, pressed && { opacity: 0.8 }]}
         accessibilityRole="link"
       >

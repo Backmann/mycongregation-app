@@ -596,7 +596,7 @@ function WeekRow({ week, thisWeek, wide }: { week: FileWeek; thisWeek: string; w
             });
   const mid = sideStatus(week.midweek);
   const end = sideStatus(week.weekend);
-  const open = () => router.push(`/schedule/edit?week=${week.weekStart}` as never);
+  const open = () => router.push(`/schedule/edit?week=${week.weekStart}`);
   if (wide) {
     return (
       <Pressable
@@ -924,7 +924,7 @@ function ResultSummary({
         <Pressable
           style={styles.openWeek}
           onPress={() =>
-            router.push(`/schedule/edit?week=${firstWeek}` as never)
+            router.push(`/schedule/edit?week=${firstWeek}`)
           }
         >
           <Ionicons name="calendar-outline" size={16} color="#0369a1" />

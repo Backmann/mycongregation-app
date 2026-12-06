@@ -41,7 +41,7 @@ export default function PublishersLayout() {
           headerRight: mayOpen('/publishers/new')
             ? () => (
                 <Pressable
-                  onPress={() => router.push('/publishers/new' as any)}
+                  onPress={() => router.push('/publishers/new')}
                   style={{ paddingHorizontal: 10 }}
                   hitSlop={8}
                 >

@@ -54,7 +54,7 @@ export function WelcomeCard() {
 
       <Pressable
         style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-        onPress={() => router.push('/profile/contacts' as never)}
+        onPress={() => router.push('/profile/contacts')}
         accessibilityRole="link"
       >
         <Ionicons name="call-outline" size={17} color="#0369a1" />

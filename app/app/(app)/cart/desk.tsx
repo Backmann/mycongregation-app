@@ -561,7 +561,7 @@ function Home({
           ) : null}
           {toReconcile ? (
             <Pressable
-              onPress={() => router.push('/cart/territory-reconcile' as never)}
+              onPress={() => router.push('/cart/territory-reconcile')}
               style={({ pressed }) => [s.card, s.recRow, pressed && { opacity: 0.7 }]}
               accessibilityRole="link"
             >
@@ -666,7 +666,7 @@ function Home({
                 </View>
                 <Text style={s.small}>{t('territories.coverage.rule')}</Text>
                 <Pressable
-                  onPress={() => router.push('/cart/territory-coverage' as never)}
+                  onPress={() => router.push('/cart/territory-coverage')}
                   accessibilityRole="link"
                   style={{ paddingVertical: 8 }}
                 >

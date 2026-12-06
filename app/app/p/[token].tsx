@@ -425,7 +425,7 @@ function Part({
 
       <Text
         style={s.sources}
-        onPress={() => router.push('/legal?doc=sources' as never)}
+        onPress={() => router.push('/legal?doc=sources')}
         accessibilityRole="link"
       >
         {t('territories.division.sources')}

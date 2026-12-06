@@ -133,7 +133,7 @@ export default function CodeScreen() {
       await adoptSession(s.accessToken, s.refreshToken, s.user, {
         firstSignIn: s.firstSignIn,
       });
-      router.replace('/(app)/home' as never);
+      router.replace('/(app)/home');
     } catch (e) {
       setError(say(e));
       setChecked(null);
@@ -298,7 +298,7 @@ export default function CodeScreen() {
             </>
           )}
 
-          <Pressable onPress={() => router.replace('/(auth)/login' as never)} hitSlop={6}>
+          <Pressable onPress={() => router.replace('/(auth)/login')} hitSlop={6}>
             <Text style={styles.back}>{t('signInCode.withPassword')}</Text>
           </Pressable>
         </View>

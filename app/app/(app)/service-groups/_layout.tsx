@@ -19,7 +19,7 @@ export default function ServiceGroupsLayout() {
           headerLeft: () => <BackButton fallback="/publishers" toParent />,
           headerRight: mayOpen('/service-groups/new') ? () => (
             <Pressable
-              onPress={() => router.push('/service-groups/new' as any)}
+              onPress={() => router.push('/service-groups/new')}
               style={{ paddingHorizontal: 12 }}
               hitSlop={8}
             >

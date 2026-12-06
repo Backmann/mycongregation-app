@@ -45,7 +45,7 @@ export function SpecialEventsWeekBanner({ events }: { events: SpecialEvent[] }) 
             <Pressable
               key={e.id}
               style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-              onPress={() => router.push(`/special-events/${e.id}` as any)}
+              onPress={() => router.push(`/special-events/${e.id}`)}
             >
               <Ionicons
                 name="megaphone-outline"

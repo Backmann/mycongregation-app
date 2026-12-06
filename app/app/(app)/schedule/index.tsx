@@ -1328,7 +1328,7 @@ export default function ProgrammeFeedScreen() {
         // person may see is named here, under the filters, and the line opens
         // the events — always in sight, on every screen width.
         <Pressable
-          onPress={() => router.push("/special-events" as never)}
+          onPress={() => router.push("/special-events")}
           style={({ pressed }) => [styles.nextEvent, pressed && styles.pressed]}
           accessibilityRole="link"
         >
@@ -1344,7 +1344,7 @@ export default function ProgrammeFeedScreen() {
         </Pressable>
       ) : (
         <Pressable
-          onPress={() => router.push("/special-events" as never)}
+          onPress={() => router.push("/special-events")}
           style={({ pressed }) => [styles.nextEvent, pressed && styles.pressed]}
           accessibilityRole="link"
         >
@@ -2086,7 +2086,7 @@ function Meeting({
           {(!past || overToday) && tab === "programme" && canEditProgramme ? (
             <EditLink
               label={t("feed.editProgramme")}
-              onPress={() => router.push(`/schedule/edit?week=${item.week}&meeting=${item.kind}` as never)}
+              onPress={() => router.push(`/schedule/edit?week=${item.week}&meeting=${item.kind}`)}
             />
           ) : null}
           {tab === "programme" && (item.kind === "midweek" || item.kind === "weekend") ? (
@@ -2109,13 +2109,13 @@ function Meeting({
             // now, not in the programme screen.
             <EditLink
               label={t("feed.editDuties")}
-              onPress={() => router.push(`/publishers/duties-meeting?week=${item.week}&meeting=${item.kind}` as never)}
+              onPress={() => router.push(`/publishers/duties-meeting?week=${item.week}&meeting=${item.kind}`)}
             />
           ) : null}
           {(!past || overToday) && tab === "cleaning" && canEditCleaning ? (
             <EditLink
               label={t("feed.editCleaning")}
-              onPress={() => router.push(`/publishers/cleaning-week?week=${item.week}` as never)}
+              onPress={() => router.push(`/publishers/cleaning-week?week=${item.week}`)}
             />
           ) : null}
           {mode === "inline" ? <CollapseLink onPress={onToggle} /> : null}
@@ -2664,7 +2664,7 @@ function MemorialDay({
           {canEdit ? (
             <EditLink
               label={t("feed.editProgramme")}
-              onPress={() => router.push(`/schedule/edit?week=${item.week}&meeting=${item.takes}` as never)}
+              onPress={() => router.push(`/schedule/edit?week=${item.week}&meeting=${item.takes}`)}
             />
           ) : null}
           {mode === "inline" ? <CollapseLink onPress={onToggle} /> : null}

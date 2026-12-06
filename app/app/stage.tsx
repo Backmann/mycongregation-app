@@ -217,7 +217,7 @@ export default function StageScreen() {
   }
   if (!user) return <Redirect href="/(auth)/login" />;
   // A person never lands here: this is the stage screen's whole app.
-  if (!isStage) return <Redirect href={'/(app)/home' as never} />;
+  if (!isStage) return <Redirect href={'/(app)/home'} />;
 
   const label = user.displayLabel ?? t('stage.screen.title');
   const showMeeting =

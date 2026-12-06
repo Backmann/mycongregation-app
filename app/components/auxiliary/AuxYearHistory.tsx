@@ -406,7 +406,7 @@ function Legend({
 }
 
 function openCard(r: AuxYearRow) {
-  router.push(`/publishers/${r.publisherId}` as never);
+  router.push(`/publishers/${r.publisherId}`);
 }
 
 function TableRow({

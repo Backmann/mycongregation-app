@@ -111,12 +111,12 @@ export default function AppLayout() {
     // Nobody could be asked who is signed in — which is not «signed out».
     if (unreachable) return <NoConnectionScreen />;
     const next = hadUser.current ? null : returnPath(pathname);
-    return <Redirect href={(next ? { pathname: "/(auth)/login", params: { next } } : "/(auth)/login") as never} />;
+    return <Redirect href={next ? { pathname: "/(auth)/login", params: { next } } : "/(auth)/login"} />;
   }
   // The screen on the stage never sees the app's sections — not by a menu,
   // not by an address typed in (app/stage.tsx; the server refuses it the
   // data as well, server common/stage.ts).
-  if (user.role === "stage") return <Redirect href={"/stage" as never} />;
+  if (user.role === "stage") return <Redirect href={"/stage"} />;
   return (
     <AppLock>
       {/* Above everything, because after the next native build every phone has

@@ -349,7 +349,7 @@ export function GroupDetail({
     if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
     else void Linking.openURL(url);
   };
-  const openCard = (pid: string) => router.push(`/publishers/${pid}?from=/service-groups/${id}` as never);
+  const openCard = (pid: string) => router.push(`/publishers/${pid}?from=/service-groups/${id}`);
 
   const facts: { key: string; label: string; value: string; tone?: 'warn' | 'ok'; onPress?: () => void }[] = [];
   if (nextMeeting) {
@@ -360,7 +360,7 @@ export function GroupDetail({
         nextMeeting.at.toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }) +
         ` · ${nextMeeting.m.startTime.slice(0, 5)}` +
         (nextMeeting.m.isGeneral ? ` · ${t('groupCard.general')}` : ''),
-      onPress: () => router.push('/cart/field-service' as never),
+      onPress: () => router.push('/cart/field-service'),
     });
   }
   if (visit?.nextVisitDate) {
@@ -386,7 +386,7 @@ export function GroupDetail({
       label: t('groupCard.reports', { month: formatMonthLabel(reportsQuery.data.reportMonth.slice(0, 7)) }),
       value: t('groupCard.reportsOf', { done: reported, total: reportRows.length }),
       tone: reported === reportRows.length ? 'ok' : undefined,
-      onPress: () => router.push('/service-reports/group' as never),
+      onPress: () => router.push('/service-reports/group'),
     });
   }
 

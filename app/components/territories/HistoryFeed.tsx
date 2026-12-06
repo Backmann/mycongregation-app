@@ -103,7 +103,7 @@ export function HistoryFeed({
                   <Pressable
                     key={it.id}
                     disabled={!open}
-                    onPress={() => router.push(`/cart/territory/${it.territoryId}` as never)}
+                    onPress={() => router.push(`/cart/territory/${it.territoryId}`)}
                     style={({ pressed }) => [s.row, pressed && open && { opacity: 0.6 }]}
                     accessibilityRole={open ? 'link' : undefined}
                   >

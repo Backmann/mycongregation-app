@@ -199,7 +199,7 @@ export default function TerritoryScreen() {
         ) : null}
         {a.keeps && Platform.OS === 'web' && !d.archivedAt ? (
           <Pressable
-            onPress={() => router.push(`/cart/territory/outline/${d.id}` as never)}
+            onPress={() => router.push(`/cart/territory/outline/${d.id}`)}
             style={s.route}
             accessibilityRole="button"
           >
@@ -209,7 +209,7 @@ export default function TerritoryScreen() {
         ) : null}
         {a.keeps && Platform.OS === 'web' && !d.archivedAt ? (
           <Pressable
-            onPress={() => router.push(`/cart/territory/new?near=${d.id}` as never)}
+            onPress={() => router.push(`/cart/territory/new?near=${d.id}`)}
             style={s.route}
             accessibilityRole="button"
           >
@@ -255,7 +255,7 @@ export default function TerritoryScreen() {
           <RecutWaitingCard
             row={waiting}
             busy={hold.isPending}
-            onOpen={() => router.push(`/cart/recut/${waiting.proposalId}` as never)}
+            onOpen={() => router.push(`/cart/recut/${waiting.proposalId}`)}
             onHold={(on) => hold.mutate(on)}
           />
           {hold.error ? <Text style={s.restoreError}>{extractErrorMessage(hold.error)}</Text> : null}
@@ -388,7 +388,7 @@ export default function TerritoryScreen() {
       <View style={s.sectionRow}>
         <Text style={[s.section, { flex: 1 }]}>{t('territories.detail.history')}</Text>
         <Pressable
-          onPress={() => router.push(`/cart/territory/journal/${d.id}` as never)}
+          onPress={() => router.push(`/cart/territory/journal/${d.id}`)}
           accessibilityRole="link"
           hitSlop={8}
         >

@@ -4,13 +4,14 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { FONT } from '../lib/typography';
 import { useMayOpen } from '../lib/useMayOpen';
+import type { RoutePath } from '../lib/route-path';
 
 const INK = '#0f172a';
 const SOFT = '#64748b';
 const LINE = '#eef2f6';
 
 /** One row of a contents screen: a title, a line under it, a screen behind. */
-export type Door = { key: string; title: string; subtitle: string; href: string };
+export type Door = { key: string; title: string; subtitle: string; href: RoutePath };
 /** Doors under one heading; `label: null` draws them with no heading. */
 export type DoorSection = { key: string; label: string | null; doors: Door[] };
 /** The live line that takes a door's description's place. */
@@ -97,7 +98,7 @@ export function DoorList({
 function Row({ door, line }: { door: Door; line?: DoorLineView }) {
   return (
     <Pressable
-      onPress={() => router.push(door.href as never)}
+      onPress={() => router.push(door.href)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessibilityRole="button"
       accessibilityLabel={door.title}

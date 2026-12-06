@@ -63,7 +63,7 @@ export default function PioneerMeetingsScreen() {
   };
 
   const open = (m: PioneerMeetingView) =>
-    router.push({ pathname: '/service-reports/pioneer-meeting', params: { id: m.id } } as never);
+    router.push({ pathname: '/service-reports/pioneer-meeting', params: { id: m.id } });
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>

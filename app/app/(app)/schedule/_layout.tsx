@@ -68,7 +68,7 @@ export default function ScheduleLayout() {
             subtitle: t('conduct.results.menuSub'),
             tint: '#0369a1',
             tintBg: '#e0f2fe',
-            onPress: () => router.push('/schedule/results' as any),
+            onPress: () => router.push('/schedule/results'),
           },
         ]
       : []),
@@ -81,7 +81,7 @@ export default function ScheduleLayout() {
             subtitle: t('congregationHub.sub.programme'),
             tint: '#b45309',
             tintBg: '#fef3c7',
-            onPress: () => router.push('/schedule/edit' as any),
+            onPress: () => router.push('/schedule/edit'),
           },
         ]
       : []),
@@ -97,7 +97,7 @@ export default function ScheduleLayout() {
             icon: 'options-outline' as const,
             title: t('schedule.title.rules'),
             subtitle: t('schedule.menu.rulesSub'),
-            onPress: () => router.push('/schedule/rules' as any),
+            onPress: () => router.push('/schedule/rules'),
           },
         ]
       : []),
@@ -108,7 +108,7 @@ export default function ScheduleLayout() {
             icon: 'school-outline' as const,
             title: t('schedule.title.students'),
             subtitle: t('schedule.menu.studentsSub'),
-            onPress: () => router.push('/schedule/students' as any),
+            onPress: () => router.push('/schedule/students'),
           },
         ]
       : []),
@@ -119,7 +119,7 @@ export default function ScheduleLayout() {
             icon: 'cloud-upload-outline' as const,
             title: t('schedule.title.import'),
             subtitle: t('profileExtra.mwbImportSub'),
-            onPress: () => router.push('/schedule/import' as any),
+            onPress: () => router.push('/schedule/import'),
           },
         ]
       : []),
@@ -130,7 +130,7 @@ export default function ScheduleLayout() {
             icon: 'bulb-outline' as const,
             title: t('schedule.a11y.localNeeds'),
             subtitle: t('schedule.menu.localNeedsSub'),
-            onPress: () => router.push('/local-needs' as any),
+            onPress: () => router.push('/local-needs'),
           },
         ]
       : []),

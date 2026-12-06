@@ -9,5 +9,5 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
  */
 export default function Moved() {
   const params = useLocalSearchParams();
-  return <Redirect href={{ pathname: '/publishers/public-talks-import', params } as never} />;
+  return <Redirect href={{ pathname: '/publishers/public-talks-import', params }} />;
 }

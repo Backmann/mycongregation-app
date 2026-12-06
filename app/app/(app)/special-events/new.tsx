@@ -118,7 +118,7 @@ export default function NewSpecialEventScreen() {
     // is.
     onSuccess: (created) => {
       invalidateAfterEventChange(qc);
-      router.replace(`/special-events/${created.id}` as never);
+      router.replace(`/special-events/${created.id}`);
     },
   });
 
@@ -164,7 +164,7 @@ export default function NewSpecialEventScreen() {
         {mayOpen('/talk-coordinator/log') ? (
           <Pressable
             style={styles.talkNote}
-            onPress={() => router.push('/talk-coordinator/log' as never)}
+            onPress={() => router.push('/talk-coordinator/log')}
           >
             <Text style={styles.talkNoteText}>
               {t('specialEvents.create.specialTalk')}{' '}

@@ -380,7 +380,7 @@ export default function TasksScreen() {
             written from `kind` in the reader's own language. */}
         {task.kind === "service_overseer_visits" ? (
           <Pressable
-            onPress={() => router.push("/cart/service-overseer" as never)}
+            onPress={() => router.push("/cart/service-overseer")}
             hitSlop={6}
           >
             <Text style={styles.openScreen}>
@@ -393,7 +393,7 @@ export default function TasksScreen() {
         {task.kind === "pioneer_meeting" ? (
           <Pressable
             onPress={() =>
-              router.push("/service-reports/pioneer-meetings?new=1" as never)
+              router.push("/service-reports/pioneer-meetings?new=1")
             }
             hitSlop={6}
           >
@@ -441,7 +441,7 @@ export default function TasksScreen() {
         {/* The draft month waits on its own page: check it, publish it. */}
         {task.kind === "field_service_month" ? (
           <Pressable
-            onPress={() => router.push("/cart/field-service" as never)}
+            onPress={() => router.push("/cart/field-service")}
             hitSlop={6}
           >
             <Text style={styles.openScreen}>

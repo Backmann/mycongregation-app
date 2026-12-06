@@ -14,7 +14,7 @@ export default function NewServiceGroupScreen() {
       serviceGroupsApi.create(input),
     onSuccess: (group) => {
       queryClient.invalidateQueries({ queryKey: ['service-groups'] });
-      router.replace(`/service-groups/${group.id}` as any);
+      router.replace(`/service-groups/${group.id}`);
     },
   });
 

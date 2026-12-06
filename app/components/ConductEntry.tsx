@@ -12,6 +12,7 @@ import { clock } from './ConductSummary';
 import { useAuth } from '../lib/auth';
 import { formatDateISO, startOfWeekMonday } from '../lib/dates';
 import { useMeetingMoves } from '../lib/useMeetingMoves';
+import type { RoutePath } from '../lib/route-path';
 
 /**
  * THE DOOR INTO CONDUCT MODE — an offer, not a route anyone has to take.
@@ -42,7 +43,7 @@ import { useMeetingMoves } from '../lib/useMeetingMoves';
  */
 /** Which meeting (18 October 2026). The route says so with ?kind=weekend. */
 type Kind = 'midweek' | 'weekend';
-const conductHref = (week: string, kind: Kind) =>
+const conductHref = (week: string, kind: Kind): RoutePath =>
   kind === 'weekend' ? `/schedule/conduct?week=${week}&kind=weekend` : `/schedule/conduct?week=${week}`;
 
 export function ConductEntry({
@@ -103,7 +104,7 @@ export function ConductEntry({
   return (
     <Pressable
       style={styles.button}
-      onPress={() => router.push(conductHref(week, kind) as any)}
+      onPress={() => router.push(conductHref(week, kind))}
       accessibilityRole="button"
     >
       <Ionicons name="play-circle-outline" size={18} color="#0369a1" />
@@ -145,7 +146,7 @@ export function ConductResultLink({
   return (
     <Pressable
       style={styles.button}
-      onPress={() => router.push(conductHref(week, kind) as any)}
+      onPress={() => router.push(conductHref(week, kind))}
       accessibilityRole="button"
     >
       <Ionicons name="stats-chart-outline" size={17} color="#0369a1" />
@@ -306,7 +307,7 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
   return (
     <Pressable
       style={[styles.liveCard, card === 'hanging' && styles.hangingCard, card === 'chairman' && styles.chairCard]}
-      onPress={() => router.push(conductHref(week, kind) as any)}
+      onPress={() => router.push(conductHref(week, kind))}
       accessibilityRole="button"
     >
       <View style={styles.liveHead}>

@@ -348,7 +348,7 @@ function CleaningRowExtras({
       <View style={styles.cleaningLinks}>
         <Pressable
           style={styles.cleaningLink}
-          onPress={() => router.push(`/cleaning/guide?freq=${freq}` as any)}
+          onPress={() => router.push(`/cleaning/guide?freq=${freq}`)}
           hitSlop={6}
         >
           <Ionicons name="book-outline" size={13} color="#0369a1" />

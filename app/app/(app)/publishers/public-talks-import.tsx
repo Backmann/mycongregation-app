@@ -283,7 +283,7 @@ function ResultSummary({
 
       <Pressable
         style={styles.doneButton}
-        onPress={() => router.replace('/publishers/public-talks' as any)}
+        onPress={() => router.replace('/publishers/public-talks')}
       >
         <Text style={styles.doneButtonText}>
           {t('publicTalks.import.viewCatalog')}

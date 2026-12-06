@@ -113,7 +113,7 @@ export default function PublicTalksScreen() {
         {mayOpen('/publishers/public-talks-retire') ? (
         <Pressable
           style={styles.retireButton}
-          onPress={() => router.push('/publishers/public-talks-retire' as any)}
+          onPress={() => router.push('/publishers/public-talks-retire')}
         >
           <Ionicons name="close-circle-outline" size={16} color="#b45309" />
           <Text style={styles.retireButtonText}>
@@ -124,7 +124,7 @@ export default function PublicTalksScreen() {
 
         <Pressable
           style={styles.importButton}
-          onPress={() => router.push('/publishers/public-talks-import' as any)}
+          onPress={() => router.push('/publishers/public-talks-import')}
         >
           <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
           <Text style={styles.importButtonText}>

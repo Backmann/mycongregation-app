@@ -139,7 +139,7 @@ export default function AuxApplyScreen() {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['aux-applications'] });
-      router.replace('/cart/my-aux' as never);
+      router.replace('/cart/my-aux');
     },
     onError: (e) => setError(extractErrorMessage(e)),
   });

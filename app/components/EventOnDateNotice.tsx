@@ -83,7 +83,7 @@ export function EventOnDateNotice({
   return (
     <Pressable
       style={({ pressed }) => [styles.wrap, pressed && styles.wrapPressed]}
-      onPress={() => router.push(`/special-events/${event.id}` as any)}
+      onPress={() => router.push(`/special-events/${event.id}`)}
     >
       <View style={styles.headerRow}>
         <Ionicons name="megaphone" size={16} color="#b45309" />

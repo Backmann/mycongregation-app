@@ -114,7 +114,7 @@ export function ContactsCheckPrompt() {
         ]}
         onPress={() => {
           setDeferred(true);
-          router.push('/profile/contacts' as never);
+          router.push('/profile/contacts');
         }}
       >
         <Text style={styles.editText}>{t('myContacts.edit')}</Text>

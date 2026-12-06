@@ -2153,7 +2153,7 @@ export default function CoScheduleScreen() {
       <View style={wideGrid ? styles.topRow : styles.topCol}>
       <Pressable
         style={({ pressed }) => [styles.linkBtn, wideGrid && styles.topCell, pressed && styles.pressed]}
-        onPress={() => router.push(`/schedule?week=${weekMonday}` as never)}
+        onPress={() => router.push(`/schedule?week=${weekMonday}`)}
       >
         <Ionicons name="calendar-outline" size={20} color={BRAND} />
         <Text style={styles.linkText}>{t('coVisit.openMeetingProgram')}</Text>

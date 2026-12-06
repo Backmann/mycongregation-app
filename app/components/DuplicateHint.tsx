@@ -85,7 +85,7 @@ export function DuplicateHint({
           </Text>
           <Pressable
             style={styles.open}
-            onPress={() => router.push(`/publishers/${d.id}` as never)}
+            onPress={() => router.push(`/publishers/${d.id}`)}
             accessibilityRole="link"
           >
             <Text style={styles.openText}>{t('merge.duplicate.open')}</Text>
