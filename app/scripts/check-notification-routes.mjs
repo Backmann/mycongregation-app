@@ -143,7 +143,41 @@ if (serverTypes) {
   }
 }
 
+// --- the always-on categories are the same on both sides ------------------
+//
+// One's own assignments and one's group's cleaning cannot be switched off
+// (R-37, 6 December 2026). The server ignores those switches; the screen must
+// show them as locked — a list that drifted would offer a switch that does
+// nothing, or lock one that works.
+let alwaysOk = '';
+try {
+  const server = readFileSync(
+    join(ROOT, '..', 'server', 'src', 'notifications', 'notifications.service.ts'),
+    'utf8',
+  );
+  const app = readFileSync(join(ROOT, 'lib', 'api.ts'), 'utf8');
+  const listOf = (text) => {
+    const at = text.indexOf('ALWAYS_ON_CATEGORIES');
+    const body = text.slice(text.indexOf('[', text.indexOf('=', at)) + 1);
+    return [...body.slice(0, body.indexOf(']')).matchAll(/'([a-z_]+)'/g)]
+      .map((m) => m[1])
+      .sort();
+  };
+  const a1 = listOf(server);
+  const a2 = listOf(app);
+  if (a1.length === 0 || a1.join() !== a2.join()) {
+    console.error(
+      `Обязательные категории уведомлений расходятся: сервер [${a1}], приложение [${a2}].`,
+    );
+    process.exit(1);
+  }
+  alwaysOk = `, always-on categories agree (${a1.join(', ')})`;
+} catch {
+  // The server is not checked out beside the app (CI of the app alone).
+}
+
 console.log(
   `OK: notification routes match, ${new Set(used).size} destinations all exist` +
+    alwaysOk +
     (serverTypes ? `, all ${serverTypes.length} server types lead somewhere.` : '.'),
 );
