@@ -132,7 +132,11 @@
       "code_expired": "der Code war abgelaufen",
       "other": "Grund nicht erfasst"
     },
-    "neverUsedNoAttempts": "Ein Passwort ist festgelegt, aber diese Person hat sich noch nie angemeldet – und es gab keine fehlgeschlagenen Versuche mit ihrem Namen oder ihrer Adresse. Sie hat es also noch nicht versucht oder gibt einen anderen Namen ein."
+    "neverUsedNoAttempts": "Ein Passwort ist festgelegt, aber diese Person hat sich noch nie angemeldet – und es gab keine fehlgeschlagenen Versuche mit ihrem Namen oder ihrer Adresse. Sie hat es also noch nicht versucht oder gibt einen anderen Namen ein.",
+    "endAll": "Auf allen Geräten abmelden",
+    "endAllHint": "Bei einem verlorenen Telefon: Die Anmeldung endet überall, das Passwort bleibt. Die Person erhält eine Benachrichtigung und eine E-Mail.",
+    "endAllTitle": "Auf allen Geräten abmelden?",
+    "endAllBody": "{{name}} muss sich auf jedem Gerät neu anmelden. Das Passwort bleibt unverändert."
   },
   "tabs": {
     "schedule": "Programm",
@@ -372,8 +376,8 @@
       "dateHint": "Das Datum entscheidet, in welchen Berichten er bleibt: Wegzug am 1. September oder später — er bleibt im Jahresbericht des abgelaufenen Dienstjahres und in allen Monaten davor.",
       "hasAccount": "Er hat einen Zugang zur App",
       "accountRole": "Rolle: {{role}}",
-      "closeAccount": "Zugang schließen",
-      "recommended": "empfohlen",
+      "accountWillClose": "Die Anmeldung wird sofort auf allen Geräten beendet",
+      "accountReopens": "Wird die Karte innerhalb von 30 Tagen wiederhergestellt, öffnet sich die Anmeldung wieder.",
       "accountKept": "Der Zugang bleibt offen",
       "responsibilitiesGo": "Diese Zuständigkeiten werden entfernt",
       "assignOther": "Bitte auf der Seite „Zuständigkeiten“ einen anderen einteilen"
@@ -6380,7 +6384,10 @@
     },
     "signOutThere": "Dort abmelden",
     "signOutAsk": "Abmelden: {{where}}?",
-    "signOutBody": "Auf jenem Gerät muss man sich dann neu anmelden. Wenn Sie das nicht waren, ändern Sie Ihr Passwort."
+    "signOutBody": "Auf jenem Gerät muss man sich dann neu anmelden. Wenn Sie das nicht waren, ändern Sie Ihr Passwort.",
+    "signOutOthers": "Auf allen anderen Geräten abmelden",
+    "signOutOthersAsk": "Auf allen anderen Geräten abmelden?",
+    "signOutOthersBody": "Nur diese Anmeldung bleibt. Auf den anderen Geräten muss man sich neu anmelden. Wenn das nicht Sie waren, ändern Sie das Passwort."
   },
   "welcome": {
     "title": "Willkommen!",
@@ -6529,6 +6536,7 @@
       "CO_VISIT_PAST_LOCKED": "Der Besuch des Kreisaufsehers ist schon vorbei ({{date}}) – sein Programm gehört zur Chronik und kann nicht mehr geändert werden.",
       "CO_VISIT_SCHEDULE_CLOSED": "Den Ablauf des Besuchs sehen die Ältesten und die, die ihn planen.",
       "OWNER_PROTECTED": "Das ist das Konto des Inhabers der Versammlung – es kann nicht geändert oder deaktiviert werden.",
+      "SESSIONS_OWN": "Eigene Anmeldungen beenden Sie im Profil unter „Wo Sie angemeldet sind“.",
       "OWN_ROLE": "Die eigene Rolle kann man nicht ändern – das kann ein anderer Administrator tun.",
       "OWN_DEACTIVATION": "Sich selbst kann man nicht deaktivieren – das kann ein anderer Administrator tun.",
       "LAST_ACTIVE_ADMIN": "In der Versammlung muss mindestens ein aktiver Administrator bleiben. Zuerst einen anderen ernennen.",

@@ -132,7 +132,11 @@
       "code_expired": "the code had expired",
       "other": "reason not recorded"
     },
-    "neverUsedNoAttempts": "A password is set, but this person has never signed in — and there have been no failed attempts with their name or address. So they have not tried yet, or are typing a different name."
+    "neverUsedNoAttempts": "A password is set, but this person has never signed in — and there have been no failed attempts with their name or address. So they have not tried yet, or are typing a different name.",
+    "endAll": "Sign out on all devices",
+    "endAllHint": "For a lost phone: the sign-in ends everywhere, the password stays. The person gets a notification and an email.",
+    "endAllTitle": "Sign out on all devices?",
+    "endAllBody": "{{name}} will need to sign in again on every device. The password does not change."
   },
   "tabs": {
     "schedule": "Program",
@@ -372,8 +376,8 @@
       "dateHint": "The departure date determines which reports still include the person: if they left on September 1 or later, they stay in the annual report for the service year just ended and in every month before they left.",
       "hasAccount": "He has a sign-in to the app",
       "accountRole": "Role: {{role}}",
-      "closeAccount": "Close sign-in",
-      "recommended": "recommended",
+      "accountWillClose": "The sign-in closes at once, on every device",
+      "accountReopens": "If the card is restored within 30 days, the sign-in opens again.",
       "accountKept": "The sign-in stays open",
       "responsibilitiesGo": "These responsibilities will be removed",
       "assignOther": "Assign someone else on the Responsibilities page"
@@ -6380,7 +6384,10 @@
     },
     "signOutThere": "Sign out there",
     "signOutAsk": "Sign out: {{where}}?",
-    "signOutBody": "That device will have to sign in again. If it was not you, change your password."
+    "signOutBody": "That device will have to sign in again. If it was not you, change your password.",
+    "signOutOthers": "Sign out on all other devices",
+    "signOutOthersAsk": "Sign out on all other devices?",
+    "signOutOthersBody": "Only this sign-in stays. The other devices will need to sign in again. If it was not you there, change your password."
   },
   "welcome": {
     "title": "Welcome!",
@@ -6529,6 +6536,7 @@
       "CO_VISIT_PAST_LOCKED": "The circuit overseer's visit is already over ({{date}}) — its program is part of the record and can no longer be changed.",
       "CO_VISIT_SCHEDULE_CLOSED": "The visit's schedule is seen by the elders and those who plan it.",
       "OWNER_PROTECTED": "This is the congregation owner's account — it cannot be changed or deactivated.",
+      "SESSIONS_OWN": "Your own sign-ins are ended in your profile, under “Where you are signed in”.",
       "OWN_ROLE": "You cannot change your own role — another administrator can.",
       "OWN_DEACTIVATION": "You cannot deactivate yourself — another administrator can.",
       "LAST_ACTIVE_ADMIN": "The congregation must keep at least one active administrator. Appoint another one first.",

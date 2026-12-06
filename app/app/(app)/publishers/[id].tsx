@@ -99,11 +99,6 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
   const [removeReason, setRemoveReason] = useState<RemovalReason | null>(null);
   const [removeDate, setRemoveDate] = useState('');
   const [removeNote, setRemoveNote] = useState('');
-  /**
-   * Close the sign-in too — ticked by default (23 October 2026, Lionel's
-   * decision). A departed elder used to keep his role and his reports.
-   */
-  const [closeAccount, setCloseAccount] = useState(true);
   const impactQuery = useQuery({
     queryKey: ['publisher', id, 'removal-impact'],
     queryFn: () => publishersApi.removalImpact(id!),
@@ -164,7 +159,6 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
       reason: RemovalReason;
       date?: string;
       note?: string;
-      closeAccount?: boolean;
     }) => publishersApi.remove(id!, vars),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['publishers'] });
@@ -178,7 +172,6 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
     setRemoveReason(null);
     setRemoveDate('');
     setRemoveNote('');
-    setCloseAccount(true);
     setRemoveOpen(true);
   };
 
@@ -194,8 +187,6 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
       reason: removeReason,
       date: removeDate.trim() || undefined,
       note: removeNote.trim() || undefined,
-      closeAccount:
-        !!impactQuery.data?.account?.closable && closeAccount,
     });
   };
 
@@ -440,8 +431,6 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
         onDate={setRemoveDate}
         onNote={setRemoveNote}
         impact={impactQuery.data ?? null}
-        closeAccount={closeAccount}
-        onCloseAccount={setCloseAccount}
         onCancel={() => setRemoveOpen(false)}
         onSubmit={submitRemove}
       />
@@ -460,14 +449,10 @@ function RemoveModal({
   onDate,
   onNote,
   impact,
-  closeAccount,
-  onCloseAccount,
   onCancel,
   onSubmit,
 }: {
   impact: RemovalImpact | null;
-  closeAccount: boolean;
-  onCloseAccount: (v: boolean) => void;
   visible: boolean;
   reason: RemovalReason | null;
   date: string;
@@ -588,26 +573,18 @@ function RemoveModal({
                       </Text>
                     </View>
                   </View>
+                  {/* Closed always since 6 December 2026 (users audit, Д1):
+                      unticked, the box left a departed card able to read
+                      the congregation's data. Said, not asked. */}
                   {impact.account.closable ? (
-                    <Pressable
-                      style={styles.leaveCheck}
-                      onPress={() => onCloseAccount(!closeAccount)}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: closeAccount }}
-                      aria-checked={closeAccount}
-                    >
-                      <Ionicons
-                        name={closeAccount ? 'checkbox' : 'square-outline'}
-                        size={22}
-                        color="#0e7490"
-                      />
+                    <View style={styles.leaveCheck}>
                       <Text style={styles.leaveCheckText}>
-                        {t('publishers.removal.closeAccount')}
+                        {t('publishers.removal.accountWillClose')}
                       </Text>
                       <Text style={styles.leaveCheckHint}>
-                        {t('publishers.removal.recommended')}
+                        {t('publishers.removal.accountReopens')}
                       </Text>
-                    </Pressable>
+                    </View>
                   ) : (
                     <Text style={styles.leaveSub}>
                       {t(`serverError.codes.${impact.account.refusal ?? 'ACCOUNT_NOT_CLOSABLE'}`, {
@@ -682,9 +659,7 @@ const styles = StyleSheet.create({
   leaveTitleSmall: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: '#78350f' },
   leaveSub: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#92400e' },
   leaveCheck: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+    gap: 4,
     backgroundColor: '#ffffff',
     borderRadius: 10,
     borderWidth: 1,
@@ -693,7 +668,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     minHeight: 44,
   },
-  leaveCheckText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: '#0f172a', flex: 1 },
+  leaveCheckText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: '#0f172a' },
   leaveCheckHint: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: '#64748b' },
   leaveChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   leaveChip: {
