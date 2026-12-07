@@ -217,7 +217,7 @@
     "changePassword": {
       "rowTitle": "Passwort ändern",
       "rowSubtitle": "Kontopasswort ändern",
-      "intro": "Geben Sie Ihr aktuelles Passwort ein und dann ein neues. Mindestens {{count}} Zeichen. Sie bleiben nach der Änderung angemeldet.",
+      "intro": "Geben Sie das aktuelle Passwort ein, dann das neue. Mindestens {{count}} Zeichen. Auf diesem Gerät bleiben Sie angemeldet, auf allen anderen müssen Sie sich mit dem neuen Passwort neu anmelden.",
       "currentPassword": "Aktuelles Passwort",
       "newPassword": "Neues Passwort",
       "confirmPassword": "Neues Passwort bestätigen",
