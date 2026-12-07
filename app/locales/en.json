@@ -217,7 +217,7 @@
     "changePassword": {
       "rowTitle": "Change password",
       "rowSubtitle": "Change your account password",
-      "intro": "Enter your current password, then a new one. At least {{count}} characters. You stay signed in after the change.",
+      "intro": "Enter your current password, then the new one. At least {{count}} characters. You stay signed in on this device; on every other one you will need to sign in again with the new password.",
       "currentPassword": "Current password",
       "newPassword": "New password",
       "confirmPassword": "Confirm new password",
