@@ -23,7 +23,7 @@ import {
 } from '../../lib/api';
 import { formatDateISO } from '../../lib/dates';
 import { addDaysISO, formatDayShort, formatMonthYear, TERM_DAYS } from '../../lib/territory-view';
-import { giveDue, keptFromOf, neighboursOf, recordProblem, type RecordDraft } from '../../lib/territory-record';
+import { giveDue, keptFromOf, linesFromOf, neighboursOf, recordProblem, type RecordDraft } from '../../lib/territory-record';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { METHODS } from './AssignmentSheet';
 import { PersonPicker } from './PersonPicker';
@@ -66,7 +66,11 @@ export function HolderSheet({
   const offerUndo = useUndo();
   const { width } = useWindowDimensions();
   const today = formatDateISO(new Date());
-  const keptFrom = keptFromOf(today);
+  // Lines are kept five service years, names two (7 December 2026): an
+  // older line is entered and corrected without a name — the server writes
+  // «—» — and the sheet says so instead of asking who.
+  const namesFrom = keptFromOf(today);
+  const linesFrom = linesFromOf(today);
   const [who, setWho] = useState<Who>('person');
   const [picking, setPicking] = useState(false);
   const [publisherId, setPublisherId] = useState<string | null>(null);
@@ -136,7 +140,8 @@ export function HolderSheet({
     assignedOn: assigned,
     endedOn: end === 'open' ? null : endedOn,
   };
-  const problem = recordProblem(draft, others, today, keptFrom, mode === 'past' ? 'start' : 'end');
+  const problem = recordProblem(draft, others, today, linesFrom, mode === 'past' ? 'start' : 'end');
+  const nameless = end !== 'open' && !!endedOn && endedOn < namesFrom;
   const day = (iso: string) => formatDayShort(iso, lang);
   const spanOf = (r: TerritoryAssignmentRow) =>
     `${day(r.assignedOn)} → ${
@@ -150,7 +155,7 @@ export function HolderSheet({
     problem?.kind === 'over'
       ? t('territories.holder.over', { who: problem.with.holderName, span: spanOf(problem.with) })
       : problem?.kind === 'tooOld'
-        ? t('territories.holder.tooOld', { date: day(keptFrom) })
+        ? t('territories.holder.tooOld', { date: day(linesFrom) })
         : problem?.kind === 'future'
           ? t('territories.holder.future')
           : problem?.kind === 'endBeforeStart'
@@ -199,7 +204,7 @@ export function HolderSheet({
         (publisherId === row?.publisherId ? row?.holderName : null) ??
         null);
   const holderReady =
-    who === 'off' ? name.trim().length >= 2 : !!publisherId && (who !== 'group' || !!groupId);
+    nameless || (who === 'off' ? name.trim().length >= 2 : !!publisherId && (who !== 'group' || !!groupId));
   const openNeedsCard = end === 'open' && who === 'off';
   const ready =
     holderReady && !!assigned && (end === 'open' || !!endedOn) && !problem && !openNeedsCard;
@@ -209,8 +214,9 @@ export function HolderSheet({
   };
   const save = useMutation({
     mutationFn: async () => {
-      const holder =
-        who === 'off'
+      const holder = nameless
+        ? {}
+        : who === 'off'
           ? { holderName: name.trim() }
           : { publisherId: publisherId!, ...(who === 'group' && groupId ? { forGroupId: groupId } : {}) };
       if (mode === 'past') {
@@ -226,7 +232,7 @@ export function HolderSheet({
       return territoriesApi.editAssignment(row!.id, {
         // Only what changed: the same card again would make the server treat
         // a change of group as a change of holder (review of 17 November 2026).
-        ...(holderChanged
+        ...(holderChanged && !nameless
           ? who === 'off'
             ? { holderName: name.trim() }
             : {
@@ -338,7 +344,7 @@ export function HolderSheet({
             </>
           )}
           {mode === 'past' ? (
-            <Text style={s.rule}>{t('territories.holder.pastRule', { date: day(keptFrom) })}</Text>
+            <Text style={s.rule}>{t('territories.holder.pastRule', { date: day(linesFrom) })}</Text>
           ) : null}
         </View>
       }
@@ -367,6 +373,10 @@ export function HolderSheet({
       ) : null}
 
       <Text style={s.label}>{t('territories.holder.who')}</Text>
+      {nameless ? (
+        <Text style={s.hint}>{t('territories.holder.nameless', { date: day(namesFrom) })}</Text>
+      ) : (
+        <>
       <SegmentedControl<Who>
         segments={[
           { key: 'person', label: t('territories.holder.toPerson') },
@@ -453,6 +463,8 @@ export function HolderSheet({
           </View>
         </View>
       ) : null}
+        </>
+      )}
 
       <View style={s.dates}>
         <View style={{ flex: 1, minWidth: 150 }}>

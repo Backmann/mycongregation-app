@@ -3,9 +3,10 @@
  * server's rules, said on the sheet before «Сохранить» rather than after
  * (territory-assignments.service: correctable / liesOver / addPast).
  *
- *  - names are kept for the current and the previous service year: a line
- *    from before the app may not start earlier, a correction may not touch
- *    a line that ended earlier;
+ *  - lines are kept five service years back (7 December 2026): a line from
+ *    before the app may not start earlier, a correction may not touch a line
+ *    that ended earlier; names only for the current and the previous year —
+ *    an older line is written without one («—»);
  *  - two lines of a territory never lie over each other by days; a line may
  *    start the day the one before it ended; an open line runs on without end;
  *  - nothing in the future, nothing that ends before it starts.
@@ -40,6 +41,13 @@ export function keptFromOf(today: string): string {
   const y = Number(today.slice(0, 4));
   const startThis = today.slice(5) >= '09-01' ? y : y - 1;
   return `${startThis - 1}-09-01`;
+}
+
+/** The start of the oldest service year whose lines are kept (five back). */
+export function linesFromOf(today: string): string {
+  const y = Number(today.slice(0, 4));
+  const startThis = today.slice(5) >= '09-01' ? y : y - 1;
+  return `${startThis - 5}-09-01`;
 }
 
 /**

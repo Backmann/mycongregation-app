@@ -8065,9 +8065,9 @@
       "noCalls": "Do not call · {{count}}",
       "noCallsNone": "No do-not-call addresses",
       "noCallsRule": "The address only, no names, no reasons. Tap an address to correct it. After 2 years it comes up for review by the territory servant and the service committee.",
-      "history": "Assignments in the previous and current service year",
+      "history": "Assignment history",
       "historyNone": "No assignments",
-      "historyKept": "Records can be corrected and added for the current and the previous service year (from {{date}}) — as long as the S-13 keeps names. Earlier: only the date last worked.",
+      "historyKept": "Lines can be corrected and added for five service years (since {{date}}). The S-13 keeps names for the current and the previous year (since {{names}}) — older lines show “—” instead of a name.",
       "returned": "returned unworked {{date}}",
       "stillHeld": "checked out",
       "wasDue": "was due {{date}}"
@@ -8230,6 +8230,7 @@
     },
     "s13": {
       "print": "S-13 · {{year}}",
+      "olderYears": "Earlier S-13 years",
       "title": "TERRITORY ASSIGNMENT RECORD",
       "serviceYear": "Service year:",
       "number": "Terr. no.",
@@ -9249,6 +9250,7 @@
     },
     "holder": {
       "titleEdit": "Correct the record",
+      "nameless": "The S-13 keeps names only since {{date}} — this line is older, so it shows “—” instead of a name. The dates and how it was worked are kept.",
       "titlePast": "Earlier record",
       "pastSub": "{{number}} · starting from the paper S-13",
       "who": "Who took it",
