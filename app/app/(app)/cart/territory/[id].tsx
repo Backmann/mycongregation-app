@@ -32,7 +32,7 @@ import { HolderSheet } from '../../../../components/territories/HolderSheet';
 import { TransferSheet } from '../../../../components/territories/TransferSheet';
 import { HeldActions, useEndNow } from '../../../../components/territories/HeldActions';
 import { daysBetween } from '../../../../lib/desk';
-import { keptFromOf } from '../../../../lib/territory-record';
+import { keptFromOf, linesFromOf } from '../../../../lib/territory-record';
 import {
   AssignmentSheet,
   type AssignmentAction,
@@ -456,7 +456,10 @@ export default function TerritoryScreen() {
           </Pressable>
         ) : null}
         <Text style={s.small}>
-          {t('territories.detail.historyKept', { date: formatDayShort(keptFromOf(today), lang) })}
+          {t('territories.detail.historyKept', {
+            date: formatDayShort(linesFromOf(today), lang),
+            names: formatDayShort(keptFromOf(today), lang),
+          })}
         </Text>
       </View>
 

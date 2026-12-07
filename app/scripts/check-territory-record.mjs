@@ -30,10 +30,14 @@ try {
     join(out, 'tr.mjs'),
     ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText,
   );
-  const { keptFromOf, recordProblem, neighboursOf, transferDue, giveDue, giveProblem, addMonthsISO } = await import(pathToFileURL(join(out, 'tr.mjs')));
+  const { keptFromOf, linesFromOf, recordProblem, neighboursOf, transferDue, giveDue, giveProblem, addMonthsISO } = await import(pathToFileURL(join(out, 'tr.mjs')));
   check('kept from, autumn', keptFromOf('2026-11-17'), '2025-09-01');
   check('kept from, 1 September', keptFromOf('2026-09-01'), '2025-09-01');
   check('kept from, summer', keptFromOf('2026-08-31'), '2024-09-01');
+  // Lines five service years back, names two (7 December 2026).
+  check('lines from, autumn', linesFromOf('2026-12-07'), '2021-09-01');
+  check('lines from, 1 September', linesFromOf('2026-09-01'), '2021-09-01');
+  check('lines from, summer', linesFromOf('2026-08-31'), '2020-09-01');
 
   const today = '2026-11-17';
   const kept = '2025-09-01';

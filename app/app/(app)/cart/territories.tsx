@@ -144,6 +144,8 @@ export default function TerritoriesScreen() {
   });
   // The S-13 of the current or the previous service year (the two kept).
   const [printing, setPrinting] = useState<number | null>(null);
+  // The older kept years of the S-13 behind one tap (7 December 2026).
+  const [olderYears, setOlderYears] = useState(false);
   const printS13 = (year: number) => {
     const preopened = openPrintWindow();
     setPrinting(year);
@@ -538,7 +540,12 @@ export default function TerritoriesScreen() {
                 </Text>
               </Pressable>
             ) : null}
-            {[serviceYearOf(today), serviceYearOf(today) - 1].map((y) => (
+            {/* Every kept year (7 December 2026): the current and the last
+                at hand, the older behind one more tap. */}
+            {(olderYears
+              ? Array.from({ length: 6 }, (_, i) => serviceYearOf(today) - i)
+              : [serviceYearOf(today), serviceYearOf(today) - 1]
+            ).map((y) => (
               <Pressable
                 key={y}
                 onPress={() => printS13(y)}
@@ -556,6 +563,12 @@ export default function TerritoriesScreen() {
                 </Text>
               </Pressable>
             ))}
+            {!olderYears ? (
+              <Pressable onPress={() => setOlderYears(true)} style={s.campaignBtn} accessibilityRole="button">
+                <Ionicons name="time-outline" size={17} color={BRAND} />
+                <Text style={s.campaignText}>{t('territories.s13.olderYears')}</Text>
+              </Pressable>
+            ) : null}
             {/* 17 November 2026: every territory on one sheet (S-12), and
                 the congregation's boundary — the branch's. */}
             <WholeMapButton
@@ -695,7 +708,12 @@ export default function TerritoriesScreen() {
                 </Text>
               </Pressable>
             ) : null}
-            {[serviceYearOf(today), serviceYearOf(today) - 1].map((y) => (
+            {/* Every kept year (7 December 2026): the current and the last
+                at hand, the older behind one more tap. */}
+            {(olderYears
+              ? Array.from({ length: 6 }, (_, i) => serviceYearOf(today) - i)
+              : [serviceYearOf(today), serviceYearOf(today) - 1]
+            ).map((y) => (
               <Pressable
                 key={y}
                 onPress={() => printS13(y)}
@@ -713,6 +731,12 @@ export default function TerritoriesScreen() {
                 </Text>
               </Pressable>
             ))}
+            {!olderYears ? (
+              <Pressable onPress={() => setOlderYears(true)} style={s.campaignBtn} accessibilityRole="button">
+                <Ionicons name="time-outline" size={17} color={BRAND} />
+                <Text style={s.campaignText}>{t('territories.s13.olderYears')}</Text>
+              </Pressable>
+            ) : null}
             {/* 17 November 2026: every territory on one sheet (S-12), and
                 the congregation's boundary — the branch's. */}
             <WholeMapButton

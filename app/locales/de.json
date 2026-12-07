@@ -8065,9 +8065,9 @@
       "noCalls": "Nicht besuchen · {{count}}",
       "noCallsNone": "Keine Nicht-besuchen-Adressen",
       "noCallsRule": "Nur die Adresse, ohne Namen und Gründe. Zum Korrigieren auf die Adresse tippen. Nach 2 Jahren zur Prüfung beim Gebietsdiener und Dienstkomitee.",
-      "history": "Ausgaben im vorigen und laufenden Dienstjahr",
+      "history": "Verlauf der Ausgaben",
       "historyNone": "Keine Ausgaben",
-      "historyKept": "Korrigieren und ergänzen lässt sich das laufende und das vorige Dienstjahr (ab {{date}}) — so lange bewahrt das S-13 Namen auf. Davor: nur das Datum der letzten Bearbeitung.",
+      "historyKept": "Korrigieren und ergänzen lässt sich für fünf Dienstjahre (ab {{date}}). Namen bewahrt das S-13 für das laufende und das vorige Jahr auf (ab {{names}}) — in älteren Einträgen steht statt des Namens „—“.",
       "returned": "unbearbeitet zurück {{date}}",
       "stillHeld": "ausgegeben",
       "wasDue": "Frist war {{date}}"
@@ -8230,6 +8230,7 @@
     },
     "s13": {
       "print": "S-13 · {{year}}",
+      "olderYears": "Frühere Jahre S-13",
       "title": "GEBIETSZUTEILUNGEN",
       "serviceYear": "Dienstjahr:",
       "number": "Gebiet Nr.",
@@ -9249,6 +9250,7 @@
     },
     "holder": {
       "titleEdit": "Eintrag korrigieren",
+      "nameless": "Namen bewahrt das S-13 erst ab {{date}} auf — dieser Eintrag ist älter, deshalb steht statt des Namens „—“. Daten und Art der Bearbeitung bleiben erhalten.",
       "titlePast": "Früherer Eintrag",
       "pastSub": "{{number}} · Beginn mit dem Papier-S-13",
       "who": "Wer hatte es",
@@ -9274,7 +9276,7 @@
       "this": "dieser",
       "after": "danach",
       "over": "Nicht speicherbar: die Daten fallen auf den Eintrag von {{who}} ({{span}}). Korrigieren Sie zuerst diesen Eintrag oder wählen Sie andere Daten.",
-      "tooOld": "Nicht vor {{date}}: frühere Jahre bewahrt das S-13 nicht auf.",
+      "tooOld": "Nicht vor dem {{date}}: frühere Jahre bewahrt das S-13 nicht auf.",
       "future": "Dieser Tag ist noch nicht gekommen.",
       "endBeforeStart": "Das Gebiet kann nicht zurückkommen, bevor es ausgegeben wurde.",
       "save": "Speichern",
