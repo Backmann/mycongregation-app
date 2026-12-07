@@ -8304,6 +8304,7 @@
     },
     "card": {
       "title": "Territory card",
+      "lastWorkedByLine": "A line says it was worked on {{date}} — “last worked” comes from it; no separate date is needed.",
       "edit": "Edit",
       "number": "Number",
       "numberHint": "A new number shows at once on every line of this year's S-13; the old one stays in the journal.",
@@ -8322,7 +8323,7 @@
       "archiveHeld": "A territory can be archived once nobody holds it.",
       "archivedSince": "Archived since {{date}} — its S-13 history is kept.",
       "restore": "Bring back into use",
-      "lastWorked": "Last worked before {{date}}",
+      "lastWorked": "Last worked — if there is no assignment line",
       "lastWorkedRange": "From {{from}} to {{to}}. Later: «Add a past line» in the lines below.",
       "lastWorkedHint": "From the paper S-13, if there are no lines since. Counted in coverage and on the S-13; no name needed."
     },
@@ -9250,6 +9251,9 @@
     },
     "holder": {
       "titleEdit": "Correct the record",
+      "noGroup": "No",
+      "namelessGroup": "A group’s territory — if written so",
+      "choosePerson": "Choose a person",
       "nameless": "The S-13 keeps names only since {{date}} — this line is older, so it shows “—” instead of a name. The dates and how it was worked are kept.",
       "titlePast": "Earlier record",
       "pastSub": "{{number}} · starting from the paper S-13",

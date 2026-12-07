@@ -113,8 +113,10 @@ export function HolderSheet({
       setEndedOn(row.completedOn ?? row.returnedOn ?? '');
       setMethod(row.method ?? 'door_to_door');
     } else {
+      // Dates first, then who (7 December 2026): the list opens on «Выбрать
+      // человека», not over the whole sheet before a date is written.
       setWho('person');
-      setPicking(true);
+      setPicking(false);
       setPublisherId(null);
       setName('');
       setGroupId(null);
@@ -215,7 +217,9 @@ export function HolderSheet({
   const save = useMutation({
     mutationFn: async () => {
       const holder = nameless
-        ? {}
+        ? groupId
+          ? { forGroupId: groupId }
+          : {}
         : who === 'off'
           ? { holderName: name.trim() }
           : { publisherId: publisherId!, ...(who === 'group' && groupId ? { forGroupId: groupId } : {}) };
@@ -232,6 +236,8 @@ export function HolderSheet({
       return territoriesApi.editAssignment(row!.id, {
         // Only what changed: the same card again would make the server treat
         // a change of group as a change of holder (review of 17 November 2026).
+        // An old nameless line: only its group may change.
+        ...(nameless && groupId !== row!.forGroupId ? { forGroupId: groupId } : {}),
         ...(holderChanged && !nameless
           ? who === 'off'
             ? { holderName: name.trim() }
@@ -290,91 +296,37 @@ export function HolderSheet({
   const line = (r: TerritoryAssignmentRow) =>
     `${r.forGroupName ? `${r.forGroupName} · ` : ''}${r.holderName} · ${spanOf(r)}`;
 
-  return (
-    <Sheet
-      visible
-      title={mode === 'edit' ? t('territories.holder.titleEdit') : t('territories.holder.titlePast')}
-      subtitle={mode === 'past' ? t('territories.holder.pastSub', { number }) : number}
-      onClose={onClose}
-      closeLabel={t('common.cancel')}
-      variant={width >= 900 ? 'centered' : 'bottom'}
-      footer={
-        <View style={s.foot}>
-          {problemText ? <Text style={s.warn}>{problemText}</Text> : null}
-          {error ? <Text style={s.error}>{error}</Text> : null}
-          {mode === 'past' ? (
-            <View style={s.row2}>
-              <Pressable
-                onPress={() => submit(true)}
-                disabled={!ready || busy}
-                style={[s.second, (!ready || busy) && s.goOff]}
-                accessibilityRole="button"
-              >
-                <Text style={s.secondText}>{t('territories.holder.addNext')}</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => submit(false)}
-                disabled={!ready || busy}
-                style={[s.go, { flex: 1 }, (!ready || busy) && s.goOff]}
-                accessibilityRole="button"
-              >
-                {save.isPending ? <ActivityIndicator color="#fff" /> : <Text style={s.goText}>{t('territories.holder.add')}</Text>}
-              </Pressable>
-            </View>
-          ) : (
-            <>
-              <Pressable
-                onPress={() => submit(false)}
-                disabled={!ready || busy}
-                style={[s.go, (!ready || busy) && s.goOff]}
-                accessibilityRole="button"
-              >
-                {save.isPending ? <ActivityIndicator color="#fff" /> : <Text style={s.goText}>{t('territories.holder.save')}</Text>}
-              </Pressable>
-              <Pressable
-                onPress={() => (sure ? remove.mutate(row!.id) : setSure(true))}
-                disabled={busy}
-                style={[s.remove, sure && s.removeSure]}
-                accessibilityRole="button"
-              >
-                <Text style={[s.removeText, sure && s.removeTextSure]}>
-                  {sure ? t('territories.action.edit.removeSure') : t('territories.action.edit.remove')}
-                </Text>
-              </Pressable>
-            </>
-          )}
-          {mode === 'past' ? (
-            <Text style={s.rule}>{t('territories.holder.pastRule', { date: day(linesFrom) })}</Text>
-          ) : null}
-        </View>
-      }
-    >
-      {added > 0 ? <Text style={s.added}>{t('territories.holder.added')}</Text> : null}
-
-      {near ? (
-        <View style={s.near}>
-          {near.before ? (
-            <Text style={s.nearText}>
-              <Text style={s.nearKey}>{t('territories.holder.before')}: </Text>
-              {line(near.before)}
-            </Text>
-          ) : null}
-          <Text style={[s.nearText, s.nearThis]}>
-            <Text style={s.nearKey}>{t('territories.holder.this')}: </Text>
-            {line(row!)}
-          </Text>
-          {near.after ? (
-            <Text style={s.nearText}>
-              <Text style={s.nearKey}>{t('territories.holder.after')}: </Text>
-              {line(near.after)}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
+  // Who and when (7 December 2026): a line from paper asks the dates first —
+  // whether it carries a name at all depends on them; a correction keeps who
+  // on top, its most common change.
+  const whoBlock = (
+    <>
       <Text style={s.label}>{t('territories.holder.who')}</Text>
       {nameless ? (
-        <Text style={s.hint}>{t('territories.holder.nameless', { date: day(namesFrom) })}</Text>
+        <>
+          <Text style={s.hint}>{t('territories.holder.nameless', { date: day(namesFrom) })}</Text>
+          {/* A group's territory written so on paper (7 December 2026): kept
+              by the nightly rule, printed «Гр. 2 · —». */}
+          {groups.length > 0 ? (
+            <View style={s.block}>
+              <Text style={s.label}>{t('territories.holder.namelessGroup')}</Text>
+              <View style={s.chips}>
+                {[{ id: null as string | null, name: t('territories.holder.noGroup') }, ...groups].map((g) => (
+                  <Pressable
+                    key={g.id ?? 'none'}
+                    onPress={() => setGroupId(g.id)}
+                    style={[s.chip, groupId === g.id && s.chipOn]}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: groupId === g.id }}
+                    aria-checked={groupId === g.id}
+                  >
+                    <Text style={[s.chipText, groupId === g.id && s.chipTextOn]}>{g.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </>
       ) : (
         <>
       <SegmentedControl<Who>
@@ -430,15 +382,22 @@ export function HolderSheet({
           }}
         />
       ) : (
-        <View style={s.chosen}>
-          <Text style={s.chosenName}>
-            {who === 'group' && groupId ? `${groups.find((g) => g.id === groupId)?.name ?? ''} · ` : ''}
-            {chosenName ?? '—'}
-          </Text>
-          <Pressable onPress={() => setPicking(true)} accessibilityRole="button" hitSlop={8}>
-            <Text style={s.link}>{t('territories.holder.change')}</Text>
+        !publisherId ? (
+          <Pressable onPress={() => setPicking(true)} style={s.choose} accessibilityRole="button">
+            <Ionicons name="person-add-outline" size={18} color={BRAND} />
+            <Text style={s.chooseText}>{t('territories.holder.choosePerson')}</Text>
           </Pressable>
-        </View>
+        ) : (
+          <View style={s.chosen}>
+            <Text style={s.chosenName}>
+              {who === 'group' && groupId ? `${groups.find((g) => g.id === groupId)?.name ?? ''} · ` : ''}
+              {chosenName ?? '—'}
+            </Text>
+            <Pressable onPress={() => setPicking(true)} accessibilityRole="button" hitSlop={8}>
+              <Text style={s.link}>{t('territories.holder.change')}</Text>
+            </Pressable>
+          </View>
+        )
       )}
 
       {who === 'group' && publisherId && !picking ? (
@@ -466,6 +425,10 @@ export function HolderSheet({
         </>
       )}
 
+    </>
+  );
+  const whenBlock = (
+    <>
       <View style={s.dates}>
         <View style={{ flex: 1, minWidth: 150 }}>
           <DateField
@@ -563,6 +526,102 @@ export function HolderSheet({
           </View>
         </View>
       ) : null}
+    </>
+  );
+
+  return (
+    <Sheet
+      visible
+      title={mode === 'edit' ? t('territories.holder.titleEdit') : t('territories.holder.titlePast')}
+      subtitle={mode === 'past' ? t('territories.holder.pastSub', { number }) : number}
+      onClose={onClose}
+      closeLabel={t('common.cancel')}
+      variant={width >= 900 ? 'centered' : 'bottom'}
+      footer={
+        <View style={s.foot}>
+          {problemText ? <Text style={s.warn}>{problemText}</Text> : null}
+          {error ? <Text style={s.error}>{error}</Text> : null}
+          {mode === 'past' ? (
+            <View style={s.row2}>
+              <Pressable
+                onPress={() => submit(true)}
+                disabled={!ready || busy}
+                style={[s.second, (!ready || busy) && s.goOff]}
+                accessibilityRole="button"
+              >
+                <Text style={s.secondText}>{t('territories.holder.addNext')}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => submit(false)}
+                disabled={!ready || busy}
+                style={[s.go, { flex: 1 }, (!ready || busy) && s.goOff]}
+                accessibilityRole="button"
+              >
+                {save.isPending ? <ActivityIndicator color="#fff" /> : <Text style={s.goText}>{t('territories.holder.add')}</Text>}
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <Pressable
+                onPress={() => submit(false)}
+                disabled={!ready || busy}
+                style={[s.go, (!ready || busy) && s.goOff]}
+                accessibilityRole="button"
+              >
+                {save.isPending ? <ActivityIndicator color="#fff" /> : <Text style={s.goText}>{t('territories.holder.save')}</Text>}
+              </Pressable>
+              <Pressable
+                onPress={() => (sure ? remove.mutate(row!.id) : setSure(true))}
+                disabled={busy}
+                style={[s.remove, sure && s.removeSure]}
+                accessibilityRole="button"
+              >
+                <Text style={[s.removeText, sure && s.removeTextSure]}>
+                  {sure ? t('territories.action.edit.removeSure') : t('territories.action.edit.remove')}
+                </Text>
+              </Pressable>
+            </>
+          )}
+          {mode === 'past' ? (
+            <Text style={s.rule}>{t('territories.holder.pastRule', { date: day(linesFrom) })}</Text>
+          ) : null}
+        </View>
+      }
+    >
+      {added > 0 ? <Text style={s.added}>{t('territories.holder.added')}</Text> : null}
+
+      {near ? (
+        <View style={s.near}>
+          {near.before ? (
+            <Text style={s.nearText}>
+              <Text style={s.nearKey}>{t('territories.holder.before')}: </Text>
+              {line(near.before)}
+            </Text>
+          ) : null}
+          <Text style={[s.nearText, s.nearThis]}>
+            <Text style={s.nearKey}>{t('territories.holder.this')}: </Text>
+            {line(row!)}
+          </Text>
+          {near.after ? (
+            <Text style={s.nearText}>
+              <Text style={s.nearKey}>{t('territories.holder.after')}: </Text>
+              {line(near.after)}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {mode === 'past' ? (
+        <>
+          {whenBlock}
+          {whoBlock}
+        </>
+      ) : (
+        <>
+          {whoBlock}
+          {whenBlock}
+        </>
+      )}
     </Sheet>
   );
 }
@@ -588,6 +647,18 @@ const s = StyleSheet.create({
     color: INK,
     backgroundColor: '#fff',
   },
+  choose: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: BRAND,
+    backgroundColor: '#fff',
+  },
+  chooseText: { fontFamily: 'Manrope_600SemiBold', fontSize: 15, color: BRAND },
   chosen: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -8561,6 +8561,8 @@ export interface TerritoryDetail {
    * territory only what was worked after the join.
    */
   lastWorkedOn?: string | null;
+  /** Joined territories count work only from this day (see lastWorkedOn). */
+  workedFrom?: string | null;
   /** Out of use since; null while in use. */
   archivedAt?: string | null;
   /** A decided re-cutting waits for it (17 November 2026); absent from an older server. */

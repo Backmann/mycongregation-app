@@ -17,7 +17,7 @@ import { confirm } from '../ConfirmHost';
 import { DateField } from '../DateField';
 import { extractErrorMessage, territoriesApi, type TerritoryDetail } from '../../lib/api';
 import { formatDateISO } from '../../lib/dates';
-import { keptFromOf } from '../../lib/territory-record';
+import { keptFromOf, linesFromOf } from '../../lib/territory-record';
 import { addDaysISO, formatDayShort } from '../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 
@@ -54,8 +54,19 @@ export function TerritoryCardSheet({
   // is a line of the S-13 («Добавить прошлую запись»).
   const today = formatDateISO(new Date());
   const keptFrom = keptFromOf(today);
-  const linesFrom = `${Number(keptFrom.slice(0, 4)) - 4}-09-01`;
+  const linesFrom = linesFromOf(today);
   const lastBefore = territory.lastCompletedOn && territory.lastCompletedOn < keptFrom ? territory.lastCompletedOn : '';
+  // One truth for «last worked» (7 December 2026): a line of the S-13 that
+  // ended worked no earlier than this day says it already — every count takes
+  // the later of the two. The day is not erased (a cut, a join and the nightly
+  // rule write it too, and a line can be taken back); the field just yields.
+  const lineLast =
+    territory.assignments
+      .map((a) => a.completedOn)
+      .filter((d): d is string => !!d && (!territory.workedFrom || d >= territory.workedFrom))
+      .sort()
+      .pop() ?? null;
+  const yieldsTo = lineLast && (!territory.lastCompletedOn || lineLast >= territory.lastCompletedOn) ? lineLast : null;
   const [last, setLast] = useState('');
   const [number, setNumber] = useState('');
   const [locality, setLocality] = useState('');
@@ -90,7 +101,7 @@ export function TerritoryCardSheet({
         note: note.trim() || null,
         // Only when changed: a later day of the S-13 is not overwritten by
         // an empty field.
-        ...(last !== lastBefore ? { lastCompletedOn: last || null } : {}),
+        ...(!yieldsTo && last !== lastBefore ? { lastCompletedOn: last || null } : {}),
       });
       await qc.invalidateQueries({ queryKey: ['territories'] });
       onClose();
@@ -189,15 +200,21 @@ export function TerritoryCardSheet({
         ))}
       </View>
 
-      <Text style={s.label}>{t('territories.card.lastWorked', { date: formatDayShort(keptFrom, lang) })}</Text>
-      <DateField value={last} onChange={setLast} />
-      <Text style={[s.hint, lastWrong && s.wrong]}>
-        {t('territories.card.lastWorkedRange', {
-          from: formatDayShort(linesFrom, lang),
-          to: formatDayShort(addDaysISO(keptFrom, -1), lang),
-        })}
-      </Text>
-      <Text style={s.hint}>{t('territories.card.lastWorkedHint')}</Text>
+      <Text style={s.label}>{t('territories.card.lastWorked')}</Text>
+      {yieldsTo ? (
+        <Text style={s.hint}>{t('territories.card.lastWorkedByLine', { date: formatDayShort(yieldsTo, lang) })}</Text>
+      ) : (
+        <>
+          <DateField value={last} onChange={setLast} />
+          <Text style={[s.hint, lastWrong && s.wrong]}>
+            {t('territories.card.lastWorkedRange', {
+              from: formatDayShort(linesFrom, lang),
+              to: formatDayShort(addDaysISO(keptFrom, -1), lang),
+            })}
+          </Text>
+          <Text style={s.hint}>{t('territories.card.lastWorkedHint')}</Text>
+        </>
+      )}
 
       <Text style={s.label}>{t('territories.card.note')}</Text>
       <TextInput
