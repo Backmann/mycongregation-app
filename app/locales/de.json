@@ -8304,6 +8304,7 @@
     },
     "card": {
       "title": "Gebietskarte",
+      "lastWorkedByLine": "Es gibt einen Eintrag „bearbeitet“ vom {{date}} — „zuletzt bearbeitet“ kommt daraus, ein eigenes Datum ist nicht nötig.",
       "edit": "Bearbeiten",
       "number": "Nummer",
       "numberHint": "Eine neue Nummer erscheint sofort in allen Zeilen des S-13 dieses Jahres; die alte bleibt im Protokoll.",
@@ -8322,7 +8323,7 @@
       "archiveHeld": "Archivieren geht, sobald niemand das Gebiet hat.",
       "archivedSince": "Archiviert seit {{date}} — der S-13-Verlauf bleibt erhalten.",
       "restore": "Wieder verwenden",
-      "lastWorked": "Zuletzt bearbeitet vor {{date}}",
+      "lastWorked": "Letzte Bearbeitung — wenn es keinen Ausgabe-Eintrag gibt",
       "lastWorkedRange": "Vom {{from}} bis {{to}}. Später: «Früheren Eintrag hinzufügen» bei den Ausgaben.",
       "lastWorkedHint": "Von der Papier-S-13, wenn es seitdem keine Einträge gibt. Zählt in der Abdeckung und auf der S-13; ohne Namen."
     },
@@ -9250,6 +9251,9 @@
     },
     "holder": {
       "titleEdit": "Eintrag korrigieren",
+      "noGroup": "Nein",
+      "namelessGroup": "Gruppengebiet — wenn so eingetragen",
+      "choosePerson": "Person auswählen",
       "nameless": "Namen bewahrt das S-13 erst ab {{date}} auf — dieser Eintrag ist älter, deshalb steht statt des Namens „—“. Daten und Art der Bearbeitung bleiben erhalten.",
       "titlePast": "Früherer Eintrag",
       "pastSub": "{{number}} · Beginn mit dem Papier-S-13",
