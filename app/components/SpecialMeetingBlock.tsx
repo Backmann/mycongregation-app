@@ -17,6 +17,10 @@ import { MEMORIAL_GENDER, MEMORIAL_NOT_BAPTIZED } from '../lib/memorial-people';
 import { langName, lineTimes, programmeEnd, SPECIAL_PART, SPECIAL_SONG_PARTS } from '../lib/special-meeting';
 import { extractErrorMessage } from '../lib/api';
 import { useUndo } from '../lib/undo';
+import { usePermissions } from '../lib/permissions';
+import { useMayOpen } from '../lib/useMayOpen';
+import { router } from 'expo-router';
+import { formatDateISO, startOfWeekMonday } from '../lib/dates';
 
 /** The colour of a special meeting everywhere: the mockup's indigo. */
 export const SPECIAL_ACCENT = '#4338ca';
@@ -100,6 +104,9 @@ export function SpecialMeetingBlock({
   const published = !!data?.event.publishedAt;
   const lang = langName(data?.event.translateTo ?? event.translateTo, t);
   const mine = duties.filter((d) => d.eventType === 'special');
+  const perms = usePermissions();
+  const mayOpen = useMayOpen();
+  const mayFillDuties = perms.canEditDuties && !!data?.editable && mayOpen('/publishers/duties-meeting');
 
   const nameOf = (line: MemorialItem): string | null =>
     line.personText ??
@@ -255,9 +262,12 @@ export function SpecialMeetingBlock({
         <Text style={styles.hint}>{t('specialMeeting.linesHint')}</Text>
       ) : null}
 
-      {mine.length > 0 ? (
+      {/* The duties of the meeting — and, for whoever fills them, the way
+          to its sheet: from here it was not to be found (review, 10 Dec). */}
+      {mine.length > 0 || mayFillDuties ? (
         <View style={styles.duties}>
           <Text style={styles.sectionLabel}>{t('specialMeeting.duties')}</Text>
+          {mine.length === 0 ? <Text style={styles.dutyNobody}>{t('specialMeeting.dutiesNone')}</Text> : null}
           {mine.map((d) => (
             <View key={d.id} style={styles.dutyRow}>
               <Text style={styles.dutyPlace}>{dutyLabel(d, t)}</Text>
@@ -266,6 +276,24 @@ export function SpecialMeetingBlock({
               </Text>
             </View>
           ))}
+          {mayFillDuties ? (
+            <Pressable
+              onPress={() =>
+                router.push({
+                  pathname: '/publishers/duties-meeting',
+                  params: {
+                    week: formatDateISO(startOfWeekMonday(new Date(`${event.date}T00:00:00`))),
+                    meeting: 'special',
+                  },
+                })
+              }
+              hitSlop={6}
+              accessibilityRole="link"
+              style={styles.dutiesLink}
+            >
+              <Text style={styles.link}>{t('specialMeeting.dutiesOpen')}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
@@ -733,13 +761,14 @@ const styles = StyleSheet.create({
   body: { gap: 10, paddingHorizontal: 16, paddingBottom: 16 },
   stateDraft: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#fef3c7',
     borderRadius: 8,
     padding: 10,
   },
-  stateDraftText: { flex: 1, fontSize: 12, fontFamily: 'Manrope_600SemiBold', color: '#b45309' },
+  stateDraftText: { flex: 1, minWidth: 180, fontSize: 12, fontFamily: 'Manrope_600SemiBold', color: '#b45309' },
   statePub: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -783,6 +812,7 @@ const styles = StyleSheet.create({
   textRow: { gap: 2, paddingVertical: 4 },
   noteText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: '#64748b', lineHeight: 17 },
   link: { fontFamily: 'Manrope_600SemiBold', fontSize: 12, color: SPECIAL_ACCENT },
+  dutiesLink: { paddingTop: 6 },
   addLine: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 10 },
   addLineText: { fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: SPECIAL_ACCENT },
   hint: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: '#94a3b8', lineHeight: 17 },

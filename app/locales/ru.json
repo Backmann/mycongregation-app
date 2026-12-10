@@ -10853,6 +10853,8 @@
     "removeLine": "Убрать строку",
     "lineRemoved": "Строка «{{label}}» убрана",
     "into": "на {{lang}}",
-    "themePlaceholder": "Тема речи, как её сообщили"
+    "themePlaceholder": "Тема речи, как её сообщили",
+    "dutiesNone": "Обязанности ещё не распределены",
+    "dutiesOpen": "Распределить обязанности →"
   }
 }
