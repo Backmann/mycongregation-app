@@ -69,7 +69,7 @@ export const readerTitleOrNull = (x) => x ?? null;\n`,
 );
 
 const { buildTimeline, clockPlus } = await import(pathToFileURL(join(out, 'home-timeline.mjs')));
-const { digestHome, isOver, entryTime, splitHome, isWeekChore, isWeeklyCleaning } = await import(pathToFileURL(join(out, 'home-digest.mjs')));
+const { digestHome, isOver, entryTime, splitHome, isWeekChore, isWeeklyCleaning, weeklyCleaningWeek } = await import(pathToFileURL(join(out, 'home-digest.mjs')));
 
 let failures = 0;
 let passed = 0;
@@ -972,6 +972,11 @@ const labels = (en) => (en ? en.myParts.map((p) => p.label) : null);
   check('уборка один раз: не уборка', isWeeklyCleaning(task('cart', 'x')), false);
   check('уборка один раз: ближайшего нет', isWeeklyCleaning(null), false);
   check('уборка один раз: встреча', isWeeklyCleaning({ type: 'meeting', key: 'm' }), false);
+  // The card stands for «Ваше ближайшее» only for that very week (review):
+  // this week's, done, must not stand in for next week's.
+  const wk = (w) => ({ type: 'task', key: 'k', dateISO: '2026-12-15', task: { item: { kind: 'cleaning', label: 'thorough', weekStartDate: w }, dateISO: '2026-12-15', weekOnly: false } });
+  check('уборка один раз: неделя ближайшей', weeklyCleaningWeek(wk('2026-12-14')), '2026-12-14');
+  check('уборка один раз: не уборка — недели нет', weeklyCleaningWeek(task('cleaning', 'after_meeting')), null);
 }
 
 if (failures) {

@@ -72,8 +72,19 @@ export function isWeeklyCleaning(en: TimelineEntry | null | undefined): boolean 
     !!en &&
     en.type === 'task' &&
     en.task.item.kind === 'cleaning' &&
-    en.task.item.label !== 'after_meeting'
+    en.task.item.label === 'thorough'
   );
+}
+
+/**
+ * The week the nearest weekly cleaning is in — the card may only stand for
+ * «Ваше ближайшее» when it shows that very week (review, 10 December 2026:
+ * this week's, done, stood in for next week's).
+ */
+export function weeklyCleaningWeek(en: TimelineEntry | null | undefined): string | null {
+  if (!isWeeklyCleaning(en) || en!.type !== 'task') return null;
+  const item = en!.task.item;
+  return item.weekStartDate ?? null;
 }
 
 /** A task for a whole week — no day of its own (a cleaning not yet planned). */

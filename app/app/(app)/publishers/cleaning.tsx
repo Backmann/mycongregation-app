@@ -237,12 +237,7 @@ export default function CleaningScreen() {
       // coordinator's to see; a past week nobody marked is said, without
       // any reminder sent.
       if (weekly.doneAt) {
-        const who =
-          weekly.doneBy?.leader && weekly.doneBy.name
-            ? weekly.doneBy.name
-            : weekly.doneBy
-              ? t('cleaningHall.done.byCoordinator')
-              : null;
+        const who = weekly.doneBy?.name ?? null;
         lines.push({
           text: who
             ? `${t('cleaningHall.doneMark')} · ${who}`

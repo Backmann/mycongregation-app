@@ -61,10 +61,9 @@ export function WeeklyDoneBlock({
   if (row.doneAt) {
     const at = new Date(row.doneAt);
     const when = `${at.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })}, ${at.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: false })}`;
-    const who =
-      row.doneBy?.leader && row.doneBy.name
-        ? row.doneBy.name
-        : t('cleaningHall.done.byCoordinator');
+    // The name as it is — a role guessed from today's leaders would call
+    // a member of 5 December, or an administrator, «the coordinator».
+    const who = row.doneBy?.name ?? null;
     return (
       <View style={[s.box, s.boxDone]}>
         <View style={s.head}>
@@ -73,7 +72,7 @@ export function WeeklyDoneBlock({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={s.titleDone}>{t('cleaningHall.done.title')}</Text>
-            <Text style={s.subDone}>{t('cleaningHall.done.by', { who, when })}</Text>
+            <Text style={s.subDone}>{who ? t('cleaningHall.done.by', { who, when }) : when}</Text>
             {row.shortage ? (
               <Text style={s.short}>{t('cleaningHall.shortage', { text: row.shortage })}</Text>
             ) : null}
@@ -95,13 +94,23 @@ export function WeeklyDoneBlock({
   }
 
   if (!begun) return null;
+  // This week: nothing is late yet — said plainly, and only to who can
+  // mark it. A past week nobody marked is the coordinator's to ask about.
+  const past = today > plusDays(row.weekStartDate, 6);
+  if (!past && !canMark) return null;
 
   return (
-    <View style={[s.box, s.boxOpen]}>
+    <View style={[s.box, past ? s.boxOpen : s.boxNeutral]}>
       <View style={s.head}>
-        <Ionicons name="alert-circle-outline" size={22} color="#c2410c" />
-        <Text style={s.titleOpen}>
-          {t('cleaningHall.done.notMarked', { group: groupName ?? '—' })}
+        <Ionicons
+          name={past ? 'alert-circle-outline' : 'time-outline'}
+          size={22}
+          color={past ? '#c2410c' : '#64748b'}
+        />
+        <Text style={past ? s.titleOpen : s.titleNeutral}>
+          {past
+            ? t('cleaningHall.done.notMarked', { group: groupName ?? '—' })
+            : t('cleaningHall.done.notYet')}
         </Text>
       </View>
       {canMark && open ? (
@@ -143,6 +152,8 @@ const s = StyleSheet.create({
   box: { borderRadius: 16, padding: 14, gap: 10, marginTop: 12, borderWidth: 1 },
   boxDone: { backgroundColor: '#f0fdfa', borderColor: '#99f6e4' },
   boxOpen: { backgroundColor: '#fff7ed', borderColor: '#fed7aa' },
+  boxNeutral: { backgroundColor: '#f8fafc', borderColor: '#e2e8f0' },
+  titleNeutral: { flex: 1, fontFamily: 'Manrope_600SemiBold', fontSize: 14, lineHeight: 20, color: '#334155' },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   tick: {
     width: 32,

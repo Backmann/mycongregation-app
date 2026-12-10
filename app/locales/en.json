@@ -3548,7 +3548,6 @@
       "doneThanks": "The hall is clean — thank you!",
       "doneAt": "Marked {{when}}",
       "doneByName": "Marked by {{name}}, {{when}}",
-      "doneByCoordinator": "Marked by the cleaning coordinator, {{when}}",
       "shortageSaid": "Ran out: {{text}}",
       "leadersMark": "«Done» is marked by the group overseer or his assistant. You will see it here once it is.",
       "supply": {
@@ -3559,7 +3558,7 @@
         "cloths": "cloths"
       },
       "otherLabel": "Other",
-      "shortageWho": "The cleaning coordinator sees it in «Hall cleaning», by this week.",
+      "shortageWho": "The cleaning coordinator sees it in «Hall cleaning», and so does your group.",
       "done": "Cleaning done"
     }
   },
@@ -6289,13 +6288,13 @@
     "done": {
       "title": "Done",
       "by": "{{who}}, {{when}}",
-      "byCoordinator": "marked by the coordinator",
       "notMarked": "«Done» not marked — {{group}}. Ask the group overseer.",
       "shortageLabel": "What ran out — if they said",
       "mark": "Mark as done",
       "markHint": "After a word with the group. If it was not done, mark nothing. It can be marked until {{date}}.",
       "bannerTitle": "The week {{range}} is not marked.",
-      "bannerBody": "Weekly cleaning — {{group}}. Ask the overseer and mark it if it was done."
+      "bannerBody": "Weekly cleaning — {{group}}. Ask the overseer and mark it if it was done.",
+      "notYet": "Not marked yet — the week is not over."
     }
   },
   "dutiesScreen": {
@@ -6998,7 +6997,7 @@
       "TERRITORY_LAST_WORKED_RANGE": "The last day worked here can be from {{from}} up to (not including) {{before}}. Later: add a line to the territory’s lines.",
       "TERRITORY_END_UNDO_EXPIRED": "It can no longer be undone — more than ten minutes have passed or the line was changed since. Correct the line in the territory’s lines.",
       "CLEANING_NOT_ASSIGNED": "No weekly cleaning is assigned for this week.",
-      "CLEANING_DONE_FORBIDDEN": "Only this week's group, its overseer or the cleaning coordinator can mark it done.",
+      "CLEANING_DONE_FORBIDDEN": "«Done» can be marked by the group overseer, his assistant, the cleaning coordinator or an administrator.",
       "CLEANING_DONE_OUT_OF_TIME": "«Done» can be marked from the first day of the week until two weeks after.",
       "CLEANING_GROUP_UNKNOWN": "There is no such group.",
       "CLEANING_NOT_MONDAY": "A week is given by its Monday.",

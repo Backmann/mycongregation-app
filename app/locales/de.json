@@ -3548,7 +3548,6 @@
       "doneThanks": "Der Saal ist sauber — danke!",
       "doneAt": "Markiert {{when}}",
       "doneByName": "Markiert von {{name}}, {{when}}",
-      "doneByCoordinator": "Markiert vom Reinigungskoordinator, {{when}}",
       "shortageSaid": "Gefehlt hat: {{text}}",
       "leadersMark": "«Erledigt» markiert der Gruppenaufseher oder sein Gehilfe. Hier sehen Sie, wenn es markiert ist.",
       "supply": {
@@ -3559,7 +3558,7 @@
         "cloths": "Tücher"
       },
       "otherLabel": "Sonstiges",
-      "shortageWho": "Der Reinigungskoordinator sieht es unter «Saalreinigung» bei dieser Woche.",
+      "shortageWho": "Der Reinigungskoordinator sieht es unter «Saalreinigung», ebenso Ihre Gruppe.",
       "done": "Reinigung erledigt"
     }
   },
@@ -6289,13 +6288,13 @@
     "done": {
       "title": "Erledigt",
       "by": "{{who}}, {{when}}",
-      "byCoordinator": "vom Koordinator markiert",
       "notMarked": "«Erledigt» nicht markiert — {{group}}. Fragen Sie den Gruppenaufseher.",
       "shortageLabel": "Was hat gefehlt — falls gesagt",
       "mark": "Als erledigt markieren",
       "markHint": "Nach einem Gespräch mit der Gruppe. Wenn nicht gereinigt wurde, nichts markieren. Markieren bis {{date}}.",
       "bannerTitle": "Die Woche {{range}} ist nicht markiert.",
-      "bannerBody": "Wöchentliche Reinigung — {{group}}. Fragen Sie den Aufseher und markieren Sie sie, wenn sie erledigt ist."
+      "bannerBody": "Wöchentliche Reinigung — {{group}}. Fragen Sie den Aufseher und markieren Sie sie, wenn sie erledigt ist.",
+      "notYet": "Noch nicht markiert — die Woche läuft noch."
     }
   },
   "dutiesScreen": {
@@ -6998,7 +6997,7 @@
       "TERRITORY_LAST_WORKED_RANGE": "Das Datum der letzten Bearbeitung geht hier vom {{from}} bis vor dem {{before}}. Später: eine Zeile bei den Ausgaben hinzufügen.",
       "TERRITORY_END_UNDO_EXPIRED": "Rückgängig geht nicht mehr — mehr als zehn Minuten vorbei oder der Eintrag wurde seitdem geändert. Korrigieren Sie die Zeile bei den Ausgaben.",
       "CLEANING_NOT_ASSIGNED": "Für diese Woche ist keine wöchentliche Reinigung zugeteilt.",
-      "CLEANING_DONE_FORBIDDEN": "„Gereinigt“ markieren kann nur die Gruppe dieser Woche, ihr Aufseher oder der Reinigungskoordinator.",
+      "CLEANING_DONE_FORBIDDEN": "«Erledigt» markieren können der Gruppenaufseher, sein Gehilfe, der Reinigungskoordinator oder ein Administrator.",
       "CLEANING_DONE_OUT_OF_TIME": "„Gereinigt“ kann ab dem ersten Tag der Woche bis zwei Wochen danach markiert werden.",
       "CLEANING_GROUP_UNKNOWN": "Diese Gruppe gibt es nicht.",
       "CLEANING_NOT_MONDAY": "Eine Woche wird mit ihrem Montag angegeben.",

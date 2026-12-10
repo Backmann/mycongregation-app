@@ -26,10 +26,9 @@ function doneByLine(
 ): string {
   const d = new Date(at);
   const when = `${d.toLocaleDateString(lang, { weekday: 'short' })} ${d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hour12: false })}`;
-  if (!by) return t('home.weeklyCleaning.doneAt', { when });
-  return by.leader && by.name
+  return by?.name
     ? t('home.weeklyCleaning.doneByName', { name: by.name, when })
-    : t('home.weeklyCleaning.doneByCoordinator', { when });
+    : t('home.weeklyCleaning.doneAt', { when });
 }
 
 /** «7–13 декабря» in the reader's language. */
@@ -63,6 +62,7 @@ export function WeeklyCleaningCard({
   onWindows,
   calendarLine,
   fallback,
+  standsForWeek,
 }: {
   /** Says «Ваше ближайшее» itself when the card above it is not there. */
   withLabel: boolean;
@@ -71,6 +71,12 @@ export function WeeklyCleaningCard({
   calendarLine?: ReactNode;
   /** What to show if the summary has no weekly cleaning after all. */
   fallback?: ReactNode;
+  /**
+   * The week «Ваше ближайшее» is about, when this card stands for it: a
+   * different week here (this week's, done; the nearest is next week's)
+   * draws the ordinary card first, then this one as before.
+   */
+  standsForWeek?: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -102,6 +108,14 @@ export function WeeklyCleaningCard({
   });
 
   if (!weekly) return fallback ? <>{fallback}</> : null;
+  if (fallback && standsForWeek && standsForWeek !== weekly.weekStart) {
+    return (
+      <>
+        {fallback}
+        <WeeklyCleaningCard withLabel={false} onWindows={onWindows} />
+      </>
+    );
+  }
 
   // A general cleaning covers the week (cleaning R-11): the weekly one is
   // part of it — no day, no «Убрано»; the way to the general cleaning.

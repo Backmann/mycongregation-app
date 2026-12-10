@@ -90,7 +90,7 @@ import {
   buildTimeline,
   clockPlus,
 } from "../../../lib/home-timeline";
-import { isWeeklyCleaning, awaySegments, digestHome, entryTime, isOver, isOwnEntry, isPlainMeeting, isSlimDay, isWeekChore, splitHome } from "../../../lib/home-digest";
+import { isWeeklyCleaning, weeklyCleaningWeek, awaySegments, digestHome, entryTime, isOver, isOwnEntry, isPlainMeeting, isSlimDay, isWeekChore, splitHome } from "../../../lib/home-digest";
 import { partDisplay } from "../../../lib/part-display";
 import { MyGlowRow } from "../../../components/MyGlowRow";
 import { WindowsPlanDialog } from "../../../components/WindowsPlan";
@@ -3201,6 +3201,7 @@ export default function HomeScreen() {
   // «Ваше ближайшее» — the same cleaning was said twice, one card above the
   // other (cleaning R-14, 10 December 2026).
   const nextIsWeekly = isWeeklyCleaning(digest.next);
+  const nextWeeklyWeek = weeklyCleaningWeek(digest.next);
   const nextCard = data.loading ? (
     <View style={s.section}>
       <SectionLabel>{t("home.next.title")}</SectionLabel>
@@ -3230,6 +3231,7 @@ export default function HomeScreen() {
       onWindows={setWindows}
       calendarLine={nextIsWeekly ? <CalendarLine /> : null}
       fallback={nextIsWeekly ? nextCard : null}
+      standsForWeek={nextIsWeekly ? nextWeeklyWeek : null}
     />
   );
 
