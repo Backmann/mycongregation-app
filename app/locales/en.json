@@ -474,17 +474,63 @@
     },
     "lastEdited": "Last changed by {{name}} · {{when}}",
     "memberSince": {
-      "question": "When did he come to our congregation?",
-      "now": "Just now — this month",
-      "month": "Give the month",
-      "long": "Long in the congregation",
-      "required": "Give the month he came to the congregation",
       "hint": {
-        "now": "Months before he came do not count as missed: in his first six months he will not become “inactive” just because there are no reports here yet.",
-        "month": "Counting starts from this month. If someone who has long not been serving is entered from a paper card, give the month he came to the congregation — then six months without reports show at once.",
-        "long": "No date needed: he is counted like everyone long in the congregation — by the reports of the last six closed months.",
         "edit": "Empty — long in the congregation. Reports and status count from this month at the earliest."
       }
+    },
+    "arrival": {
+      "question": {
+        "brother": "How did he come to our congregation?",
+        "sister": "How did she come to our congregation?"
+      },
+      "new": "New publisher",
+      "moved": "From another congregation",
+      "long": "Here for a long time",
+      "otherMonth": "Another month",
+      "month": {
+        "new": "Which month is the first report for?",
+        "moved": "In our congregation since which month?"
+      },
+      "required": "Choose how the person came to the congregation — it decides from which month the reports count.",
+      "monthRequired": "Choose a month.",
+      "hint": {
+        "none": "Nothing is chosen in advance: the answer decides from which month the reports count.",
+        "new": "The first report is submitted to our congregation. Choose its month.",
+        "moved": "Earlier reports stayed with the other congregation. Choose the month of arrival.",
+        "long": "No date needed: counted like everyone who has long been in the congregation — by the reports of the last six closed months."
+      },
+      "result": {
+        "new": "Ministry starts — {{month}}. That month's report counts in the S-1; \"In our congregation since\" stays empty.",
+        "moved": "\"In our congregation since\": {{month}}. Reports before that month belong to the previous congregation and are not in our S-1."
+      }
+    },
+    "become": {
+      "button": {
+        "brother": "Now a publisher",
+        "sister": "Now a publisher"
+      },
+      "title": {
+        "brother": "Became an unbaptized publisher",
+        "sister": "Became an unbaptized publisher"
+      },
+      "subtitle": "The same card — no second one, no duplicate",
+      "month": "Which month is the first report for?",
+      "pickMonth": "Choose the month of the first report — the ministry and the S-1 count start there.",
+      "reportNow": "Is the report for {{month}} in already?",
+      "reportNowSub": "Enter it right here",
+      "served": "Shared in the ministry",
+      "studies": "Bible studies",
+      "whatTitle": "What changes",
+      "what1": "Appointment — unbaptized publisher, ministry from {{month}}",
+      "what2": "The report for {{month}} counts in the S-1; \"In our congregation since\" is cleared",
+      "what3": "Meeting parts, history and group stay with the card",
+      "confirm": "Confirm",
+      "done": {
+        "brother": "{{name}} is now an unbaptized publisher",
+        "sister": "{{name}} is now an unbaptized publisher"
+      },
+      "reportFailed": "The card has changed, but the report for {{month}} was not saved",
+      "fileReport": "File the report in Reports"
     }
   },
   "capabilities": {
@@ -837,6 +883,33 @@
     "allIn": {
       "title": "All reports are submitted",
       "body": "There is nothing to submit for the recent months. A submitted report can be corrected under “Reports” while the month is open."
+    },
+    "beforeMember": {
+      "title": "Report before \"In our congregation since\"",
+      "subtitle": "Such a report is not in the S-1. How was it really?",
+      "none": "All settled — thank you.",
+      "line": "Report for {{report}}, but the card says \"in our congregation since {{since}}\".",
+      "fix": "With us since {{month}}",
+      "keep": "Right — a transfer",
+      "fine": "\"With us since…\" sets \"In our congregation since\" to the report's month — written to the journal, editable on the card. \"It is right\" leaves it: that month was in the previous congregation.",
+      "fixed": "{{name}}: in the congregation since {{month}} — the report counts in the S-1",
+      "kept": "{{name}}: left as it is",
+      "strip": "Report before \"In our congregation since\": {{name}}",
+      "stripMany_one": "Reports before \"In our congregation since\": {{count}} card",
+      "stripMany_other": "Reports before \"In our congregation since\": {{count}} cards",
+      "stripSub": "not in the S-1 · decide how it was"
+    },
+    "notYetMember": {
+      "title": "The report for {{month}} will not count in the S-1",
+      "body": "The card says \"in our congregation since {{since}}\" — in this month the person belongs to another congregation.",
+      "ask": "How was it really?",
+      "fix": "With us since {{month}}",
+      "keep": "It is right — {{month}} was in the previous congregation",
+      "fine": "The first button sets \"In our congregation since\" to the report's month; written to the journal, editable on the card.",
+      "askSecretary": "The secretary can correct the card — please tell him.",
+      "fixedShort": "In the congregation since {{month}} — the report counts in the S-1",
+      "keptShort": "Left as it is: the month was in the previous congregation.",
+      "bodyNoMonth": "By the card, the person is not yet in our congregation in this month. The secretary can correct the card — please tell him."
     }
   },
   "serviceGroups": {
@@ -4937,7 +5010,8 @@
       "thoroughPlannedAt": "Weekly cleaning day",
       "loginNotNeeded": "No sign-in needed",
       "loginNotNeededUntil": "No sign-in needed until",
-      "signedOutThere": "Signed out on one device"
+      "signedOutThere": "Signed out on one device",
+      "memberSinceCheckedAt": "\"It is right\" about \"In our congregation since\""
     },
     "noValue": "empty",
     "changedNoValues": "changed (values are not kept)",
@@ -7002,7 +7076,10 @@
       "CLEANING_GROUP_UNKNOWN": "There is no such group.",
       "CLEANING_NOT_MONDAY": "A week is given by its Monday.",
       "CLEANING_COVERED_BY_GENERAL": "There is a general cleaning this week — the weekly one is part of it, no day is needed.",
-      "CLEANING_NOT_GENERAL": "This event is not a general cleaning."
+      "CLEANING_NOT_GENERAL": "This event is not a general cleaning.",
+      "MEMBER_SINCE_CHECK_FORBIDDEN": "Only the secretary and an administrator check \"In our congregation since\".",
+      "NO_MEMBER_SINCE": "The card has no \"In our congregation since\" to confirm. Refresh the screen.",
+      "NOT_A_STUDENT": "This is no longer a student — the card has changed. Refresh the screen."
     }
   },
   "stage": {
@@ -9926,7 +10003,8 @@
         "convention": "Convention",
         "field_service": "Meetings for field service",
         "accounts_month": "Accounts report",
-        "accounts_audit": "Accounts audit"
+        "accounts_audit": "Accounts audit",
+        "new_publisher": "New publisher"
       },
       "stage": {
         "general_cleaning": {
@@ -9952,6 +10030,9 @@
         },
         "accounts_audit": {
           "once": "after the body’s task"
+        },
+        "new_publisher": {
+          "once": "first midweek after"
         }
       },
       "gapTime": "The event has no time yet — the text says it will be announced. Add it under Events and it will appear in the text.",
@@ -10001,7 +10082,8 @@
         "accounts_month": "Monthly accounts report",
         "accounts_audit": "Accounts audit done",
         "assembly_screens": "Circuit assembly program on the screens",
-        "campaign_part": "15 minutes before the campaign"
+        "campaign_part": "15 minutes before the campaign",
+        "new_publisher": "New unbaptized publisher"
       },
       "when": {
         "general_cleaning": "the last meeting before the cleaning",
@@ -10015,13 +10097,15 @@
         "accounts_month": "every month from the 1st · midweek · you add the report text",
         "accounts_audit": "when the audit task is marked done · the next midweek meeting",
         "assembly_screens": "the last midweek meeting · straight to the chairman, 3 weeks ahead",
-        "campaign_part": "regional convention · a task for the Life and Ministry overseer 6 weeks ahead"
+        "campaign_part": "regional convention · a task for the Life and Ministry overseer 6 weeks ahead",
+        "new_publisher": "first appointed an unbaptized publisher · first midweek meeting after · you decide"
       },
       "group": {
         "events": "From Events",
         "conventions": "Conventions",
         "fieldService": "Meetings for field service",
-        "accounts": "Congregation accounts"
+        "accounts": "Congregation accounts",
+        "people": "People"
       },
       "sample": {
         "when": "Saturday, March 13, 9:00",
@@ -10034,7 +10118,9 @@
         "report": "[report text]",
         "months": "September – November",
         "program": "https://…",
-        "place": "Lindenstraße 5, Hamm"
+        "place": "Lindenstraße 5, Hamm",
+        "person": "Olga Novikova",
+        "became": "has become"
       },
       "open": "Templates",
       "screenTitle": "Templates",
@@ -10065,7 +10151,9 @@
         "month": "month",
         "report": "report",
         "months": "months",
-        "program": "program"
+        "program": "program",
+        "person": "person",
+        "became": "became"
       }
     },
     "wide": {

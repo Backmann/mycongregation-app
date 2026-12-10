@@ -1,3 +1,4 @@
+import { BecomePublisherSheet } from '../../../components/publisher-card/BecomePublisherSheet';
 import { useBottomRoom } from '../../../components/Sheet';
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
 import { goBack } from '../../../components/NavHistory';
@@ -119,6 +120,8 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
   // Service history for the S-21 record card (web print). Loaded lazily —
   // S-21 record card (web print) via the dedicated, elder-guarded endpoint.
   const [s21Open, setS21Open] = useState(false);
+  // A student who starts to report (R-41): the guided step, same card.
+  const [becomeOpen, setBecomeOpen] = useState(false);
   const [s21Loading, setS21Loading] = useState(false);
   const s21Years = useMemo(() => availableServiceYears(), []);
   const generateS21 = async (serviceYear: number) => {
@@ -340,6 +343,8 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
           onS21: () => setS21Open(true),
           onConfirmContacts: () => confirmContactsMutation.mutate(),
           confirmingContacts: confirmContactsMutation.isPending,
+          onBecomePublisher:
+            publisher.appointment === 'student' ? () => setBecomeOpen(true) : undefined,
         }}
         access={
           <View style={styles.accessWrap}>
@@ -393,6 +398,13 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
           </View>
         }
       />
+      {(publisher.appointment === 'student' || becomeOpen) && canEditPublishers ? (
+        <BecomePublisherSheet
+          publisher={publisher}
+          visible={becomeOpen}
+          onClose={() => setBecomeOpen(false)}
+        />
+      ) : null}
       <Dialog
         visible={s21Open}
         title={t('publishers.s21.title')}

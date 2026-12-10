@@ -71,6 +71,8 @@ export interface PublisherCardActions {
   onS21: () => void;
   onConfirmContacts: () => void;
   confirmingContacts: boolean;
+  /** A student who starts to report (R-41): the guided step, same card. */
+  onBecomePublisher?: () => void;
 }
 
 const KIND_COLOR: Record<string, string> = {
@@ -211,6 +213,18 @@ export function PublisherCardView({
               <Pressable onPress={actions.onS21} style={({ pressed }) => [styles.btn, pressed && styles.pressed]} testID="card-s21">
                 <Ionicons name="document-text-outline" size={16} color="#0369a1" />
                 <Text style={styles.btnText}>S-21</Text>
+              </Pressable>
+            ) : null}
+            {actions.canEdit && actions.onBecomePublisher ? (
+              <Pressable
+                onPress={actions.onBecomePublisher}
+                style={({ pressed }) => [styles.btn, styles.btnBecome, pressed && styles.pressedDark]}
+                testID="card-become-publisher"
+              >
+                <Ionicons name="star-outline" size={16} color="#fff" />
+                <Text style={[styles.btnText, styles.btnPrimaryText]}>
+                  {t(`publishers.become.button.${publisher.gender === 'sister' ? 'sister' : 'brother'}`)}
+                </Text>
               </Pressable>
             ) : null}
             {actions.canEdit ? (
@@ -1075,6 +1089,7 @@ const styles = StyleSheet.create({
   },
   btnText: { fontFamily: FONT.bold, fontSize: 13.5, color: '#0369a1' },
   btnPrimary: { backgroundColor: '#0e7490', borderColor: '#0e7490' },
+  btnBecome: { backgroundColor: '#0f766e', borderColor: '#0f766e' },
   btnPrimaryText: { color: '#fff' },
   pressed: { opacity: 0.7 },
   pressedDark: { opacity: 0.85 },

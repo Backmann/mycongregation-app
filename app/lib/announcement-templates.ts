@@ -20,6 +20,10 @@ export const TOKENS = [
   'report',
   'months',
   'program',
+  // A new unbaptized publisher's name (R-41).
+  'person',
+  // «стал» / «стала» — keeps a sister's form in own words (R-41).
+  'became',
 ] as const;
 export type Token = (typeof TOKENS)[number];
 
