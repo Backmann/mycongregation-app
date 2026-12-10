@@ -136,7 +136,11 @@
     "endAll": "Auf allen Geräten abmelden",
     "endAllHint": "Bei einem verlorenen Telefon: Die Anmeldung endet überall, das Passwort bleibt. Die Person erhält eine Benachrichtigung und, wenn eine Adresse hinterlegt ist, eine E-Mail.",
     "endAllTitle": "Auf allen Geräten abmelden?",
-    "endAllBody": "{{name}} muss sich auf jedem Gerät neu anmelden. Das Passwort bleibt unverändert."
+    "endAllBody": "{{name}} muss sich auf jedem Gerät neu anmelden. Das Passwort bleibt unverändert.",
+    "dangerTitle": "Gefährliche Aktionen",
+    "dangerHint": "Jede fragt nach einer Bestätigung und wird im Protokoll festgehalten.",
+    "endOneTitle": "Auf diesem Gerät abmelden?",
+    "endOneBody": "{{name}} wird auf diesem Gerät sofort abgemeldet. Andere Geräte bleiben angemeldet, das Passwort bleibt. Die Person wird benachrichtigt."
   },
   "tabs": {
     "schedule": "Programm",
@@ -1449,13 +1453,11 @@
   },
   "admin": {
     "users": {
-      "title": "Benutzer",
       "help": {
         "all": "Alle · {{count}}",
         "needHelp": "Hilfe nötig · {{count}}",
         "none": "Niemand braucht Hilfe",
         "noneHint": "Alle, die einen Zugang haben, konnten sich anmelden: keine fehlgeschlagenen Versuche, keine abgelaufenen Codes, keine Konten ohne Passwort.",
-        "openCardOf": "Karte öffnen: {{name}}",
         "reason": {
           "failed": "Der letzte Anmeldeversuch ist fehlgeschlagen – {{when}}: {{why}}.",
           "codeExpired": "Noch keine Anmeldung. Der Code ist am {{date}} abgelaufen – geben Sie einen neuen aus.",
@@ -1465,7 +1467,6 @@
           "codeWaiting": "Ein Code wurde ausgegeben und noch nicht benutzt – gültig bis {{date}}."
         }
       },
-      "countSummary": "{{count}} Benutzer",
       "noUsers": "Keine Benutzer",
       "you": "Sie",
       "neverLoggedIn": "Noch nie angemeldet",
@@ -1489,18 +1490,10 @@
         "sheetTitle": "Wem gehört dieses Konto?",
         "sheetHint": "Wählen Sie den Verkündiger, dem der Zugang {{email}} gehört."
       },
-      "readOnlyNote": "Diese Liste der Zugänge dient nur der Ansicht. Einen Zugang erteilen oder ändern Sie unter „Versammlung“ → „Verkündiger“, in der Karte der Person: dort wird das Konto der Person zugeordnet, die Rolle folgt der Ernennung.",
       "noPassword": {
-        "neverInvited": "Es wurde keine Einladung verschickt",
-        "codeLivesUntil": "Eingeladen — der Code gilt bis {{date}}",
-        "codeExpired": "Der Einladungscode ist am {{date}} abgelaufen — neuen ausstellen",
-        "fix": "Setzen",
         "sheetTitle": "Passwort setzen",
         "placeholder": "Mindestens {{count}} Zeichen",
-        "sheetHint": "Der Zugang {{email}} besteht, hat aber kein Passwort — so kann sich niemand anmelden. Setzen Sie eines und geben Sie es persönlich weiter.",
-        "invite": "Einladen",
-        "inviting": "Wird gesendet…",
-        "invited": "E-Mail gesendet"
+        "sheetHint": "Der Zugang {{email}} besteht, hat aber kein Passwort — so kann sich niemand anmelden. Setzen Sie eines und geben Sie es persönlich weiter."
       },
       "client": {
         "android": "Android",
@@ -1512,9 +1505,99 @@
         "browser": "Browser",
         "outdated": "alte Version"
       },
-      "loginName": {
-        "sheetTitle": "Name für die Anmeldung",
-        "sheetHint": "Damit meldet sich die Person an. Der alte Name funktioniert sofort nicht mehr — wenn sie ihn schon kennt, sagen Sie ihr Bescheid."
+      "tiles": {
+        "logins_one": "Anmeldung",
+        "logins_other": "Anmeldungen",
+        "thisWeek": "diese Woche",
+        "noLogin": "ohne Anmeldung"
+      },
+      "search": "Name oder Anmeldename",
+      "searchClear": "Suche leeren",
+      "searchNone": "Niemand passt zu «{{query}}»",
+      "searchNoneHint": "Gesucht wird nach Vor-, Nachname und Anmeldename. Keine Anmeldung? Siehe Reiter «Ohne Anmeldung».",
+      "filterNone": "Auf diesen Filter passt gerade niemand",
+      "tabs": {
+        "noLogin": "Ohne Anmeldung · {{count}}"
+      },
+      "filter": {
+        "noEmail": "Ohne E-Mail · {{count}}",
+        "longAway": "Lange nicht da · {{count}}",
+        "browserOnly": "Nur Browser · {{count}}"
+      },
+      "adminWarning": {
+        "only": "Die Versammlung hat nur einen Administrator. Verliert er den Zugang, kann ihn niemand wiederherstellen — ernennen Sie einen zweiten.",
+        "one": "In 30 Tagen war nur 1 von {{total}} Administratoren angemeldet. Verliert er den Zugang, kann ihn niemand wiederherstellen.",
+        "none": "In 30 Tagen war keiner der {{total}} Administratoren angemeldet. Geht der Zugang verloren, kann ihn niemand wiederherstellen."
+      },
+      "table": {
+        "person": "Person",
+        "device": "Gerät",
+        "notify": "Benachrichtigungen",
+        "seen": "Zuletzt"
+      },
+      "row": {
+        "noEmail": "ohne E-Mail",
+        "needsHelp": "braucht Hilfe",
+        "pioneer": "PIONIER"
+      },
+      "bell": {
+        "ok": "kommen an",
+        "blocked": "kommen nicht an",
+        "off": "nicht eingeschaltet"
+      },
+      "detail": {
+        "title": "Anmeldung",
+        "noEmail": "Keine E-Mail: ein vergessenes Passwort kann die Person nicht selbst zurücksetzen. Unten unter «Zugang» eintragen.",
+        "notifications": "Benachrichtigungen",
+        "notArriving": "Kommen nicht an.",
+        "homeScreenHint": "«Beim Anmelden helfen» zeigt, wie man das Symbol hinzufügt.",
+        "whoGets": "Wer was bekommt →",
+        "history": "Anmeldeverlauf",
+        "historyNone": "Noch keine Einträge",
+        "historyAll": "Ganzer Verlauf im Protokoll →",
+        "access": "Zugang",
+        "help": "Beim Anmelden helfen",
+        "helpAsk": "Ist ein Gerät dabei, auf dem die Person schon angemeldet ist?",
+        "helpAskHint": "Der Server sieht, wo die Anmeldung war — ob das Gerät dabei ist, weiß nur die Person selbst.",
+        "yes": "Ja",
+        "no": "Nein",
+        "helpYes": "Auf jenem Gerät: «Profil» → «Auf einem anderen Gerät anmelden». Der Code erscheint dort — hier muss nichts ausgegeben werden.",
+        "loginNameIs": "Anmeldename:",
+        "afterTitle": "Danach:",
+        "afterHome": "auf dem iPhone — «Teilen» → «Zum Home-Bildschirm», sonst kommen keine Benachrichtigungen an.",
+        "afterEmail": "Und eine E-Mail eintragen — ohne sie lässt sich das Passwort nicht selbst zurücksetzen."
+      },
+      "history": {
+        "created": "Zugang erteilt",
+        "signInCode": "Anmeldecode für 30 Minuten",
+        "signedOutEverywhere": "überall abgemeldet",
+        "signedOutThere": "auf einem Gerät abgemeldet",
+        "loginName": "Anmeldename geändert",
+        "password": "Passwort gesetzt",
+        "isActive": "Zugang ein- oder ausgeschaltet",
+        "role": "Rolle geändert",
+        "other": "Zugang geändert"
+      },
+      "noLogin": {
+        "intro": "Verkündiger ohne Anmeldung in der App. Oben steht, wer bald eine Aufgabe im Programm hat. Mit «Keine Anmeldung nötig» markierte zählen nicht mit.",
+        "none": "Alle haben eine Anmeldung",
+        "lookAgain": "Frist abgelaufen — neu prüfen",
+        "partWeek": "Aufgabe in der Woche ab {{date}}",
+        "give": "Zugang geben",
+        "notNeeded": "Keine Anmeldung nötig",
+        "markedTitle": "Keine Anmeldung nötig · {{count}}",
+        "until": "bis {{date}}",
+        "remove": "Aufheben",
+        "sheetTitle": "Keine Anmeldung nötig",
+        "sheetBody": "Die Person zählt 12 Monate nicht zu «Ohne Anmeldung» und kehrt dann mit dem Hinweis «neu prüfen» zurück. Zugang kann jederzeit gegeben werden.",
+        "why": "Warum",
+        "onlyList": "Nur Auswahl aus der Liste: Gründe werden nicht als Text gespeichert.",
+        "confirm": "Für 12 Monate markieren",
+        "reason": {
+          "no_device": "Kein Telefon oder Computer",
+          "child": "Ein Kind",
+          "declined": "Möchte nicht"
+        }
       }
     }
   },
@@ -4837,7 +4920,10 @@
       "publicTalkNumbers": "Vorträge (Repertoire)",
       "done": "Gereinigt",
       "shortage": "Was gefehlt hat",
-      "thoroughPlannedAt": "Tag der wöchentlichen Reinigung"
+      "thoroughPlannedAt": "Tag der wöchentlichen Reinigung",
+      "loginNotNeeded": "Keine Anmeldung nötig",
+      "loginNotNeededUntil": "Keine Anmeldung nötig bis",
+      "signedOutThere": "Auf einem Gerät abgemeldet"
     },
     "noValue": "leer",
     "changedNoValues": "geändert (Werte werden nicht gespeichert)",
@@ -4969,7 +5055,8 @@
       "homeMarkHome": "als Wohnhaus markiert",
       "homeMarkNot": "als kein Wohnhaus markiert",
       "homeMarkRule": "Markierung entfernt"
-    }
+    },
+    "onlyPerson": "Nur: {{name}} ✕"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",
@@ -6932,7 +7019,6 @@
       "entryTitle": "Bildschirm für die Bühne",
       "entrySub": "Ein Laptop oder Tablet am Pult zeigt den Ablauf der Zusammenkunft",
       "listTitle": "Bühnenbildschirme",
-      "peopleTitle": "Personen",
       "notYet": "noch nicht angemeldet",
       "newPassword": "Neues Passwort",
       "passwordKeep": "Leer lassen, um das Passwort zu behalten",

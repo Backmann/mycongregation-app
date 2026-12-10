@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import {
   ActivityIndicator,
   Pressable,
@@ -186,10 +187,16 @@ export default function JournalScreen() {
   // back — found among hundreds of edits without a separate bin screen.
   const [restorable, setRestorable] = useState(false);
   const wide = useWindowDimensions().width >= 768;
+  // One person's entries, from «Вся история» on the users screen (R-25):
+  // the history of a sign-in among the congregation's thousands.
+  const params = useLocalSearchParams<{ person?: string; personName?: string }>();
+  const [person, setPerson] = useState<string | null>(
+    typeof params.person === 'string' && params.person ? params.person : null,
+  );
 
   const query = useInfiniteQuery({
     throwOnError: failsScreen,
-    queryKey: ['journal', section, restorable],
+    queryKey: ['journal', section, restorable, person],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       journalApi.list({
@@ -197,6 +204,7 @@ export default function JournalScreen() {
         before: pageParam,
         entityType: section ? (SECTION_TYPES[section] ?? section) : undefined,
         restorable: restorable ? '1' : undefined,
+        personId: person ?? undefined,
       }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: user?.role === 'admin',
@@ -243,6 +251,15 @@ export default function JournalScreen() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[styles.filters, wide && styles.filtersWrap]}
       >
+        {person ? (
+          <Chip
+            label={t('journal.onlyPerson', {
+              name: typeof params.personName === 'string' ? params.personName : '',
+            })}
+            active
+            onPress={() => setPerson(null)}
+          />
+        ) : null}
         <Chip
           label={t('journal.filtersAll')}
           active={section === null && !restorable}

@@ -205,6 +205,7 @@ const STEPS = [
   ['QR-код', 'node', ['scripts/check-qr.mjs']],
   // Who the list of accounts points at as stuck at the door — case by case.
   ['Кому нужна помощь', 'node', ['scripts/check-access-help.mjs']],
+  ['Числа экрана «Пользователи»', 'node', ['scripts/check-users-screen.mjs']],
   ['Состояние для чтения с экрана в вебе', 'node', ['scripts/check-aria-state.mjs']],
   ['Отмена стёртого хода встречи', 'node', ['scripts/check-conduct-undo.mjs']],
   ['Листы на весь экран прокручиваются', 'node', ['scripts/check-sheet-scroll.mjs']],
