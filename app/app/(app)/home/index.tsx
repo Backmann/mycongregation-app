@@ -90,7 +90,7 @@ import {
   buildTimeline,
   clockPlus,
 } from "../../../lib/home-timeline";
-import { awaySegments, digestHome, entryTime, isOver, isOwnEntry, isPlainMeeting, isSlimDay, isWeekChore, splitHome } from "../../../lib/home-digest";
+import { isWeeklyCleaning, weeklyCleaningWeek, awaySegments, digestHome, entryTime, isOver, isOwnEntry, isPlainMeeting, isSlimDay, isWeekChore, splitHome } from "../../../lib/home-digest";
 import { partDisplay } from "../../../lib/part-display";
 import { MyGlowRow } from "../../../components/MyGlowRow";
 import { WindowsPlanDialog } from "../../../components/WindowsPlan";
@@ -3197,7 +3197,12 @@ export default function HomeScreen() {
       month: "long",
     });
 
-  const next = data.loading ? (
+  // The nearest thing is the group's weekly cleaning: then its own card IS
+  // «Ваше ближайшее» — the same cleaning was said twice, one card above the
+  // other (cleaning R-14, 10 December 2026).
+  const nextIsWeekly = isWeeklyCleaning(digest.next);
+  const nextWeeklyWeek = weeklyCleaningWeek(digest.next);
+  const nextCard = data.loading ? (
     <View style={s.section}>
       <SectionLabel>{t("home.next.title")}</SectionLabel>
       <SkeletonCard rows={2} />
@@ -3216,10 +3221,18 @@ export default function HomeScreen() {
     />
   ) : null;
 
+  const next = nextIsWeekly ? null : nextCard;
+
   // The group's weekly cleaning, from a week before its week (cleaning
   // R-01, 5 December 2026) — under the card, or in its place.
   const weeklyCleaning = data.loading ? null : (
-    <WeeklyCleaningCard withLabel={!digest.next} onWindows={setWindows} />
+    <WeeklyCleaningCard
+      withLabel={!digest.next || nextIsWeekly}
+      onWindows={setWindows}
+      calendarLine={nextIsWeekly ? <CalendarLine /> : null}
+      fallback={nextIsWeekly ? nextCard : null}
+      standsForWeek={nextIsWeekly ? nextWeeklyWeek : null}
+    />
   );
 
   // The three lists after the card — lib/home-digest.ts splitHome.

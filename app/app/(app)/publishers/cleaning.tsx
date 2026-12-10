@@ -87,6 +87,14 @@ export default function CleaningScreen() {
     queryFn: () => cleaningApi.range(startISO, endISO),
   });
   const groupsQ = useQuery({ queryKey: ['service-groups'], queryFn: () => serviceGroupsApi.list({}) });
+  // Last week, for the coordinator: a weekly cleaning nobody marked is said
+  // at the top, so a word with the group can follow (cleaning R-14).
+  const lastMonday = formatDateISO(addWeeks(atMidnight(thisMonday), -1));
+  const lastWeekQ = useQuery({
+    queryKey: ['cleaning', 'range', lastMonday, thisMonday],
+    queryFn: () => cleaningApi.range(lastMonday, thisMonday),
+    enabled: perms.canEditCleaning,
+  });
   const moves = useMeetingMoves();
   const eventsQ = useQuery({ queryKey: ['special-events', 'all'], queryFn: () => specialEventsApi.list({ all: true }) });
   const settingsQ = useQuery({ queryKey: ['meeting-settings'], queryFn: () => meetingSettingsApi.getOverview() });
@@ -129,6 +137,15 @@ export default function CleaningScreen() {
   }
 
   const canPrint = perms.canEditCleaning || perms.isElder || perms.isAdmin;
+  const unmarked = coordinator
+    ? (lastWeekQ.data ?? []).find(
+        (a) =>
+          a.slotType === 'thorough' &&
+          !!a.serviceGroupId &&
+          !a.doneAt &&
+          !generalCovering(eventsQ.data, lastMonday),
+      )
+    : undefined;
   const print = () =>
     printCleaningQuarter({
       weekStart: atMidnight(wide ? chosen : thisMonday),
@@ -216,15 +233,23 @@ export default function CleaningScreen() {
     } else if (weekly) {
       const when = weekly.thoroughPlannedAt ? dayOf(weekly.thoroughPlannedAt) : t('cleaningHall.dayNotSet');
       lines.push({ text: t('cleaningHall.weekly', { group: groupName.get(weekly.serviceGroupId!) ?? '—', when }), style: styles.sub });
-      // «Убрано» and what ran out (cleaning R-06) — the coordinator's to see;
-      // a past week nobody marked is said, without any reminder sent.
+      // «Убрано», who said it, and what ran out (cleaning R-14) — the
+      // coordinator's to see; a past week nobody marked is said, without
+      // any reminder sent.
       if (weekly.doneAt) {
+        const who = weekly.doneBy?.name ?? null;
         lines.push({
-          text: weekly.shortage
-            ? `${t('cleaningHall.doneMark')} · ${t('cleaningHall.shortage', { text: weekly.shortage })}`
+          text: who
+            ? `${t('cleaningHall.doneMark')} · ${who}`
             : t('cleaningHall.doneMark'),
           style: styles.done,
         });
+        if (weekly.shortage) {
+          lines.push({
+            text: t('cleaningHall.shortage', { text: weekly.shortage }),
+            style: styles.shortage,
+          });
+        }
       } else if (coordinator && week < thisMonday) {
         lines.push({ text: t('cleaningHall.notMarked'), style: styles.sub });
       }
@@ -306,6 +331,7 @@ export default function CleaningScreen() {
   });
 
   const list = (
+    // keyboard-ok: the list has no field; the week's fields are in CleaningWeekEditor, which scrolls with KeyboardScroll itself
     <ScrollView style={wide ? styles.listPane : styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.column}>
         {coordinator ? (
@@ -316,6 +342,26 @@ export default function CleaningScreen() {
           >
             <Ionicons name="calendar-outline" size={18} color="#fff" />
             <Text style={styles.fillText}>{t('cleaningHall.fill.open')}</Text>
+          </Pressable>
+        ) : null}
+        {unmarked ? (
+          <Pressable
+            style={({ pressed }) => [styles.unmarked, pressed && styles.pressed]}
+            onPress={() => open(lastMonday)}
+            accessibilityRole="button"
+          >
+            <Ionicons name="alert-circle-outline" size={22} color="#c2410c" />
+            <Text style={styles.unmarkedText}>
+              <Text style={styles.unmarkedBold}>
+                {t('cleaningHall.done.bannerTitle', {
+                  range: formatWeekRange(atMidnight(lastMonday), lang),
+                })}
+              </Text>{' '}
+              {t('cleaningHall.done.bannerBody', {
+                group: groupName.get(unmarked.serviceGroupId!) ?? '—',
+              })}
+            </Text>
+            <Ionicons name="chevron-forward" size={18} color="#c2410c" />
           </Pressable>
         ) : null}
         <Pressable
@@ -397,6 +443,20 @@ export default function CleaningScreen() {
 }
 
 const styles = StyleSheet.create({
+  unmarked: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#fff7ed',
+    borderWidth: 1,
+    borderColor: '#fed7aa',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 8,
+  },
+  unmarkedText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: FONT.regular, color: '#7c2d12' },
+  unmarkedBold: { fontFamily: FONT.bold },
+  shortage: { fontSize: 13, fontFamily: FONT.medium, color: WARN },
   fill: {
     flexDirection: 'row',
     alignItems: 'center',

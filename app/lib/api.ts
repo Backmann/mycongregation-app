@@ -3106,6 +3106,11 @@ export interface CleaningAssignment {
   doneAt?: string | null;
   doneByUserId?: string | null;
   shortage?: string | null;
+  /**
+   * Who said «Убрано», by name, and whether he leads the group — or the
+   * coordinator did, after a word with the group (cleaning R-14).
+   */
+  doneBy?: { name: string | null; leader: boolean } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -3207,6 +3212,11 @@ export interface CongregationSummary {
       plannedAt: string | null;
       windows: number[];
       doneAt: string | null;
+      /** What ran out, as the one who said «Убрано» wrote it (R-14). */
+      shortage?: string | null;
+      /** Who said «Убрано» (R-14). */
+      doneBy?: { name: string | null; leader: boolean } | null;
+      /** He may choose the day and say «Убрано»: the group's leaders, the coordinator, admin (R-02, R-14). */
       canPick: boolean;
       /** A general cleaning covers that week (cleaning R-11). */
       general?: { eventId: string; date: string; time: string | null } | null;
