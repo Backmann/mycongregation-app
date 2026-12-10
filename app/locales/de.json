@@ -10397,9 +10397,8 @@
     "minutes": "{{n}} Min.",
     "wholeMeeting": "ganze Zusammenkunft",
     "editLine": "Zeile bearbeiten",
-    "typeName": "Namen eintragen (Gast)",
-    "speakerPlaceholder": "Zum Beispiel: ein Bruder vom Bethel",
-    "pickBrother": "Einen Bruder der Versammlung wählen",
+    "typeName": "Bruder einer anderen Versammlung — Namen eintragen",
+    "pickBrother": "Einen Bruder unserer Versammlung wählen",
     "lineName": "Bezeichnung",
     "lineNamePlaceholder": "Zum Beispiel: Interview",
     "lineMinutes": "Minuten",
@@ -10409,6 +10408,10 @@
     "into": "ins {{lang}}e",
     "themePlaceholder": "Das Thema des Vortrags, wie mitgeteilt",
     "dutiesNone": "Noch keine Aufgaben verteilt",
-    "dutiesOpen": "Aufgaben verteilen →"
+    "dutiesOpen": "Aufgaben verteilen →",
+    "guestTag": "Gast",
+    "guestEmpty": "Namen eintragen",
+    "guestPlaceholder": "Vor- und Nachname",
+    "guestHint": "Zum Beispiel ein Bruder der eingeladenen Versammlung oder der Gast des Besuchs. Die Versammlung bei Bedarf nach einem Komma."
   }
 }
