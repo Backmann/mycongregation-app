@@ -10412,6 +10412,7 @@
     "guestTag": "guest",
     "guestEmpty": "Type the name",
     "guestPlaceholder": "First and last name",
-    "guestHint": "For example, a brother of the invited congregation or the visit’s guest. Add the congregation after a comma if needed."
+    "guestHint": "For example, a brother of the invited congregation or the visit’s guest. Add the congregation after a comma if needed.",
+    "themeAdd": "+ Add the theme"
   }
 }

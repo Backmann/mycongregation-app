@@ -216,6 +216,7 @@ export function SpecialMeetingBlock({
         value={data?.event.theme ?? null}
         canWrite={canWrite}
         placeholder={t('specialMeeting.themePlaceholder')}
+        emptyText={canWrite ? t('specialMeeting.themeAdd') : undefined}
         onSave={(theme) => themeM.mutate(theme)}
       />
 
@@ -600,6 +601,7 @@ function TextRow({
   canWrite,
   placeholder,
   startOpen = false,
+  emptyText,
   onSave,
   onCancel,
 }: {
@@ -608,6 +610,8 @@ function TextRow({
   canWrite: boolean;
   placeholder: string;
   startOpen?: boolean;
+  /** Said in place of «—» to whoever may fill it: «Вписать тему». */
+  emptyText?: string;
   onSave: (text: string | null) => void;
   onCancel?: () => void;
 }) {
@@ -626,7 +630,12 @@ function TextRow({
         accessibilityRole={canWrite ? 'button' : undefined}
       >
         <Text style={styles.lineLabel}>{label}</Text>
-        <Text style={value ? styles.readValue : styles.emptyValue}>{value || '—'}</Text>
+        <View style={styles.readRow}>
+          <Text style={value ? styles.readValue : emptyText ? styles.addValue : styles.emptyValue}>
+            {value || emptyText || '—'}
+          </Text>
+          {canWrite && value ? <Ionicons name="create-outline" size={14} color="#94a3b8" /> : null}
+        </View>
       </Pressable>
       <Sheet
         visible={open}
@@ -894,6 +903,7 @@ const styles = StyleSheet.create({
   lineLabel: { fontSize: 13, fontFamily: 'Manrope_600SemiBold', color: '#334155' },
   readValue: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: '#0f172a' },
   emptyValue: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: '#94a3b8' },
+  addValue: { fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: SPECIAL_ACCENT },
   textRow: { gap: 2, paddingVertical: 4 },
   readRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   guestTag: {

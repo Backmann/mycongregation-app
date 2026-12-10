@@ -10412,6 +10412,7 @@
     "guestTag": "Gast",
     "guestEmpty": "Namen eintragen",
     "guestPlaceholder": "Vor- und Nachname",
-    "guestHint": "Zum Beispiel ein Bruder der eingeladenen Versammlung oder der Gast des Besuchs. Die Versammlung bei Bedarf nach einem Komma."
+    "guestHint": "Zum Beispiel ein Bruder der eingeladenen Versammlung oder der Gast des Besuchs. Die Versammlung bei Bedarf nach einem Komma.",
+    "themeAdd": "+ Thema eintragen"
   }
 }
