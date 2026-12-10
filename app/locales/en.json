@@ -136,7 +136,11 @@
     "endAll": "Sign out on all devices",
     "endAllHint": "For a lost phone: the sign-in ends everywhere, the password stays. The person gets a notification and, if there is an address, an email.",
     "endAllTitle": "Sign out on all devices?",
-    "endAllBody": "{{name}} will need to sign in again on every device. The password does not change."
+    "endAllBody": "{{name}} will need to sign in again on every device. The password does not change.",
+    "dangerTitle": "Dangerous actions",
+    "dangerHint": "Each asks for confirmation and is recorded in the journal.",
+    "endOneTitle": "Sign out on this device?",
+    "endOneBody": "{{name}} is signed out on this device at once. Other devices stay signed in; the password is unchanged. The person is notified."
   },
   "tabs": {
     "schedule": "Program",
@@ -1449,13 +1453,11 @@
   },
   "admin": {
     "users": {
-      "title": "Users",
       "help": {
         "all": "All · {{count}}",
         "needHelp": "Need help · {{count}}",
         "none": "Nobody to help",
         "noneHint": "Everyone with a login has signed in successfully: no failed attempts, no expired codes, no accounts without a password.",
-        "openCardOf": "Open the card of {{name}}",
         "reason": {
           "failed": "The last sign-in attempt failed — {{when}}: {{why}}.",
           "codeExpired": "No sign-in yet. The code expired on {{date}} — issue a new one.",
@@ -1465,7 +1467,6 @@
           "codeWaiting": "A code has been issued and not used yet — valid until {{date}}."
         }
       },
-      "countSummary": "{{count}} users",
       "noUsers": "No users",
       "you": "You",
       "neverLoggedIn": "Never signed in",
@@ -1489,18 +1490,10 @@
         "sheetTitle": "Whose account is this?",
         "sheetHint": "Choose the publisher this login ({{email}}) belongs to."
       },
-      "readOnlyNote": "This list of logins is read-only. Grant or change a login in “Congregation” → “Publishers”, on the person's card: that is where an account is tied to a person, and the role follows the appointment.",
       "noPassword": {
-        "neverInvited": "No invitation has been sent",
-        "codeLivesUntil": "Invited — the code is valid until {{date}}",
-        "codeExpired": "The invitation code expired on {{date}} — issue a new one",
-        "fix": "Set one",
         "sheetTitle": "Set a password",
         "placeholder": "At least {{count}} characters",
-        "sheetHint": "The login {{email}} exists but has no password, so nobody can sign in with it. Set one and pass it on in person.",
-        "invite": "Invite",
-        "inviting": "Sending…",
-        "invited": "Email sent"
+        "sheetHint": "The login {{email}} exists but has no password, so nobody can sign in with it. Set one and pass it on in person."
       },
       "client": {
         "android": "Android",
@@ -1512,9 +1505,99 @@
         "browser": "browser",
         "outdated": "outdated version"
       },
-      "loginName": {
-        "sheetTitle": "Name to sign in with",
-        "sheetHint": "This is what the person types to sign in. The old name stops working at once — if they already know it, tell them."
+      "tiles": {
+        "logins_one": "sign-in",
+        "logins_other": "sign-ins",
+        "thisWeek": "this week",
+        "noLogin": "without sign-in"
+      },
+      "search": "Name or sign-in name",
+      "searchClear": "Clear search",
+      "searchNone": "Nobody matches «{{query}}»",
+      "searchNoneHint": "We search first and last names and sign-in names. No sign-in? See the «Without sign-in» tab.",
+      "filterNone": "Nobody fits this filter right now",
+      "tabs": {
+        "noLogin": "Without sign-in · {{count}}"
+      },
+      "filter": {
+        "noEmail": "No email · {{count}}",
+        "longAway": "Away for a while · {{count}}",
+        "browserOnly": "Browser only · {{count}}"
+      },
+      "adminWarning": {
+        "only": "The congregation has one administrator. If he loses access, nobody can restore it — appoint a second.",
+        "one": "Only 1 of {{total}} administrators signed in within 30 days. If he loses access, nobody can restore it.",
+        "none": "None of the {{total}} administrators signed in within 30 days. If access is lost, nobody can restore it."
+      },
+      "table": {
+        "person": "Person",
+        "device": "Device",
+        "notify": "Notifications",
+        "seen": "Last seen"
+      },
+      "row": {
+        "noEmail": "no email",
+        "needsHelp": "needs help",
+        "pioneer": "PIONEER"
+      },
+      "bell": {
+        "ok": "arrive",
+        "blocked": "do not arrive",
+        "off": "not switched on"
+      },
+      "detail": {
+        "title": "Sign-in",
+        "noEmail": "No email: a forgotten password cannot be restored by the person. Add it below, under «Access».",
+        "notifications": "Notifications",
+        "notArriving": "Not arriving.",
+        "homeScreenHint": "«Help sign in» shows how to add the icon.",
+        "whoGets": "Who gets what →",
+        "history": "Sign-in history",
+        "historyNone": "No entries yet",
+        "historyAll": "Full history in the journal →",
+        "access": "Access",
+        "help": "Help sign in",
+        "helpAsk": "Is a device already signed in at hand?",
+        "helpAskHint": "The server sees where the person signed in — only he knows whether that device is with him.",
+        "yes": "Yes",
+        "no": "No",
+        "helpYes": "On that device: «Profile» → «Sign in on another device». The code appears there — nothing needs issuing here.",
+        "loginNameIs": "Sign-in name:",
+        "afterTitle": "Then:",
+        "afterHome": "on an iPhone — «Share» → «Add to Home Screen», otherwise notifications will not arrive.",
+        "afterEmail": "And add an email — without it the password cannot be restored."
+      },
+      "history": {
+        "created": "access given",
+        "signInCode": "30-minute sign-in code",
+        "signedOutEverywhere": "signed out everywhere",
+        "signedOutThere": "signed out on one device",
+        "loginName": "sign-in name changed",
+        "password": "password set",
+        "isActive": "access switched on or off",
+        "role": "role changed",
+        "other": "access changed"
+      },
+      "noLogin": {
+        "intro": "Publishers without a sign-in. Those with a part coming are first. Cards marked «No sign-in needed» are not in this number.",
+        "none": "Everyone has a sign-in",
+        "lookAgain": "year over — look again",
+        "partWeek": "part in the week of {{date}}",
+        "give": "Give access",
+        "notNeeded": "No sign-in needed",
+        "markedTitle": "No sign-in needed · {{count}}",
+        "until": "until {{date}}",
+        "remove": "Remove",
+        "sheetTitle": "No sign-in needed",
+        "sheetBody": "The person leaves the «Without sign-in» count for 12 months, then returns there marked «look again». Access can be given at any time.",
+        "why": "Why",
+        "onlyList": "A choice from the list only: no reasons are kept in words.",
+        "confirm": "Mark for 12 months",
+        "reason": {
+          "no_device": "No phone or computer",
+          "child": "A child",
+          "declined": "Does not want to"
+        }
       }
     }
   },
@@ -4837,7 +4920,10 @@
       "publicTalkNumbers": "Talk repertoire",
       "done": "Done",
       "shortage": "What ran out",
-      "thoroughPlannedAt": "Weekly cleaning day"
+      "thoroughPlannedAt": "Weekly cleaning day",
+      "loginNotNeeded": "No sign-in needed",
+      "loginNotNeededUntil": "No sign-in needed until",
+      "signedOutThere": "Signed out on one device"
     },
     "noValue": "empty",
     "changedNoValues": "changed (values are not kept)",
@@ -4969,7 +5055,8 @@
       "homeMarkHome": "marked a home",
       "homeMarkNot": "marked not a home",
       "homeMarkRule": "mark removed"
-    }
+    },
+    "onlyPerson": "Only: {{name}} ✕"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
@@ -6932,7 +7019,6 @@
       "entryTitle": "Stage display",
       "entrySub": "A laptop or tablet at the lectern shows the meeting as it runs",
       "listTitle": "Stage displays",
-      "peopleTitle": "People",
       "notYet": "not signed in yet",
       "newPassword": "New password",
       "passwordKeep": "Leave empty to keep the password",

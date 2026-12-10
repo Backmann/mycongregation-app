@@ -284,6 +284,28 @@ export interface SignedInPlace {
   id?: string;
 }
 
+/** Why a card needs no sign-in — a word from a list, never free text (R-25). */
+export type NotNeededReason = "no_device" | "child" | "declined";
+
+/** A card with no sign-in, as the users screen lists it (R-25). */
+export interface WithoutLoginRow {
+  publisherId: string;
+  displayName: string;
+  appointment: string;
+  groupName: string | null;
+  /** Monday of the nearest week with a published part of his, or null. */
+  nextPartWeek: string | null;
+  notNeeded: { reason: NotNeededReason; until: string; expired: boolean } | null;
+}
+
+export interface WithoutLoginReport {
+  /** Without a sign-in, the marked ones left out — the screen's number. */
+  count: number;
+  /** Marked «Вход не нужен», still within their year. */
+  notNeeded: number;
+  rows: WithoutLoginRow[];
+}
+
 /** A code for signing in on another device, as the device showing it sees it. */
 export interface SignInCodeMade {
   id: string;
@@ -353,6 +375,8 @@ export interface PublicUser {
   inviteExpiresAt: string | null;
   /** The name on the account's card — whose it is. Absent from an older server. */
   publisherName?: string | null;
+  /** A regular, special or missionary pioneer — the users list only (R-25). */
+  pioneer?: boolean;
   /**
    * The last refusal, when it came after the last time the person got in —
    * see lib/access-help.ts. Absent from an older server.
@@ -1444,6 +1468,36 @@ export const usersApi = {
       `/users/${userId}/sessions/end`,
     );
     return data;
+  },
+  /** Where this person is signed in — the places only (users audit, 6 December 2026). */
+  async sessionsOf(userId: string): Promise<SignedInPlace[]> {
+    const { data } = await api.get<SignedInPlace[]>(`/users/${userId}/sessions`);
+    return data;
+  },
+  /** «Выйти там» on one device of his; the others stay (R-25). */
+  async endSessionFor(userId: string, placeId: string): Promise<{ ended: number }> {
+    const { data } = await api.post<{ ended: number }>(
+      `/users/${userId}/sessions/${placeId}/end`,
+    );
+    return data;
+  },
+  /** Cards with no sign-in, and «Вход не нужен» (users screen, R-25). */
+  async withoutLogin(): Promise<WithoutLoginReport> {
+    const { data } = await api.get<WithoutLoginReport>("/users/without-login");
+    return data;
+  },
+  async markNotNeeded(
+    publisherId: string,
+    reason: NotNeededReason,
+  ): Promise<{ reason: NotNeededReason; until: string }> {
+    const { data } = await api.put<{ reason: NotNeededReason; until: string }>(
+      `/users/without-login/${publisherId}/not-needed`,
+      { reason },
+    );
+    return data;
+  },
+  async clearNotNeeded(publisherId: string): Promise<void> {
+    await api.delete(`/users/without-login/${publisherId}/not-needed`);
   },
   async list(): Promise<PublicUser[]> {
     const { data } = await api.get<PublicUser[]>("/users");

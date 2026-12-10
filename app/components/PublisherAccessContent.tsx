@@ -35,6 +35,7 @@ import type {
   GrantAccessInput,
   Publisher,
   SignInCodeMade,
+  SignedInPlace,
 } from "../lib/api";
 import { codePageLink } from "../lib/sign-in-code";
 import { useAuth } from "../lib/auth";
@@ -90,6 +91,9 @@ export function PublisherAccessContent({
       queryKey: ["publisher-access", publisher.id],
     });
     queryClient.invalidateQueries({ queryKey: ["publisher", publisher.id] });
+    // The users screen shows the same sign-in, and its sheet holds this
+    // very form (R-25): its rows and counts follow.
+    queryClient.invalidateQueries({ queryKey: ["users"] });
   };
 
   const grantMutation = useMutation({
@@ -134,6 +138,21 @@ export function PublisherAccessContent({
     meta: { inlineError: true },
     mutationFn: () => usersApi.signInCodeFor(publisher.userId!),
     onSuccess: (made) => setSignCode(made),
+  });
+
+  /**
+   * «Выйти там» on one of his devices — the lost phone of somebody who still
+   * uses the computer at home (R-25). The others stay; he is told on them.
+   */
+  const [endOne, setEndOne] = useState<SignedInPlace | null>(null);
+  const endOneMutation = useMutation({
+    meta: { inlineError: true },
+    mutationFn: (place: SignedInPlace) =>
+      usersApi.endSessionFor(publisher.userId!, place.id!),
+    onSuccess: () => {
+      setEndOne(null);
+      invalidate();
+    },
   });
 
   const endAllMutation = useMutation({
@@ -302,26 +321,19 @@ export function PublisherAccessContent({
           <SignedInPlaces
             places={access.signedIn}
             emptyText={t("places.cardNone")}
+            // An administrator ends one device of somebody else's (R-25);
+            // one's own are ended from «Где вы вошли».
+            onSignOut={
+              publisher.userId && publisher.userId !== me?.id
+                ? (place) => {
+                    if (!place.id) return;
+                    endOneMutation.reset();
+                    setEndOne(place);
+                  }
+                : undefined
+            }
+            signingOut={endOneMutation.isPending ? (endOne?.id ?? null) : null}
           />
-          {publisher.userId &&
-          publisher.userId !== me?.id &&
-          access.signedIn.length > 0 ? (
-            <>
-              <Pressable
-                style={styles.secondaryBtn}
-                onPress={() => {
-                  endAllMutation.reset();
-                  setEndAllConfirm(true);
-                }}
-                accessibilityRole="button"
-              >
-                <Text style={[styles.secondaryBtnText, styles.dangerText]}>
-                  {t("publisherAccess.endAll")}
-                </Text>
-              </Pressable>
-              <Text style={styles.hint}>{t("publisherAccess.endAllHint")}</Text>
-            </>
-          ) : null}
         </View>
       ) : null}
       {access.hasPassword === false && !access.invitePendingUntil ? (
@@ -510,26 +522,61 @@ export function PublisherAccessContent({
       </Pressable>
       <Text style={styles.hint}>{t("publisherAccess.resetPasswordHint")}</Text>
 
-      <Pressable
-        style={styles.secondaryBtn}
-        onPress={() =>
-          access.isActive
-            ? setDisableConfirm(true)
-            : updateMutation.mutate({ isActive: true })
-        }
-        disabled={updateMutation.isPending}
-      >
-        <Text
-          style={[
-            styles.secondaryBtnText,
-            access.isActive && styles.dangerText,
-          ]}
+      {/* What cannot be taken back with one tap lives apart, in red, so it
+          is never pressed on the way to «Код входа» (R-25). Turning access
+          back on is not dangerous: it stays outside. */}
+      {access.isActive ? (
+        <View style={styles.dangerZone}>
+          <Text style={styles.dangerTitle}>
+            {t("publisherAccess.dangerTitle")}
+          </Text>
+          {publisher.userId &&
+          publisher.userId !== me?.id &&
+          (access.signedIn?.length ?? 0) > 0 ? (
+            <>
+              <Pressable
+                style={styles.dangerBtn}
+                onPress={() => {
+                  endAllMutation.reset();
+                  setEndAllConfirm(true);
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.dangerBtnText}>
+                  {t("publisherAccess.endAll")}
+                </Text>
+              </Pressable>
+              <Text style={styles.dangerHint}>
+                {t("publisherAccess.endAllHint")}
+              </Text>
+            </>
+          ) : null}
+          <Pressable
+            style={styles.dangerBtn}
+            onPress={() => setDisableConfirm(true)}
+            disabled={updateMutation.isPending}
+            accessibilityRole="button"
+          >
+            <Text style={styles.dangerBtnText}>
+              {t("publisherAccess.disableAccess")}
+            </Text>
+          </Pressable>
+          <Text style={styles.dangerHint}>
+            {t("publisherAccess.dangerHint")}
+          </Text>
+        </View>
+      ) : (
+        <Pressable
+          style={styles.secondaryBtn}
+          onPress={() => updateMutation.mutate({ isActive: true })}
+          disabled={updateMutation.isPending}
+          accessibilityRole="button"
         >
-          {access.isActive
-            ? t("publisherAccess.disableAccess")
-            : t("publisherAccess.enableAccess")}
-        </Text>
-      </Pressable>
+          <Text style={styles.secondaryBtnText}>
+            {t("publisherAccess.enableAccess")}
+          </Text>
+        </Pressable>
+      )}
 
       <Dialog
         visible={signCode !== null}
@@ -697,6 +744,29 @@ export function PublisherAccessContent({
         expiresAt={issued?.inviteExpiresAt ?? null}
         onClose={() => setIssued(null)}
       />
+
+      <Dialog
+        visible={endOne !== null}
+        title={t("publisherAccess.endOneTitle")}
+        icon="log-out-outline"
+        iconTint="#dc2626"
+        iconBg="#fee2e2"
+        cancelLabel={t("publisherAccess.cancel")}
+        confirmLabel={t("places.signOutThere")}
+        confirmDanger
+        pending={endOneMutation.isPending}
+        onConfirm={() => endOne && endOneMutation.mutate(endOne)}
+        onCancel={() => setEndOne(null)}
+      >
+        <Text style={dialogText.body}>
+          {t("publisherAccess.endOneBody", { name: publisher.displayName })}
+        </Text>
+        {endOneMutation.isError ? (
+          <Text style={styles.error}>
+            {extractErrorMessage(endOneMutation.error)}
+          </Text>
+        ) : null}
+      </Dialog>
 
       <Dialog
         visible={endAllConfirm}
@@ -1895,6 +1965,42 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 16,
     fontFamily: "Manrope_600SemiBold",
+  },
+  dangerZone: {
+    marginTop: 22,
+    borderWidth: 1,
+    borderColor: "#fecaca",
+    backgroundColor: "#fef2f2",
+    borderRadius: 14,
+    padding: 12,
+  },
+  dangerTitle: {
+    fontSize: 11,
+    letterSpacing: 0.7,
+    textTransform: "uppercase",
+    color: "#b91c1c",
+    fontFamily: "Manrope_700Bold",
+  },
+  dangerBtn: {
+    borderWidth: 1,
+    borderColor: "#fca5a5",
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  dangerBtnText: {
+    fontFamily: "Manrope_600SemiBold",
+    fontSize: 15,
+    color: "#b91c1c",
+  },
+  dangerHint: {
+    fontFamily: "Manrope_400Regular",
+    fontSize: 12,
+    color: "#7f1d1d",
+    lineHeight: 17,
+    marginTop: 6,
   },
   secondaryBtn: {
     borderWidth: 1,

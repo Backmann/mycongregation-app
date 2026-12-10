@@ -59,6 +59,8 @@ const OVERVIEW = new Set<string>([
   // page 2 and the sending (S-61, 17 November 2026).
   '/special-events/folder/[id]',
   '/publishers/list',
+  // The users as a table with one person's sign-in beside it (R-25).
+  '/publishers/admin-users',
   // A table of the duties with the picker beside it (27 October 2026).
   '/publishers/responsibilities',
   // The publisher's card in two columns on its own (28 October 2026).
