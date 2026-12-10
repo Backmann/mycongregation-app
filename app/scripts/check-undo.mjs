@@ -98,6 +98,9 @@ const UNDONE = {
   'conductRunsApi.drop': ['app/(app)/schedule/conduct.tsx', 'conductRunsApi.restore'],
   'coVisitItemsApi.remove': ['app/(app)/cart/co-schedule.tsx', 'coVisitItemsApi.restore'],
   'dutiesApi.removeDuty': ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
+  'memorialApi.removeLine': ['components/SpecialMeetingBlock.tsx', 'memorialApi.restoreLine'],
+  // A visit's special meeting and its lines (special-events R-12).
+  'specialMeetingsApi.remove': ['components/SpecialMeetingSection.tsx', 'specialMeetingsApi.restore'],
   'dutiesApi.removePlace': ['lib/useDutiesWeek.ts', 'dutiesApi.restore'],
   'externalCongregationsApi.remove': ['app/(app)/talk-coordinator/congregations.tsx', 'externalCongregationsApi.restore'],
   'fieldServiceApi.remove': ['app/(app)/cart/field-service.tsx', 'fieldServiceApi.undelete'],
@@ -145,7 +148,7 @@ const NO_UNDO = {
   'publishersApi.purge': 'erasure of a person’s data on request — final',
   'publicTalksApi.deactivate': 'a talk retired from the catalogue; the catalogue brings it back',
   // No screen deletes it.
-  'memorialApi.removeLine': 'no screen calls it',
+
   'pioneerSchoolApi.remove': 'no screen calls it',
   'tasksApi.removeMeeting': 'the agenda left the app on 1 December 2026',
   // Not yet (undo R-11, stage 3): rare by the live journal.

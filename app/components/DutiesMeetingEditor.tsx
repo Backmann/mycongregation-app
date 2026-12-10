@@ -25,7 +25,7 @@ import { placeKey, virtualDuties } from '../lib/duty-places';
 import { FreeAtMeeting } from './duties/IdleCard';
 import { useMeetingMoves } from '../lib/useMeetingMoves';
 
-export type DutyMeeting = 'midweek' | 'weekend' | 'memorial';
+export type DutyMeeting = 'midweek' | 'weekend' | 'memorial' | 'special';
 
 const atMidnight = (iso: string) => new Date(`${iso}T00:00:00`);
 
@@ -110,13 +110,24 @@ export function DutiesMeetingEditor({
   const automationOn = settingsQ.data?.congregation.assignmentAutomationEnabled ?? false;
   const autoDutyIds = autoDutyIdsOf(automationOn, assignmentsQ.data?.data ?? [], duties);
 
-  const dateISO = meeting === 'memorial' ? (rules.memorial?.date ?? null) : rules.dateOf(meeting);
+  const dateISO =
+    meeting === 'memorial'
+      ? (rules.memorial?.date ?? null)
+      : meeting === 'special'
+        ? (rules.special?.date ?? null)
+        : rules.dateOf(meeting);
   const todayISO = formatDateISO(new Date());
   // A meeting's duties are history from midnight after its day — the server
   // refuses changes then, so they are not offered.
   const locked = !!dateISO && dateISO < todayISO;
   // The Memorial is never «taken away» — it IS the event that takes.
-  const held = !rules.congress && (meeting === 'memorial' ? !!rules.memorial : !rules.isTakenAway(meeting));
+  const held =
+    !rules.congress &&
+    (meeting === 'memorial'
+      ? !!rules.memorial
+      : meeting === 'special'
+        ? !!rules.special
+        : !rules.isTakenAway(meeting));
   const canEdit = perms.canEditDuties && !locked;
 
   // The Memorial's empty sheet is still cut on opening: its places come from
@@ -124,7 +135,9 @@ export function DutiesMeetingEditor({
   // first assignment (above).
   const tried = useRef(false);
   useEffect(() => {
-    if (meeting !== 'memorial') return;
+    // A visit's special meeting (R-12) the same way: its places are the
+    // weekend's, cut by the server on opening.
+    if (meeting !== 'memorial' && meeting !== 'special') return;
     if (!perms.canEditDuties || !held || locked || tried.current) return;
     if (dutiesQuery.isLoading || generateDutiesMutation.isPending) return;
     if (duties.some((d) => d.eventType === meeting)) return;
@@ -135,7 +148,9 @@ export function DutiesMeetingEditor({
   const time =
     meeting === 'memorial'
       ? (rules.memorial?.time ?? null)
-      : rules.timeOf(meeting);
+      : meeting === 'special'
+        ? (rules.special?.time ?? null)
+        : rules.timeOf(meeting);
   const dateLabel = dayInHeader
     ? time
     : dateISO
@@ -193,6 +208,7 @@ export function DutiesMeetingEditor({
             activityById={activityById}
             weekStartISO={weekStartISO}
             memorialDateISO={rules.memorial?.date}
+            specialDateISO={rules.special?.date}
             templateKeys={templateKeys}
             templatePlaces={templatePlaces}
           />

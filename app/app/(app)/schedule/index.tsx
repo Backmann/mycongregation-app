@@ -72,6 +72,7 @@ import { splitTopic } from "../../../lib/field-topic";
 import { formatDayRange } from "../../../lib/date-range";
 import { SegmentedControl } from "../../../components/SegmentedControl";
 import { MemorialMeetingBlock } from "../../../components/MemorialMeetingBlock";
+import { SPECIAL_ACCENT, SpecialMeetingBlock } from "../../../components/SpecialMeetingBlock";
 import { ConductResultLink } from "../../../components/ConductEntry";
 import {
   ChairLine,
@@ -267,7 +268,21 @@ type MemorialItem = {
   event: SpecialEvent;
   line: string;
 };
-type Item = MeetingItem | FieldItem | SpecialItem | MemorialItem;
+/**
+ * A branch visit's special meeting (special-events R-12): a meeting of its
+ * own, opened like one — in the place of the meeting it stands in for, or
+ * beside the week's two.
+ */
+type SpecialMeetingItem = {
+  type: "specialMeeting";
+  id: string;
+  date: string;
+  week: string;
+  takes: Kind | null;
+  event: SpecialEvent;
+  line: string;
+};
+type Item = MeetingItem | FieldItem | SpecialItem | MemorialItem | SpecialMeetingItem;
 
 /** The DOM element a ScrollView scrolls on the web; null elsewhere. */
 function scrollNodeOf(view: unknown): unknown {
@@ -324,10 +339,11 @@ export default function ProgrammeFeedScreen() {
     const monday = formatDateISO(startOfWeekMonday(parseISODate(w)));
     return monday >= startWeek ? monday : null;
   }, [params.week, startWeek]);
-  const targetKind: Kind | "memorial" | "field" | null =
+  const targetKind: Kind | "memorial" | "field" | "special" | null =
     params.meeting === "midweek" ||
     params.meeting === "weekend" ||
     params.meeting === "memorial" ||
+    params.meeting === "special" ||
     params.meeting === "field"
       ? params.meeting
       : null;
@@ -627,6 +643,27 @@ export default function ProgrammeFeedScreen() {
             : t("feed.memorialInsteadWeekend"),
       });
     }
+    if (rules.special) {
+      const sp = rules.special;
+      items.push({
+        type: "specialMeeting",
+        id: `special|${sp.id}`,
+        date: sp.date,
+        week,
+        takes: rules.specialTakes,
+        event: sp,
+        line: [
+          rules.specialTakes
+            ? t(`specialMeeting.feedInstead.${rules.specialTakes}`)
+            : t("specialMeeting.feedExtra"),
+          sp.invitedCongregations?.length
+            ? t("specialMeeting.invitedLine", { names: sp.invitedCongregations.join(", ") })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      });
+    }
     for (const kind of ["midweek", "weekend"] as Kind[]) {
       const date = rules.dateOf(kind);
       if (!date) continue;
@@ -783,13 +820,19 @@ export default function ProgrammeFeedScreen() {
   // «?meeting=memorial» names it, and so does the kind it replaced.
   const inTarget = targetWeek
     ? items.filter(
-        (x) => (x.type === "meeting" || x.type === "memorial" || (targetKind === "field" && x.type === "field")) && x.week === targetWeek,
+        (x) =>
+          (x.type === "meeting" ||
+            x.type === "memorial" ||
+            x.type === "specialMeeting" ||
+            (targetKind === "field" && x.type === "field")) &&
+          x.week === targetWeek,
       )
     : [];
   const isTarget = (x: Item) =>
     (x.type === "field" && targetKind === "field" && x.date === targetDay) ||
     (x.type === "meeting" && x.kind === targetKind) ||
-    (x.type === "memorial" && (targetKind === "memorial" || x.takes === targetKind));
+    (x.type === "memorial" && (targetKind === "memorial" || x.takes === targetKind)) ||
+    (x.type === "specialMeeting" && (targetKind === "special" || (!!x.takes && x.takes === targetKind)));
   const targetOpen = (targetKind && inTarget.find(isTarget)?.id) || inTarget[0]?.id || null;
   const defaultOpen = targetWeek
     ? targetOpen
@@ -980,6 +1023,21 @@ export default function ProgrammeFeedScreen() {
           onPress={x.eventId ? () => router.push(`/special-events/${x.eventId}`) : undefined}
         />
         {x.notHeld ? <NotHeldChip week={x.notHeld.week} kind={x.notHeld.kind} /> : null}
+        </>
+      );
+    } else if (x.type === "specialMeeting") {
+      body = (
+        <>
+        <SpecialMeetingDay
+          item={x}
+          past={isPast}
+          open={isOpen(x.id)}
+          onToggle={onToggle}
+          mode={mode}
+          duties={dutiesOf.get(`${x.week}|special`) ?? []}
+          canEdit={perms.canEditMemorial}
+        />
+        {x.takes ? <NotHeldChip week={x.week} kind={x.takes} /> : null}
         </>
       );
     } else if (x.type === "memorial") {
@@ -1422,6 +1480,17 @@ export default function ProgrammeFeedScreen() {
       mode="detail"
       duties={dutiesOf.get(`${chosen.week}|memorial`) ?? []}
       canEdit={perms.isAdmin || perms.isElder}
+    />
+  ) : chosen.type === "specialMeeting" ? (
+    <SpecialMeetingDay
+      key={chosen.id}
+      item={chosen}
+      past={chosen.date < today}
+      open
+      onToggle={() => {}}
+      mode="detail"
+      duties={dutiesOf.get(`${chosen.week}|special`) ?? []}
+      canEdit={perms.canEditMemorial}
     />
   ) : chosen.type === "field" ? (
     <FieldDay
@@ -2665,6 +2734,72 @@ function MemorialDay({
             <EditLink
               label={t("feed.editProgramme")}
               onPress={() => router.push(`/schedule/edit?week=${item.week}&meeting=${item.takes}`)}
+            />
+          ) : null}
+          {mode === "inline" ? <CollapseLink onPress={onToggle} /> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A visit's special meeting (R-12): the row, and its programme opened in place. */
+function SpecialMeetingDay({
+  item,
+  past,
+  open,
+  onToggle,
+  mode = "inline",
+  duties,
+  canEdit,
+}: {
+  item: SpecialMeetingItem;
+  past: boolean;
+  open: boolean;
+  onToggle: () => void;
+  mode?: "inline" | "row" | "detail";
+  duties: Duty[];
+  canEdit: boolean;
+}) {
+  const { t } = useTranslation();
+  const title = t("specialMeeting.title");
+  const line = [item.event.address, item.line].filter(Boolean).join(" · ");
+  return (
+    <View testID={mode === "detail" ? undefined : `special-${item.week}`}>
+      {mode !== "detail" ? (
+        <Row
+          date={item.date}
+          kindLabel={t("specialMeeting.kindLabel")}
+          icon="mic-outline"
+          title={title}
+          time={item.event.time ?? null}
+          line={line}
+          color={SPECIAL_ACCENT}
+          solid
+          past={past}
+          open={open}
+          select={mode === "row"}
+          onPress={onToggle}
+        />
+      ) : (
+        <DetailHead
+          date={item.date}
+          time={item.event.time ?? null}
+          label={t("specialMeeting.kindLabel")}
+          title={title}
+          color={past ? PAST_COLOR : SPECIAL_ACCENT}
+          line={line}
+        />
+      )}
+      {(mode === "inline" && open) || mode === "detail" ? (
+        <View style={[styles.inset, mode === "detail" && styles.insetDetail]}>
+          <View style={mode === "detail" ? [styles.cardDetail, styles.cardFirst] : [styles.card, styles.cardFirst]}>
+            <SpecialMeetingBlock bare event={item.event} canEdit={canEdit} duties={duties} />
+          </View>
+          {item.event.parentEventId ? (
+            <EditLink
+              label={t("specialMeeting.openVisit")}
+              onPress={() => router.push(`/special-events/${item.event.parentEventId}`)}
             />
           ) : null}
           {mode === "inline" ? <CollapseLink onPress={onToggle} /> : null}

@@ -994,7 +994,8 @@
     "cleaning": "Cleaning",
     "av_duty": "A/V duty",
     "public_witnessing": "Public witnessing",
-    "memorial": "Memorial"
+    "memorial": "Memorial",
+    "special": "Special meeting of the congregation"
   },
   "assignments": {
     "eventTypeShort": {
@@ -1003,7 +1004,8 @@
       "cleaning": "Cleaning",
       "av_duty": "A/V",
       "public_witnessing": "Public W.",
-      "memorial": "Memorial"
+      "memorial": "Memorial",
+      "special": "Special meeting"
     },
     "status": {
       "draft": "Draft",
@@ -3069,7 +3071,8 @@
       "kingdom_ministry_school_elders": "Kingdom Ministry School for elders",
       "kingdom_ministry_school_servants": "Kingdom Ministry School for ministerial servants",
       "pioneer_special_meeting": "Special meeting with the pioneers of the circuit",
-      "general_cleaning": "General cleaning"
+      "general_cleaning": "General cleaning",
+      "special_meeting": "Special meeting of the congregation"
     },
     "weekTitle": "This week's events",
     "replaced": {
@@ -3450,7 +3453,8 @@
     "eventTypes": {
       "midweek": "Midweek meeting",
       "weekend": "Weekend meeting",
-      "memorial": "Memorial"
+      "memorial": "Memorial",
+      "special": "Special meeting"
     },
     "fieldService": {
       "leading": "Field service meeting — conducted by you",
@@ -5011,7 +5015,13 @@
       "loginNotNeeded": "No sign-in needed",
       "loginNotNeededUntil": "No sign-in needed until",
       "signedOutThere": "Signed out on one device",
-      "memberSinceCheckedAt": "\"It is right\" about \"In our congregation since\""
+      "memberSinceCheckedAt": "\"It is right\" about \"In our congregation since\"",
+      "cleaningAfter": "cleaning after the meeting",
+      "durationMinutes": "length, min",
+      "invitedCongregations": "congregations invited",
+      "replacesKind": "instead of which meeting",
+      "theme": "theme",
+      "translateTo": "interpreted into"
     },
     "noValue": "empty",
     "changedNoValues": "changed (values are not kept)",
@@ -5258,7 +5268,8 @@
       "prevShort": "ly {{value}}",
       "monthAvg": "avg {{midweek}} / {{weekend}}",
       "incomplete": "incomplete",
-      "aheadMonths": "Ahead: {{from}} – {{to}}"
+      "aheadMonths": "Ahead: {{from}} – {{to}}",
+      "specialApart": "kept apart, not in the S-3"
     },
     "print": {
       "incomplete": "missing: {{count}}"
@@ -5287,7 +5298,8 @@
       "memorial": "Memorial {{day}} — {{count}}",
       "congregation": "Congregation",
       "month": "Month",
-      "week": "Week {{n}}"
+      "week": "Week {{n}}",
+      "special": "Special meeting {{day}} — {{count}} (not in the report)"
     }
   },
   "annualReport": {
@@ -6379,7 +6391,8 @@
     "kind": {
       "midweek": "Midweek",
       "weekend": "Weekend",
-      "memorial": "Memorial"
+      "memorial": "Memorial",
+      "special": "Special"
     },
     "next": "Next"
   },
@@ -7079,7 +7092,17 @@
       "CLEANING_NOT_GENERAL": "This event is not a general cleaning.",
       "MEMBER_SINCE_CHECK_FORBIDDEN": "Only the secretary and an administrator check \"In our congregation since\".",
       "NO_MEMBER_SINCE": "The card has no \"In our congregation since\" to confirm. Refresh the screen.",
-      "NOT_A_STUDENT": "This is no longer a student — the card has changed. Refresh the screen."
+      "NOT_A_STUDENT": "This is no longer a student — the card has changed. Refresh the screen.",
+      "DUTIES_NO_SPECIAL_MEETING": "There is no special meeting this week, so it has no duties.",
+      "SPECIAL_MEETING_PARENT": "A special meeting belongs to a branch representative’s visit only.",
+      "SPECIAL_MEETING_OUTSIDE_VISIT": "The meeting must be on one of the days of the visit.",
+      "SPECIAL_MEETING_ADDRESS": "Give the address of a meeting held outside our hall.",
+      "SPECIAL_MEETING_WEEK_TAKEN": "This week already has a special meeting.",
+      "SPECIAL_MEETING_NOTHING_TO_REPLACE": "This week holds no such meeting — there is nothing to replace.",
+      "SPECIAL_MEETING_EXISTS": "This visit already has its congregation meeting.",
+      "SPECIAL_MEETING_VISIT_GONE": "The visit itself was removed — bring it back first.",
+      "SPECIAL_MEETING_OWN": "A special meeting is changed on its visit’s page.",
+      "SPECIAL_MEETING_LATE": "The meeting is over: only an administrator can enter it afterwards."
     }
   },
   "stage": {
@@ -7285,7 +7308,8 @@
     "place": "Place",
     "kind": {
       "midweek": "midweek",
-      "weekend": "weekend"
+      "weekend": "weekend",
+      "special": "special"
     },
     "notHeld": {
       "congress": "Convention — no meetings",
@@ -10004,7 +10028,8 @@
         "field_service": "Meetings for field service",
         "accounts_month": "Accounts report",
         "accounts_audit": "Accounts audit",
-        "new_publisher": "New publisher"
+        "new_publisher": "New publisher",
+        "special_meeting": "Special meeting"
       },
       "stage": {
         "general_cleaning": {
@@ -10033,6 +10058,10 @@
         },
         "new_publisher": {
           "once": "first midweek after"
+        },
+        "special_meeting": {
+          "ahead": "3 weeks ahead",
+          "next": "next week"
         }
       },
       "gapTime": "The event has no time yet — the text says it will be announced. Add it under Events and it will appear in the text.",
@@ -10083,7 +10112,9 @@
         "accounts_audit": "Accounts audit done",
         "assembly_screens": "Circuit assembly program on the screens",
         "campaign_part": "15 minutes before the campaign",
-        "new_publisher": "New unbaptized publisher"
+        "new_publisher": "New unbaptized publisher",
+        "special_meeting.ahead": "Special meeting — ahead",
+        "special_meeting.next": "Special meeting — the week before"
       },
       "when": {
         "general_cleaning": "the last meeting before the cleaning",
@@ -10098,7 +10129,9 @@
         "accounts_audit": "when the audit task is marked done · the next midweek meeting",
         "assembly_screens": "the last midweek meeting · straight to the chairman, 3 weeks ahead",
         "campaign_part": "regional convention · a task for the Life and Ministry overseer 6 weeks ahead",
-        "new_publisher": "first appointed an unbaptized publisher · first midweek meeting after · you decide"
+        "new_publisher": "first appointed an unbaptized publisher · first midweek meeting after · you decide",
+        "special_meeting.ahead": "3 weeks ahead · the midweek meeting",
+        "special_meeting.next": "the week before · both meetings"
       },
       "group": {
         "events": "From Events",
@@ -10120,7 +10153,8 @@
         "program": "https://…",
         "place": "Lindenstraße 5, Hamm",
         "person": "Olga Novikova",
-        "became": "has become"
+        "became": "has become",
+        "invited": "the German congregation Ahlen"
       },
       "open": "Templates",
       "screenTitle": "Templates",
@@ -10153,7 +10187,8 @@
         "months": "months",
         "program": "program",
         "person": "person",
-        "became": "became"
+        "became": "became",
+        "invited": "invited"
       }
     },
     "wide": {
@@ -10277,5 +10312,101 @@
     "body": "The task has changes that are not saved.",
     "discard": "Don’t save",
     "stay": "Stay"
+  },
+  "specialMeeting": {
+    "title": "Special meeting of the congregation",
+    "kindLabel": "Special meeting",
+    "sectionTitle": "Congregation meeting",
+    "add": "Add a congregation meeting",
+    "addHint": "A special talk, chairman, songs and prayers, interpretation, duties and cleaning",
+    "edit": "Edit the meeting",
+    "editTitle": "Congregation meeting",
+    "editSub": "{{visit}} · on the days of the visit only",
+    "day": "Day",
+    "dayHint": "The meeting belongs to the visit: on its days only.",
+    "start": "Start",
+    "endByProgramme": "It ends with its program: each line’s time follows from its length.",
+    "place": "Place",
+    "hall": "Our hall",
+    "elsewhere": "Another address",
+    "addressPlaceholder": "Address",
+    "weekMeetings": "The usual meetings of this week",
+    "extra": "An extra meeting",
+    "extraSub": "The week’s meetings as usual",
+    "instead": {
+      "midweek": "Instead of the midweek meeting",
+      "weekend": "Instead of the weekend meeting"
+    },
+    "insteadNote": "That meeting of the week is not held: its parts and duties stay but are marked “no meeting”, and those assigned are told. Attendance counts for it. To undo, choose “An extra meeting”.",
+    "translation": "Interpretation of the talk",
+    "translationSub": "The interpreter stands beside the speaker",
+    "lang": {
+      "de": "German",
+      "ru": "Russian",
+      "en": "English"
+    },
+    "otherLang": "other…",
+    "otherLangPlaceholder": "Language",
+    "interpreterHint": "An “Interpreter” line appears in the program, beside the talk.",
+    "invited": "Invited",
+    "invitedPlaceholder": "For example: Ahlen (German)",
+    "invitedRemove": "Remove “{{name}}”",
+    "cleaning": "Cleaning after the meeting",
+    "cleaningOn": "This week’s group cleans, as after an ordinary meeting",
+    "cleaningOff": "No cleaning needed after the meeting",
+    "note": "A note for everyone",
+    "notePlaceholder": "For example: the German congregation is invited, the talk is interpreted",
+    "createDraft": "Create a draft program",
+    "createHint": "The congregation sees nothing until you publish the program",
+    "saveFailed": "The meeting could not be saved.",
+    "remove": "Remove the meeting",
+    "removeTitle": "Remove the congregation meeting?",
+    "removeBody": "Its program and duties go with it. You can bring it back at once with “Undo”.",
+    "removeConfirm": "Remove",
+    "removed": "Congregation meeting removed",
+    "chipReady": "Program published",
+    "chipDraft": "Draft",
+    "chipCleaning": "Cleaning: the week’s group",
+    "talkMinutes": "{{label}}, {{n}} min",
+    "withTranslation": "interpreted into {{lang}}",
+    "feedExtra": "An extra meeting",
+    "feedInstead": {
+      "midweek": "Instead of the midweek meeting",
+      "weekend": "Instead of the weekend meeting"
+    },
+    "invitedLine": "invited: {{names}}",
+    "openProgramme": "The meeting’s program",
+    "openVisit": "To the visit",
+    "openVisitHint": "The days of the visit, its note and the meeting",
+    "theme": "Theme of the talk",
+    "preparing": "The program is being prepared.",
+    "published": "Published — the congregation and those assigned see the program",
+    "draft": "Draft — seen by the elders. The congregation and those assigned see it once published, with notifications",
+    "publish": "Publish",
+    "empty": "No program yet.",
+    "prepare": "Create the program from the template",
+    "addLine": "Add a line",
+    "linesHint": "Any line can be renamed, removed or given another length — the times follow.",
+    "duties": "Duties",
+    "attendanceApart": "Attendance is kept apart, not in the S-3 or the annual report",
+    "attendanceAs": "Attendance counts as the {{kind}}",
+    "kindWord": {
+      "midweek": "midweek meeting",
+      "weekend": "weekend meeting"
+    },
+    "minutes": "{{n}} min",
+    "wholeMeeting": "whole meeting",
+    "editLine": "Edit the line",
+    "typeName": "Type a name (guest)",
+    "speakerPlaceholder": "For example: a brother from Bethel",
+    "pickBrother": "Choose a brother of the congregation",
+    "lineName": "Name",
+    "lineNamePlaceholder": "For example: Interview",
+    "lineMinutes": "Minutes",
+    "lineNote": "Note",
+    "removeLine": "Remove the line",
+    "lineRemoved": "“{{label}}” removed",
+    "into": "into {{lang}}",
+    "themePlaceholder": "The theme of the talk, as given"
   }
 }

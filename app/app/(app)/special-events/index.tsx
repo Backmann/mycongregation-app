@@ -91,7 +91,9 @@ export default function SpecialEventsListScreen() {
 
   const { upcoming, past, removed } = useMemo(() => {
     const all = eventsQ.data ?? [];
-    const live = all.filter((e) => !e.deletedAt);
+    // A visit's special meeting (R-12) is shown inside its visit, not as an
+    // event of its own beside it.
+    const live = all.filter((e) => !e.deletedAt && e.type !== 'special_meeting');
     const items = listItems(live, talksQ.data ?? []);
     return {
       upcoming: items.filter((x) => x.end >= today),

@@ -994,7 +994,8 @@
     "cleaning": "Reinigung",
     "av_duty": "Audio/Video",
     "public_witnessing": "Öffentliches Zeugnisgeben",
-    "memorial": "Gedächtnismahl"
+    "memorial": "Gedächtnismahl",
+    "special": "Sonderzusammenkunft der Versammlung"
   },
   "assignments": {
     "eventTypeShort": {
@@ -1003,7 +1004,8 @@
       "cleaning": "Reinigung",
       "av_duty": "A/V",
       "public_witnessing": "Öff. Zeugnis",
-      "memorial": "Gedächtnismahl"
+      "memorial": "Gedächtnismahl",
+      "special": "Sonderzusammenkunft"
     },
     "status": {
       "draft": "Entwurf",
@@ -3069,7 +3071,8 @@
       "kingdom_ministry_school_elders": "Königreichsdienstschule für Älteste",
       "kingdom_ministry_school_servants": "Königreichsdienstschule für Dienstamtgehilfen",
       "pioneer_special_meeting": "Sonderzusammenkunft mit den Pionieren des Kreises",
-      "general_cleaning": "Grundreinigung"
+      "general_cleaning": "Grundreinigung",
+      "special_meeting": "Sonderzusammenkunft der Versammlung"
     },
     "weekTitle": "Termine diese Woche",
     "replaced": {
@@ -3450,7 +3453,8 @@
     "eventTypes": {
       "midweek": "Zusammenkunft unter der Woche",
       "weekend": "Wochenendzusammenkunft",
-      "memorial": "Gedächtnismahl"
+      "memorial": "Gedächtnismahl",
+      "special": "Sonderzusammenkunft"
     },
     "fieldService": {
       "leading": "Predigtdienst-Zusammenkunft — Sie leiten",
@@ -5011,7 +5015,13 @@
       "loginNotNeeded": "Keine Anmeldung nötig",
       "loginNotNeededUntil": "Keine Anmeldung nötig bis",
       "signedOutThere": "Auf einem Gerät abgemeldet",
-      "memberSinceCheckedAt": "„Es stimmt“ zu „In unserer Versammlung seit“"
+      "memberSinceCheckedAt": "„Es stimmt“ zu „In unserer Versammlung seit“",
+      "cleaningAfter": "Reinigung nach der Zusammenkunft",
+      "durationMinutes": "Dauer, Min.",
+      "invitedCongregations": "eingeladene Versammlungen",
+      "replacesKind": "anstelle welcher Zusammenkunft",
+      "theme": "Thema",
+      "translateTo": "übersetzt ins"
     },
     "noValue": "leer",
     "changedNoValues": "geändert (Werte werden nicht gespeichert)",
@@ -5258,7 +5268,8 @@
       "prevShort": "Vj. {{value}}",
       "monthAvg": "Ø {{midweek}} / {{weekend}}",
       "incomplete": "unvollständig",
-      "aheadMonths": "Bevorstehend: {{from}} – {{to}}"
+      "aheadMonths": "Bevorstehend: {{from}} – {{to}}",
+      "specialApart": "getrennt, nicht im S-3"
     },
     "print": {
       "incomplete": "fehlt: {{count}}"
@@ -5287,7 +5298,8 @@
       "memorial": "Gedächtnismahl {{day}} — {{count}}",
       "congregation": "Versammlung",
       "month": "Monat",
-      "week": "{{n}}. Woche"
+      "week": "{{n}}. Woche",
+      "special": "Sonderzusammenkunft {{day}} — {{count}} (nicht im Bericht)"
     }
   },
   "annualReport": {
@@ -6379,7 +6391,8 @@
     "kind": {
       "midweek": "Unter der Woche",
       "weekend": "Wochenende",
-      "memorial": "Gedächtnismahl"
+      "memorial": "Gedächtnismahl",
+      "special": "Sonderzusammenkunft"
     },
     "next": "Nächste"
   },
@@ -7079,7 +7092,17 @@
       "CLEANING_NOT_GENERAL": "Dieses Ereignis ist keine Grundreinigung.",
       "MEMBER_SINCE_CHECK_FORBIDDEN": "„In unserer Versammlung seit“ prüfen nur der Sekretär und ein Administrator.",
       "NO_MEMBER_SINCE": "Die Karte hat kein „In unserer Versammlung seit“ zum Bestätigen. Aktualisieren Sie die Ansicht.",
-      "NOT_A_STUDENT": "Das ist kein Studierender mehr — die Karte hat sich geändert. Aktualisieren Sie die Ansicht."
+      "NOT_A_STUDENT": "Das ist kein Studierender mehr — die Karte hat sich geändert. Aktualisieren Sie die Ansicht.",
+      "DUTIES_NO_SPECIAL_MEETING": "In dieser Woche gibt es keine Sonderzusammenkunft — also auch keine Aufgaben dafür.",
+      "SPECIAL_MEETING_PARENT": "Eine Sonderzusammenkunft gibt es nur beim Besuch eines Zweigvertreters.",
+      "SPECIAL_MEETING_OUTSIDE_VISIT": "Die Zusammenkunft muss an einem der Tage des Besuchs sein.",
+      "SPECIAL_MEETING_ADDRESS": "Geben Sie die Adresse an, wenn die Zusammenkunft nicht in unserem Saal ist.",
+      "SPECIAL_MEETING_WEEK_TAKEN": "In dieser Woche gibt es schon eine Sonderzusammenkunft.",
+      "SPECIAL_MEETING_NOTHING_TO_REPLACE": "Diese Zusammenkunft gibt es in dieser Woche nicht — nichts zu ersetzen.",
+      "SPECIAL_MEETING_EXISTS": "Dieser Besuch hat schon seine Zusammenkunft.",
+      "SPECIAL_MEETING_VISIT_GONE": "Der Besuch selbst wurde entfernt — holen Sie ihn zuerst zurück.",
+      "SPECIAL_MEETING_OWN": "Eine Sonderzusammenkunft wird auf der Seite ihres Besuchs geändert.",
+      "SPECIAL_MEETING_LATE": "Die Zusammenkunft ist vorbei: nachträglich eintragen kann sie nur ein Administrator."
     }
   },
   "stage": {
@@ -7285,7 +7308,8 @@
     "place": "Platz",
     "kind": {
       "midweek": "Woche",
-      "weekend": "Wochenende"
+      "weekend": "Wochenende",
+      "special": "Sonder"
     },
     "notHeld": {
       "congress": "Kongress — keine Zusammenkünfte",
@@ -10004,7 +10028,8 @@
         "field_service": "Zusammenkünfte für den Predigtdienst",
         "accounts_month": "Bericht über die Konten",
         "accounts_audit": "Prüfung der Konten",
-        "new_publisher": "Neuer Verkündiger"
+        "new_publisher": "Neuer Verkündiger",
+        "special_meeting": "Sonderzusammenkunft"
       },
       "stage": {
         "general_cleaning": {
@@ -10033,6 +10058,10 @@
         },
         "new_publisher": {
           "once": "erste Zusammenkunft unter der Woche danach"
+        },
+        "special_meeting": {
+          "ahead": "3 Wochen vorher",
+          "next": "nächste Woche"
         }
       },
       "gapTime": "Beim Ereignis fehlt noch die Uhrzeit — im Text steht, dass sie bekannt gegeben wird. Tragen Sie sie unter „Ereignisse“ ein, dann erscheint sie im Text.",
@@ -10083,7 +10112,9 @@
         "accounts_audit": "Prüfung der Konten erfolgt",
         "assembly_screens": "Programm des Kreiskongresses auf den Bildschirmen",
         "campaign_part": "15 Minuten vor der Aktion",
-        "new_publisher": "Neuer ungetaufter Verkündiger"
+        "new_publisher": "Neuer ungetaufter Verkündiger",
+        "special_meeting.ahead": "Sonderzusammenkunft — vorher",
+        "special_meeting.next": "Sonderzusammenkunft — Woche davor"
       },
       "when": {
         "general_cleaning": "die letzte Zusammenkunft vor der Reinigung",
@@ -10098,7 +10129,9 @@
         "accounts_audit": "wenn die Aufgabe der Prüfung erledigt ist · nächste Zusammenkunft unter der Woche",
         "assembly_screens": "letzte Zusammenkunft unter der Woche · direkt an den Vorsitzenden, 3 Wochen vorher",
         "campaign_part": "regionaler Kongress · Aufgabe für den Aufseher der Zusammenkunft „Leben und Dienst“ 6 Wochen vorher",
-        "new_publisher": "erstmals ungetaufter Verkündiger · erste Zusammenkunft unter der Woche danach · Sie entscheiden"
+        "new_publisher": "erstmals ungetaufter Verkündiger · erste Zusammenkunft unter der Woche danach · Sie entscheiden",
+        "special_meeting.ahead": "3 Wochen vorher · Zusammenkunft unter der Woche",
+        "special_meeting.next": "Woche davor · beide Zusammenkünfte"
       },
       "group": {
         "events": "Aus „Ereignisse“",
@@ -10120,7 +10153,8 @@
         "program": "https://…",
         "place": "Lindenstraße 5, Hamm",
         "person": "Olga Nowikowa",
-        "became": "geworden ist"
+        "became": "geworden ist",
+        "invited": "die deutsche Versammlung Ahlen"
       },
       "open": "Vorlagen",
       "screenTitle": "Vorlagen",
@@ -10153,7 +10187,8 @@
         "months": "Monate",
         "program": "Programm",
         "person": "person",
-        "became": "wurde"
+        "became": "wurde",
+        "invited": "eingeladen"
       }
     },
     "wide": {
@@ -10277,5 +10312,101 @@
     "body": "Die Aufgabe hat ungespeicherte Änderungen.",
     "discard": "Nicht speichern",
     "stay": "Bleiben"
+  },
+  "specialMeeting": {
+    "title": "Sonderzusammenkunft der Versammlung",
+    "kindLabel": "Sonderzusammenkunft",
+    "sectionTitle": "Zusammenkunft der Versammlung",
+    "add": "Zusammenkunft der Versammlung hinzufügen",
+    "addHint": "Sondervortrag, Vorsitzender, Lieder und Gebete, Übersetzung, Aufgaben und Reinigung",
+    "edit": "Zusammenkunft ändern",
+    "editTitle": "Zusammenkunft der Versammlung",
+    "editSub": "{{visit}} · nur an den Tagen des Besuchs",
+    "day": "Tag",
+    "dayHint": "Die Zusammenkunft gehört zum Besuch: nur an seinen Tagen.",
+    "start": "Beginn",
+    "endByProgramme": "Das Ende ergibt sich aus dem Programm: die Uhrzeit jeder Zeile folgt aus ihrer Dauer.",
+    "place": "Ort",
+    "hall": "Unser Saal",
+    "elsewhere": "Andere Adresse",
+    "addressPlaceholder": "Adresse",
+    "weekMeetings": "Die üblichen Zusammenkünfte dieser Woche",
+    "extra": "Zusätzliche Zusammenkunft",
+    "extraSub": "Die Zusammenkünfte der Woche wie üblich",
+    "instead": {
+      "midweek": "Anstelle der Zusammenkunft unter der Woche",
+      "weekend": "Anstelle der Wochenendzusammenkunft"
+    },
+    "insteadNote": "Diese Zusammenkunft der Woche findet nicht statt: ihre Aufgaben bleiben, werden aber als «keine Zusammenkunft» markiert, und die Eingeteilten werden benachrichtigt. Die Anwesenden zählen für sie. Zurück: «Zusätzliche Zusammenkunft» wählen.",
+    "translation": "Übersetzung des Vortrags",
+    "translationSub": "Der Dolmetscher steht neben dem Redner auf der Bühne",
+    "lang": {
+      "de": "Deutsch",
+      "ru": "Russisch",
+      "en": "Englisch"
+    },
+    "otherLang": "andere…",
+    "otherLangPlaceholder": "Sprache",
+    "interpreterHint": "Im Programm erscheint eine Zeile «Dolmetscher» neben dem Vortrag.",
+    "invited": "Eingeladen",
+    "invitedPlaceholder": "Zum Beispiel: Ahlen (deutsch)",
+    "invitedRemove": "«{{name}}» entfernen",
+    "cleaning": "Reinigung nach der Zusammenkunft",
+    "cleaningOn": "Die Gruppe dieser Woche reinigt, wie nach einer üblichen Zusammenkunft",
+    "cleaningOff": "Keine Reinigung nach der Zusammenkunft nötig",
+    "note": "Notiz für alle",
+    "notePlaceholder": "Zum Beispiel: die deutsche Versammlung ist eingeladen, der Vortrag wird übersetzt",
+    "createDraft": "Programmentwurf anlegen",
+    "createHint": "Die Versammlung sieht nichts, bis Sie das Programm veröffentlichen",
+    "saveFailed": "Die Zusammenkunft konnte nicht gespeichert werden.",
+    "remove": "Zusammenkunft entfernen",
+    "removeTitle": "Zusammenkunft der Versammlung entfernen?",
+    "removeBody": "Ihr Programm und ihre Aufgaben gehen mit. Sofort zurückholen können Sie sie mit «Rückgängig».",
+    "removeConfirm": "Entfernen",
+    "removed": "Zusammenkunft der Versammlung entfernt",
+    "chipReady": "Programm veröffentlicht",
+    "chipDraft": "Entwurf",
+    "chipCleaning": "Reinigung: Gruppe der Woche",
+    "talkMinutes": "{{label}}, {{n}} Min.",
+    "withTranslation": "mit Übersetzung ins {{lang}}e",
+    "feedExtra": "Zusätzliche Zusammenkunft",
+    "feedInstead": {
+      "midweek": "Anstelle der Zusammenkunft unter der Woche",
+      "weekend": "Anstelle der Wochenendzusammenkunft"
+    },
+    "invitedLine": "eingeladen: {{names}}",
+    "openProgramme": "Programm der Zusammenkunft",
+    "openVisit": "Zum Besuch",
+    "openVisitHint": "Die Tage des Besuchs, die Notiz und die Zusammenkunft",
+    "theme": "Thema des Vortrags",
+    "preparing": "Das Programm wird vorbereitet.",
+    "published": "Veröffentlicht — die Versammlung und die Eingeteilten sehen das Programm",
+    "draft": "Entwurf — sichtbar für die Ältesten. Die Versammlung und die Eingeteilten sehen es nach der Veröffentlichung, mit Benachrichtigungen",
+    "publish": "Veröffentlichen",
+    "empty": "Noch kein Programm.",
+    "prepare": "Programm nach Vorlage anlegen",
+    "addLine": "Zeile hinzufügen",
+    "linesHint": "Jede Zeile kann umbenannt, entfernt oder in der Dauer geändert werden — die Uhrzeiten folgen.",
+    "duties": "Aufgaben",
+    "attendanceApart": "Die Anwesenden werden getrennt gezählt, nicht im S-3 und nicht im Jahresbericht",
+    "attendanceAs": "Die Anwesenden zählen als {{kind}}",
+    "kindWord": {
+      "midweek": "Zusammenkunft unter der Woche",
+      "weekend": "Wochenendzusammenkunft"
+    },
+    "minutes": "{{n}} Min.",
+    "wholeMeeting": "ganze Zusammenkunft",
+    "editLine": "Zeile bearbeiten",
+    "typeName": "Namen eintragen (Gast)",
+    "speakerPlaceholder": "Zum Beispiel: ein Bruder vom Bethel",
+    "pickBrother": "Einen Bruder der Versammlung wählen",
+    "lineName": "Bezeichnung",
+    "lineNamePlaceholder": "Zum Beispiel: Interview",
+    "lineMinutes": "Minuten",
+    "lineNote": "Notiz",
+    "removeLine": "Zeile entfernen",
+    "lineRemoved": "«{{label}}» entfernt",
+    "into": "ins {{lang}}e",
+    "themePlaceholder": "Das Thema des Vortrags, wie mitgeteilt"
   }
 }

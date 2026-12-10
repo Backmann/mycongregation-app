@@ -577,6 +577,8 @@ export type EventType =
   | "weekend"
   /** The Memorial — a meeting like the other two, and treated as one. */
   | "memorial"
+  /** A branch visit's special meeting (R-12) — a meeting of its own kind too. */
+  | "special"
   | "cleaning"
   | "av_duty"
   | "public_witnessing";
@@ -3519,12 +3521,20 @@ export interface MemorialItem {
   /** A NUMBER, not «Песня N»: the sheet is read in whatever language. */
   songNumber: number | null;
   note: string | null;
+  /**
+   * A special meeting's line (R-12): how long it runs — the times of the
+   * sheet follow from it. Null for the Memorial's lines and a chairman's.
+   * Absent from a server before 10 December 2026.
+   */
+  durationMinutes?: number | null;
   deletedAt: string | null;
 }
 
 export interface MemorialSheet {
   event: {
     id: string;
+    /** 'memorial' or 'special_meeting' (R-12): one sheet for both. */
+    type?: string;
     date: string;
     time: string | null;
     address: string | null;
@@ -3534,6 +3544,16 @@ export interface MemorialSheet {
     themeUrl: string | null;
     /** Null while the programme is a draft and nobody has been told. */
     publishedAt: string | null;
+    /** A special meeting only (R-12): the visit it belongs to. */
+    parentEventId?: string | null;
+    /** The meeting of the week it stands in for; null — an extra one. */
+    replacesKind?: "midweek" | "weekend" | null;
+    /** The language the talk is interpreted into; null — none. */
+    translateTo?: string | null;
+    invitedCongregations?: string[];
+    /** The week's after-meeting group cleans after it. */
+    cleaningAfter?: boolean;
+    note?: string | null;
   };
   items: MemorialItem[];
   /**
@@ -3567,6 +3587,7 @@ export const memorialApi = {
       label: string;
       partKey?: string | null;
       note?: string | null;
+      durationMinutes?: number | null;
     },
   ): Promise<MemorialItem> {
     const { data } = await api.post<MemorialItem>(
@@ -3583,6 +3604,7 @@ export const memorialApi = {
       personText?: string | null;
       songNumber?: number | null;
       note?: string | null;
+      durationMinutes?: number | null;
     },
   ): Promise<MemorialItem> {
     const { data } = await api.patch<MemorialItem>(
@@ -3622,6 +3644,42 @@ export const memorialApi = {
   /** Say the sheet is ready — the one moment everyone learns at once. */
   async publish(id: string): Promise<MemorialSheet> {
     const { data } = await api.post<MemorialSheet>(`/memorial/${id}/publish`);
+    return data;
+  },
+};
+
+/** What the editor of a special meeting sends (special-events R-12). */
+export interface SpecialMeetingInput {
+  date?: string;
+  time?: string | null;
+  elsewhere?: boolean;
+  address?: string | null;
+  replacesKind?: "midweek" | "weekend" | null;
+  translateTo?: string | null;
+  invitedCongregations?: string[] | null;
+  cleaningAfter?: boolean;
+  note?: string | null;
+  theme?: string | null;
+}
+
+/**
+ * A branch visit's special meeting (special-events R-12): kept through its
+ * own door; its programme is the Memorial's sheet (`memorialApi`).
+ */
+export const specialMeetingsApi = {
+  async create(visitId: string, input: SpecialMeetingInput): Promise<MemorialSheet> {
+    const { data } = await api.post<MemorialSheet>("/special-meetings", { visitId, ...input });
+    return data;
+  },
+  async update(id: string, input: SpecialMeetingInput): Promise<MemorialSheet> {
+    const { data } = await api.patch<MemorialSheet>(`/special-meetings/${id}`, input);
+    return data;
+  },
+  async remove(id: string): Promise<void> {
+    await api.delete(`/special-meetings/${id}`);
+  },
+  async restore(id: string): Promise<MemorialSheet> {
+    const { data } = await api.post<MemorialSheet>(`/special-meetings/${id}/restore`);
     return data;
   },
 };
@@ -4548,6 +4606,17 @@ export interface SpecialEvent {
   meetingAddress?: string | null;
   /** The Memorial's programme is out (null — still a draft). */
   memorialPublishedAt?: string | null;
+  /**
+   * A branch visit's special meeting (R-12, type 'special_meeting'): the
+   * visit it belongs to, the meeting it stands in for (null — an extra one),
+   * the language of the interpretation, the congregations invited, whether
+   * the week's group cleans after it. Absent from older servers.
+   */
+  parentEventId?: string | null;
+  replacesKind?: "midweek" | "weekend" | null;
+  translateTo?: string | null;
+  invitedCongregations?: string[] | null;
+  cleaningAfter?: boolean;
   /** A circuit overseer's visit: null while its week is a draft. */
   coPublishedAt?: string | null;
   createdAt: string;
@@ -7475,6 +7544,12 @@ export interface AttendanceMonth {
    */
   memorial: AttendanceRow[];
   memorialTotal: number;
+  /**
+   * A branch visit's special meeting that replaces nothing (R-12): counted
+   * apart, never in the S-3 or the year's line. Absent from older servers.
+   */
+  special?: AttendanceRow[];
+  specialTotal?: number;
   /** Meetings of the month that took place and have no figure yet. */
   midweekMissing?: number;
   weekendMissing?: number;

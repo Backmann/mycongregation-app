@@ -354,19 +354,28 @@ function memorialMeta(event: SpecialEvent, timeLater: string): string {
   return `${day} · ${event.time || timeLater}`;
 }
 
-/** The theme comes from the yearly letter, so it is typed, never compiled in. */
-function ThemeRow({
+/**
+ * The theme comes from the yearly letter, so it is typed, never compiled in.
+ * A special meeting's talk (R-12) is given its theme the same way.
+ */
+export function ThemeRow({
   theme,
   url,
   canWrite,
   saving,
   onSave,
+  label,
+  withUrl = true,
 }: {
   theme: string | null;
   url: string | null;
   canWrite: boolean;
   saving: boolean;
   onSave: (theme: string | null, url: string | null) => void;
+  /** Its heading; the Memorial's «Тема» by default. */
+  label?: string;
+  /** The link to the letter — the Memorial's only. */
+  withUrl?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -380,14 +389,14 @@ function ThemeRow({
         onPress={() => setOpen(true)}
         style={styles.themeRow}
       >
-        <Text style={styles.themeLabel}>{t('memorial.theme')}</Text>
+        <Text style={styles.themeLabel}>{label ?? t('memorial.theme')}</Text>
         <Text style={styles.themeValue}>{theme || '—'}</Text>
       </Pressable>
     );
   }
   return (
     <View style={styles.themeEdit}>
-      <Text style={styles.themeLabel}>{t('memorial.theme')}</Text>
+      <Text style={styles.themeLabel}>{label ?? t('memorial.theme')}</Text>
       <TextInput
         value={draft}
         onChangeText={setDraft}
@@ -396,15 +405,17 @@ function ThemeRow({
         style={styles.input}
         multiline
       />
-      <TextInput
-        value={draftUrl}
-        onChangeText={setDraftUrl}
-        placeholder={t('memorial.themeUrlPlaceholder')}
-        placeholderTextColor="#94a3b8"
-        style={styles.input}
-        autoCapitalize="none"
-        keyboardType="url"
-      />
+      {withUrl ? (
+        <TextInput
+          value={draftUrl}
+          onChangeText={setDraftUrl}
+          placeholder={t('memorial.themeUrlPlaceholder')}
+          placeholderTextColor="#94a3b8"
+          style={styles.input}
+          autoCapitalize="none"
+          keyboardType="url"
+        />
+      ) : null}
       <Pressable
         style={styles.saveBtn}
         disabled={saving}
@@ -508,7 +519,7 @@ function Line({
  * fifty-one songs inside the line. A tap opens the list in a sheet, the way
  * every other choice in this app is made, and closes on picking.
  */
-function SongRow({
+export function SongRow({
   label,
   number,
   canWrite,

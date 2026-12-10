@@ -963,7 +963,9 @@ function openEntry(en: TimelineEntry) {
     if (!en.weekStartISO) return;
     const meeting = en.memorial
       ? "memorial"
-      : en.kind === "field_service"
+      : en.special
+        ? "special"
+        : en.kind === "field_service"
         ? "field"
         : en.kind;
     router.push({
@@ -1416,7 +1418,9 @@ function NextBody({
   if (entry.type === "meeting" && entry.kind !== "field_service") {
     const kindName = entry.memorial
       ? t("home.eventTypes.memorial")
-      : [
+      : entry.special
+        ? t("home.eventTypes.special")
+        : [
           t(`home.eventTypes.${entry.kind}`),
           entry.occasion?.type
             ? lowerAll(
@@ -1519,7 +1523,9 @@ function NextBody({
                 {
                   color: entry.memorial
                     ? KIND_COLOR.memorial
-                    : KIND_COLOR[entry.kind],
+                    : entry.special
+                      ? KIND_COLOR.event
+                      : KIND_COLOR[entry.kind],
                 },
               ]}
             >
@@ -1994,7 +2000,9 @@ function EntryBody({
     // What is his stands only in the block below, under words that say so.
     const title = en.memorial
       ? en.memorial.title
-      : (en.title ??
+      : en.special
+        ? t("specialMeeting.title")
+        : (en.title ??
         en.occasion?.title ??
         (compact || !agenda.length ? t(`home.eventTypes.${en.kind}`) : null));
     const shownAgenda = compact ? [] : agenda;
@@ -2006,11 +2014,13 @@ function EntryBody({
             {[
               en.memorial
                 ? t("home.eventTypes.memorial")
-                : t(
-                    en.kind === "midweek"
-                      ? "feed.kindMidweek"
-                      : "feed.kindWeekend",
-                  ),
+                : en.special
+                  ? t("specialMeeting.kindLabel")
+                  : t(
+                      en.kind === "midweek"
+                        ? "feed.kindMidweek"
+                        : "feed.kindWeekend",
+                    ),
               dayWord,
             ]
               .filter(Boolean)
@@ -2515,6 +2525,7 @@ function toneOf(en: TimelineEntry | undefined): MeetingTone {
   if (en?.type === "outgoing_talk") return "weekend";
   if (!en || en.type !== "meeting") return "event";
   if (en.memorial) return "memorial";
+  if (en.special) return "event";
   if (en.replacedBy) return "event";
   return en.kind;
 }
@@ -2569,7 +2580,9 @@ function SlimDay({
   }[] = [
     ...others.map((m) => ({
       key: m.key,
-      name: t(m.kind === "midweek" ? "home.slim.midweek" : "home.slim.weekend"),
+      name: m.special
+        ? t("specialMeeting.kindLabel")
+        : t(m.kind === "midweek" ? "home.slim.midweek" : "home.slim.weekend"),
       time: m.time,
       past: isOver(m, todayISO, nowHM),
       next: m.key === nextKey,
@@ -2743,7 +2756,9 @@ function DayRow({
                 accessibilityRole="button"
               >
                 <Text style={s.slimName}>
-                  {t(en.kind === "midweek" ? "home.slim.midweek" : "home.slim.weekend")}
+                  {en.special
+                    ? t("specialMeeting.kindLabel")
+                    : t(en.kind === "midweek" ? "home.slim.midweek" : "home.slim.weekend")}
                 </Text>
                 <Text style={s.slimTime}>{en.time}</Text>
               </Pressable>

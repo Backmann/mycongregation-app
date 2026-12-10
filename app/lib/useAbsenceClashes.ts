@@ -87,6 +87,7 @@ export function useAbsenceClashes(periods: PeriodToCheck[], enabled = true): {
         moves,
       });
       if (i.eventType === 'memorial') return rules.memorial?.date ?? null;
+      if (i.eventType === 'special') return rules.special?.date ?? null;
       if (i.eventType === 'midweek' || i.eventType === 'weekend') return rules.dateOf(i.eventType);
       return null;
     };

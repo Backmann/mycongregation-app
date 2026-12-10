@@ -219,7 +219,8 @@ export function routeForNotification(
               week: data.weekStartDate,
               ...(data.eventType === 'midweek' ||
               data.eventType === 'weekend' ||
-              data.eventType === 'memorial'
+              data.eventType === 'memorial' ||
+              data.eventType === 'special'
                 ? { meeting: data.eventType }
                 : {}),
             }
@@ -232,6 +233,13 @@ export function routeForNotification(
       return {
         path: '/schedule',
         params: data.weekStartDate ? { week: data.weekStartDate, meeting: 'memorial' } : {},
+      };
+    // A visit's special meeting (R-12): its programme, in its week.
+    case 'special_published':
+    case 'special_tomorrow':
+      return {
+        path: '/schedule',
+        params: data.weekStartDate ? { week: data.weekStartDate, meeting: 'special' } : {},
       };
     // An event opens its own page: what it is, when, where, and what it
     // changes for the meetings. Without an id, the list of events.

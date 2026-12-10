@@ -42,6 +42,8 @@ export const KIND_COLOR: Record<string, string> = {
   midweek: MEETING_INK.midweek,
   weekend: MEETING_INK.weekend,
   memorial: MEETING_INK.memorial,
+  // A visit's special meeting (R-12).
+  special: '#4338ca',
 };
 
 /** Whole numbers only, empty allowed. */

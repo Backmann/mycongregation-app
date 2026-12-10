@@ -43,6 +43,8 @@ const KIND: Record<DutyMeeting, { color: string; bg: string; icon: keyof typeof 
   midweek: { color: '#0e7490', bg: '#e0f2fe', icon: 'book-outline' },
   weekend: { color: '#6d28d9', bg: '#ede9fe', icon: 'sunny-outline' },
   memorial: { color: '#b45309', bg: '#fef3c7', icon: 'star-outline' },
+  // A branch visit's special meeting (R-12), in its indigo.
+  special: { color: '#4338ca', bg: '#eef2ff', icon: 'mic-outline' },
 };
 const FIRST = 8;
 const MORE = 6;
@@ -164,6 +166,15 @@ export default function DutiesScreen() {
       if (!meeting || !dateISO || dateISO < todayISO) continue;
       rows.push({ kind: 'meeting', week, meeting, dateISO, time });
     }
+    if (rules.special && rules.special.date >= todayISO) {
+      rows.push({
+        kind: 'meeting',
+        week,
+        meeting: 'special',
+        dateISO: rules.special.date,
+        time: rules.special.time ?? null,
+      });
+    }
   }
   const firstMeeting = rows.find((r) => r.kind === 'meeting') as Extract<Row, { kind: 'meeting' }> | undefined;
   const selected = chosen ?? (firstMeeting ? { week: firstMeeting.week, meeting: firstMeeting.meeting } : null);
@@ -214,6 +225,8 @@ export default function DutiesScreen() {
     if (r.kind === 'congress') w.congress = r.event;
     else w.meetings.push(r);
   }
+  // In the order of their days: a Saturday special meeting before Sunday's.
+  for (const w of byWeek) w.meetings.sort((a, b) => a.dateISO.localeCompare(b.dateISO));
   const nextWeek = byWeek.find((w) => w.meetings.length > 0)?.week;
 
   let lastMonth = -1;
@@ -259,7 +272,12 @@ export default function DutiesScreen() {
   function meetingRow(r: Extract<Row, { kind: 'meeting' }>, divided: boolean, sectionMonth: number) {
     const sheet = counts.get(`${r.week}|${r.meeting}`);
     const template =
-      r.meeting === 'midweek' ? midPlacesQ.data?.places : r.meeting === 'weekend' ? endPlacesQ.data?.places : undefined;
+      r.meeting === 'midweek'
+        ? midPlacesQ.data?.places
+        : // A visit's special meeting is held with the weekend's places (R-12).
+          r.meeting === 'weekend' || r.meeting === 'special'
+          ? endPlacesQ.data?.places
+          : undefined;
     const c = sheet ?? (template ? { total: countedPlaces(template), assigned: 0 } : undefined);
     const line =
       c && c.total > 0

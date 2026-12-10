@@ -418,7 +418,8 @@ export function DutiesMonth({
     ));
   const overlayOpen = !docked && (sel !== null || idleOpen);
 
-  const kindOf = (m: MonthDutyMeeting) => (m.eventType === 'weekend' ? KIND.weekend : KIND.midweek);
+  const kindOf = (m: MonthDutyMeeting) =>
+    m.eventType === 'special' ? KIND.special : m.eventType === 'weekend' ? KIND.weekend : KIND.midweek;
 
   return (
     <View style={styles.wrap}>
@@ -967,6 +968,8 @@ const ADVANCE_KEY = 'duties.month.advance';
 const KIND = {
   midweek: { color: '#0e7490', tint: '#f0f9ff' },
   weekend: { color: '#6d28d9', tint: '#f5f3ff' },
+  // A branch visit's special meeting (R-12).
+  special: { color: '#4338ca', tint: '#eef2ff' },
 } as const;
 
 const styles = StyleSheet.create({

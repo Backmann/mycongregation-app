@@ -54,6 +54,7 @@ import {
 import { EventFormScreen } from './EventFormScreen';
 import { failsScreen } from '../lib/screen-failure';
 import { visitMidweekDowOf } from '../lib/week-rules';
+import { SpecialMeetingSection } from './SpecialMeetingSection';
 
 function toForm(e: SpecialEvent): EventFormValue {
   return {
@@ -193,6 +194,9 @@ export function SpecialEventDetail({
   // what a past Memorial was missing: everything about it is kept, and there
   // was no door to go and read it.
   const isMemorial = event?.type === 'memorial';
+  // A branch visit's special meeting (R-12) is kept with its visit, through
+  // its own door; its page leads to its programme and to the visit.
+  const isSpecialMeeting = event?.type === 'special_meeting';
 
   // Circuit overseers the manager can switch the visit to, right from the
   // event. Loaded only for a CO visit and only for managers (the picker is
@@ -324,6 +328,20 @@ export function SpecialEventDetail({
           label={t('specialEvents.page.congressProgramme')}
           onPress={() => Linking.openURL(event.programUrl!)}
         />
+      ) : isSpecialMeeting ? (
+        <PrimaryAction
+          icon="mic-outline"
+          label={t('specialMeeting.openProgramme')}
+          onPress={() =>
+            router.push({
+              pathname: '/schedule',
+              params: {
+                week: formatDateISO(startOfWeekMonday(new Date(`${event.date}T00:00:00`))),
+                meeting: 'special',
+              },
+            })
+          }
+        />
       ) : link && !isMemorial ? (
         <PrimaryAction
           icon="calendar-outline"
@@ -364,6 +382,22 @@ export function SpecialEventDetail({
         </Pressable>
       ) : null}
 
+      {event.type === 'branch_representative_visit' && !isRemoved ? (
+        <SpecialMeetingSection visit={event} versions={versions} />
+      ) : null}
+      {isSpecialMeeting && event.parentEventId ? (
+        <Pressable
+          style={styles.weekLink}
+          onPress={() => router.push(`/special-events/${event.parentEventId}`)}
+        >
+          <Ionicons name="business-outline" size={18} color="#0e7490" />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.weekLinkTitle}>{t('specialMeeting.openVisit')}</Text>
+            <Text style={styles.weekLinkHint}>{t('specialMeeting.openVisitHint')}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+        </Pressable>
+      ) : null}
       {isCoVisit && !isRemoved ? <VisitWeek event={event} versions={versions} /> : null}
       {isCoVisit ? <VisitTools /> : null}
       {isCoVisit && !isRemoved ? <VisitFolderCard eventId={event.id} /> : null}
@@ -494,7 +528,7 @@ export function SpecialEventDetail({
         />
       ) : null}
 
-      {mayKeepEvent(perms, event.type) && (
+      {mayKeepEvent(perms, event.type) && !isSpecialMeeting && (
         <View style={styles.actions}>
           {isRemoved ? (
             <>

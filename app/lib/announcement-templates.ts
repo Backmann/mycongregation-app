@@ -24,6 +24,8 @@ export const TOKENS = [
   'person',
   // «стал» / «стала» — keeps a sister's form in own words (R-41).
   'became',
+  // The congregations invited to a visit's special meeting (R-12).
+  'invited',
 ] as const;
 export type Token = (typeof TOKENS)[number];
 

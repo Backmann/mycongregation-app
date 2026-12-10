@@ -22,6 +22,7 @@ export function attendancePrintLabels(t: TFunction): AttendancePrintLabels {
         ? t('attendance.forms.notHeldWhy', { day, reason })
         : t('attendance.forms.notHeld', { day }),
     memorial: (day, count) => t('attendance.forms.memorial', { day, count }),
+    special: (day, count) => t('attendance.forms.special', { day, count }),
     s3Title: t('attendance.forms.s3Title'),
     s3Hint: t('attendance.forms.s3Hint'),
     congregation: t('attendance.forms.congregation'),
