@@ -1,3 +1,4 @@
+import { NotYetMemberWarning } from '../../../components/reports/BeforeMember';
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
 import { useUndo } from '../../../lib/undo';
 import { goBack } from '../../../components/NavHistory';
@@ -734,6 +735,15 @@ export default function NewOrEditServiceReportScreen() {
             })}
           </View>
         )}
+
+        {/* The month comes before his «в нашем собрании с» (R-41). */}
+        {formFor && (formQ.data?.notCounted || formQ.data?.notYetMember) ? (
+          <NotYetMemberWarning
+            publisherId={formFor}
+            reportMonth={formMonth}
+            memberSince={formQ.data?.notYetMember ?? null}
+          />
+        ) : null}
 
         {fromLog && isPioneer ? (
           <View style={styles.fromLog}>

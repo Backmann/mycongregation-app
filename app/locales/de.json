@@ -474,17 +474,63 @@
     },
     "lastEdited": "Zuletzt geändert von {{name}} · {{when}}",
     "memberSince": {
-      "question": "Wann ist er in unsere Versammlung gekommen?",
-      "now": "Gerade eben – in diesem Monat",
-      "month": "Monat angeben",
-      "long": "Schon lange in der Versammlung",
-      "required": "Bitte geben Sie den Monat an, in dem er in die Versammlung gekommen ist",
       "hint": {
-        "now": "Monate vor seinem Kommen zählen nicht als Lücken: In den ersten sechs Monaten wird er nicht „inaktiv“, nur weil hier noch keine Berichte vorliegen.",
-        "month": "Gezählt wird ab diesem Monat. Wird jemand, der schon länger nicht predigt, von einer Papierkarte übernommen, geben Sie den Monat an, in dem er in die Versammlung kam – dann sind sechs Monate ohne Bericht sofort sichtbar.",
-        "long": "Kein Datum nötig: Er wird wie alle gezählt, die schon lange in der Versammlung sind – nach den Berichten der letzten sechs abgeschlossenen Monate.",
         "edit": "Leer – schon lange in der Versammlung. Berichte und Status zählen frühestens ab diesem Monat."
       }
+    },
+    "arrival": {
+      "question": {
+        "brother": "Wie ist er in unsere Versammlung gekommen?",
+        "sister": "Wie ist sie in unsere Versammlung gekommen?"
+      },
+      "new": "Neuer Verkündiger",
+      "moved": "Aus einer anderen Versammlung",
+      "long": "Schon lange hier",
+      "otherMonth": "Anderer Monat",
+      "month": {
+        "new": "Für welchen Monat ist der erste Bericht?",
+        "moved": "Seit welchem Monat in unserer Versammlung?"
+      },
+      "required": "Wählen Sie, wie die Person in die Versammlung gekommen ist — davon hängt ab, ab welchem Monat die Berichte zählen.",
+      "monthRequired": "Wählen Sie einen Monat.",
+      "hint": {
+        "none": "Nichts ist vorausgewählt: Die Antwort entscheidet, ab welchem Monat die Berichte zählen.",
+        "new": "Der erste Bericht wird in unserer Versammlung abgegeben. Wählen Sie seinen Monat.",
+        "moved": "Frühere Berichte sind in der anderen Versammlung geblieben. Wählen Sie den Monat der Ankunft.",
+        "long": "Kein Datum nötig: gezählt wie alle, die schon lange in der Versammlung sind — nach den Berichten der letzten sechs abgeschlossenen Monate."
+      },
+      "result": {
+        "new": "Beginn des Dienstes — {{month}}. Der Bericht dieses Monats zählt im S-1; „In unserer Versammlung seit“ bleibt leer.",
+        "moved": "„In unserer Versammlung seit“: {{month}}. Berichte vor diesem Monat gehören der früheren Versammlung und zählen nicht in unserem S-1."
+      }
+    },
+    "become": {
+      "button": {
+        "brother": "Jetzt Verkündiger",
+        "sister": "Jetzt Verkündigerin"
+      },
+      "title": {
+        "brother": "Ungetaufter Verkündiger geworden",
+        "sister": "Ungetaufte Verkündigerin geworden"
+      },
+      "subtitle": "Dieselbe Karte — keine zweite, kein Duplikat",
+      "month": "Für welchen Monat ist der erste Bericht?",
+      "pickMonth": "Wählen Sie den Monat des ersten Berichts — dort beginnen der Dienst und die Zählung im S-1.",
+      "reportNow": "Liegt der Bericht für {{month}} schon vor?",
+      "reportNowSub": "Gleich hier eintragen",
+      "served": "Am Dienst beteiligt",
+      "studies": "Bibelstudien",
+      "whatTitle": "Was sich ändert",
+      "what1": "Ernennung — ungetaufter Verkündiger, Dienst ab {{month}}",
+      "what2": "Der Bericht für {{month}} zählt im S-1; „In unserer Versammlung seit“ wird geleert",
+      "what3": "Programmpunkte, Verlauf und Gruppe bleiben bei der Karte",
+      "confirm": "Bestätigen",
+      "done": {
+        "brother": "{{name}} ist jetzt ungetaufter Verkündiger",
+        "sister": "{{name}} ist jetzt ungetaufte Verkündigerin"
+      },
+      "reportFailed": "Die Karte wurde geändert, aber der Bericht für {{month}} wurde nicht gespeichert",
+      "fileReport": "Bericht unter „Berichte“ eintragen"
     }
   },
   "capabilities": {
@@ -837,6 +883,33 @@
     "allIn": {
       "title": "Alle Berichte abgegeben",
       "body": "Für die letzten Monate ist nichts mehr abzugeben. Einen abgegebenen Bericht können Sie unter „Berichte“ ändern, solange der Monat offen ist."
+    },
+    "beforeMember": {
+      "title": "Bericht vor „In unserer Versammlung seit“",
+      "subtitle": "Ein solcher Bericht zählt nicht im S-1. Wie war es wirklich?",
+      "none": "Alles geklärt — danke.",
+      "line": "Bericht für {{report}}, auf der Karte steht „in unserer Versammlung seit {{since}}“.",
+      "fix": "Bei uns seit {{month}}",
+      "keep": "Stimmt — ein Wechsel",
+      "fine": "„Bei uns seit …“ setzt „In unserer Versammlung seit“ auf den Monat des Berichts — im Verlauf vermerkt, auf der Karte änderbar. „Es stimmt“ lässt es so: Der Monat war in der früheren Versammlung.",
+      "fixed": "{{name}}: in der Versammlung seit {{month}} — der Bericht zählt im S-1",
+      "kept": "{{name}}: unverändert gelassen",
+      "strip": "Bericht vor „In unserer Versammlung seit“: {{name}}",
+      "stripMany_one": "Berichte vor „In unserer Versammlung seit“: {{count}} Karte",
+      "stripMany_other": "Berichte vor „In unserer Versammlung seit“: {{count}} Karten",
+      "stripSub": "zählen nicht im S-1 · entscheiden Sie, wie es war"
+    },
+    "notYetMember": {
+      "title": "Der Bericht für {{month}} zählt nicht im S-1",
+      "body": "Auf der Karte steht „in unserer Versammlung seit {{since}}“ — in diesem Monat gehört die Person zu einer anderen Versammlung.",
+      "ask": "Wie war es wirklich?",
+      "fix": "Bei uns seit {{month}}",
+      "keep": "Es stimmt — {{month}} war in der früheren Versammlung",
+      "fine": "Die erste Schaltfläche setzt „In unserer Versammlung seit“ auf den Monat des Berichts; im Verlauf vermerkt, auf der Karte änderbar.",
+      "askSecretary": "Der Sekretär kann die Karte korrigieren — sagen Sie es ihm bitte.",
+      "fixedShort": "In der Versammlung seit {{month}} — der Bericht zählt im S-1",
+      "keptShort": "Unverändert: Der Monat war in der früheren Versammlung.",
+      "bodyNoMonth": "Laut Karte ist die Person in diesem Monat noch nicht in unserer Versammlung. Der Sekretär kann die Karte korrigieren — sagen Sie es ihm bitte."
     }
   },
   "serviceGroups": {
@@ -4937,7 +5010,8 @@
       "thoroughPlannedAt": "Tag der wöchentlichen Reinigung",
       "loginNotNeeded": "Keine Anmeldung nötig",
       "loginNotNeededUntil": "Keine Anmeldung nötig bis",
-      "signedOutThere": "Auf einem Gerät abgemeldet"
+      "signedOutThere": "Auf einem Gerät abgemeldet",
+      "memberSinceCheckedAt": "„Es stimmt“ zu „In unserer Versammlung seit“"
     },
     "noValue": "leer",
     "changedNoValues": "geändert (Werte werden nicht gespeichert)",
@@ -7002,7 +7076,10 @@
       "CLEANING_GROUP_UNKNOWN": "Diese Gruppe gibt es nicht.",
       "CLEANING_NOT_MONDAY": "Eine Woche wird mit ihrem Montag angegeben.",
       "CLEANING_COVERED_BY_GENERAL": "Diese Woche ist Grundreinigung — die wöchentliche gehört dazu, kein Tag nötig.",
-      "CLEANING_NOT_GENERAL": "Dieses Ereignis ist keine Grundreinigung."
+      "CLEANING_NOT_GENERAL": "Dieses Ereignis ist keine Grundreinigung.",
+      "MEMBER_SINCE_CHECK_FORBIDDEN": "„In unserer Versammlung seit“ prüfen nur der Sekretär und ein Administrator.",
+      "NO_MEMBER_SINCE": "Die Karte hat kein „In unserer Versammlung seit“ zum Bestätigen. Aktualisieren Sie die Ansicht.",
+      "NOT_A_STUDENT": "Das ist kein Studierender mehr — die Karte hat sich geändert. Aktualisieren Sie die Ansicht."
     }
   },
   "stage": {
@@ -9926,7 +10003,8 @@
         "convention": "Kongress",
         "field_service": "Zusammenkünfte für den Predigtdienst",
         "accounts_month": "Bericht über die Konten",
-        "accounts_audit": "Prüfung der Konten"
+        "accounts_audit": "Prüfung der Konten",
+        "new_publisher": "Neuer Verkündiger"
       },
       "stage": {
         "general_cleaning": {
@@ -9952,6 +10030,9 @@
         },
         "accounts_audit": {
           "once": "nach der Aufgabe der Ältestenschaft"
+        },
+        "new_publisher": {
+          "once": "erste Zusammenkunft unter der Woche danach"
         }
       },
       "gapTime": "Beim Ereignis fehlt noch die Uhrzeit — im Text steht, dass sie bekannt gegeben wird. Tragen Sie sie unter „Ereignisse“ ein, dann erscheint sie im Text.",
@@ -10001,7 +10082,8 @@
         "accounts_month": "Monatlicher Bericht über die Konten",
         "accounts_audit": "Prüfung der Konten erfolgt",
         "assembly_screens": "Programm des Kreiskongresses auf den Bildschirmen",
-        "campaign_part": "15 Minuten vor der Aktion"
+        "campaign_part": "15 Minuten vor der Aktion",
+        "new_publisher": "Neuer ungetaufter Verkündiger"
       },
       "when": {
         "general_cleaning": "die letzte Zusammenkunft vor der Reinigung",
@@ -10015,13 +10097,15 @@
         "accounts_month": "jeden Monat ab dem 1. · unter der Woche · den Text des Berichts setzen Sie ein",
         "accounts_audit": "wenn die Aufgabe der Prüfung erledigt ist · nächste Zusammenkunft unter der Woche",
         "assembly_screens": "letzte Zusammenkunft unter der Woche · direkt an den Vorsitzenden, 3 Wochen vorher",
-        "campaign_part": "regionaler Kongress · Aufgabe für den Aufseher der Zusammenkunft „Leben und Dienst“ 6 Wochen vorher"
+        "campaign_part": "regionaler Kongress · Aufgabe für den Aufseher der Zusammenkunft „Leben und Dienst“ 6 Wochen vorher",
+        "new_publisher": "erstmals ungetaufter Verkündiger · erste Zusammenkunft unter der Woche danach · Sie entscheiden"
       },
       "group": {
         "events": "Aus „Ereignisse“",
         "conventions": "Kongresse",
         "fieldService": "Zusammenkünfte für den Predigtdienst",
-        "accounts": "Konten der Versammlung"
+        "accounts": "Konten der Versammlung",
+        "people": "Personen"
       },
       "sample": {
         "when": "Samstag, 13. März, 9:00",
@@ -10034,7 +10118,9 @@
         "report": "[Text des Berichts]",
         "months": "September – November",
         "program": "https://…",
-        "place": "Lindenstraße 5, Hamm"
+        "place": "Lindenstraße 5, Hamm",
+        "person": "Olga Nowikowa",
+        "became": "geworden ist"
       },
       "open": "Vorlagen",
       "screenTitle": "Vorlagen",
@@ -10065,7 +10151,9 @@
         "month": "Monat",
         "report": "Bericht",
         "months": "Monate",
-        "program": "Programm"
+        "program": "Programm",
+        "person": "person",
+        "became": "wurde"
       }
     },
     "wide": {

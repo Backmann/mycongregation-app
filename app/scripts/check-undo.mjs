@@ -128,6 +128,7 @@ const NO_UNDO = {
   'meApi.taskUndone': 'takes back a doer\'s «Сделано» (itself the undo; R-12)',
   'publishersApi.clearOverride': 'returns the status to the one the reports give',
   'usersApi.clearNotNeeded': '«Вход не нужен» taken off; marked again in one step (R-25)',
+  'serviceReportsApi.clearBeforeMemberOk': 'takes back «Всё верно» itself; said again in one step (R-41)',
   'publishersApi.endPioneerNoQuota': 'ends a period; the card writes it again in one step',
   'recutApi.unremark': 'one’s own remark taken back; written again in one step',
   // One's own request or place, withdrawn by the person: asked again in one tap.

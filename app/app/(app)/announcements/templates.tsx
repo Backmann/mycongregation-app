@@ -16,6 +16,7 @@ const GROUPS: { title: string; keys: string[] }[] = [
   { title: 'conventions', keys: ['convention.ahead', 'campaign_part', 'assembly_screens', 'convention.next'] },
   { title: 'fieldService', keys: ['field_service'] },
   { title: 'accounts', keys: ['accounts_month', 'accounts_audit'] },
+  { title: 'people', keys: ['new_publisher'] },
 ];
 
 /**

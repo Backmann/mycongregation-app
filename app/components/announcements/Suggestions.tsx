@@ -22,6 +22,7 @@ const TOPIC_LOOK: Record<string, { fg: string; bg: string }> = {
   field_service: { fg: '#166534', bg: '#dcfce7' },
   accounts_month: { fg: '#3730a3', bg: '#e0e7ff' },
   accounts_audit: { fg: '#3730a3', bg: '#e0e7ff' },
+  new_publisher: { fg: '#0f766e', bg: '#ccfbf1' },
 };
 
 const dayShort = (iso: string, lang: string) =>

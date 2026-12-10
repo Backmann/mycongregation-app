@@ -4293,6 +4293,17 @@ export const publishersApi = {
     );
     return data;
   },
+  /**
+   * A student starts to report (R-41): the same card becomes an unbaptized
+   * publisher's, ministry from the month of the first report.
+   */
+  async becomePublisher(id: string, firstReportMonth: string): Promise<Publisher> {
+    const { data } = await api.post<Publisher>(
+      `/publishers/${id}/become-publisher`,
+      { firstReportMonth },
+    );
+    return data;
+  },
   async correctPioneerKind(
     id: string,
     pioneerType: PioneerType,
@@ -6194,6 +6205,23 @@ export interface ReportFormVariant {
   lastStudies: number | null;
   lastStudiesMonth: string | null;
   submitted: boolean;
+  /**
+   * Filing for someone else: his «в нашем собрании с» (YYYY-MM) when this
+   * month comes before it — the report would not count in the S-1 (R-41).
+   */
+  notYetMember?: string | null;
+  /** The same, without the month: for one who may not read his card's dates. */
+  notCounted?: boolean;
+}
+
+/** A card whose reports begin before «в нашем собрании с» (R-41). */
+export interface BeforeMemberCard {
+  publisherId: string;
+  name: string;
+  /** YYYY-MM */
+  memberSince: string;
+  /** YYYY-MM */
+  firstReportMonth: string;
 }
 
 /**
@@ -6389,6 +6417,21 @@ export const serviceReportsApi = {
       { params: { months } },
     );
     return data;
+  },
+  /** Cards whose reports begin before «в нашем собрании с» (R-41). */
+  async beforeMember(): Promise<BeforeMemberCard[]> {
+    const { data } = await api.get<BeforeMemberCard[]>(
+      "/service-reports/before-member",
+    );
+    return data;
+  },
+  /** «Всё верно»: the earlier months stay with the old congregation. */
+  async beforeMemberOk(publisherId: string): Promise<void> {
+    await api.put(`/service-reports/before-member/${publisherId}/ok`);
+  },
+  /** Taken back: the card is asked about again. */
+  async clearBeforeMemberOk(publisherId: string): Promise<void> {
+    await api.delete(`/service-reports/before-member/${publisherId}/ok`);
   },
   async getCollection(): Promise<ReportCollection> {
     const { data } = await api.get<ReportCollection>(
@@ -9912,7 +9955,8 @@ export type SuggestionTopic =
   | "convention"
   | "field_service"
   | "accounts_month"
-  | "accounts_audit";
+  | "accounts_audit"
+  | "new_publisher";
 
 export interface AnnouncementSuggestion {
   key: string;

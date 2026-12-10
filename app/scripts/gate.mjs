@@ -86,6 +86,7 @@ const STEPS = [
   // Home's «Ваше ближайшее» and its two weeks — the stand's own week and every
   // rule the card carries (26 September).
   ['Главная: ближайшее и лента', 'node', ['scripts/check-home-digest.mjs']],
+  ['Новый возвещатель: откуда он у нас', 'node', ['scripts/check-new-publisher.mjs']],
   ['Участки: перенос данных', 'node', ['scripts/check-territory-import.mjs']],
   ['Участки: S-13 по бланку', 'node', ['scripts/check-s13.mjs']],
   ['Папка для районного (S-61)', 'node', ['scripts/check-co-folder.mjs']],

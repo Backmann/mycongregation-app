@@ -29,6 +29,10 @@ import {
 import {
   useReportCollection,
 } from "../../../components/ReportCollectionCard";
+import {
+  BeforeMemberSheet,
+  useBeforeMember,
+} from "../../../components/reports/BeforeMember";
 import { usePermissions } from "../../../lib/permissions";
 import { mayKeepEvent } from "../../../lib/event-view";
 import { useMayOpen } from "../../../lib/useMayOpen";
@@ -524,6 +528,9 @@ function TodoSection() {
     0,
   );
   const toDecide = useAnnouncementsToDecide();
+  // Reports before «в нашем собрании с» (R-41): the secretary's decision.
+  const beforeMember = useBeforeMember();
+  const [beforeMemberOpen, setBeforeMemberOpen] = useState(false);
   const [allDuty, setAllDuty] = useState(false);
   // Not once the secretary has closed the month: the report is refused then,
   // and the Reports screen sends the person to the secretary instead.
@@ -586,6 +593,23 @@ function TodoSection() {
         onPress={() =>
           router.push(`/schedule/edit?week=${first.weekStartDate}`)
         }
+      />,
+    );
+  }
+  // A report that would not count in the S-1 because the card says he came
+  // later (R-41): first — the month's figure depends on it.
+  if (beforeMember.length > 0) {
+    duty.push(
+      <Strip
+        key="before-member"
+        icon="document-text-outline"
+        text={
+          beforeMember.length === 1
+            ? t("reports.beforeMember.strip", { name: beforeMember[0].name })
+            : t("reports.beforeMember.stripMany", { count: beforeMember.length })
+        }
+        sub={t("reports.beforeMember.stripSub")}
+        onPress={() => setBeforeMemberOpen(true)}
       />,
     );
   }
@@ -696,6 +720,11 @@ function TodoSection() {
 
   return (
     <View style={s.section}>
+      <BeforeMemberSheet
+        visible={beforeMemberOpen}
+        onClose={() => setBeforeMemberOpen(false)}
+        cards={beforeMember}
+      />
       <SectionLabel>{t("home.todo.title")}</SectionLabel>
       {personalCount + duty.length > 0 ? (
       <View style={s.todoCard}>

@@ -31,6 +31,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { confirm } from './ConfirmHost';
 import { PioneerEndSheet } from './publisher-card/PioneerEndSheet';
 import { monthName } from '../lib/aux-application';
+import {
+  ARRIVALS,
+  arrivalFields,
+  arrivalMonths,
+  type Arrival,
+} from '../lib/new-card-arrival';
+import { monthYear as monthWithYear } from '../lib/month-genitive';
 
 interface Props {
   initial?: Partial<CreatePublisherInput>;
@@ -128,17 +135,25 @@ export function PublisherForm({
   });
 
   /**
-   * «Когда он пришёл в наше собрание?» — asked of a NEW card only
-   * (1 November 2026). Counting for his standing and the reports begins no
-   * earlier than this month; «давно» leaves the date empty, as for everyone
-   * who was here before. An existing card shows the date as a plain field.
+   * «Как он появился в нашем собрании?» — asked of a NEW card only, with
+   * nothing chosen in advance (R-41, 10 December 2026; before that the form
+   * chose «только что» itself and a new publisher's first report fell out of
+   * the S-1). An existing card shows «with us since» as a plain field.
    */
   const isNew = !initial;
-  const [arrival, setArrival] = useState<'now' | 'month' | 'long'>('now');
-  const ARRIVAL_OPTIONS: { value: 'now' | 'month' | 'long'; label: string }[] = [
-    { value: 'now', label: t('publishers.memberSince.now') },
-    { value: 'month', label: t('publishers.memberSince.month') },
-    { value: 'long', label: t('publishers.memberSince.long') },
+  const [arrival, setArrival] = useState<Arrival | null>(null);
+  const thisMonth = firstOfThisMonth().slice(0, 7);
+  const [arrivalMonth, setArrivalMonth] = useState<string | null>(null);
+  const [otherMonth, setOtherMonth] = useState(false);
+  const ARRIVAL_OPTIONS: { value: Arrival; label: string }[] = ARRIVALS.map(
+    (a) => ({ value: a, label: t(`publishers.arrival.${a}`) }),
+  );
+  const MONTH_OPTIONS: { value: string; label: string }[] = [
+    ...arrivalMonths(thisMonth).map((m) => ({
+      value: m,
+      label: monthName(m, i18n.language, false),
+    })),
+    { value: 'other', label: t('publishers.arrival.otherMonth') },
   ];
 
   const [error, setError] = useState<string | null>(null);
@@ -213,34 +228,50 @@ export function PublisherForm({
       setError(t('publishers.validation.lastNameRequired'));
       return;
     }
-    if (
-      form.appointment === 'unbaptized_publisher' &&
-      !form.ministryStartDate?.trim()
-    ) {
-      setError(t('publishers.validation.ministryStartRequired'));
-      return;
-    }
     if (form.pioneerType !== 'none' && !form.pioneerSince?.trim()) {
       setError(t('publishers.validation.pioneerSinceRequired'));
       return;
     }
-    const sinceText = form.memberSince?.trim() ?? '';
-    if (isNew && arrival === 'month' && !sinceText) {
-      setError(t('publishers.memberSince.required'));
-      return;
-    }
-    // New card: «только что» — left to the server (this month); a month —
-    // that month; «давно» — no date. Existing card: the field as it stands.
+    // New card: what the answer sets (R-41). Existing card: the field as
+    // it stands.
     const { memberSince: _since, ...rest } = form;
-    const memberSince: string | null | undefined = isNew
-      ? arrival === 'now'
-        ? undefined
-        : arrival === 'month'
-          ? sinceText
-          : null
-      : sinceText || null;
-    const payload: CreatePublisherInput =
-      memberSince === undefined ? rest : { ...rest, memberSince };
+    let payload: CreatePublisherInput;
+    if (isNew) {
+      const typed = form.memberSince?.trim() ?? '';
+      const fields = arrivalFields({
+        student: form.appointment === 'student',
+        arrival,
+        month: otherMonth ? typed.slice(0, 7) || null : arrivalMonth,
+        ministryStart: form.ministryStartDate ?? '',
+      });
+      if (!fields) {
+        setError(
+          t(
+            arrival
+              ? 'publishers.arrival.monthRequired'
+              : 'publishers.arrival.required',
+          ),
+        );
+        return;
+      }
+      if (
+        form.appointment === 'unbaptized_publisher' &&
+        !fields.ministryStartDate.trim()
+      ) {
+        setError(t('publishers.validation.ministryStartRequired'));
+        return;
+      }
+      payload = { ...rest, ...fields };
+    } else {
+      if (
+        form.appointment === 'unbaptized_publisher' &&
+        !form.ministryStartDate?.trim()
+      ) {
+        setError(t('publishers.validation.ministryStartRequired'));
+        return;
+      }
+      payload = { ...rest, memberSince: form.memberSince?.trim() || null };
+    }
     try {
       await onSubmit(
         endMonth && wasPermanent && form.pioneerType === 'none'
@@ -271,6 +302,20 @@ export function PublisherForm({
   // Only baptized publishers may be pioneers; unbaptized publishers can only
   // report field service (the "served" checkbox).
   const showPioneer = isBaptized;
+
+  // What the answer will set, in words (R-41).
+  const chosenMonth = otherMonth
+    ? (form.memberSince ?? '').slice(0, 7) || null
+    : arrivalMonth;
+  const arrivalResult = !arrival
+    ? ''
+    : arrival === 'long'
+      ? t('publishers.arrival.hint.long')
+      : !chosenMonth
+        ? t(`publishers.arrival.hint.${arrival}`)
+        : t(`publishers.arrival.result.${arrival}`, {
+            month: monthWithYear(chosenMonth, i18n.language),
+          });
 
   return (
     <KeyboardScroll
@@ -417,34 +462,61 @@ export function PublisherForm({
             onChange={(v) => update('spiritualStatus', v)}
           />
         )}
-        {showMinistryStart && (
+        {showMinistryStart && isNew && (
+          <View style={styles.arrival}>
+            <FormChips
+              label={t(`publishers.arrival.question.${form.gender ?? 'brother'}`)}
+              value={arrival}
+              options={ARRIVAL_OPTIONS}
+              onChange={(a) => {
+                setArrival(a);
+                setArrivalMonth(null);
+                setOtherMonth(false);
+              }}
+            />
+            {!arrival && (
+              <Text style={styles.sinceHint}>
+                {t('publishers.arrival.hint.none')}
+              </Text>
+            )}
+            {(arrival === 'new' || arrival === 'moved') && (
+              <FormChips
+                label={t(`publishers.arrival.month.${arrival}`)}
+                value={otherMonth ? 'other' : arrivalMonth}
+                options={MONTH_OPTIONS}
+                onChange={(m) => {
+                  if (m === 'other') {
+                    setOtherMonth(true);
+                    setArrivalMonth(null);
+                  } else {
+                    setOtherMonth(false);
+                    setArrivalMonth(m);
+                  }
+                }}
+              />
+            )}
+            {(arrival === 'new' || arrival === 'moved') && otherMonth && (
+              <DateField
+                label={t(`publishers.arrival.month.${arrival}`)}
+                value={form.memberSince ?? ''}
+                onChange={(v) => update('memberSince', v)}
+                placeholder={t('publishers.placeholders.date')}
+              />
+            )}
+            {arrival && (
+              <Text style={styles.sinceHint}>
+                {arrivalResult}
+              </Text>
+            )}
+          </View>
+        )}
+        {showMinistryStart && !(isNew && arrival === 'new') && (
           <DateField
             label={t('publishers.fields.ministryStart')}
             value={form.ministryStartDate}
             onChange={(v) => update('ministryStartDate', v)}
             placeholder={t('publishers.placeholders.date')}
           />
-        )}
-        {showMinistryStart && isNew && (
-          <>
-            <FormChips
-              label={t('publishers.memberSince.question')}
-              value={arrival}
-              options={ARRIVAL_OPTIONS}
-              onChange={setArrival}
-            />
-            {arrival === 'month' && (
-              <DateField
-                label={t('publishers.fields.memberSince')}
-                value={form.memberSince ?? ''}
-                onChange={(v) => update('memberSince', v)}
-                placeholder={t('publishers.placeholders.date')}
-              />
-            )}
-            <Text style={styles.sinceHint}>
-              {t(`publishers.memberSince.hint.${arrival}`)}
-            </Text>
-          </>
         )}
         {showMinistryStart && !isNew && (
           <>
@@ -687,6 +759,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   // Under the «в нашем собрании с» question: room before the next field.
+  arrival: {
+    marginBottom: 4,
+  },
   sinceHint: {
     fontFamily: 'Manrope_400Regular',
     fontSize: 13,
