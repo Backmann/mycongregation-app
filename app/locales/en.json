@@ -10407,6 +10407,8 @@
     "removeLine": "Remove the line",
     "lineRemoved": "“{{label}}” removed",
     "into": "into {{lang}}",
-    "themePlaceholder": "The theme of the talk, as given"
+    "themePlaceholder": "The theme of the talk, as given",
+    "dutiesNone": "No duties assigned yet",
+    "dutiesOpen": "Assign the duties →"
   }
 }

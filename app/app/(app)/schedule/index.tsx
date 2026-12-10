@@ -73,6 +73,8 @@ import { formatDayRange } from "../../../lib/date-range";
 import { SegmentedControl } from "../../../components/SegmentedControl";
 import { MemorialMeetingBlock } from "../../../components/MemorialMeetingBlock";
 import { SPECIAL_ACCENT, SpecialMeetingBlock } from "../../../components/SpecialMeetingBlock";
+import { useMemorialSheet } from "../../../lib/useMemorialSheet";
+import { programmeEnd as specialEnd } from "../../../lib/special-meeting";
 import { ConductResultLink } from "../../../components/ConductEntry";
 import {
   ChairLine,
@@ -2764,6 +2766,11 @@ function SpecialMeetingDay({
   const { t } = useTranslation();
   const title = t("specialMeeting.title");
   const line = [item.event.address, item.line].filter(Boolean).join(" · ");
+  // Its hours as its programme gives them, once the sheet is at hand.
+  const sheet = useMemorialSheet(item.event.id);
+  const start = item.event.time ?? null;
+  const end = specialEnd((sheet.data?.items ?? []).filter((i) => i.section === "programme"), start);
+  const hours = start && end && (sheet.data?.items.length ?? 0) > 0 ? `${start}–${end}` : start;
   return (
     <View testID={mode === "detail" ? undefined : `special-${item.week}`}>
       {mode !== "detail" ? (
@@ -2772,7 +2779,7 @@ function SpecialMeetingDay({
           kindLabel={t("specialMeeting.kindLabel")}
           icon="mic-outline"
           title={title}
-          time={item.event.time ?? null}
+          time={hours}
           line={line}
           color={SPECIAL_ACCENT}
           solid
@@ -2784,7 +2791,7 @@ function SpecialMeetingDay({
       ) : (
         <DetailHead
           date={item.date}
-          time={item.event.time ?? null}
+          time={hours}
           label={t("specialMeeting.kindLabel")}
           title={title}
           color={past ? PAST_COLOR : SPECIAL_ACCENT}

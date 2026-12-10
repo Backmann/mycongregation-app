@@ -10407,6 +10407,8 @@
     "removeLine": "Zeile entfernen",
     "lineRemoved": "«{{label}}» entfernt",
     "into": "ins {{lang}}e",
-    "themePlaceholder": "Das Thema des Vortrags, wie mitgeteilt"
+    "themePlaceholder": "Das Thema des Vortrags, wie mitgeteilt",
+    "dutiesNone": "Noch keine Aufgaben verteilt",
+    "dutiesOpen": "Aufgaben verteilen →"
   }
 }
