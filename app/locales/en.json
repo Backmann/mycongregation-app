@@ -3538,14 +3538,29 @@
       "pickDay": "Choose the day",
       "changeDay": "Change the day",
       "markDone": "Done",
-      "undoDone": "Undo «Done»",
-      "done": "Cleaning done",
-      "doneTitle": "Cleaning done?",
-      "shortageLabel": "What ran out (optional)",
-      "shortagePlaceholder": "e.g. gloves, glass cleaner",
+      "undoDone": "Remove the mark",
+      "doneTitle": "Hall cleaned?",
+      "shortageLabel": "What ran out? If nothing, skip it",
+      "shortagePlaceholder": "e.g. the vacuum cleaner is broken",
       "covered": "General cleaning this week — the weekly one is part of it",
       "coveredWhen": "Your group does not clean separately. General cleaning: {{when}}.",
-      "openGeneral": "General cleaning"
+      "openGeneral": "General cleaning",
+      "doneThanks": "The hall is clean — thank you!",
+      "doneAt": "Marked {{when}}",
+      "doneByName": "Marked by {{name}}, {{when}}",
+      "doneByCoordinator": "Marked by the cleaning coordinator, {{when}}",
+      "shortageSaid": "Ran out: {{text}}",
+      "leadersMark": "«Done» is marked by the group overseer or his assistant. You will see it here once it is.",
+      "supply": {
+        "gloves": "gloves",
+        "detergent": "detergent",
+        "glass": "glass cleaner",
+        "bags": "rubbish bags",
+        "cloths": "cloths"
+      },
+      "otherLabel": "Other",
+      "shortageWho": "The cleaning coordinator sees it in «Hall cleaning», by this week.",
+      "done": "Cleaning done"
     }
   },
   "halls": {
@@ -6270,7 +6285,18 @@
       "write_other": "Save {{count}} assignments",
       "general": "general cleaning"
     },
-    "coveredByGeneral": "✨ general cleaning — the weekly one is part of it"
+    "coveredByGeneral": "✨ general cleaning — the weekly one is part of it",
+    "done": {
+      "title": "Done",
+      "by": "{{who}}, {{when}}",
+      "byCoordinator": "marked by the coordinator",
+      "notMarked": "«Done» not marked — {{group}}. Ask the group overseer.",
+      "shortageLabel": "What ran out — if they said",
+      "mark": "Mark as done",
+      "markHint": "After a word with the group. If it was not done, mark nothing. It can be marked until {{date}}.",
+      "bannerTitle": "The week {{range}} is not marked.",
+      "bannerBody": "Weekly cleaning — {{group}}. Ask the overseer and mark it if it was done."
+    }
   },
   "dutiesScreen": {
     "congress": "{{event}} — no meetings",

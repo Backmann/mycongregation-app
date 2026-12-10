@@ -69,7 +69,7 @@ export const readerTitleOrNull = (x) => x ?? null;\n`,
 );
 
 const { buildTimeline, clockPlus } = await import(pathToFileURL(join(out, 'home-timeline.mjs')));
-const { digestHome, isOver, entryTime, splitHome, isWeekChore } = await import(pathToFileURL(join(out, 'home-digest.mjs')));
+const { digestHome, isOver, entryTime, splitHome, isWeekChore, isWeeklyCleaning } = await import(pathToFileURL(join(out, 'home-digest.mjs')));
 
 let failures = 0;
 let passed = 0;
@@ -960,6 +960,18 @@ const labels = (en) => (en ? en.myParts.map((p) => p.label) : null);
   check('текст части: в окне — весь, пока название от загрузки', partFullText({ partTitle: SHORT, importedTitle: SHORT, partText: FULL }), FULL);
   check('текст части: название изменено вручную — текста из файла нет', partFullText({ partTitle: 'Своё', importedTitle: SHORT, partText: FULL }), null);
   check('текст части: название уже всё вмещает — добавлять нечего', partFullText({ partTitle: `Часть: ${FULL}`, importedTitle: `Часть: ${FULL}`, partText: FULL }), null);
+}
+
+// --- The weekly cleaning once (cleaning R-14, 10 December 2026) ------------
+// When it is the nearest thing, its own card is «Ваше ближайшее»: the ordinary
+// card above it said the same cleaning a second time.
+{
+  const task = (kind, label) => ({ type: 'task', key: 'k', dateISO: '2026-12-11', task: { item: { kind, label }, dateISO: '2026-12-11', weekOnly: false } });
+  check('уборка один раз: еженедельная — своя карточка', isWeeklyCleaning(task('cleaning', 'thorough')), true);
+  check('уборка один раз: после встреч — не она', isWeeklyCleaning(task('cleaning', 'after_meeting')), false);
+  check('уборка один раз: не уборка', isWeeklyCleaning(task('cart', 'x')), false);
+  check('уборка один раз: ближайшего нет', isWeeklyCleaning(null), false);
+  check('уборка один раз: встреча', isWeeklyCleaning({ type: 'meeting', key: 'm' }), false);
 }
 
 if (failures) {

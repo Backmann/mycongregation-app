@@ -61,6 +61,21 @@ export function isOwnEntry(en: TimelineEntry): boolean {
   }
 }
 
+/**
+ * The group's weekly cleaning as the nearest thing (cleaning R-14, 10
+ * December 2026): then its own card is «Ваше ближайшее», and the ordinary
+ * card is not drawn above it — the same cleaning was said twice. The
+ * cleaning after the meetings lives inside the meeting rows, not here.
+ */
+export function isWeeklyCleaning(en: TimelineEntry | null | undefined): boolean {
+  return (
+    !!en &&
+    en.type === 'task' &&
+    en.task.item.kind === 'cleaning' &&
+    en.task.item.label !== 'after_meeting'
+  );
+}
+
 /** A task for a whole week — no day of its own (a cleaning not yet planned). */
 export function isWeekChore(en: TimelineEntry): boolean {
   return en.type === 'task' && !!en.task.weekOnly && !entryTime(en);

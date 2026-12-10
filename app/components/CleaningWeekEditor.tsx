@@ -1,7 +1,10 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardScroll } from './KeyboardScroll';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { meetingSettingsApi, Publisher, publishersApi, specialEventsApi } from '../lib/api';
+import { meetingSettingsApi, Publisher, publishersApi, serviceGroupsApi, specialEventsApi } from '../lib/api';
+import { WeeklyDoneBlock } from './cleaning/WeeklyDoneBlock';
+import { generalCovering } from '../lib/general-cover';
 import { effectiveVersionFor } from '../lib/meeting-schedule';
 import { usePermissions } from '../lib/permissions';
 import { useCleaningWeek } from '../lib/useCleaningWeek';
@@ -49,11 +52,16 @@ export function CleaningWeekEditor({ weekStartISO }: { weekStartISO: string }) {
   });
 
   const canEdit = perms.canEditCleaning;
+  // «Убрано» of the weekly cleaning (cleaning R-14): who marked it, or the
+  // coordinator's own mark after a word with the group.
+  const groupsQ = useQuery({ queryKey: ['service-groups'], queryFn: () => serviceGroupsApi.list({}) });
+  const weeklyRow = cleaningWeek.assignments.find((a) => a.slotType === 'thorough' && a.serviceGroupId);
+  const covered = !!generalCovering(eventsQ.data, weekStartISO);
   const empty = !cleaningQuery.isLoading && cleaningWeek.assignments.length === 0;
 
   return (
     <View style={styles.wrap}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <KeyboardScroll contentContainerStyle={styles.content}>
         {/* A convention week: no meetings, so no cleaning after them — but the
             weekly and the general cleaning stay (Lionel, 25 August 2026; the
             whole section used to disappear). */}
@@ -81,9 +89,18 @@ export function CleaningWeekEditor({ weekStartISO }: { weekStartISO: string }) {
               }
               onClearSlot={(slotType) => clearCleaningSlotMutation.mutate(slotType)}
             />
+            {weeklyRow && !covered ? (
+              <WeeklyDoneBlock
+                row={weeklyRow}
+                groupName={
+                  (groupsQ.data?.data ?? []).find((g) => g.id === weeklyRow.serviceGroupId)?.name ?? null
+                }
+                canMark={canEdit}
+              />
+            ) : null}
           </>
         }
-      </ScrollView>
+      </KeyboardScroll>
       <UndoBar
         visible={!!clearedSlot}
         message={t('cleaning.cleared')}
