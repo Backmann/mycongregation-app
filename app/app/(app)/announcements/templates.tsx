@@ -12,7 +12,18 @@ import { fromLocalTokens, sampleFill, toLocalTokens, type TokenName } from '../.
 
 /** How the screen groups the templates, as on the mockup. */
 const GROUPS: { title: string; keys: string[] }[] = [
-  { title: 'events', keys: ['general_cleaning', 'co_visit.ahead', 'co_visit.next', 'memorial.ahead', 'memorial.next'] },
+  {
+    title: 'events',
+    keys: [
+      'general_cleaning',
+      'co_visit.ahead',
+      'co_visit.next',
+      'memorial.ahead',
+      'memorial.next',
+      'special_meeting.ahead',
+      'special_meeting.next',
+    ],
+  },
   { title: 'conventions', keys: ['convention.ahead', 'campaign_part', 'assembly_screens', 'convention.next'] },
   { title: 'fieldService', keys: ['field_service'] },
   { title: 'accounts', keys: ['accounts_month', 'accounts_audit'] },

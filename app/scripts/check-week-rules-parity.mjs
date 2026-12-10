@@ -102,6 +102,15 @@ try {
     ['событие «обычной встречи нет» в субботу воскресную не заменяет',
       [{ type: 'special_talk', date: '2027-04-03', replacesMeeting: true }],
       { midweek: true, weekend: true }],
+    ['специальная встреча визита в субботу — дополнительная, обе встречи проводятся',
+      [{ type: 'special_meeting', date: '2027-04-03', time: '16:00' }],
+      { midweek: true, weekend: true }],
+    ['специальная встреча «вместо выходной» уносит воскресную',
+      [{ type: 'special_meeting', date: '2027-04-03', time: '16:00', replacesKind: 'weekend' }],
+      { midweek: true, weekend: false }],
+    ['специальная встреча «вместо будней» уносит будничную, где бы ни стояла',
+      [{ type: 'special_meeting', date: '2027-04-03', time: '16:00', replacesKind: 'midweek', replacesMeeting: true }],
+      { midweek: false, weekend: true }],
     ['событие «обычной встречи нет» в день встречи её снимает',
       [{ type: 'special_talk', date: '2027-04-01', replacesMeeting: true }],
       { midweek: false, weekend: true }],
@@ -128,7 +137,7 @@ try {
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
   };
-  const TYPES = ['regional_convention', 'circuit_assembly', 'circuit_overseer_visit', 'memorial', 'special_talk', 'other'];
+  const TYPES = ['regional_convention', 'circuit_assembly', 'circuit_overseer_visit', 'memorial', 'special_talk', 'other', 'special_meeting'];
   const WEEKS = 10000;
   let compared = 0;
   for (let i = 0; i < WEEKS; i++) {
@@ -142,6 +151,7 @@ try {
       const e = { id: `e${k}`, type, date, endDate: len ? add(date, len) : null };
       if (type === 'circuit_overseer_visit' && rnd() < 0.5) e.coMidweekDow = pick([1, 2, 3, 4, 5]);
       if (rnd() < 0.3) e.replacesMeeting = true;
+      if (type === 'special_meeting') e.replacesKind = pick([null, 'midweek', 'weekend']);
       if (rnd() < 0.2) {
         e.meetingMode = 'changed';
         e.meetingTime = pick(['18:30', '', '20:00']);

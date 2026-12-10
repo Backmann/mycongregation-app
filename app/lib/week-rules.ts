@@ -43,6 +43,12 @@ export function visitMidweekDowOf(e: Pick<SpecialEvent, 'coMidweekDow'>): number
 
 export type MeetingKind = 'midweek' | 'weekend';
 
+/**
+ * The kind of event a branch visit's special meeting is (special-events
+ * R-12) — the server keeps the same word in src/common/week-rules.ts.
+ */
+export const SPECIAL_MEETING_TYPE = 'special_meeting';
+
 export interface WeekRules {
   /** Monday of the week these rules describe. */
   weekStartISO: string;
@@ -65,6 +71,13 @@ export interface WeekRules {
   memorial: SpecialEvent | null;
   /** Which meeting the Memorial takes, or null when there is no Memorial. */
   memorialTakes: MeetingKind | null;
+  /**
+   * A branch visit's special meeting inside this week (R-12), or null — none
+   * in a convention week. A gathering of its own, as the Memorial is.
+   */
+  special: SpecialEvent | null;
+  /** The meeting of the week the special meeting stands in for, if any. */
+  specialTakes: MeetingKind | null;
   /** The event standing in for a meeting, if one covers its day. */
   replacedBy: (kind: MeetingKind) => SpecialEvent | undefined;
   /** True when this meeting is not held at all — for any of the reasons. */
@@ -221,6 +234,21 @@ export function weekRules(input: {
       : 'midweek'
     : null;
 
+  // A special meeting (R-12) — the server's rule word for word: inside the
+  // week, none in a convention week; it takes a meeting only when it says so.
+  const special = congress
+    ? null
+    : (events.find(
+        (e) =>
+          e.type === SPECIAL_MEETING_TYPE &&
+          e.date >= weekStartISO &&
+          e.date <= weekEndISO,
+      ) ?? null);
+  const specialTakes: MeetingKind | null =
+    special?.replacesKind === 'midweek' || special?.replacesKind === 'weekend'
+      ? special.replacesKind
+      : null;
+
   const replacedBy = (kind: MeetingKind): SpecialEvent | undefined => {
     if (!version) return undefined;
     // The Memorial stands in for the meeting it takes — the home timeline and
@@ -229,6 +257,9 @@ export function weekRules(input: {
     // by the kind of day, not by the day it covers, so it is answered above
     // and returned here.
     if (memorialTakes === kind) return memorial ?? undefined;
+    // The special meeting stands in for the meeting it names, wherever in
+    // the week it falls.
+    if (specialTakes === kind) return special ?? undefined;
     const dateISO = dateOf(kind);
     if (!dateISO) return undefined;
     // BY THE COVERED DAY, for both kinds alike. The weekend used to be judged
@@ -243,6 +274,7 @@ export function weekRules(input: {
     return events.find((e) => {
       if (!e.replacesMeeting && !isCongressEvent(e)) return false;
       if (e.type === 'memorial') return false;
+      if (e.type === SPECIAL_MEETING_TYPE) return false;
       // A visit MOVES the midweek meeting and never takes one away — the
       // server leaves it out of this rule too. An old visit row still carrying
       // the flag took both of the week's meetings here and none there.
@@ -326,6 +358,8 @@ export function weekRules(input: {
     congress,
     memorial,
     memorialTakes,
+    special,
+    specialTakes,
     meetingsHeld: !congress,
     moveOf,
     dowOf,

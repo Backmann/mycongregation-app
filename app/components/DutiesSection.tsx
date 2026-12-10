@@ -47,9 +47,11 @@ export const DUTY_ICONS: Record<
  * counters and printing. That is why it was made a kind rather than given
  * machinery of its own.
  */
-type Meeting = 'midweek' | 'weekend' | 'memorial';
+type Meeting = 'midweek' | 'weekend' | 'memorial' | 'special';
 
-const MEETINGS: Meeting[] = ['midweek', 'weekend', 'memorial'];
+// A branch visit's special meeting (R-12) is a kind too: its duties are
+// ordinary duties at the weekend places.
+const MEETINGS: Meeting[] = ['midweek', 'weekend', 'memorial', 'special'];
 
 const DUTY_TYPE_ORDER: DutyType[] = [
   'security',
@@ -183,6 +185,8 @@ type Props = {
    * busy. The caller knows its own date; it says so.
    */
   memorialDateISO?: string;
+  /** The day of a visit's special meeting (R-12), for the same reason. */
+  specialDateISO?: string;
   /** Duty ids auto-filled by a congregation rule (shows an "авто" badge). */
   autoDutyIds?: Set<string>;
   /**
@@ -219,6 +223,7 @@ export function DutiesSection({
   nextUp,
   nextUpToday,
   memorialDateISO,
+  specialDateISO,
   autoDutyIds,
   templateKeys,
   templatePlaces,
@@ -588,7 +593,9 @@ export function DutiesSection({
                               absenceDate={
                                 meeting === 'memorial'
                                   ? memorialDateISO
-                                  : undefined
+                                  : meeting === 'special'
+                                    ? specialDateISO
+                                    : undefined
                               }
                               activityById={activityById}
                               scopeDutyType={d.dutyType}

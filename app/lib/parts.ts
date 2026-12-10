@@ -320,6 +320,8 @@ export const PARTS_BY_EVENT: Record<EventType, PartDef[]> = {
   // fixed lines kept in `memorial_items` and edited in the Memorial block, so
   // there is nothing for the assignment editor to offer here.
   memorial: [],
+  // A visit's special meeting (R-12): its lines are the Memorial's sheet too.
+  special: [],
   cleaning: [],
   av_duty: [],
   public_witnessing: [],

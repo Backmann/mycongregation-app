@@ -45,6 +45,8 @@ const SELF_CONTAINED = new Map([
   ['components/MeetingMoveSheet.tsx', 'a sheet'],
   ['components/PioneerMeetingForm.tsx', 'a sheet'],
   ['components/MemorialMeetingBlock.tsx', 'its fields are in its sheet'],
+  ['components/SpecialMeetingBlock.tsx', 'its fields are in its sheets'],
+  ['components/SpecialMeetingSection.tsx', 'its fields are in its editor sheet'],
   ['components/DutiesSection.tsx', 'its fields are in its dialog'],
   ['components/PublisherAccessContent.tsx', 'its fields are in its dialogs'],
   ['components/auxiliary/AuxYearHistory.tsx', 'its field is in its dialog'],

@@ -230,6 +230,12 @@ export interface MeetingEntry {
    * is read.
    */
   memorial?: SpecialEvent | null;
+  /**
+   * A branch visit's special meeting (R-12), when it is THIS row's meeting:
+   * a meeting of its own, on its own day and hour, beside the week's two or
+   * in the place of the one it stands in for.
+   */
+  special?: SpecialEvent | null;
   /** Monday of the row's week, for opening the schedule at it. */
   weekStartISO?: string;
   /** My parts/duties in this meeting; non-empty ⇒ the row is mine. */
@@ -885,6 +891,55 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
         movedFromTime: moved?.from.time ?? null,
       });
     }
+
+    // A branch visit's special meeting (R-12): its own row, at its own day
+    // and hour — the person's lines of it under it, as at any meeting.
+    const sp = rules.special;
+    if (sp && inNear(sp.date)) {
+      const mineHere = myItems.filter(
+        (it) =>
+          (it.kind === 'meeting' || it.kind === 'duty') &&
+          it.weekStartDate === weekISO &&
+          it.eventType === 'special',
+      );
+      const placeLater = !!sp.elsewhere && !sp.address?.trim();
+      entries.push({
+        type: 'meeting',
+        key: `special-${sp.date}`,
+        dateISO: sp.date,
+        time: sp.time ?? '',
+        // Its colour and words are its own; the kind only where it stands in.
+        kind: rules.specialTakes ?? (new Date(`${sp.date}T00:00:00`).getDay() % 6 === 0 ? 'weekend' : 'midweek'),
+        address: sp.elsewhere ? (sp.address?.trim() || null) : v.address,
+        atHall: !sp.elsewhere,
+        timeLater: !sp.time,
+        placeLater,
+        title: null,
+        speaker: null,
+        speakerIsMine: false,
+        titlePartKey: null,
+        titleIsMine: false,
+        specialTalk: false,
+        agenda: [],
+        memorial: null,
+        special: sp,
+        weekStartISO: weekISO,
+        conductorName: null,
+        unassignedConductor: false,
+        topic: null,
+        sourceUrl: null,
+        replacedBy: null,
+        myParts: [...mineHere].sort(byProgramme).map((it) => ({
+          ...resolvePart(it),
+          agendaId: it.agendaId,
+          isDuty: it.kind === 'duty',
+          offsetMin: null,
+        })),
+        weeklyCleaning: false,
+        agendaIds: mineHere.map((it) => it.agendaId).filter((x): x is string => !!x),
+        isGeneral: false,
+      });
+    }
   }
 
   // ---- Field-service meetings ----
@@ -1110,6 +1165,7 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
           en.kind !== 'field_service' &&
           !en.replacedBy &&
           !en.memorial &&
+          !en.special &&
           en.dateISO === e.date &&
           (e.time ? e.time === en.time : e.type === 'special_talk'),
       ) as MeetingEntry | undefined) ?? null
@@ -1118,6 +1174,8 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
 
   for (const e of events) {
     if (replacedEventIds.has(e.id)) continue;
+    // A visit's special meeting has its own meeting row (above).
+    if (e.type === 'special_meeting') continue;
     // An event that CHANGES the meeting of its day — a branch
     // representative's visit, most often — belongs in that meeting's row
     // whatever its own hour: the row shows the meeting at its new hour and
@@ -1129,6 +1187,7 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
           en.kind !== 'field_service' &&
           !en.replacedBy &&
           !en.memorial &&
+          !en.special &&
           eventCoversDay(e, en.dateISO),
       );
       for (const h of hosts) {
@@ -1345,6 +1404,15 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
       // (review, 18 November 2026): its event, found by the same rule as the
       // near weeks use (lib/week-rules.ts — type and date in the week).
       const wk = first.item.weekStartDate ?? null;
+      const farSpecial =
+        first.item.eventType === 'special' && wk
+          ? (events.find(
+              (e) =>
+                e.type === 'special_meeting' &&
+                e.date >= wk &&
+                e.date <= formatDateISO(addDays(new Date(`${wk}T00:00:00`), 6)),
+            ) ?? null)
+          : null;
       const farMemorial =
         first.item.eventType === 'memorial' && wk
           ? (events.find(
@@ -1369,6 +1437,7 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
         sourceUrl: null,
         replacedBy: null,
         memorial: farMemorial,
+        special: farSpecial,
         // His hour further out as near, where the week's programme is loaded
         // (eight weeks); beyond it the part has no hour (19 November 2026).
         myParts: rs
@@ -1379,7 +1448,7 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
             agendaId: it.agendaId,
             isDuty: it.kind === 'duty',
             offsetMin:
-              it.kind === 'duty' || !it.partKey || farMemorial
+              it.kind === 'duty' || !it.partKey || farMemorial || farSpecial
                 ? null
                 : (meetingTitles?.get(`${wk}|${kind}`)?.partStarts?.[it.partKey] ?? null),
           })),

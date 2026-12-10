@@ -37,6 +37,8 @@ export interface AttendancePrintLabels {
   incompleteMonth: (month: string, missing: number) => string;
   notHeld: (day: string, reason: string | null) => string;
   memorial: (day: string, count: number) => string;
+  /** A visit's special meeting (R-12), said apart from the S-3's figures. */
+  special: (day: string, count: number) => string;
   // S-3
   s3Title: string;
   s3Hint: string;
@@ -178,6 +180,11 @@ export function buildS88Html(opts: {
     for (const r of m.memorial ?? []) {
       if (r.recorded && !r.notHeld && r.count !== null) {
         notes.push(L.memorial(opts.dayName(r.date), r.count));
+      }
+    }
+    for (const r of m.special ?? []) {
+      if (r.recorded && !r.notHeld && r.count !== null) {
+        notes.push(L.special(opts.dayName(r.date), r.count));
       }
     }
   }

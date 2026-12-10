@@ -18,6 +18,7 @@ const TOPIC_LOOK: Record<string, { fg: string; bg: string }> = {
   general_cleaning: { fg: '#065f46', bg: '#d1fae5' },
   co_visit: { fg: '#075985', bg: '#e0f2fe' },
   memorial: { fg: '#9f1239', bg: '#ffe4e6' },
+  special_meeting: { fg: '#3730a3', bg: '#eef2ff' },
   convention: { fg: '#5b21b6', bg: '#ede9fe' },
   field_service: { fg: '#166534', bg: '#dcfce7' },
   accounts_month: { fg: '#3730a3', bg: '#e0e7ff' },

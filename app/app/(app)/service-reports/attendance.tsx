@@ -103,7 +103,7 @@ export default function AttendanceScreen() {
   const rowsByKey = useMemo(() => {
     const m = new Map<string, AttendanceRow>();
     for (const mo of data?.months ?? []) {
-      for (const r of [...mo.midweek, ...mo.weekend, ...(mo.memorial ?? [])]) {
+      for (const r of [...mo.midweek, ...mo.weekend, ...(mo.memorial ?? []), ...(mo.special ?? [])]) {
         m.set(`${r.date}|${r.eventType}`, r);
       }
     }
@@ -567,6 +567,7 @@ function Sheet3({
 }) {
   const { t } = useTranslation();
   const memorial = data.months.flatMap((m) => m.memorial ?? []);
+  const special = data.months.flatMap((m) => m.special ?? []);
   const y = data.yearly;
   const ahead = data.months.filter((m) => m.month > thisMonth);
   return (
@@ -646,6 +647,28 @@ function Sheet3({
               </Text>
             </Pressable>
           ))}
+        </View>
+      ) : null}
+      {/* A visit's special meeting (R-12): its own line, outside the S-3. */}
+      {special.length ? (
+        <View style={styles.memorialRow}>
+          <View style={[styles.dot, { backgroundColor: KIND_COLOR.special }]} />
+          <Text style={styles.memorialLabel}>{t('eventTypes.special')}</Text>
+          {special.map((r) => (
+            <Pressable key={r.date} onPress={() => onOpen(r)} style={styles.memorialCell}>
+              <Text style={styles.memorialDay}>
+                {dayjs(r.date).locale(language).format('D MMMM')}
+              </Text>
+              <Text style={[styles.memorialValue, !r.recorded && { color: AMBER }]}>
+                {r.notHeld
+                  ? '—'
+                  : r.recorded
+                    ? String(r.count)
+                    : t('attendance.page.enterShort')}
+              </Text>
+            </Pressable>
+          ))}
+          <Text style={styles.memorialDay}>{t('attendance.page.specialApart')}</Text>
         </View>
       ) : null}
     </View>
@@ -797,7 +820,8 @@ function PhoneMonths({
     <>
       {[...begun].reverse().map((m) => {
         const missing = (m.midweekMissing ?? 0) + (m.weekendMissing ?? 0);
-        const empty = m.midweek.length + m.weekend.length + (m.memorial?.length ?? 0) === 0;
+        const empty =
+          m.midweek.length + m.weekend.length + (m.memorial?.length ?? 0) + (m.special?.length ?? 0) === 0;
         return (
           <View key={m.month} style={styles.card}>
             <View style={styles.phoneHead}>
@@ -840,6 +864,17 @@ function PhoneMonths({
                         <Tile key={r.date} row={r} onOpen={onOpen} language={language} />
                       ))}
                     </View>
+                  </View>
+                ) : null}
+                {m.special?.length ? (
+                  <View>
+                    <Text style={styles.kindLabel}>{t('eventTypes.special')}</Text>
+                    <View style={styles.tiles}>
+                      {m.special.map((r) => (
+                        <Tile key={r.date} row={r} onOpen={onOpen} language={language} />
+                      ))}
+                    </View>
+                    <Text style={styles.nothing}>{t('attendance.page.specialApart')}</Text>
                   </View>
                 ) : null}
               </>

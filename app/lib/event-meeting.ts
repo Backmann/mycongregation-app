@@ -24,6 +24,9 @@ const OWN_RULE_TYPES = new Set([
   'pioneer_special_meeting',
   // The general cleaning changes no meeting (25 November 2026).
   'general_cleaning',
+  // A branch visit's special meeting is a meeting itself (R-12): it stands
+  // in for one only when it says so (replacesKind).
+  'special_meeting',
 ]);
 
 export function takesMeetingMode(type: string | null | undefined): boolean {

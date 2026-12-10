@@ -18,7 +18,7 @@ export default function DutiesMeetingScreen() {
   const day = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00`) : new Date();
   const week = formatDateISO(startOfWeekMonday(day));
   const m = Array.isArray(params.meeting) ? params.meeting[0] : params.meeting;
-  const meeting: DutyMeeting = m === 'weekend' || m === 'memorial' ? m : 'midweek';
+  const meeting: DutyMeeting = m === 'weekend' || m === 'memorial' || m === 'special' ? m : 'midweek';
 
   // The sheet below opens with the meeting's name, so the header says what the
   // sheet says only in small print — the day. Until the rules are loaded, the
@@ -32,7 +32,12 @@ export default function DutiesMeetingScreen() {
     events: eventsQ.data ?? [],
     moves,
   });
-  const dateISO = meeting === 'memorial' ? (rules.memorial?.date ?? null) : rules.dateOf(meeting);
+  const dateISO =
+    meeting === 'memorial'
+      ? (rules.memorial?.date ?? null)
+      : meeting === 'special'
+        ? (rules.special?.date ?? null)
+        : rules.dateOf(meeting);
   const title =
     dateISO && settingsQ.data
       ? capitalizeFirst(
