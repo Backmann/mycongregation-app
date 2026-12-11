@@ -96,6 +96,9 @@ try {
     name: 'Белова А.',
     received: '20.08.26',
     worked: '',
+    receivedOn: '2026-08-20',
+    workedOn: null,
+    monthOnly: false,
   });
   check('handed back: the worked cell stays empty', lines[0].cells[1].worked, '');
 

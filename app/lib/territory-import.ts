@@ -161,7 +161,10 @@ export function readSheetXml(xml: string, shared: string[]): (string | number | 
     else if (v != null && v !== '') value = Number(v);
     (rows[r - 1] ??= [])[col] = value;
   }
-  return rows.map((r) => r ?? []);
+  // Array.from, not map: map skips the holes an empty row leaves, and a
+  // file with an empty row used to stop the import on `undefined` (found by
+  // the S-13 in Excel, 11 December 2026).
+  return Array.from(rows, (r) => r ?? []);
 }
 
 export function readSharedStrings(xml: string): string[] {
