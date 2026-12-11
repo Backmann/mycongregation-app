@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
-import { foreignOnly } from './foreign-code';
+import { foreignOnly, maskedForeign } from './foreign-code';
 
 /**
  * THE JOURNAL OF FAILURES (10 November 2026): a failure on someone's phone
@@ -142,15 +142,15 @@ export function installCrashHandlers(): void {
   installed = true;
   if (Platform.OS === 'web') {
     if (typeof window === 'undefined') return;
-    window.addEventListener(
-      'error',
-      (ev) =>
-        void reportCrash('uncaught', ev.error ?? ev.message, {
-          event: 'error',
-          place: placeOf(ev.filename, ev.lineno, ev.colno),
-          filename: ev.filename || undefined,
-        }),
-    );
+    window.addEventListener('error', (ev) => {
+      // A script of another origin, masked by the browser (lib/foreign-code.ts).
+      if (maskedForeign(ev.message, ev.filename, ev.error)) return;
+      void reportCrash('uncaught', ev.error ?? ev.message, {
+        event: 'error',
+        place: placeOf(ev.filename, ev.lineno, ev.colno),
+        filename: ev.filename || undefined,
+      });
+    });
     window.addEventListener(
       'unhandledrejection',
       (ev) => void reportCrash('uncaught', ev.reason, { event: 'rejection' }),

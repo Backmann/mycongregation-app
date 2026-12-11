@@ -31,7 +31,20 @@ try {
     ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ES2020, target: ts.ScriptTarget.ES2020 } })
       .outputText,
   );
-  const { foreignOnly } = await import(pathToFileURL(join(out, 'm.mjs')).href);
+  const { foreignOnly, maskedForeign } = await import(pathToFileURL(join(out, 'm.mjs')).href);
+  // «Script error.» of 11 December 2026: a script of another origin, masked.
+  check('masked by the browser: foreign', maskedForeign('Script error.', '', null), true);
+  check('masked, without the full stop: foreign', maskedForeign('Script error', undefined, undefined), true);
+  check('the same words with an error object: own', maskedForeign('Script error.', '', new Error('Script error.')), false);
+  check('the same words with a file: own', maskedForeign('Script error.', `${'https://mycongregation.org'}/_expo/static/js/web/entry-1.js`, null), false);
+  check('other words, no error, no file: own', maskedForeign('ResizeObserver loop limit exceeded', '', null), false);
+  // The handler of the browser's «error» event asks before it reports.
+  const crash = readFileSync(join(ROOT, 'lib', 'crash-report.ts'), 'utf8');
+  check(
+    "the window 'error' handler skips the masked kind",
+    /addEventListener\(\s*'error',\s*\(ev\)\s*=>\s*\{\s*(\/\/[^\n]*\n\s*)?if \(maskedForeign\(ev\.message, ev\.filename, ev\.error\)\) return;/.test(crash),
+    true,
+  );
   const O = 'https://mycongregation.org';
   // The entry of 14 November, and the same made again on the stand.
   check('the console or a tool: foreign', foreignOnly('TypeError: ts is not iterable\n    at <anonymous>:1:297', undefined, O), true);

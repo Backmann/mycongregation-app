@@ -12,6 +12,19 @@
  * them hides the ones that are. Kept apart so the gate can check it.
  */
 
+/**
+ * «Script error.» (11 December 2026): the words a browser puts in place of
+ * an error thrown by a script of another origin — no error, no file, no
+ * line. The app loads no script from another origin: every one of its files
+ * comes from its own site, and their failures always come with their words
+ * and their file. So the masked kind is never the app's: an extension, a
+ * translator or a tool the browser itself runs in the page. Its stack would
+ * only be the stack of the handler that met it, which hides the rest.
+ */
+export function maskedForeign(message: unknown, filename: string | undefined, error: unknown): boolean {
+  return error == null && !filename && typeof message === 'string' && /^Script error\.?$/i.test(message.trim());
+}
+
 /** A frame of a stack: Chrome «at f (url:1:2)», Firefox and Safari «f@url:1:2». */
 const FRAME = /^\s*(at\s|.*@)/;
 
