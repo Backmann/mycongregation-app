@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -36,8 +36,10 @@ import { WholeMapButton } from '../../../components/territories/WholeMapButton';
 import { ChecksLine, ChecksSheet } from '../../../components/territories/TerritoryChecks';
 import { exportHtmlAsPdf, openPrintWindow } from '../../../lib/pdf';
 import { buildS13Html } from '../../../lib/s13Pdf';
+import { s13XlsxParts } from '../../../lib/s13Xlsx';
+import { saveXlsx, zipXlsx } from '../../../lib/s13XlsxFile';
 import { serviceYearOf } from '../../../lib/service-year';
-import { reportError } from '../../../lib/error-bus';
+import { reportError, reportSuccess } from '../../../lib/error-bus';
 import { Dialog } from '../../../components/Dialog';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { BRAND, INK, LINE, MUTED, cardStyles } from '../../../components/reports/ReportBits';
@@ -162,6 +164,55 @@ export default function TerritoriesScreen() {
         reportError(extractErrorMessage(e));
       })
       .finally(() => setPrinting(null));
+  };
+  // The S-13 as an Excel file (R-73): the form, and a row per assignment.
+  const [exporting, setExporting] = useState<number | null>(null);
+  const exportS13 = (year: number) => {
+    setExporting(year);
+    void territoriesApi
+      .s13(year, cat)
+      .then(async (data) => {
+        const bytes = await zipXlsx(
+          s13XlsxParts(
+            data,
+            {
+              title: t('territories.s13.title'),
+              serviceYear: t('territories.s13.serviceYear'),
+              number: t('territories.s13.number'),
+              last: t('territories.s13.last'),
+              name: t('territories.s13.name'),
+              received: t('territories.s13.received'),
+              worked: t('territories.s13.worked'),
+              note: t('territories.s13.note'),
+              putAway: (list) => t('territories.s13.putAway', { list }),
+              group: t('territories.s13.groupShort'),
+              campaign: t('territories.s13.campaign'),
+              archived: t('territories.s13.archivedShort'),
+              rowsSheet: t('territories.s13.xlsx.rowsSheet'),
+              territory: t('territories.s13.xlsx.territory'),
+              holder: t('territories.s13.xlsx.holder'),
+              forGroup: t('territories.s13.xlsx.forGroup'),
+              given: t('territories.s13.xlsx.given'),
+              workedOn: t('territories.s13.xlsx.workedOn'),
+              returnedOn: t('territories.s13.xlsx.returnedOn'),
+              how: t('territories.s13.xlsx.how'),
+              days: t('territories.s13.xlsx.days'),
+              held: t('territories.s13.xlsx.held'),
+              returnedUnworked: t('territories.s13.xlsx.returnedUnworked'),
+              method: (m) => t(`territories.method.${m}`),
+              monthLocale: ({ ru: '419', de: '407', en: '409' } as Record<string, string>)[
+                i18n.language.slice(0, 2)
+              ],
+            },
+            today,
+          ),
+        );
+        // A Latin name: some browsers drop a name in Cyrillic.
+        await saveXlsx(bytes, `S-13 ${year - 1}-${year}${cat === 'business' ? ' business' : ''}.xlsx`);
+        reportSuccess(t('territories.s13.excelSaved'));
+      })
+      .catch((e) => reportError(extractErrorMessage(e)))
+      .finally(() => setExporting(null));
   };
   const handOn = useMutation({
     mutationFn: (row: TerritoryRow) => territoriesApi.transfer(row.holder!.assignmentId),
@@ -546,22 +597,40 @@ export default function TerritoriesScreen() {
               ? Array.from({ length: 6 }, (_, i) => serviceYearOf(today) - i)
               : [serviceYearOf(today), serviceYearOf(today) - 1]
             ).map((y) => (
-              <Pressable
-                key={y}
-                onPress={() => printS13(y)}
-                disabled={printing !== null}
-                style={s.campaignBtn}
-                accessibilityRole="button"
-              >
-                {printing === y ? (
-                  <ActivityIndicator color={BRAND} />
-                ) : (
-                  <Ionicons name="print-outline" size={17} color={BRAND} />
-                )}
-                <Text style={s.campaignText}>
-                  {t('territories.s13.print', { year: `${y - 1}/${String(y).slice(2)}` })}
-                </Text>
-              </Pressable>
+              <Fragment key={y}>
+                <Pressable
+                  onPress={() => printS13(y)}
+                  disabled={printing !== null}
+                  style={s.campaignBtn}
+                  accessibilityRole="button"
+                >
+                  {printing === y ? (
+                    <ActivityIndicator color={BRAND} />
+                  ) : (
+                    <Ionicons name="print-outline" size={17} color={BRAND} />
+                  )}
+                  <Text style={s.campaignText}>
+                    {t('territories.s13.print', { year: `${y - 1}/${String(y).slice(2)}` })}
+                  </Text>
+                </Pressable>
+                {/* The same year as an Excel file (R-73, 11 December 2026). */}
+                <Pressable
+                  onPress={() => exportS13(y)}
+                  disabled={exporting !== null}
+                  style={s.campaignBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('territories.s13.excelLabel', {
+                    year: `${y - 1}/${String(y).slice(2)}`,
+                  })}
+                >
+                  {exporting === y ? (
+                    <ActivityIndicator color={BRAND} />
+                  ) : (
+                    <Ionicons name="download-outline" size={17} color={BRAND} />
+                  )}
+                  <Text style={s.campaignText}>{t('territories.s13.excel')}</Text>
+                </Pressable>
+              </Fragment>
             ))}
             {!olderYears ? (
               <Pressable onPress={() => setOlderYears(true)} style={s.campaignBtn} accessibilityRole="button">
@@ -714,22 +783,40 @@ export default function TerritoriesScreen() {
               ? Array.from({ length: 6 }, (_, i) => serviceYearOf(today) - i)
               : [serviceYearOf(today), serviceYearOf(today) - 1]
             ).map((y) => (
-              <Pressable
-                key={y}
-                onPress={() => printS13(y)}
-                disabled={printing !== null}
-                style={s.campaignBtn}
-                accessibilityRole="button"
-              >
-                {printing === y ? (
-                  <ActivityIndicator color={BRAND} />
-                ) : (
-                  <Ionicons name="print-outline" size={17} color={BRAND} />
-                )}
-                <Text style={s.campaignText}>
-                  {t('territories.s13.print', { year: `${y - 1}/${String(y).slice(2)}` })}
-                </Text>
-              </Pressable>
+              <Fragment key={y}>
+                <Pressable
+                  onPress={() => printS13(y)}
+                  disabled={printing !== null}
+                  style={s.campaignBtn}
+                  accessibilityRole="button"
+                >
+                  {printing === y ? (
+                    <ActivityIndicator color={BRAND} />
+                  ) : (
+                    <Ionicons name="print-outline" size={17} color={BRAND} />
+                  )}
+                  <Text style={s.campaignText}>
+                    {t('territories.s13.print', { year: `${y - 1}/${String(y).slice(2)}` })}
+                  </Text>
+                </Pressable>
+                {/* The same year as an Excel file (R-73, 11 December 2026). */}
+                <Pressable
+                  onPress={() => exportS13(y)}
+                  disabled={exporting !== null}
+                  style={s.campaignBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('territories.s13.excelLabel', {
+                    year: `${y - 1}/${String(y).slice(2)}`,
+                  })}
+                >
+                  {exporting === y ? (
+                    <ActivityIndicator color={BRAND} />
+                  ) : (
+                    <Ionicons name="download-outline" size={17} color={BRAND} />
+                  )}
+                  <Text style={s.campaignText}>{t('territories.s13.excel')}</Text>
+                </Pressable>
+              </Fragment>
             ))}
             {!olderYears ? (
               <Pressable onPress={() => setOlderYears(true)} style={s.campaignBtn} accessibilityRole="button">

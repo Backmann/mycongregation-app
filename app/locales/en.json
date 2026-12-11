@@ -8455,7 +8455,23 @@
       "campaign": "campaign",
       "namesUntil": "Names on the S-13 for {{year}} will be replaced by «—» on {{date}}: the form keeps names for the current and the previous service year. Need a paper copy? Print it before then.",
       "archivedShort": "archived",
-      "putAway": "Put away this year: {{list}}. The year’s lines stay on the sheet."
+      "putAway": "Put away this year: {{list}}. The year’s lines stay on the sheet.",
+      "excel": "Excel",
+      "excelLabel": "S-13 {{year}} as Excel",
+      "excelSaved": "S-13 file saved. It holds names — keep it to yourself and do not pass it on.",
+      "xlsx": {
+        "rowsSheet": "Records",
+        "territory": "Territory",
+        "holder": "Assigned to",
+        "forGroup": "For group",
+        "given": "Given",
+        "workedOn": "Worked",
+        "returnedOn": "Returned",
+        "how": "How",
+        "days": "Days held",
+        "held": "held",
+        "returnedUnworked": "not worked"
+      }
     },
     "sheet": {
       "printTitle": "Territory map to print",

@@ -27,6 +27,12 @@ export interface S13Assignment {
    * prints the month, not its first day. Absent from an older server.
    */
   monthOnly?: boolean;
+  /**
+   * Handed back unworked (11 December 2026): the form leaves its cell
+   * empty; the S-13 in Excel tells it from «still held». Absent from an
+   * older server.
+   */
+  returnedOn?: string | null;
 }
 
 export interface S13Data {
@@ -48,12 +54,19 @@ export interface S13Cell {
   name: string;
   received: string;
   worked: string;
+  /** The same days as dates, for a spreadsheet (lib/s13Xlsx.ts). */
+  receivedOn: string;
+  workedOn: string | null;
+  /** Only the month of the work is known. */
+  monthOnly: boolean;
 }
 
 export interface S13Line {
   number: string;
   /** Empty on a line that continues the one above. */
   last: string;
+  /** The same day as a date, or null. */
+  lastOn: string | null;
   cells: S13Cell[];
   /**
    * Under the number on a territory put away: «→ Hamm17» where it was
@@ -147,6 +160,9 @@ export function s13Lines(
           a.monthOnly && a.completedOn && words.month
             ? words.month(a.completedOn)
             : shortDay(a.completedOn),
+        receivedOn: a.assignedOn,
+        workedOn: a.completedOn,
+        monthOnly: !!(a.monthOnly && a.completedOn),
       };
     });
     const chunks: S13Cell[][] = [];
@@ -158,6 +174,7 @@ export function s13Lines(
       lines.push({
         number: t.number,
         last: i === 0 ? shortDay(t.lastCompletedBefore) : '',
+        lastOn: i === 0 ? t.lastCompletedBefore : null,
         cells: c,
         under:
           i === 0 && t.archived

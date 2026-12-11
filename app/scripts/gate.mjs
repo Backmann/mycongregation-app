@@ -89,6 +89,7 @@ const STEPS = [
   ['Новый возвещатель: откуда он у нас', 'node', ['scripts/check-new-publisher.mjs']],
   ['Участки: перенос данных', 'node', ['scripts/check-territory-import.mjs']],
   ['Участки: S-13 по бланку', 'node', ['scripts/check-s13.mjs']],
+  ['Участки: S-13 в Excel', 'node', ['scripts/check-s13-xlsx.mjs']],
   ['Папка для районного (S-61)', 'node', ['scripts/check-co-folder.mjs']],
   ['Лист деления на пары', 'node', ['scripts/check-division-sheet.mjs']],
   ['График визита на бумаге', 'node', ['scripts/check-co-schedule-pdf.mjs']],

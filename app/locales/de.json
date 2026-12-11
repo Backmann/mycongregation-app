@@ -8455,7 +8455,23 @@
       "campaign": "Aktion",
       "namesUntil": "Die Namen im S-13 für {{year}} werden am {{date}} durch «—» ersetzt: Das Formular bewahrt Namen für das laufende und das vorige Dienstjahr auf. Papierkopie nötig? Vorher ausdrucken.",
       "archivedShort": "Archiv",
-      "putAway": "In diesem Jahr weggelegt: {{list}}. Die Zeilen des Jahres bleiben auf dem Blatt."
+      "putAway": "In diesem Jahr weggelegt: {{list}}. Die Zeilen des Jahres bleiben auf dem Blatt.",
+      "excel": "Excel",
+      "excelLabel": "S-13 {{year}} als Excel",
+      "excelSaved": "S-13-Datei gespeichert. Sie enthält Namen – bitte bei sich behalten und nicht weitergeben.",
+      "xlsx": {
+        "rowsSheet": "Einträge",
+        "territory": "Gebiet",
+        "holder": "Zugeteilt an",
+        "forGroup": "Für Gruppe",
+        "given": "Ausgegeben",
+        "workedOn": "Bearbeitet",
+        "returnedOn": "Zurückgegeben",
+        "how": "Wie",
+        "days": "Tage in Hand",
+        "held": "in Hand",
+        "returnedUnworked": "nicht bearbeitet"
+      }
     },
     "sheet": {
       "printTitle": "Gebietskarte zum Drucken",
