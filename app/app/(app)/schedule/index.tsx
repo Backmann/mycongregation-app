@@ -709,6 +709,10 @@ export default function ProgrammeFeedScreen() {
     const weekEnd = formatDateISO(addDays(w, 6));
     for (const e of eventsQ.data ?? []) {
       if (!takesMeetingMode(e.type)) continue;
+      // A visit with its special meeting is said by the meeting's own row
+      // (R-12, Lionel 11 December 2026: two rows for one evening distract);
+      // the banner above and «К визиту» still lead to the visit.
+      if ((eventsQ.data ?? []).some((m) => m.type === 'special_meeting' && m.parentEventId === e.id && !m.deletedAt)) continue;
       if (e.meetingMode === "changed" || e.meetingMode === "none" || e.replacesMeeting) continue;
       if (e.date < week || e.date > weekEnd) continue;
       items.push({

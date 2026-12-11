@@ -216,6 +216,7 @@ export function SpecialMeetingBlock({
         value={data?.event.theme ?? null}
         canWrite={canWrite}
         placeholder={t('specialMeeting.themePlaceholder')}
+        emptyText={canWrite ? t('specialMeeting.themeAdd') : undefined}
         onSave={(theme) => themeM.mutate(theme)}
       />
 
@@ -405,9 +406,6 @@ function Line({
   const isSong = SPECIAL_SONG_PARTS.has(line.partKey ?? '');
   const isChair = line.partKey === SPECIAL_PART.CHAIRMAN;
   const isInterpreter = line.partKey === SPECIAL_PART.INTERPRETER;
-  // The speaker is usually the guest of the visit — written by hand; a
-  // brother of the congregation is chosen like anyone else.
-  const mayType = line.partKey === SPECIAL_PART.TALK || !line.partKey;
   const label = isInterpreter && lang ? `${line.label} · ${t('specialMeeting.into', { lang })}` : line.label;
   const minutesText =
     isChair || isInterpreter
@@ -445,20 +443,22 @@ function Line({
             excludeAppointments={MEMORIAL_NOT_BAPTIZED}
             absenceDate={date}
           />
-          {mayType ? (
-            <Pressable onPress={() => setTyped(true)} hitSlop={6} accessibilityRole="button">
-              <Text style={styles.link}>{t('specialMeeting.typeName')}</Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            onPress={() => setTyped(true)}
+            hitSlop={6}
+            accessibilityRole="button"
+            style={styles.switchRow}
+          >
+            <Ionicons name="create-outline" size={13} color={SPECIAL_ACCENT} />
+            <Text style={styles.link}>{t('specialMeeting.typeName')}</Text>
+          </Pressable>
         </>
       ) : canWrite ? (
-        <View style={{ gap: 4 }}>
-          <TextRow
+        <>
+          <GuestBox
             label={label}
             value={line.personText}
-            canWrite
             startOpen={typed && !line.personText}
-            placeholder={t('specialMeeting.speakerPlaceholder')}
             onSave={(text) => {
               onChange({ personText: text, publisherId: null });
               if (!text) setTyped(false);
@@ -474,14 +474,19 @@ function Line({
             }}
             hitSlop={6}
             accessibilityRole="button"
+            style={styles.switchRow}
           >
+            <Ionicons name="people-outline" size={13} color={SPECIAL_ACCENT} />
             <Text style={styles.link}>{t('specialMeeting.pickBrother')}</Text>
           </Pressable>
-        </View>
+        </>
       ) : (
         <>
           <Text style={styles.lineLabel}>{label}</Text>
-          <Text style={styles.readValue}>{name || '—'}</Text>
+          <View style={styles.readRow}>
+            <Text style={styles.readValue}>{name || '—'}</Text>
+            {line.personText ? <Text style={styles.guestTag}>{t('specialMeeting.guestTag')}</Text> : null}
+          </View>
         </>
       )}
       {line.note ? <Text style={styles.noteText}>{line.note}</Text> : null}
@@ -505,6 +510,87 @@ function Line({
 }
 
 /**
+ * A brother from another congregation on a line (review of R-12, Lionel
+ * 10 December 2026: an invited congregation takes part too) — written by
+ * hand, in a box that reads like the picker beside it, marked «гость».
+ */
+function GuestBox({
+  label,
+  value,
+  startOpen,
+  onSave,
+  onCancel,
+}: {
+  label: string;
+  value: string | null;
+  startOpen: boolean;
+  onSave: (text: string | null) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(startOpen);
+  const [draft, setDraft] = useState(value ?? '');
+  return (
+    <>
+      <Pressable
+        onPress={() => {
+          setDraft(value ?? '');
+          setOpen(true);
+        }}
+        style={({ pressed }) => [styles.guestBox, pressed && { opacity: 0.7 }]}
+        accessibilityRole="button"
+      >
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.boxLabel}>{label}</Text>
+          <View style={styles.readRow}>
+            <Text style={value ? styles.readValue : styles.emptyValue}>
+              {value || t('specialMeeting.guestEmpty')}
+            </Text>
+            {value ? <Text style={styles.guestTag}>{t('specialMeeting.guestTag')}</Text> : null}
+          </View>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+      </Pressable>
+      <Sheet
+        visible={open}
+        variant="bottom"
+        title={label}
+        onClose={() => {
+          setOpen(false);
+          onCancel();
+        }}
+        closeLabel={t('common.cancel')}
+        footer={
+          <Pressable
+            onPress={() => {
+              onSave(draft.trim() || null);
+              setOpen(false);
+            }}
+            style={styles.saveBtn}
+            accessibilityRole="button"
+          >
+            <Text style={styles.saveBtnText}>{t('common.save')}</Text>
+          </Pressable>
+        }
+      >
+        <View style={{ padding: 16, gap: 8 }}>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={t('specialMeeting.guestPlaceholder')}
+            placeholderTextColor="#94a3b8"
+            style={styles.input}
+            autoFocus
+            maxLength={120}
+          />
+          <Text style={styles.hint}>{t('specialMeeting.guestHint')}</Text>
+        </View>
+      </Sheet>
+    </>
+  );
+}
+
+/**
  * A short text the sheet keeps — the talk's theme, a guest speaker's name —
  * read in place and typed in a sheet of its own, where the keyboard cannot
  * cover it.
@@ -515,6 +601,7 @@ function TextRow({
   canWrite,
   placeholder,
   startOpen = false,
+  emptyText,
   onSave,
   onCancel,
 }: {
@@ -523,6 +610,8 @@ function TextRow({
   canWrite: boolean;
   placeholder: string;
   startOpen?: boolean;
+  /** Said in place of «—» to whoever may fill it: «Вписать тему». */
+  emptyText?: string;
   onSave: (text: string | null) => void;
   onCancel?: () => void;
 }) {
@@ -541,7 +630,12 @@ function TextRow({
         accessibilityRole={canWrite ? 'button' : undefined}
       >
         <Text style={styles.lineLabel}>{label}</Text>
-        <Text style={value ? styles.readValue : styles.emptyValue}>{value || '—'}</Text>
+        <View style={styles.readRow}>
+          <Text style={value ? styles.readValue : emptyText ? styles.addValue : styles.emptyValue}>
+            {value || emptyText || '—'}
+          </Text>
+          {canWrite && value ? <Ionicons name="create-outline" size={14} color="#94a3b8" /> : null}
+        </View>
       </Pressable>
       <Sheet
         visible={open}
@@ -809,7 +903,32 @@ const styles = StyleSheet.create({
   lineLabel: { fontSize: 13, fontFamily: 'Manrope_600SemiBold', color: '#334155' },
   readValue: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: '#0f172a' },
   emptyValue: { fontFamily: 'Manrope_400Regular', fontSize: 15, color: '#94a3b8' },
+  addValue: { fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: SPECIAL_ACCENT },
   textRow: { gap: 2, paddingVertical: 4 },
+  readRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  guestTag: {
+    fontFamily: 'Manrope_600SemiBold',
+    fontSize: 11,
+    color: '#4f46e5',
+    backgroundColor: '#eef2ff',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 1,
+    overflow: 'hidden',
+  },
+  guestBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    backgroundColor: '#fff',
+  },
+  boxLabel: { fontFamily: 'Manrope_600SemiBold', fontSize: 12, color: '#64748b' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingVertical: 2 },
   noteText: { fontFamily: 'Manrope_400Regular', fontSize: 12, color: '#64748b', lineHeight: 17 },
   link: { fontFamily: 'Manrope_600SemiBold', fontSize: 12, color: SPECIAL_ACCENT },
   dutiesLink: { paddingTop: 6 },

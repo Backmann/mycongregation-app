@@ -10397,9 +10397,8 @@
     "minutes": "{{n}} min",
     "wholeMeeting": "whole meeting",
     "editLine": "Edit the line",
-    "typeName": "Type a name (guest)",
-    "speakerPlaceholder": "For example: a brother from Bethel",
-    "pickBrother": "Choose a brother of the congregation",
+    "typeName": "A brother from another congregation — type the name",
+    "pickBrother": "Choose a brother of our congregation",
     "lineName": "Name",
     "lineNamePlaceholder": "For example: Interview",
     "lineMinutes": "Minutes",
@@ -10409,6 +10408,11 @@
     "into": "into {{lang}}",
     "themePlaceholder": "The theme of the talk, as given",
     "dutiesNone": "No duties assigned yet",
-    "dutiesOpen": "Assign the duties →"
+    "dutiesOpen": "Assign the duties →",
+    "guestTag": "guest",
+    "guestEmpty": "Type the name",
+    "guestPlaceholder": "First and last name",
+    "guestHint": "For example, a brother of the invited congregation or the visit’s guest. Add the congregation after a comma if needed.",
+    "themeAdd": "+ Add the theme"
   }
 }
