@@ -334,6 +334,21 @@ const labels = (en) => (en ? en.myParts.map((p) => p.label) : null);
   check('9 уборка после встреч — своё', [digest.next?.dateISO, digest.next?.weeklyCleaning], ['2026-09-30', true]);
 }
 
+// --- 9б. The special meeting of a visit (R-12): the week's group cleans after
+// it too — said on its row, unless the cleaning was switched off.
+{
+  const items = [{ kind: 'cleaning', sortDate: '2026-09-28', weekStartDate: '2026-09-28', label: 'after_meeting' }];
+  const sm = (cleaningAfter) => [
+    { id: 'v', type: 'branch_representative_visit', date: '2026-10-02', endDate: '2026-10-04', time: null, title: 'v', replacesMeeting: false },
+    { id: 's', type: 'special_meeting', parentEventId: 'v', date: '2026-10-03', endDate: null, time: '16:00', title: 's', replacesMeeting: false, replacesKind: null, cleaningAfter },
+  ];
+  const rowOf = (t) => t.near.flatMap((g) => g.entries).find((e) => e.type === 'meeting' && e.special);
+  const on = rowOf(run({ me: 'p-x', group: null, items, events: sm(true) }).timeline);
+  const off = rowOf(run({ me: 'p-x', group: null, items, events: sm(false) }).timeline);
+  check('9б спецвстреча: своя строка и уборка после неё', [on?.dateISO, on?.time, on?.weeklyCleaning], ['2026-10-03', '16:00', true]);
+  check('9в спецвстреча без уборки — уборки на строке нет', off?.weeklyCleaning, false);
+}
+
 // --- 10. An event held as the meeting goes into its row (27 September) -----
 {
   const ev = (id, type, date, extra = {}) => ({ id, type, date, endDate: null, time: null, title: id, replacesMeeting: false, ...extra });
