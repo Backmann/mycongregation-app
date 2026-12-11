@@ -935,7 +935,9 @@ export function buildTimeline(input: BuildTimelineInput): Timeline {
           isDuty: it.kind === 'duty',
           offsetMin: null,
         })),
-        weeklyCleaning: false,
+        // The week's group cleans after it too, unless it was switched off
+        // (R-12) — said on its row, as after any meeting.
+        weeklyCleaning: cleanAfterMeetingWeeks.has(weekISO) && sp.cleaningAfter !== false,
         agendaIds: mineHere.map((it) => it.agendaId).filter((x): x is string => !!x),
         isGeneral: false,
       });
