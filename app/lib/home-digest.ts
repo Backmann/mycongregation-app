@@ -125,6 +125,15 @@ function minutes(hm: string): number {
 }
 
 /** Over already: today, with an hour, and that hour plus a meeting is past. */
+/**
+ * A cleaning already marked «Убрано» (12 December 2026): it was still shown
+ * as to come — «прошло» at best — on Home after the group had marked it.
+ * Done is done, before its hour too: never «what comes next».
+ */
+export function isCleaned(en: TimelineEntry): boolean {
+  return en.type === 'task' && en.task.item.kind === 'cleaning' && !!en.task.item.doneAt;
+}
+
 export function isOver(en: TimelineEntry, todayISO: string, nowHM: string): boolean {
   if (en.dateISO !== todayISO) return en.dateISO < todayISO;
   const t = entryTime(en);
@@ -148,6 +157,7 @@ export function digestHome(input: {
   const own = [...near, ...far].filter(
     (en) =>
       !isOver(en, todayISO, nowHM) &&
+      !isCleaned(en) &&
       // A meeting called off is not what comes next (13 October 2026).
       !(en.type === 'meeting' && en.cancelled) &&
       // Nor a chore for the whole week with no day of its own: it sat on

@@ -2134,15 +2134,22 @@ function Meeting({
                     label={t(`cleaning.slots.${c.slotType}`)}
                     name={groupName.get(c.serviceGroupId as string) ?? null}
                     extra={
-                      c.slotType === "thorough"
-                        ? c.thoroughPlannedAt
-                          ? new Date(c.thoroughPlannedAt).toLocaleString(i18n.language, {
-                              weekday: "long",
-                              hour: "2-digit", hour12: false,
-                              minute: "2-digit",
-                            })
-                          : t("feed.dayNotSet")
-                        : null
+                      [
+                        c.slotType === "thorough"
+                          ? c.thoroughPlannedAt
+                            ? new Date(c.thoroughPlannedAt).toLocaleString(i18n.language, {
+                                weekday: "long",
+                                hour: "2-digit", hour12: false,
+                                minute: "2-digit",
+                              })
+                            : t("feed.dayNotSet")
+                          : null,
+                        // Marked «Убрано» (12 December 2026): it stood here as
+                        // still to come after the group had marked it.
+                        c.doneAt ? t("cleaningHall.doneMark") : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || null
                     }
                   />
                   {/* The windows this week, and one tap to where they are. */}

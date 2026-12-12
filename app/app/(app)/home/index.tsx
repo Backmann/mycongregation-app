@@ -94,7 +94,7 @@ import {
   buildTimeline,
   clockPlus,
 } from "../../../lib/home-timeline";
-import { isWeeklyCleaning, weeklyCleaningWeek, awaySegments, digestHome, entryTime, isOver, isOwnEntry, isPlainMeeting, isSlimDay, isWeekChore, splitHome } from "../../../lib/home-digest";
+import { isWeeklyCleaning, weeklyCleaningWeek, awaySegments, digestHome, entryTime, isCleaned, isOver, isOwnEntry, isPlainMeeting, isSlimDay, isWeekChore, splitHome } from "../../../lib/home-digest";
 import { partDisplay } from "../../../lib/part-display";
 import { MyGlowRow } from "../../../components/MyGlowRow";
 import { WindowsPlanDialog } from "../../../components/WindowsPlan";
@@ -2780,7 +2780,14 @@ function DayRow({
           // steps back (review, 18 November 2026).
           const over =
             !!nowHM && group.dateISO === todayISO && isOver(en, todayISO, nowHM);
-          const shown = over ? (
+          // Marked «Убрано»: done, whatever the hour (12 December 2026).
+          const cleaned = isCleaned(en);
+          const shown = cleaned ? (
+            <>
+              <View style={{ opacity: 0.6 }}>{body}</View>
+              <Text style={[s.pill, s.pillDone]}>{t("cleaningHall.doneMark")}</Text>
+            </>
+          ) : over ? (
             <>
               <View style={{ opacity: 0.6 }}>{body}</View>
               <Text style={[s.pill, s.pillPast]}>{t("home.list.pillPast")}</Text>
@@ -3872,6 +3879,7 @@ const s = StyleSheet.create({
   },
   pillNext: { backgroundColor: "#fef3c7", color: "#92400e" },
   pillPast: { backgroundColor: "#e2e8f0", color: "#334155" },
+  pillDone: { backgroundColor: "#dcfce7", color: "#166534" },
   pillInvited: { backgroundColor: "#f3e8ff", color: "#6b21a8" },
   awayBand: {
     backgroundColor: "#f8fafc",
