@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// PreToolUse hook: keeps Claude away from app/package.json and app/.gitignore.
+// PreToolUse hook: keeps Claude away from app/package.json, app/.gitignore
+// and ota-runtime.txt.
 //
 // Both files are inputs to the Expo fingerprint. Any change to them moves the
 // runtime version, and an over-the-air update published under a runtime
@@ -16,12 +17,17 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const PROTECTED = ['app/package.json', 'app/.gitignore'];
+// ota-runtime.txt (12 December 2026): the phones' runtime that CI checks the
+// code against. Changed only on the day of a new APK, by Lionel's decision:
+// a Claude edit there would make a moved runtime look green.
+const PROTECTED = ['app/package.json', 'app/.gitignore', 'ota-runtime.txt'];
 const REASON =
-  'Blocked by .claude/hooks/protect-expo-fingerprint.mjs: app/package.json and ' +
-  'app/.gitignore are inputs to the Expo fingerprint. Changing them moves the ' +
-  'runtime version and over-the-air updates stop reaching installed apps. ' +
-  'Do not change them; if a change seems necessary, stop and ask Lionel.';
+  'Blocked by .claude/hooks/protect-expo-fingerprint.mjs: app/package.json, ' +
+  'app/.gitignore and ota-runtime.txt guard the runtime of the installed apps ' +
+  '(the Expo fingerprint): the scripts block, .gitignore and native ' +
+  'dependencies move it, and ota-runtime.txt is the number CI checks against. ' +
+  'Over-the-air updates under a moved runtime reach nobody. Do not change ' +
+  'them; if a change seems necessary, stop and ask Lionel.';
 
 let input = {};
 try {
@@ -60,7 +66,7 @@ if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(tool)) {
 
 if (tool === 'Bash') {
   const cmd = String(ti.command || '');
-  const names = String.raw`(?:package\.json|\.gitignore)`;
+  const names = String.raw`(?:package\.json|\.gitignore|ota-runtime\.txt)`;
 
   // 1. A write that names one of the files: redirect into it, or an editing
   //    command in the same statement that mentions it.
