@@ -328,6 +328,10 @@ function CleaningRowExtras({
 
   return (
     <View style={styles.cleaningExtras}>
+      {/* Marked «Убрано» — said here as on the card (12 December 2026). */}
+      {item.doneAt ? (
+        <Text style={styles.cleaningDone}>{t('cleaningHall.doneMark')}</Text>
+      ) : null}
       {item.label === 'general' && planned ? (
         <Text style={styles.cleaningPlanned}>
           {/* Первая буква, а не каждое слово: месяц стоит не первым. */}
@@ -376,6 +380,17 @@ function CleaningRowExtras({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f1f5f9' },
   cleaningExtras: { marginTop: 6, gap: 6 },
+  cleaningDone: {
+    alignSelf: 'flex-start',
+    fontSize: 12,
+    lineHeight: 18,
+    fontFamily: 'Manrope_700Bold',
+    color: '#166534',
+    backgroundColor: '#dcfce7',
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    overflow: 'hidden',
+  },
   cleaningPlanned: {
     fontSize: 13,
     fontFamily: 'Manrope_700Bold',

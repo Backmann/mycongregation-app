@@ -4794,6 +4794,11 @@ export interface MyAssignmentItem {
   slotIndex?: number;
   windows?: number[];
   thoroughPlannedAt?: string;
+  /**
+   * The weekly cleaning marked «Убрано» (cleaning R-14): when. Shown done
+   * everywhere it is shown (12 December 2026).
+   */
+  doneAt?: string;
   location?: string;
   mapUrl?: string;
   congregationName?: string;

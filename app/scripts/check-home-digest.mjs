@@ -69,7 +69,7 @@ export const readerTitleOrNull = (x) => x ?? null;\n`,
 );
 
 const { buildTimeline, clockPlus } = await import(pathToFileURL(join(out, 'home-timeline.mjs')));
-const { digestHome, isOver, entryTime, splitHome, isWeekChore, isWeeklyCleaning, weeklyCleaningWeek } = await import(pathToFileURL(join(out, 'home-digest.mjs')));
+const { digestHome, isOver, isCleaned, entryTime, splitHome, isWeekChore, isWeeklyCleaning, weeklyCleaningWeek } = await import(pathToFileURL(join(out, 'home-digest.mjs')));
 
 let failures = 0;
 let passed = 0;
@@ -393,6 +393,24 @@ const labels = (en) => (en ? en.myParts.map((p) => p.label) : null);
   const items = [{ kind: 'cleaning', sortDate: '2026-10-05', weekStartDate: '2026-10-05', label: 'thorough', windows: [3, 5], thoroughPlannedAt: planned }];
   const { digest } = run({ me: 'p-x', group: null, items });
   check('13 еженедельная уборка — в свой день и час', [digest.next?.dateISO, entryTime(digest.next)], ['2026-10-08', '00:30']);
+}
+
+// --- 13б. Marked «Убрано» before its hour: done, never «what comes next» ----
+// (12 December 2026: Home showed it «прошло», «my assignments» and the
+// programme as still to come, after the group had marked it.)
+{
+  const planned = new Date(2026, 9, 8, 0, 30).toISOString();
+  const items = [{ kind: 'cleaning', sortDate: '2026-10-05', weekStartDate: '2026-10-05', label: 'thorough', windows: [3, 5], thoroughPlannedAt: planned, doneAt: '2026-10-06T10:00:00Z' }];
+  const { digest, timeline } = run({ me: 'p-x', group: null, items });
+  check('13б убранная уборка — не «ваше ближайшее»', digest.next, null);
+  const row = timeline.near.flatMap((g) => g.entries).find((e) => e.type === 'task');
+  check('13б она остаётся в списке и знает, что убрано', [!!row, row && isCleaned(row)], [true, true]);
+  check('13б не убранная — не «убрано»', isCleaned({ type: 'task', task: { item: { kind: 'cleaning', label: 'thorough' } } }), false);
+  // Every place that shows the cleaning says it is done (the same day).
+  const read = (f) => readFileSync(join(ROOT, ...f.split('/')), 'utf8');
+  check('13б Главная: строка «✓ убрано»', /isCleaned\(en\)[\s\S]{0,400}cleaningHall\.doneMark/.test(read('app/(app)/home/index.tsx')), true);
+  check('13б Мои назначения: «✓ убрано»', /item\.doneAt \?[\s\S]{0,200}cleaningHall\.doneMark/.test(read('app/(app)/home/my-assignments.tsx')), true);
+  check('13б Программа, вкладка «Уборка»: «✓ убрано»', /c\.doneAt \? t\("cleaningHall\.doneMark"\)/.test(read('app/(app)/schedule/index.tsx')), true);
 }
 
 // --- 14. A branch representative's day: the meeting goes ahead WITH CHANGES --
