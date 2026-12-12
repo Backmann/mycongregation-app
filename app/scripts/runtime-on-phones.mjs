@@ -19,8 +19,10 @@
  * change the number. CI runs it on every pull request and every push to main.
  * By hand: `node scripts/runtime-on-phones.mjs` after `npm ci` in app/.
  *
- * The day a new APK is built, `ota-runtime.txt` is changed to its runtime on
- * purpose — the one line that says so (stand docs/next-build.md).
+ * The day a new APK is built, `ota-runtime.txt` gets its runtime in the SAME
+ * pull request as the change that moves it (separately, either half alone is
+ * red); the `ota` job then stays red until the first update under the new
+ * runtime is published by hand (stand docs/next-build.md).
  *
  * Called DIRECTLY, never through package.json `scripts` (an input itself).
  */
@@ -47,20 +49,34 @@ if (policy !== 'fingerprint') fail(`app.json runtimeVersion.policy is «${policy
 // WHY THE CRLF (15 October 2026): the installed APK was built from a Windows
 // checkout where app/.gitignore has CRLF endings, and the fingerprint hashes
 // the file as it is on disk. Computed as the APK was built, then put back.
+// A new APK built from an LF checkout: drop this here AND in the `ota` job.
 const gi = join(APP, '.gitignore');
 const original = readFileSync(gi);
 const crlf = original.toString('utf8').replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
+// Stopped by hand (Ctrl+C) the file goes back too; a killed process cannot.
+const restore = () => writeFileSync(gi, original);
+const onSignal = () => {
+  restore();
+  process.exit(130);
+};
+process.on('SIGINT', onSignal);
+process.on('SIGTERM', onSignal);
+// The CLI by its own path with this node: no `npx` (on Windows a .cmd that
+// execFile cannot start without a shell), no network.
+const cli = join(APP, 'node_modules', 'expo-updates', 'bin', 'cli.js');
 let out;
 try {
   writeFileSync(gi, crlf);
-  out = execFileSync('npx', ['expo-updates', 'fingerprint:generate', '--platform', 'android'], {
+  out = execFileSync(process.execPath, [cli, 'fingerprint:generate', '--platform', 'android'], {
     cwd: APP,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 64 * 1024 * 1024,
   });
 } finally {
-  writeFileSync(gi, original);
+  restore();
+  process.off('SIGINT', onSignal);
+  process.off('SIGTERM', onSignal);
 }
 
 let fp;

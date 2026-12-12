@@ -13,8 +13,10 @@ programme parts, schedules); no names of organisations, no personal data.
   difference: `scripts` in package.json, app.json, eas.json, icons, native
   modules in package-lock.json all count. Claude does not edit
   `app/package.json` or `app/.gitignore` itself
-  (`.claude/hooks/protect-expo-fingerprint.mjs`); `ota-runtime.txt` changes
-  only on the day of a new APK, in its own pull request.
+  (`.claude/hooks/protect-expo-fingerprint.mjs`, which also guards
+  `ota-runtime.txt`). That number changes only on the day of a new APK, in
+  the same pull request as the change that moves the runtime; `ota` stays red
+  until the first update under it is published by hand.
 - Never run `prettier --write` on app files — there is no prettier config here
   and it rewrites whole files.
 - Never rewrite published history (no force-push, no rebase of `main`).
