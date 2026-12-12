@@ -6,10 +6,15 @@ Public repository: write neutral language (participants, groups, meetings,
 programme parts, schedules); no names of organisations, no personal data.
 
 ## Never
-- Never touch `app/package.json` or `app/.gitignore` (this includes the
-  `scripts` block). Both feed the Expo fingerprint; a changed runtime means
-  over-the-air updates stop reaching installed phones. Guarded by
-  `.claude/hooks/protect-expo-fingerprint.mjs` and a CI step.
+- Never move the runtime. Over-the-air updates reach an installed app only
+  when the runtime (the Expo fingerprint) is the one it was built with; that
+  number is in `ota-runtime.txt`. CI computes it on every pull request and
+  push (`app/scripts/runtime-on-phones.mjs`, after `npm ci`) and is red on any
+  difference: `scripts` in package.json, app.json, eas.json, icons, native
+  modules in package-lock.json all count. Claude does not edit
+  `app/package.json` or `app/.gitignore` itself
+  (`.claude/hooks/protect-expo-fingerprint.mjs`); `ota-runtime.txt` changes
+  only on the day of a new APK, in its own pull request.
 - Never run `prettier --write` on app files — there is no prettier config here
   and it rewrites whole files.
 - Never rewrite published history (no force-push, no rebase of `main`).
@@ -77,3 +82,7 @@ programme parts, schedules); no names of organisations, no personal data.
   Android update to channel `preview` only if the runtime equals the one on
   the phones. There is no `production` channel.
 - The server is always deployed before the app.
+- A pull request that changes dependencies (package-lock.json) is also
+  checked on a phone before it is merged (`scripts/android-*.mjs` or a Maestro
+  flow): the runtime says an update will arrive, not that a JavaScript library
+  works under Hermes.
