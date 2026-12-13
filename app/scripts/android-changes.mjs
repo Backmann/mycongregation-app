@@ -149,12 +149,13 @@ const readable = (ns, re) => ns.some((x) => x.h > 0 && x.y1 >= 0 && x.y2 <= navT
  * is, or null. Since «Проверка недели» (December 2026) the week's meetings
  * start below the first screen, and the scripts of October read only it.
  */
-const reveal = async (re, swipes = 5) => {
+const reveal = async (re, swipes = 5, { up = false } = {}) => {
+  const [from, to] = up ? [0.4, 0.7] : [0.7, 0.4];
   for (let i = 0; ; i++) {
     const ns = dump();
     if (readable(ns, re)) return ns;
     if (i >= swipes) return null;
-    adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.7)), String(W / 2), String(Math.round(H * 0.4)), '500']);
+    adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * from)), String(W / 2), String(Math.round(H * to)), '500']);
     await sleep(1100);
   }
 };
@@ -323,6 +324,9 @@ if (await tap(PART, 'часть программы')) {
 // The correction's confirmation — and «Отмена».
 if (mayFix) {
   await open(`/schedule/edit?week=${FROZEN_WEEK}`, EDITOR);
+  // The same screen opened again keeps its scroll: the run of 13 December
+  // 2026 stood at the meeting block, the button far above. Back to the top.
+  await reveal(/^Исправить задним числом$/, 8, { up: true });
   if (await tap(/^Исправить задним числом$/, '«Исправить задним числом»', 1500)) {
     ns = await snap('fix-confirm', { scroll: false });
     expect(has(ns, /^Исправить программу задним числом\?$/), 'окно «Исправить программу задним числом?»');
