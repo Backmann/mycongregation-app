@@ -288,7 +288,11 @@ const PART = /^(Вступительная молитва|Председател
  */
 async function weekNotes(week, label) {
   await open(week ? `/schedule/edit?week=${week}` : '/schedule/edit', EDITOR);
-  const mayFix = has(dump(), /^Исправить задним числом$/);
+  // The title comes before the week's data: the run of 13 December 2026 read
+  // the top at once, found no button on the frozen week and skipped the
+  // correction's window. Wait for it — long on the frozen week, where an
+  // admin must see it, short elsewhere.
+  const mayFix = !!(await waitFor(/^Исправить задним числом$/, week === FROZEN_WEEK ? 12000 : 4000));
   let ns = await reveal(/^Встреча в будний день$/);
   if (!ns) {
     say('⚠️  не нашёл блок «Встреча в будний день»');
