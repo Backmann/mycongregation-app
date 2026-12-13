@@ -90,6 +90,8 @@ const STEPS = [
   ['Участки: перенос данных', 'node', ['scripts/check-territory-import.mjs']],
   ['Участки: S-13 по бланку', 'node', ['scripts/check-s13.mjs']],
   ['Участки: S-13 в Excel', 'node', ['scripts/check-s13-xlsx.mjs']],
+  // The phone scripts press «Позже» only on the contacts window (13 December).
+  ['Телефон: «Позже» только в окне данных', 'node', ['scripts/check-phone-later.mjs']],
   ['Папка для районного (S-61)', 'node', ['scripts/check-co-folder.mjs']],
   ['Лист деления на пары', 'node', ['scripts/check-division-sheet.mjs']],
   ['График визита на бумаге', 'node', ['scripts/check-co-schedule-pdf.mjs']],
