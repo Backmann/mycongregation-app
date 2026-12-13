@@ -130,7 +130,8 @@ let build = null;
 for (let i = 0; i < 5 && !build; i++) {
   const ns = dump();
   build = ns.map((n) => n.text).find((s) => /^v\S+ · /.test(s)) ?? null;
-  const later = ns.find((n) => n.text === 'Позже' && n.h > 0);
+  // Only the contacts window's «Позже»: /tasks has a group headed «Позже».
+  const later = ns.some((n) => n.text === 'Данные верны' && n.h > 0) && ns.find((n) => n.text === 'Позже' && n.h > 0);
   if (later) adb(['shell', 'input', 'tap', String(Math.round((later.x1 + later.x2) / 2)), String(Math.round((later.y1 + later.y2) / 2))]);
   else if (!build) adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.8)), String(W / 2), String(Math.round(H * 0.3)), '400']);
   await sleep(1500);
@@ -187,7 +188,8 @@ for (const path of ROUTES) {
   await sleep(4500);
   let ns = dump(name);
   // The yearly contacts window stands over everything: «Позже», like a person.
-  const later = ns.find((x) => x.text === 'Позже' && x.h > 0);
+  // Only the contacts window's «Позже»: /tasks has a group headed «Позже».
+  const later = ns.some((x) => x.text === 'Данные верны' && x.h > 0) && ns.find((x) => x.text === 'Позже' && x.h > 0);
   if (later) {
     adb(['shell', 'input', 'tap', String(Math.round((later.x1 + later.x2) / 2)), String(Math.round((later.y1 + later.y2) / 2))]);
     await sleep(1500);

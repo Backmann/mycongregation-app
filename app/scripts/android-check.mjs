@@ -204,7 +204,8 @@ async function phoneBuildLine() {
     if (line) return line;
     // The yearly contacts window stands over everything; a person answers
     // «Позже», so does the check.
-    const later = ns.find((n) => n.text === 'Позже' && n.h > 0);
+    // Only the contacts window's «Позже»: /tasks has a group headed «Позже».
+  const later = ns.some((n) => n.text === 'Данные верны' && n.h > 0) && ns.find((n) => n.text === 'Позже' && n.h > 0);
     if (later) adb(['shell', 'input', 'tap', String(Math.round((later.x1 + later.x2) / 2)), String(Math.round((later.y1 + later.y2) / 2))]);
     else adb(['shell', 'input', 'swipe', String(x), String(Math.round(H * 0.8)), String(x), String(Math.round(H * 0.3)), '400']);
     await sleep(1500);

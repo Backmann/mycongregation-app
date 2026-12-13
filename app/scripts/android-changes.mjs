@@ -127,6 +127,38 @@ const swipeUp = async () => {
   await sleep(1300);
 };
 /**
+ * «Позже» of the yearly contacts window — and only of it. The elders' tasks
+ * list has a group headed «Позже» too; the run of 13 December 2026 tapped
+ * that heading for the whole wait and reported the screen as never drawn.
+ */
+const contactsLater = (ns) =>
+  ns.some((x) => x.h > 0 && x.text === 'Данные верны')
+    ? ns.find((x) => x.text === 'Позже' && x.h > 0)
+    : undefined;
+/**
+ * Where the tab bar starts: a line drawn behind it is listed by uiautomator
+ * as on screen, but nobody can read or tap it.
+ */
+const navTop = (ns) => {
+  const tab = ns.filter((x) => x.h > 0 && x.y1 > H * 0.8 && /^(Главная|Программа|Собрание|Служение|Профиль)$/.test(x.text));
+  return tab.length ? Math.min(...tab.map((x) => x.y1)) - 110 : H;
+};
+const readable = (ns, re) => ns.some((x) => x.h > 0 && x.y1 >= 0 && x.y2 <= navTop(ns) && re.test(x.text));
+/**
+ * Scroll down until a line matching re can be read; the screen as it then
+ * is, or null. Since «Проверка недели» (December 2026) the week's meetings
+ * start below the first screen, and the scripts of October read only it.
+ */
+const reveal = async (re, swipes = 5) => {
+  for (let i = 0; ; i++) {
+    const ns = dump();
+    if (readable(ns, re)) return ns;
+    if (i >= swipes) return null;
+    adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.7)), String(W / 2), String(Math.round(H * 0.4)), '500']);
+    await sleep(1100);
+  }
+};
+/**
  * Wait until a text is on screen (the phone draws a screen in one to ten
  * seconds, and the first run read the previous screen at 4.5 s flat).
  */
@@ -135,7 +167,7 @@ const waitFor = async (re, ms = 15000) => {
   let ns = [];
   while (Date.now() < until) {
     ns = dump();
-    const later = ns.find((x) => x.text === 'Позже' && x.h > 0);
+    const later = contactsLater(ns);
     if (later) {
       tapNode(later);
       await sleep(1500);
@@ -208,7 +240,8 @@ async function tap(re, what, wait = 1800, { right = false } = {}) {
   let hit = null;
   for (let i = 0; i < 8 && !hit; i++) {
     const ns = dump();
-    hit = ns.find((x) => x.h > 0 && x.y1 >= 0 && x.y2 <= H && re.test(x.text) && (!right || x.x1 > W * 0.7));
+    const foot = navTop(ns);
+    hit = ns.find((x) => x.h > 0 && x.y1 >= 0 && x.y2 <= foot && re.test(x.text) && (!right || x.x1 > W * 0.7));
     if (!hit) await sleep(1000);
   }
   if (!hit) {
@@ -235,7 +268,7 @@ const weekBack = (k) => {
 };
 const FROZEN_WEEK = weekBack(2);
 const LAST_WEEK = weekBack(1);
-const has = (ns, re) => ns.some((x) => x.h > 0 && x.y1 < H && re.test(x.text));
+const has = (ns, re) => readable(ns, re);
 const expect = (ok, what) => {
   say(`   ${ok ? '✓' : '✗'} ${what}`);
   if (!ok) findings.push(`ожидалось: ${what}`);
@@ -243,30 +276,41 @@ const expect = (ok, what) => {
 const SHEET = /^(Снять назначение|Сохранить|Назначить|Выбрать возвещателя)$/;
 const FROZEN = /стала записью/;
 const GRACE = /можно поправить до/;
-const WEEK_READY = /^Встреча в будний день$|^Встреча в выходной день$/;
+const EDITOR = /^Составление программы$/;
+const PART = /^(Вступительная молитва|Председатель встречи|Председатель)$/;
 
-/** The week's notes; when the meeting's block is folded, open it once. */
+/**
+ * The week's midweek meeting, opened, with its head in view. The screen
+ * waits for its own title, then scrolls to the meeting (below «Проверка
+ * недели»); a folded block is opened once, and the view moves on to its
+ * first lines: the lock note and the first parts.
+ * Returns the screen and whether «Исправить задним числом» stood at the top.
+ */
 async function weekNotes(week, label) {
-  await open(`/schedule/edit?week=${week}`, WEEK_READY);
-  let ns = dump();
-  if (!has(ns, FROZEN) && !has(ns, GRACE)) {
+  await open(week ? `/schedule/edit?week=${week}` : '/schedule/edit', EDITOR);
+  const mayFix = has(dump(), /^Исправить задним числом$/);
+  let ns = await reveal(/^Встреча в будний день$/);
+  if (!ns) {
+    say('⚠️  не нашёл блок «Встреча в будний день»');
+    findings.push('не найдено на экране: блок «Встреча в будний день»');
+  } else if (!has(ns, FROZEN) && !has(ns, GRACE) && !has(ns, PART)) {
     await tap(/^Встреча в будний день$/, 'блок «Встреча в будний день»', 1500);
-    ns = dump();
   }
+  await reveal(new RegExp(`${FROZEN.source}|${GRACE.source}|${PART.source}`));
   ns = await snap(label, { scroll: false });
-  return ns;
+  return { ns, mayFix };
 }
 
 // ── 1. Позапрошлая неделя: программа стала записью ───────────────────
 say(`Неделя-запись: ${FROZEN_WEEK}, прошлая неделя: ${LAST_WEEK}`);
-let ns = await weekNotes(FROZEN_WEEK, 'frozen-week');
+let { ns, mayFix } = await weekNotes(FROZEN_WEEK, 'frozen-week');
 expect(has(ns, FROZEN), '«…программа стала записью, изменить её нельзя»');
-const mayFix = has(ns, /^Исправить задним числом$/);
 say(`   кнопка «Исправить задним числом»: ${mayFix ? 'есть' : 'нет'} (есть только у администратора и координатора совета)`);
-// A part of a frozen week opens nothing.
-// The first parts on screen (the live run of 13 October found no «Чтение
-// Библии» there: it sits lower).
-if (await tap(/^(Вступительная молитва|Председатель встречи|Председатель)$/, 'часть программы')) {
+// A part of a frozen week opens nothing. The first parts only (the live run
+// of 13 October found no «Чтение Библии» on screen: it sits lower); the lock
+// note comes before them, so they may start below it.
+await reveal(PART, 2);
+if (await tap(PART, 'часть программы')) {
   ns = await snap('frozen-part-tap', { scroll: false });
   const opened = has(ns, SHEET);
   expect(!opened, 'нажатие на часть ничего не открывает');
@@ -274,7 +318,7 @@ if (await tap(/^(Вступительная молитва|Председате�
 }
 // The correction's confirmation — and «Отмена».
 if (mayFix) {
-  await open(`/schedule/edit?week=${FROZEN_WEEK}`, WEEK_READY);
+  await open(`/schedule/edit?week=${FROZEN_WEEK}`, EDITOR);
   if (await tap(/^Исправить задним числом$/, '«Исправить задним числом»', 1500)) {
     ns = await snap('fix-confirm', { scroll: false });
     expect(has(ns, /^Исправить программу задним числом\?$/), 'окно «Исправить программу задним числом?»');
@@ -286,16 +330,18 @@ if (mayFix) {
 }
 
 // ── 2. Прошлая неделя: «можно поправить до …» или уже запись ──────────
-ns = await weekNotes(LAST_WEEK, 'last-week');
+({ ns } = await weekNotes(LAST_WEEK, 'last-week'));
 const grace = has(ns, GRACE);
 const frozen = has(ns, FROZEN);
 expect(grace || frozen, 'над встречей строка «можно поправить до …» или «стала записью»');
 say(`   прошлая неделя: ${grace ? 'ещё можно поправить' : frozen ? 'уже запись' : '—'}`);
 
 // ── 3. Текущая неделя: ни той ни другой строки ───────────────────────
-await open('/schedule/edit', WEEK_READY);
-ns = await snap('this-week', { scroll: false });
-expect(!has(ns, FROZEN) && !has(ns, /^Исправить задним числом$/), 'текущая неделя открыта, без «стала записью»');
+// «Исправить задним числом» stands at the top, read before the scroll.
+const thisWeek = await weekNotes(null, 'this-week');
+ns = thisWeek.ns;
+expect(has(ns, PART), 'текущая неделя: блок встречи раскрыт, части видны');
+expect(!has(ns, FROZEN) && !thisWeek.mayFix, 'текущая неделя открыта, без «стала записью»');
 
 // ── 4. Встречи для проповеди: перенос и отмена (без сохранения) ──────
 const MONTH = /^Подготовить месяц$|^Добавить встречу$|^Ведёт /;

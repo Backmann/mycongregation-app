@@ -4,7 +4,8 @@
  * экранов и окон раздела с нажатиями, которых android-screens не делает:
  * открыть день в ленте, встречу на странице месяца, «Подготовить месяц»,
  * «Изменить шаблон встреч», «Автоматически», лист на печать, форму новой
- * встречи, раздел недели в «Составлении программы».
+ * встречи — и что в «Составлении программы» этого раздела больше нет
+ * (убран 20 ноября 2026).
  *
  *   ADB=C:/platform-tools/adb.exe node scripts/android-field-service.mjs
  *
@@ -127,6 +128,38 @@ const swipeUp = async () => {
   await sleep(1300);
 };
 /**
+ * «Позже» of the yearly contacts window — and only of it. The elders' tasks
+ * list has a group headed «Позже» too; the run of 13 December 2026 tapped
+ * that heading for the whole wait and reported /tasks as never drawn.
+ */
+const contactsLater = (ns) =>
+  ns.some((x) => x.h > 0 && x.text === 'Данные верны')
+    ? ns.find((x) => x.text === 'Позже' && x.h > 0)
+    : undefined;
+/**
+ * Where the tab bar starts: a line drawn behind it is listed by uiautomator
+ * as on screen, but nobody can read or tap it.
+ */
+const navTop = (ns) => {
+  const tab = ns.filter((x) => x.h > 0 && x.y1 > H * 0.8 && /^(Главная|Программа|Собрание|Служение|Профиль)$/.test(x.text));
+  return tab.length ? Math.min(...tab.map((x) => x.y1)) - 110 : H;
+};
+const readable = (ns, re) => ns.some((x) => x.h > 0 && x.y1 >= 0 && x.y2 <= navTop(ns) && re.test(x.text));
+/**
+ * Scroll down until a line matching re can be read; the screen as it then
+ * is, or null. Since «Проверка недели» (December 2026) the week's sections
+ * start lower, and the scripts of October read only the first screen.
+ */
+const reveal = async (re, swipes = 5) => {
+  for (let i = 0; ; i++) {
+    const ns = dump();
+    if (readable(ns, re)) return ns;
+    if (i >= swipes) return null;
+    adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.7)), String(W / 2), String(Math.round(H * 0.4)), '500']);
+    await sleep(1100);
+  }
+};
+/**
  * Wait until a text is on screen (the phone draws a screen in one to ten
  * seconds, and the first run read the previous screen at 4.5 s flat).
  */
@@ -135,7 +168,7 @@ const waitFor = async (re, ms = 15000) => {
   let ns = [];
   while (Date.now() < until) {
     ns = dump();
-    const later = ns.find((x) => x.text === 'Позже' && x.h > 0);
+    const later = contactsLater(ns);
     if (later) {
       tapNode(later);
       await sleep(1500);
@@ -203,12 +236,19 @@ async function snap(label, { scroll = true } = {}) {
   if (problems.length) findings.push(`${label}: ${problems.join('; ')}`);
   return ns;
 }
+const expect = (ok, what) => {
+  say(`   ${ok ? '✓' : '✗'} ${what}`);
+  if (!ok) findings.push(`ожидалось: ${what}`);
+};
 /** Tap the first visible node whose text matches; false when none is there. */
-async function tap(re, what, wait = 1800, { right = false } = {}) {
+async function tap(re, what, wait = 1800, { right = false, below = 0 } = {}) {
   let hit = null;
   for (let i = 0; i < 8 && !hit; i++) {
     const ns = dump();
-    hit = ns.find((x) => x.h > 0 && x.y1 >= 0 && x.y2 <= H && re.test(x.text) && (!right || x.x1 > W * 0.7));
+    const foot = navTop(ns);
+    hit = ns.find(
+      (x) => x.h > 0 && x.y1 >= below && x.y2 <= foot && re.test(x.text) && (!right || x.x1 > W * 0.7),
+    );
     if (!hit) await sleep(1000);
   }
   if (!hit) {
@@ -235,8 +275,12 @@ if (await tap(/^Проповедь$/, 'чип «Проповедь»')) {
   await snap('programme-field');
   await open('/schedule', /^Проповедь$/);
   await tap(/^Проповедь$/, 'чип «Проповедь»');
-  // The kind line above a row's title is the row itself.
-  if (await tap(/^Проповедь · \d/, 'строка дня проповеди')) await snap('programme-field-open');
+  // The kind line above a row's title is the row itself. Since December
+  // 2026 it reads «Проповедь» alone, like the filter chip: take it below
+  // the chips (they end at a fifth of the screen).
+  if (await tap(/^Проповедь$/, 'строка дня проповеди', 1800, { below: Math.round(H * 0.3) })) {
+    await snap('programme-field-open');
+  }
 }
 
 // ── Служение → Встречи для проповеди ──────────────────────────────────
@@ -281,27 +325,15 @@ if (await tap(/^Подготовить месяц$/, '«Подготовить �
   await back();
 }
 
-// ── Составление программы → неделя → встречи для проповеди ────────────
-await open('/schedule/edit', /^Встречи для проповеди$/);
-if (await tap(/^Встречи для проповеди$/, 'раздел «Встречи для проповеди» в неделе')) {
-  // The section's header sits at the foot of the screen, so its lines open
-  // BELOW the edge — and uiautomator lists what is on screen only. Scroll
-  // down first, then look; the three runs before this one looked without
-  // scrolling, saw nothing, tapped again and closed what had just opened.
-  const OPENED = /^(Добавить встречу|Ведёт |Ведущий не назначен)/;
-  await sleep(1500);
-  await swipeUp();
-  if (!(await waitFor(OPENED, 5000))) {
-    // Not open after all (or it was open and the tap closed it): once more.
-    adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.3)), String(W / 2), String(Math.round(H * 0.75)), '600']);
-    await sleep(1200);
-    await tap(/^Встречи для проповеди$/, 'раздел «Встречи для проповеди» в неделе');
-    await sleep(1500);
-    await swipeUp();
-    if (!(await waitFor(OPENED, 5000))) say('⚠️  раздел недели так и не раскрылся');
-  }
-  await snap('edit-week-field', { scroll: false });
-}
+// ── Составление программы: встреч для проповеди там больше нет ────────
+// Lionel, 20 November 2026 (решение «Составления программы»): duties,
+// cleaning and the field service meetings left the programme editor — they
+// have their own sections. The week is read to its foot: the old section's
+// title must not be there.
+await open('/schedule/edit', /^Составление программы$/);
+const oldSection = await reveal(/^Встречи для проповеди$/, 8);
+await snap('edit-week-foot', { scroll: false });
+expect(!oldSection, 'в «Составлении программы» нет раздела «Встречи для проповеди»');
 
 // ── Служебный старейшина, задачи ──────────────────────────────────────
 await open('/cart/service-overseer', /^Служебный год/);
