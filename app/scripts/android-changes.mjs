@@ -278,6 +278,56 @@ const SHEET = /^(Снять назначение|Сохранить|Назнач
 const FROZEN = /стала записью/;
 const GRACE = /можно поправить до/;
 const EDITOR = /^Составление программы$/;
+
+// ── What the lock note must say, worked out, not just recognised ──────────
+// The server's rule (programme-freeze.ts): a meeting's programme may change
+// up to PROGRAMME_GRACE_DAYS after its own day, inclusive, and is the record
+// after that. Accepting either note let a week stuck in the wrong state pass
+// (review of 14 December 2026); the script now computes which note the week
+// must show, and the date in it, from the meeting's day on the screen.
+const GRACE_DAYS = 7;
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const DAY_LINE = new RegExp(`^[а-я]+, (\\d{1,2}) (${MONTHS.join('|')}) · \\d`);
+const addDays = (isoDay, n) => {
+  const d = new Date(`${isoDay}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return iso(d);
+};
+const spoken = (isoDay) => `${Number(isoDay.slice(8))} ${MONTHS[Number(isoDay.slice(5, 7)) - 1]}`;
+/** The midweek meeting's own day as the block shows it (a visit moves it). */
+function meetingDayOn(ns, weekStart) {
+  const line = ns.find((x) => x.h > 0 && DAY_LINE.test(x.text));
+  if (!line) return null;
+  const [, d, m] = line.text.match(DAY_LINE);
+  // The week's year, or the next one for a January day in a December week.
+  let year = Number(weekStart.slice(0, 4));
+  const month = MONTHS.indexOf(m) + 1;
+  if (month < Number(weekStart.slice(5, 7))) year += 1;
+  return `${year}-${pad(month)}-${pad(Number(d))}`;
+}
+function lockNoteText(ns, re) {
+  return ns.find((x) => x.h > 0 && re.test(x.text))?.text ?? '';
+}
+/** Expect the one note the rule asks for, with its date. */
+function expectLock(ns, weekStart, label) {
+  const day = meetingDayOn(ns, weekStart);
+  if (!day) {
+    expect(false, `${label}: день встречи в блоке (строка «среда, 9 декабря · 19:00»)`);
+    return;
+  }
+  const today = iso(now);
+  const until = addDays(day, GRACE_DAYS);
+  if (today > until) {
+    const text = lockNoteText(ns, FROZEN);
+    expect(text.includes(`прошла ${spoken(day)}`), `${label}: встреча ${spoken(day)} — «стала записью» с этой датой`);
+  } else if (day < today) {
+    const text = lockNoteText(ns, GRACE);
+    expect(text.includes(`до ${spoken(until)}`), `${label}: встреча ${spoken(day)} — «можно поправить до ${spoken(until)}»`);
+    expect(!has(ns, FROZEN), `${label}: без «стала записью»`);
+  } else {
+    expect(!has(ns, FROZEN) && !has(ns, GRACE), `${label}: встреча ${spoken(day)} ещё впереди — без отметок`);
+  }
+}
 const PART = /^(Вступительная молитва|Председатель встречи|Председатель)$/;
 
 /**
@@ -310,6 +360,7 @@ async function weekNotes(week, label) {
 say(`Неделя-запись: ${FROZEN_WEEK}, прошлая неделя: ${LAST_WEEK}`);
 let { ns, mayFix } = await weekNotes(FROZEN_WEEK, 'frozen-week');
 expect(has(ns, FROZEN), '«…программа стала записью, изменить её нельзя»');
+expectLock(ns, FROZEN_WEEK, 'позапрошлая неделя');
 say(`   кнопка «Исправить задним числом»: ${mayFix ? 'есть' : 'нет'} (есть только у администратора и координатора совета)`);
 // A part of a frozen week opens nothing. The first parts only (the live run
 // of 13 October found no «Чтение Библии» on screen: it sits lower); the lock
@@ -339,16 +390,14 @@ if (mayFix) {
 
 // ── 2. Прошлая неделя: «можно поправить до …» или уже запись ──────────
 ({ ns } = await weekNotes(LAST_WEEK, 'last-week'));
-const grace = has(ns, GRACE);
-const frozen = has(ns, FROZEN);
-expect(grace || frozen, 'над встречей строка «можно поправить до …» или «стала записью»');
-say(`   прошлая неделя: ${grace ? 'ещё можно поправить' : frozen ? 'уже запись' : '—'}`);
+expectLock(ns, LAST_WEEK, 'прошлая неделя');
 
 // ── 3. Текущая неделя: ни той ни другой строки ───────────────────────
 // «Исправить задним числом» stands at the top, read before the scroll.
 const thisWeek = await weekNotes(null, 'this-week');
 ns = thisWeek.ns;
 expect(has(ns, PART), 'текущая неделя: блок встречи раскрыт, части видны');
+expectLock(ns, iso(monday), 'текущая неделя');
 expect(!has(ns, FROZEN) && !thisWeek.mayFix, 'текущая неделя открыта, без «стала записью»');
 
 // ── 4. Встречи для проповеди: перенос и отмена (без сохранения) ──────
