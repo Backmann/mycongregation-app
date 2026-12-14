@@ -1956,7 +1956,6 @@
   },
   "fieldService": {
     "title": "Field service meetings",
-    "empty": "No meetings this week",
     "addEntry": "Add a meeting",
     "unassigned": "unassigned",
     "timeLabel": "Time",
