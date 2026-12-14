@@ -1956,7 +1956,6 @@
   },
   "fieldService": {
     "title": "Predigtdienst-Zusammenkünfte",
-    "empty": "Diese Woche keine Zusammenkünfte",
     "addEntry": "Zusammenkunft hinzufügen",
     "unassigned": "nicht zugeteilt",
     "timeLabel": "Zeit",
