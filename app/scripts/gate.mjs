@@ -129,6 +129,9 @@ const STEPS = [
   ['Главная: дела по обязанностям одним списком', 'node', ['scripts/check-home-duties.mjs']],
   ['«Отменить» после удаления', 'node', ['scripts/check-undo.mjs']],
   ['Повестка совета — вне приложения', 'node', ['scripts/check-agenda-out.mjs']],
+  // decode-uri-component 0.2.2 hangs on crafted links; it must stay unused
+  // until the Expo 58 upgrade brings the fixed version (17.12.2026).
+  ['Ссылки не разбирает decode-uri-component', 'node', ['scripts/check-link-parsing.mjs']],
   ['Задачи для любого исполнителя (R-12)', 'node', ['scripts/check-task-recipients.mjs']],
   // The lines under the «Собрание» doors: which are amber, whose absences
   // (27 September).
