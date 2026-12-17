@@ -127,6 +127,7 @@ const NOTABLE = new Set(['DENY', 'VIEW', 'DOWNLOAD']);
 /** Detail keys the tail already speaks; listing them again would stutter. */
 const HANDLED_DETAIL = new Set([
   'reason',
+  'cause',
   'document',
   'file',
   'count',
@@ -707,13 +708,20 @@ function Row({
     );
   }
   // A place the application took away (R-44, 17 December 2026): a removed
-  // meeting's leftover that gave way to the meeting moved into its week.
-  // Said why, so it does not read as somebody's hand on the bin.
+  // meeting's leftover that gave way to the meeting moved into its week,
+  // or to a new one entered there (cause «new»). Said why, so it does not
+  // read as somebody's hand on the bin.
   if (
     entry.action === 'DELETE' &&
     entry.detail?.reason === 'left_by_removed_meeting'
   ) {
-    parts.push(t('journal.leftByRemovedMeeting'));
+    parts.push(
+      t(
+        entry.detail?.cause === 'new'
+          ? 'journal.leftByRemovedMeetingNew'
+          : 'journal.leftByRemovedMeeting',
+      ),
+    );
   }
   if (entry.action === 'DOWNLOAD' && typeof entry.detail?.file === 'string') {
     parts.push(String(entry.detail.file));

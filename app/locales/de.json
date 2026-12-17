@@ -4763,6 +4763,7 @@
     },
     "about": "betrifft: {{name}}",
     "bulk": "{{count}} auf einmal",
+    "leftByRemovedMeetingNew": "Platz einer gelöschten Zusammenkunft — einer neuen Zusammenkunft dieser Woche gewichen",
     "leftByRemovedMeeting": "Platz einer gelöschten Zusammenkunft — der hierher verlegten gewichen",
     "denyReason": {
       "past_frozen": "die Zusammenkunft hat bereits stattgefunden",
