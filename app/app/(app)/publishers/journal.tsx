@@ -706,6 +706,15 @@ function Row({
       }),
     );
   }
+  // A place the application took away (R-44, 17 December 2026): a removed
+  // meeting's leftover that gave way to the meeting moved into its week.
+  // Said why, so it does not read as somebody's hand on the bin.
+  if (
+    entry.action === 'DELETE' &&
+    entry.detail?.reason === 'left_by_removed_meeting'
+  ) {
+    parts.push(t('journal.leftByRemovedMeeting'));
+  }
   if (entry.action === 'DOWNLOAD' && typeof entry.detail?.file === 'string') {
     parts.push(String(entry.detail.file));
   }

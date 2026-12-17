@@ -4763,6 +4763,7 @@
     },
     "about": "about {{name}}",
     "bulk": "{{count}} at once",
+    "leftByRemovedMeeting": "a removed meeting's place — gave way to the meeting moved here",
     "denyReason": {
       "past_frozen": "the meeting has already taken place",
       "programme_frozen": "the meeting’s program is already locked as a record"
