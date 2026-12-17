@@ -4979,6 +4979,7 @@
     },
     "about": "касается: {{name}}",
     "bulk": "сразу {{count}}",
+    "leftByRemovedMeeting": "место удалённой встречи — уступило перенесённой",
     "denyReason": {
       "past_frozen": "встреча уже прошла",
       "programme_frozen": "программа встречи уже стала записью"
