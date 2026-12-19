@@ -37,6 +37,14 @@
  * Если с GitHub пришла новая версия самого исполнителя, он перезапускается
  * сам в том же окне, а заявка ждёт новую версию.
  *
+ * ЗАДАНИЕ ИЗ ВЕТКИ (19 декабря 2026): `android-screens @ claude/<ветка>` —
+ * то же задание, но СКРИПТЫ (и сценарии Maestro) берутся из ветки pull
+ * request'а, чтобы правку проверки испытать до слияния. Ветка — только
+ * claude/…; её копия лежит в ~/congmap-branch (рабочее дерево ~/congmap
+ * остаётся на main и не трогается); СПИСОК заданий — по-прежнему из main.
+ * Приложение на телефоне при этом то, что пришло с main: новый код
+ * приложения так не проверить — об этом строка в журнале задания.
+ *
  * Задания идут по одному, в порядке появления. Дольше 30 минут задание не
  * живёт. Остановить исполнитель — Ctrl+C.
  *
@@ -128,11 +136,12 @@ const flowNames = () =>
         .map((f) => `maestro-${f.slice(0, -'.yaml'.length)}`)
     : [];
 
-// Задание maestro-<имя>: только сценарий, который лежит в maestro/ репозитория.
-function maestroTask(name, out) {
+// Задание maestro-<имя>: только сценарий, который лежит в maestro/ репозитория
+// (или ветки, когда задание из ветки).
+function maestroTask(name, out, flows = FLOWS) {
   const m = /^maestro-([a-z0-9-]+)$/.exec(name);
   if (!m) return null;
-  const flow = join(FLOWS, `${m[1]}.yaml`);
+  const flow = join(flows, `${m[1]}.yaml`);
   if (!existsSync(flow)) return null;
   const q = (a) => (process.platform === 'win32' ? `"${a}"` : a);
   return {
@@ -190,6 +199,31 @@ function freshMain() {
   return { ok: true, note, head: after, selfChanged: readFileSync(SELF, 'utf8') !== selfBefore };
 }
 
+// Копия ветки для задания из ветки: рядом с ~/congmap, не внутри него.
+const BRANCH_TREE = resolve(ROOT, '..', 'congmap-branch');
+const BRANCH_RE = /^claude\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+/** «задание» или «задание @ claude/ветка». */
+function parseJob(line) {
+  const m = /^(\S+)(?:\s*@\s*(\S+))?$/.exec(line);
+  if (!m) return { name: line, branch: null, bad: 'не разобрать строку заявки' };
+  const branch = m[2] ?? null;
+  if (branch && (!BRANCH_RE.test(branch) || branch.includes('..'))) return { name: m[1], branch, bad: `ветка «${branch}» — можно только claude/…` };
+  return { name: m[1], branch };
+}
+/** Свежая копия ветки в BRANCH_TREE; рабочее дерево ~/congmap не трогается. */
+function branchTree(branch) {
+  const f = git(['fetch', '--quiet', 'origin', `+refs/heads/${branch}:refs/remotes/origin/${branch}`]);
+  if (!f.ok) return { ok: false, note: `ветку ${branch} не получить с GitHub:\n${f.out}` };
+  git(['worktree', 'prune']);
+  const has = existsSync(join(BRANCH_TREE, '.git'));
+  const r = has
+    ? spawnSync('git', ['checkout', '--quiet', '--detach', '--force', `origin/${branch}`], { cwd: BRANCH_TREE, encoding: 'utf8' })
+    : spawnSync('git', ['worktree', 'add', '--quiet', '--detach', '--force', BRANCH_TREE, `origin/${branch}`], { cwd: ROOT, encoding: 'utf8' });
+  if (r.status !== 0) return { ok: false, note: `копия ветки не готова:\n${(r.stdout || '') + (r.stderr || '')}` };
+  const head = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: BRANCH_TREE, encoding: 'utf8' }).stdout.trim();
+  return { ok: true, head, note: `ветка ${branch} ${head} — скрипты из неё (${BRANCH_TREE}); приложение на телефоне — с main` };
+}
+
 function runTask(name, task, logFile) {
   return new Promise((done) => {
     const [bin, ...args] = task.cmd;
@@ -222,11 +256,13 @@ async function handle(file) {
   const id = file.slice(0, -'.job'.length);
   const running = join(JOBS, `${id}.running`);
   renameSync(join(JOBS, file), running);
-  const name = readFileSync(running, 'utf8').trim();
+  const line = readFileSync(running, 'utf8').trim();
+  const job = parseJob(line);
+  const name = job.name;
   const logFile = join(JOBS, `${id}.log`);
   const started = stamp();
-  writeFileSync(logFile, `[исполнитель] заявка ${id}: «${name}», ${started}\n`);
-  const result = { id, task: name, started, finished: null, exit: null, head: null, note: '' };
+  writeFileSync(logFile, `[исполнитель] заявка ${id}: «${line}», ${started}\n`);
+  const result = { id, task: name, branch: job.branch, started, finished: null, exit: null, head: null, branchHead: null, note: '' };
 
   // Сначала свежий main: новое задание могло прийти вместе с новым списком.
   const fresh = freshMain();
@@ -240,9 +276,25 @@ async function handle(file) {
   }
   result.note = fresh.note;
   result.head = fresh.head || null;
-  const task = Object.hasOwn(TASKS, name) ? TASKS[name] : maestroTask(name, join(JOBS, `${id}.out`));
+  // Задание из ветки: копия ветки, скрипты и сценарии — из неё.
+  let tree = null;
+  if (fresh.ok && job.bad) {
+    result.note = job.bad;
+    appendFileSync(logFile, `[исполнитель] ${job.bad}\n`);
+  } else if (fresh.ok && job.branch) {
+    tree = branchTree(job.branch);
+    appendFileSync(logFile, `[исполнитель] ${tree.note}\n`);
+    result.note = `${result.note}; ${tree.note}`;
+    result.branchHead = tree.head ?? null;
+  }
+  const base = Object.hasOwn(TASKS, name) ? TASKS[name] : maestroTask(name, join(JOBS, `${id}.out`), tree?.ok ? join(BRANCH_TREE, 'maestro') : FLOWS);
+  const task = base && tree?.ok && Object.hasOwn(TASKS, name) ? { ...base, cwd: join(BRANCH_TREE, 'app') } : base;
   if (!fresh.ok) {
     result.exit = 3;
+  } else if (job.bad) {
+    result.exit = 2;
+  } else if (tree && !tree.ok) {
+    result.exit = 4;
   } else if (!task) {
     result.note = `неизвестное задание «${name}»; разрешены: ${[...Object.keys(TASKS), ...flowNames()].join(', ')}`;
     result.exit = 2;
