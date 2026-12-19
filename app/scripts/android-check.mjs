@@ -315,7 +315,16 @@ async function closedAbove(id) {
     const list = listOf(nodes);
     if (n && list && n.y1 > list.y1 + 2) {
       const whole = n.y2 < list.y2 - 2;
-      return { found: true, closed: whole && n.h < H * 0.3, h: n.h, whole };
+      // An open card ends with its own «Свернуть»; a folded one has none.
+      // Height alone misjudged it: on 19 December 2026 a folded weekend card
+      // (talk, speaker, «yours») stood 974 px, over the old bar of 30 %.
+      const collapseBtn = nodes.some(
+        (x) => x.text === 'Свернуть' && x.h > 0 && x.y1 >= n.y1 && x.y2 <= n.y2 && x.x1 >= n.x1 && x.x2 <= n.x2,
+      );
+      const tag = `${id}-above`;
+      nodes = dump(tag);
+      shot(tag);
+      return { found: true, closed: whole && !collapseBtn && n.h < H * 0.45, h: n.h, whole, collapseBtn };
     }
     await swipe(-Math.round(H * 0.2));
   }
@@ -369,7 +378,7 @@ say('— Случай 1: открытая встреча выше ещё вид�
   say(`Прокрутка до ухода верхней: верх ${target} по шагам — ${path.join(' → ')} px (видео linger.mp4)`);
   // Back up to see that the upper card is closed now.
   const up = await closedAbove(upper);
-  ok(up.closed, `верхняя (${upper}) закрылась, когда ушла с экрана`, `верхняя (${upper}) не закрылась${up.found ? ` (видно ${up.h} px${up.whole ? '' : ', не целиком'})` : ' или не найдена'}`);
+  ok(up.closed, `верхняя (${upper}) закрылась, когда ушла с экрана (${up.h} px, без «Свернуть»)`, `верхняя (${upper}) не закрылась${up.found ? ` (видно ${up.h} px${up.whole ? '' : ', не целиком'}${up.collapseBtn ? ', внутри «Свернуть»' : ', без «Свернуть»'})` : ' или не найдена'}`);
 }
 say('');
 
@@ -415,7 +424,7 @@ say('— Случай 2: открытая встреча выше уже ушл�
   ok(rowAfter && rowAfter.h > row.h, 'нажатая открылась', 'нажатая не открылась');
   // Look above: the upper card must be closed.
   const up = await closedAbove(upper);
-  ok(up.closed, `верхняя (${upper}) закрылась сразу`, `верхняя (${upper}) открыта${up.found ? ` (видно ${up.h} px${up.whole ? '' : ', не целиком'})` : ' или не найдена'}`);
+  ok(up.closed, `верхняя (${upper}) закрылась сразу (${up.h} px, без «Свернуть»)`, `верхняя (${upper}) открыта${up.found ? ` (видно ${up.h} px${up.whole ? '' : ', не целиком'}${up.collapseBtn ? ', внутри «Свернуть»' : ', без «Свернуть»'})` : ' или не найдена'}`);
 }
 
 say('');
