@@ -23,7 +23,7 @@ import {
 import { useAuth } from '../../../lib/auth';
 import { StatusReasonsModal } from '../../../components/StatusReasonsModal';
 import { useTranslation } from 'react-i18next';
-import { formatMonthLabel } from '../../../lib/i18n';
+import { formatMonthLabel, getCurrentLanguage } from '../../../lib/i18n';
 import { useAllPublishers } from '../../../lib/useAllPublishers';
 import { failsScreen } from '../../../lib/screen-failure';
 import { Toast } from '../../../components/ErrorToast';
@@ -31,7 +31,8 @@ import { Toast } from '../../../components/ErrorToast';
 /** Compact date like "8 июл." for the who/when byline. */
 function formatByline(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, {
+    // The app's language, not the phone's (19 December 2026: «erfasst von … · 2 дек.»).
+    return new Date(iso).toLocaleDateString(getCurrentLanguage(), {
       day: 'numeric',
       month: 'short',
     });

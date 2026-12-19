@@ -56,7 +56,7 @@ function useBuildLine(): string {
     parts.push(Updates.updateId.slice(0, 8));
     if (Updates.createdAt) {
       parts.push(
-        new Date(Updates.createdAt).toLocaleDateString(undefined, {
+        new Date(Updates.createdAt).toLocaleDateString(getCurrentLanguage(), {
           day: "2-digit",
           month: "2-digit",
           year: "numeric",
