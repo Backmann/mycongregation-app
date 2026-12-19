@@ -84,7 +84,14 @@ programme parts, schedules); no names of organisations, no personal data.
   Android update to channel `preview` only if the runtime equals the one on
   the phones. There is no `production` channel.
 - The server is always deployed before the app.
-- A pull request that changes dependencies (package-lock.json) is also
-  checked on a phone before it is merged (`scripts/android-*.mjs` or a Maestro
-  flow): the runtime says an update will arrive, not that a JavaScript library
-  works under Hermes.
+- A change to a phone script or a Maestro flow is tried on the phone FROM ITS
+  BRANCH before merging: the runner job `<task> @ claude/<branch>` takes the
+  scripts from the branch (in `~/congmap-branch`); the list of tasks and the
+  app on the phone stay those of main.
+- A pull request that changes dependencies (package-lock.json) cannot reach
+  the phone before it is merged — the phone takes updates from main only. It
+  is checked right after the merge (`android-version`, then `android-screens`
+  and the script for what the library touches): the runtime says an update
+  will arrive, not that a JavaScript library works under Hermes. A failure is
+  reverted at once. A channel for pull-request updates is a build-day item
+  (stand `docs/next-build.md`).
