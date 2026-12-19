@@ -132,6 +132,8 @@ const STEPS = [
   // decode-uri-component 0.2.2 hangs on crafted links; it must stay unused
   // until the Expo 58 upgrade brings the fixed version (17.12.2026).
   ['Ссылки не разбирает decode-uri-component', 'node', ['scripts/check-link-parsing.mjs']],
+  // The phone walk's rule for keys and unfilled slots on screen (19.12.2026).
+  ['Ключи и подстановки на экране', 'node', ['scripts/check-screen-text-defects.mjs']],
   ['Задачи для любого исполнителя (R-12)', 'node', ['scripts/check-task-recipients.mjs']],
   // The lines under the «Собрание» doors: which are amber, whose absences
   // (27 September).

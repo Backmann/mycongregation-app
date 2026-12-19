@@ -25,6 +25,7 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { textDefects } from './screen-text-defects.mjs';
 
 const PKG = process.env.PKG || 'com.backmann.mycongregation';
 const ADB =
@@ -201,6 +202,9 @@ for (const path of ROUTES) {
   const problems = [];
   const broken = texts.find((x) => BROKEN.test(x.text));
   if (broken) problems.push(`на экране: «${broken.text.slice(0, 80)}»`);
+  // A key or an unfilled {{slot}} instead of words (19 December 2026: the
+  // walk did not look for them, an i18next update was checked by hand).
+  problems.push(...textDefects(texts.map((x) => x.text)));
   if (texts.length < 3) {
     // WHY it is empty (26 October 2026): the focused window says whether a
     // prompt or the lock stands over the app; the log says what the app did.
