@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { getCurrentLanguage } from '../lib/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import {
   Duty,
@@ -346,7 +347,8 @@ export function MemorialMeetingBlock({
 /** The day and the hour — or that the hour is still to come (27 November 2026). */
 function memorialMeta(event: SpecialEvent, timeLater: string): string {
   const d = new Date(`${event.date}T00:00:00`);
-  const day = d.toLocaleDateString(undefined, {
+  // The app's language, not the phone's (19 December 2026).
+  const day = d.toLocaleDateString(getCurrentLanguage(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',

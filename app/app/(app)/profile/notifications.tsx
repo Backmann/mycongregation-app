@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { getCurrentLanguage } from '../../../lib/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import {
   ALWAYS_ON_CATEGORIES,
@@ -87,7 +88,7 @@ function DeviceState() {
       setResult(
         res.status === 'sent'
           ? t('notifyDevice.test.sent', {
-              time: new Date().toLocaleTimeString([], {
+              time: new Date().toLocaleTimeString(getCurrentLanguage(), {
                 hour: '2-digit', hour12: false,
                 minute: '2-digit',
               }),
