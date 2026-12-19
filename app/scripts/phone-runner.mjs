@@ -110,6 +110,10 @@ for (const [n, c] of [['node', 'node --version'], ['git', 'git --version'], ['ad
   },
   'android-check': { what: 'плашки «Программы» (C08)', cmd: ['node', 'scripts/android-check.mjs'] },
   'android-screens': { what: 'обход всех экранов', cmd: ['node', 'scripts/android-screens.mjs'] },
+  'android-screens-de': {
+    what: 'обход всех экранов по-немецки (язык учётной записи переключается и возвращается)',
+    cmd: ['node', 'scripts/android-screens.mjs', '--lang=de'],
+  },
   'android-field-service': {
     what: 'раздел встреч для проповеди с нажатиями',
     cmd: ['node', 'scripts/android-field-service.mjs'],

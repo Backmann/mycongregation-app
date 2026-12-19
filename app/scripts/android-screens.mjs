@@ -19,12 +19,19 @@
  *     округляются до пикселей — так 27 сентября съехал календарь).
  * Итог — report.txt. Всю папку присылать (архивом).
  *
+ * С --lang=de (или en) обход идёт на другом языке: язык переключается в
+ * «Профиле» — и вместе с ним в учётной записи (на нём приходят уведомления),
+ * поэтому при ЛЮБОМ завершении, и при сбое тоже, обход возвращает прежний язык
+ * и проверяет, что он вернулся (19 декабря 2026: под Hermes проверялся только
+ * русский). Задание исполнителя — android-screens-de.
+ *
  * Что нужно: как для android-check — кабель, «Отладка по USB», вход в
  * приложении. Путь к adb: ADB=C:/platform-tools/adb.exe
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { textDefects } from './screen-text-defects.mjs';
 
 const PKG = process.env.PKG || 'com.backmann.mycongregation';
@@ -54,6 +61,39 @@ const ROUTES = [
   '/profile', '/profile/my-tasks', '/profile/contacts', '/profile/notifications',
 ];
 
+// Words of the app in every language, from its own files: what a failed
+// screen says, the contacts window's buttons, the language picker.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const LANGS = ['ru', 'de', 'en'];
+const LOC = Object.fromEntries(LANGS.map((l) => [l, JSON.parse(readFileSync(join(HERE, '..', 'locales', `${l}.json`), 'utf8'))]));
+const tr = (l, key) => key.split('.').reduce((a, k) => a?.[k], LOC[l]);
+const NAME = { ru: tr('ru', 'language.russian'), de: tr('ru', 'language.german'), en: tr('ru', 'language.english') };
+const WANT = (process.argv.find((a) => a.startsWith('--lang=')) ?? '').slice('--lang='.length) || null;
+if (WANT && !LANGS.includes(WANT)) {
+  console.error(`--lang: ${WANT}? Есть ${LANGS.join(', ')}.`);
+  process.exit(2);
+}
+const FAILURES = new Set();
+for (const l of LANGS) {
+  if (tr(l, 'screenCrash.title')) FAILURES.add(tr(l, 'screenCrash.title'));
+  (function walk(node) {
+    for (const [k, v] of Object.entries(node)) {
+      if (v && typeof v === 'object') walk(v);
+      else if (k === 'loadFailed' && typeof v === 'string') FAILURES.add(v);
+    }
+  })(LOC[l]);
+}
+const ALL_CORRECT = new Set(LANGS.map((l) => tr(l, 'myContacts.allCorrect')));
+const LATER = new Set(LANGS.map((l) => tr(l, 'myContacts.later')));
+/** The yearly contacts window's «Позже» — only with its «Данные верны» on screen (/tasks has a group «Позже»). */
+const contactsLater = (ns) => ns.some((n) => ALL_CORRECT.has(n.text) && n.h > 0) && ns.find((n) => LATER.has(n.text) && n.h > 0);
+
+// SCREENS_ONLY=/home,/profile — a part of the list (a quick look, a test).
+if (process.env.SCREENS_ONLY) {
+  const only = new Set(process.env.SCREENS_ONLY.split(',').map((x) => x.trim()));
+  ROUTES.splice(0, ROUTES.length, ...ROUTES.filter((r) => only.has(r)));
+}
+
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');
 const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
@@ -65,7 +105,20 @@ const say = (s) => {
   console.log(s);
   log.push(s);
 };
+// The language the account had before this walk changed it; set back on
+// every way out (finish), the failed ones included.
+let switchedFrom = null;
+let restoring = false;
 const finish = (code) => {
+  if (switchedFrom && !restoring) {
+    restoring = true;
+    const back = switchTo(switchedFrom);
+    if (back) say(`✅ Язык возвращён: ${NAME[switchedFrom]} (проверено в «Профиле»)`);
+    else {
+      say(`⛔ ЯЗЫК НЕ ВОЗВРАЩЁН. Откройте в приложении «Профиль» → строку языка и выберите «${NAME[switchedFrom]}».`);
+      code = 1;
+    }
+  }
   // The screen may sleep again as the person set it.
   spawnSync(ADB, ['shell', 'svc', 'power', 'stayon', 'false']);
   writeFileSync(join(OUT, 'report.txt'), log.join('\n') + '\n');
@@ -131,13 +184,82 @@ let build = null;
 for (let i = 0; i < 5 && !build; i++) {
   const ns = dump();
   build = ns.map((n) => n.text).find((s) => /^v\S+ · /.test(s)) ?? null;
-  // Only the contacts window's «Позже»: /tasks has a group headed «Позже».
-  const later = ns.some((n) => n.text === 'Данные верны' && n.h > 0) && ns.find((n) => n.text === 'Позже' && n.h > 0);
+  const later = contactsLater(ns);
   if (later) adb(['shell', 'input', 'tap', String(Math.round((later.x1 + later.x2) / 2)), String(Math.round((later.y1 + later.y2) / 2))]);
   else if (!build) adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.8)), String(W / 2), String(Math.round(H * 0.3)), '400']);
   await sleep(1500);
 }
 say(`Версия в приложении: ${build ?? 'не прочитана'}`);
+
+/**
+ * THE LANGUAGE ROW OF «ПРОФИЛЬ»: its title is «Язык», «Sprache» or
+ * «Language» (that says the language of the screen), the line under it the
+ * language chosen. Synchronous, so that finish() can use it on the way out.
+ */
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+const tapAt = (n) =>
+  adb(['shell', 'input', 'tap', String(Math.round((n.x1 + n.x2) / 2)), String(Math.round((n.y1 + n.y2) / 2))]);
+function languageRow() {
+  open('/profile');
+  sleepSync(5000);
+  for (let i = 0; i < 8; i++) {
+    const ns = dump();
+    const later = contactsLater(ns);
+    if (later) {
+      tapAt(later);
+      sleepSync(1500);
+      continue;
+    }
+    for (const l of LANGS) {
+      const title = ns.find((n) => n.text === tr(l, 'profile.language') && n.h > 0 && n.y2 < H * 0.88);
+      if (!title) continue;
+      const sub = ns.find((n) => n.h > 0 && n.y1 >= title.y2 - 4 && n.y1 < title.y2 + 160 && Object.values(NAME).includes(n.text));
+      const shown = sub ? Object.keys(NAME).find((k) => NAME[k] === sub.text) : null;
+      return { title, screen: l, shown };
+    }
+    adb(['shell', 'input', 'swipe', String(W / 2), String(Math.round(H * 0.7)), String(W / 2), String(Math.round(H * 0.4)), '500']);
+    sleepSync(1200);
+  }
+  return null;
+}
+/** Choose a language in «Профиль» and read it back from there. */
+function switchTo(lang) {
+  const row = languageRow();
+  if (!row) return false;
+  if (row.shown === lang && row.screen === lang) return true;
+  tapAt(row.title);
+  sleepSync(1800);
+  let ns = dump();
+  // The only «Deutsch» (or «Русский») on screen is the picker's: the row
+  // behind it shows the other, current language.
+  const option = ns.find((n) => n.text === NAME[lang] && n.h > 0);
+  const confirmText = tr(row.screen, 'common.confirm');
+  if (!option || !ns.some((n) => n.text === confirmText && n.h > 0)) return false;
+  tapAt(option);
+  sleepSync(600);
+  ns = dump();
+  const confirm = ns.find((n) => n.text === confirmText && n.h > 0);
+  if (!confirm) return false;
+  tapAt(confirm);
+  // The choice goes to the account after the window closes.
+  sleepSync(3500);
+  const after = languageRow();
+  return !!after && after.shown === lang && after.screen === lang;
+}
+
+if (WANT) {
+  const row = languageRow();
+  if (!row || !row.shown) fail('строка языка в «Профиле» не найдена — язык не переключал, обход не начат.');
+  say(`Язык сейчас: ${NAME[row.shown]}`);
+  if (row.shown !== WANT) {
+    switchedFrom = row.shown; // set first: a switch that fails halfway is undone too
+    if (!switchTo(WANT)) fail(`не удалось переключить язык на «${NAME[WANT]}».`);
+    say(`Язык на время обхода: ${NAME[WANT]}`);
+    process.on('SIGINT', () => finish(130));
+  }
+}
 say('');
 
 /**
@@ -189,8 +311,7 @@ for (const path of ROUTES) {
   await sleep(4500);
   let ns = dump(name);
   // The yearly contacts window stands over everything: «Позже», like a person.
-  // Only the contacts window's «Позже»: /tasks has a group headed «Позже».
-  const later = ns.some((x) => x.text === 'Данные верны' && x.h > 0) && ns.find((x) => x.text === 'Позже' && x.h > 0);
+  const later = contactsLater(ns);
   if (later) {
     adb(['shell', 'input', 'tap', String(Math.round((later.x1 + later.x2) / 2)), String(Math.round((later.y1 + later.y2) / 2))]);
     await sleep(1500);
@@ -200,7 +321,7 @@ for (const path of ROUTES) {
 
   const texts = ns.filter((x) => x.text && x.h > 0 && x.y2 > 0 && x.y1 < H);
   const problems = [];
-  const broken = texts.find((x) => BROKEN.test(x.text));
+  const broken = texts.find((x) => BROKEN.test(x.text) || [...FAILURES].some((f) => x.text.includes(f)));
   if (broken) problems.push(`на экране: «${broken.text.slice(0, 80)}»`);
   // A key or an unfilled {{slot}} instead of words (19 December 2026: the
   // walk did not look for them, an i18next update was checked by hand).
