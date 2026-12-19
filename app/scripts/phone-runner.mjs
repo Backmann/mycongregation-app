@@ -52,7 +52,7 @@
  * иначе просто `adb`.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync, appendFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, symlinkSync, writeFileSync, appendFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -221,7 +221,27 @@ function branchTree(branch) {
     : spawnSync('git', ['worktree', 'add', '--quiet', '--detach', '--force', BRANCH_TREE, `origin/${branch}`], { cwd: ROOT, encoding: 'utf8' });
   if (r.status !== 0) return { ok: false, note: `копия ветки не готова:\n${(r.stdout || '') + (r.stderr || '')}` };
   const head = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: BRANCH_TREE, encoding: 'utf8' }).stdout.trim();
-  return { ok: true, head, note: `ветка ${branch} ${head} — скрипты из неё (${BRANCH_TREE}); приложение на телефоне — с main` };
+  // The branch's scripts use main's installed modules (eas, expo for
+  // android-version — 19 December 2026 it failed without them): a junction,
+  // which Windows makes without administrator rights. A branch that changes
+  // dependencies is still checked after its merge, not here.
+  let modules = '';
+  const mine = join(BRANCH_TREE, 'app', 'node_modules');
+  const mainModules = join(APP, 'node_modules');
+  let present = false;
+  try {
+    lstatSync(mine);
+    present = true;
+  } catch {}
+  if (!present && existsSync(mainModules)) {
+    try {
+      symlinkSync(mainModules, mine, 'junction');
+      modules = '; модули — из main';
+    } catch (e) {
+      modules = `; модули не подключены (${e.message})`;
+    }
+  } else if (present) modules = '; модули — из main';
+  return { ok: true, head, note: `ветка ${branch} ${head} — скрипты из неё (${BRANCH_TREE})${modules}; приложение на телефоне — с main` };
 }
 
 function runTask(name, task, logFile) {
