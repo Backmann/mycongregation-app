@@ -160,6 +160,32 @@ const reveal = async (re, swipes = 5, { up = false } = {}) => {
   }
 };
 /**
+ * Down first, then up: a screen opened again keeps its scroll (the run of 19
+ * December 2026 stood below the midweek block of the current week and only
+ * looked further down).
+ */
+const revealEither = async (re, swipes = 5) => (await reveal(re, swipes)) ?? (await reveal(re, swipes + 3, { up: true }));
+/**
+ * Bring a block's title to the upper quarter, so whatever the block holds
+ * under it is on screen. Whether a block is folded can only be told this way:
+ * uiautomator does not report «expanded», and a block left open on another
+ * week stays open (its lines then stood under the tab bar, the script took it
+ * for folded and its tap folded it — run of 19 December 2026).
+ */
+const titleUp = async (re) => {
+  for (let i = 0; i < 3; i++) {
+    const ns = dump();
+    const head = ns.find((x) => x.h > 0 && re.test(x.text));
+    if (!head) return ns;
+    if (head.y1 <= H * 0.3) return ns;
+    const dist = Math.min(head.y1 - Math.round(H * 0.25), Math.round(H * 0.5));
+    const from = Math.round(H * 0.75);
+    adb(['shell', 'input', 'swipe', String(W / 2), String(from), String(W / 2), String(from - dist), '900']);
+    await sleep(1200);
+  }
+  return dump();
+};
+/**
  * Wait until a text is on screen (the phone draws a screen in one to ten
  * seconds, and the first run read the previous screen at 4.5 s flat).
  */
@@ -350,7 +376,8 @@ async function weekNotes(week, label) {
   // correction's window. Wait for it — long on the frozen week, where an
   // admin must see it, short elsewhere.
   const mayFix = !!(await waitFor(/^Исправить задним числом$/, week === FROZEN_WEEK ? 12000 : 4000));
-  let ns = await reveal(/^Встреча в будний день$/);
+  let ns = await revealEither(/^Встреча в будний день$/);
+  if (ns) ns = await titleUp(/^Встреча в будний день$/);
   if (!ns) {
     say('⚠️  не нашёл блок «Встреча в будний день»');
     findings.push('не найдено на экране: блок «Встреча в будний день»');
@@ -374,11 +401,12 @@ const below = (ns) => {
   return head ? ns.filter((x) => x.y1 > head.y1) : null;
 };
 async function expectWeekendLock(weekStart, label) {
-  let ns = await reveal(WEEKEND, 8);
+  let ns = await revealEither(WEEKEND, 8);
   if (!ns) {
     say(`   ${label}: блока «Встреча в выходной день» нет — не сверяю`);
     return;
   }
+  ns = await titleUp(WEEKEND);
   // Folded: nothing of its own under the title yet.
   const own = (seen) => (below(seen) ?? []).some((x) => x.h > 0 && x.y2 <= navTop(seen) && (FROZEN.test(x.text) || GRACE.test(x.text) || PART.test(x.text)));
   if (!own(ns)) await tap(WEEKEND, 'блок «Встреча в выходной день»', 1500);
