@@ -8,7 +8,7 @@ export type DocKey = 'impressum' | 'privacy' | 'terms' | 'disclaimer' | 'sources
 export type Block = { h?: string; p?: string; li?: string[] };
 export type Doc = { title: string; tab: string; blocks: Block[] };
 
-export const LEGAL_UPDATED = '26.11.2026';
+export const LEGAL_UPDATED = '26.12.2026';
 
 /**
  * Chrome strings for the legal screen itself (header title + footer notes).
@@ -77,6 +77,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
         { li: [
           'Организация встреч, назначений и служения — согласие (ст. 6(1)(a)) и законный интерес собрания (ст. 6(1)(f)); для религиозных данных — ст. 9(2)(a)/(d).',
           'Учётная запись, вход и безопасность — ст. 6(1)(b)/(f).',
+          'Карта участков: дом члена собрания показывается на ней с именем (место определяется по адресу из его карточки и не сохраняется), чтобы дать участок ближе к дому — законный интерес собрания (ст. 6(1)(f)), ст. 9(2)(a)/(d). Видят только ответственный за участки, служебный комитет и администраторы; просмотры записываются в журнал. Возразить можно в любой момент: Профиль → Мои контакты → «Не показывать мой дом на карте участков».',
         ] },
         { h: 'Кому передаются данные (субпроцессоры)' },
         { li: [
@@ -130,7 +131,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
       title: 'Источники данных карты',
       tab: 'Источники',
       blocks: [
-        { p: 'Карты участков, дома и улицы собираются только из открытых данных. В них нет имён, владельцев и других сведений о людях.' },
+        { p: 'Карты участков, дома и улицы собираются только из открытых данных. В этих данных нет имён, владельцев и других сведений о людях. Дома членов собрания, которые ответственные видят поверх карты, берутся не отсюда, а из карточек (см. «Конфиденциальность»).' },
         { h: 'Карта, дома и улицы' },
         { li: [
           '© участники OpenStreetMap, лицензия Open Database License (ODbL): https://www.openstreetmap.org/copyright',
@@ -195,6 +196,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
         { li: [
           'Organisation von Zusammenkünften, Zuteilungen und Dienst — Einwilligung (Art. 6(1)(a)) und berechtigtes Interesse der Versammlung (Art. 6(1)(f)); für religiöse Daten Art. 9(2)(a)/(d).',
           'Konto, Anmeldung und Sicherheit — Art. 6(1)(b)/(f).',
+          'Gebietskarte: Das Haus eines Mitglieds wird dort mit Namen angezeigt (der Ort wird aus der Anschrift bestimmt und nicht gespeichert), um ein Gebiet in Wohnortnähe zuzuteilen — berechtigtes Interesse der Versammlung (Art. 6(1)(f)), Art. 9(2)(a)/(d). Sichtbar nur für den Gebietsdiener, das Dienstkomitee und die Administratoren; Aufrufe werden protokolliert. Widerspruch ist jederzeit möglich: Profil → Meine Kontaktdaten → „Meine Wohnung nicht auf der Gebietskarte zeigen“.',
         ] },
         { h: 'Empfänger (Auftragsverarbeiter)' },
         { li: [
@@ -248,7 +250,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
       title: 'Datenquellen der Karte',
       tab: 'Quellen',
       blocks: [
-        { p: 'Gebietskarten, Häuser und Straßen stammen ausschließlich aus offenen Daten. Sie enthalten keine Namen, Eigentümer oder sonstigen Angaben zu Personen.' },
+        { p: 'Gebietskarten, Häuser und Straßen stammen ausschließlich aus offenen Daten. Diese Daten enthalten keine Namen, Eigentümer oder sonstigen Angaben zu Personen. Die Häuser der Mitglieder, die Verantwortliche über der Karte sehen, stammen nicht daraus, sondern aus deren Karten in der Anwendung (siehe „Datenschutz“).' },
         { h: 'Karte, Häuser und Straßen' },
         { li: [
           '© OpenStreetMap-Mitwirkende, Lizenz Open Database License (ODbL): https://www.openstreetmap.org/copyright',
@@ -313,6 +315,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
         { li: [
           'Organizing meetings, assignments and ministry — consent (Art. 6(1)(a)) and the legitimate interest of the congregation (Art. 6(1)(f)); for religious data Art. 9(2)(a)/(d).',
           'Account, login and security — Art. 6(1)(b)/(f).',
+          'Territory map: a member\u2019s home is shown on it with the name (the place is worked out from the address on the card and is not stored), so that a territory near home can be assigned — legitimate interest of the congregation (Art. 6(1)(f)), Art. 9(2)(a)/(d). Visible only to the territory servant, the service committee and the administrators; views are logged. You may object at any time: Profile → My contacts → “Do not show my home on the territory map”.',
         ] },
         { h: 'Recipients (processors)' },
         { li: [
@@ -366,7 +369,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
       title: 'Map data sources',
       tab: 'Sources',
       blocks: [
-        { p: 'Territory maps, houses and streets come from open data only. They hold no names, owners or other details about people.' },
+        { p: 'Territory maps, houses and streets come from open data only. These data hold no names, owners or other details about people. The homes of members, which those responsible see on top of the map, come not from there but from the members\u2019 cards in the application (see “Privacy”).' },
         { h: 'Map, houses and streets' },
         { li: [
           '© OpenStreetMap contributors, Open Database License (ODbL): https://www.openstreetmap.org/copyright',

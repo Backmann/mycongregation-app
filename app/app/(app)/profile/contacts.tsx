@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
@@ -14,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { FormField } from '../../../components/FormField';
 import { FormSection } from '../../../components/FormSection';
-import { extractErrorMessage, meApi } from '../../../lib/api';
+import { extractErrorMessage, meApi, territoriesApi } from '../../../lib/api';
 import { contactsCheckLine } from '../../../lib/contacts-check';
 import { LoadFailure } from '../../../components/LoadFailure';
 import { failsScreen } from '../../../lib/screen-failure';
@@ -36,7 +37,16 @@ export default function MyContactsScreen() {
   });
   const me = query.data?.publisher ?? null;
 
-  const [form, setForm] = useState({ mobilePhone: '', email: '', address: '' });
+  // The map of the territories is there only where the section is in use.
+  const accessQ = useQuery({
+    queryKey: ['territories', 'access'],
+    queryFn: () => territoriesApi.access(),
+    staleTime: 60 * 1000,
+  });
+  // Unknown is shown: somebody who came to switch it must find it.
+  const mapInUse = accessQ.data?.verified !== false;
+
+  const [form, setForm] = useState({ mobilePhone: '', email: '', address: '', homeOffMap: false });
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
@@ -47,6 +57,7 @@ export default function MyContactsScreen() {
       mobilePhone: me.mobilePhone ?? '',
       email: me.email ?? '',
       address: me.address ?? '',
+      homeOffMap: me.homeOffMap === true,
     });
   }, [me, dirty]);
 
@@ -59,6 +70,9 @@ export default function MyContactsScreen() {
     if (me?.id) {
       queryClient.invalidateQueries({ queryKey: ['publisher', me.id] });
     }
+    // An open map of the homes asks again.
+    queryClient.invalidateQueries({ queryKey: ['territories', 'homes-in'] });
+    queryClient.invalidateQueries({ queryKey: ['territories', 'member-homes'] });
     setDirty(false);
     setSavedAt(Date.now());
   };
@@ -71,6 +85,8 @@ export default function MyContactsScreen() {
         mobilePhone: form.mobilePhone.trim() || null,
         email: form.email.trim() || null,
         address: form.address.trim() || null,
+        // Left out where the server does not know it (it refuses what it does not know).
+        ...(me?.homeOffMap === undefined ? {} : { homeOffMap: form.homeOffMap }),
       }),
     onSuccess: done,
     onError: (e) => setError(extractErrorMessage(e)),
@@ -144,6 +160,24 @@ export default function MyContactsScreen() {
             setForm((p) => ({ ...p, address: v }));
           }}
         />
+        {mapInUse && me.homeOffMap !== undefined ? (
+          <View style={styles.switchRow}>
+            <View style={styles.switchText}>
+              <Text style={styles.switchLabel}>{t('myContacts.homeOffMap')}</Text>
+              <Text style={styles.switchHint}>{t('myContacts.homeOffMapHint')}</Text>
+            </View>
+            <Switch
+              value={form.homeOffMap}
+              onValueChange={(v) => {
+                setDirty(true);
+                setForm((p) => ({ ...p, homeOffMap: v }));
+              }}
+              accessibilityLabel={t('myContacts.homeOffMap')}
+              trackColor={{ false: '#cbd5e1', true: '#7dd3fc' }}
+              thumbColor={form.homeOffMap ? '#0ea5e9' : '#f8fafc'}
+            />
+          </View>
+        ) : null}
       </FormSection>
 
       <View style={styles.stampRow}>
@@ -235,6 +269,10 @@ const styles = StyleSheet.create({
   // so the paragraph, the fields and the check line line up.
   intro: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 2 },
   introText: { fontFamily: 'Manrope_400Regular', fontSize: 13.5, color: '#475569', lineHeight: 20 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  switchText: { flex: 1, gap: 3 },
+  switchLabel: { fontFamily: 'Manrope_600SemiBold', fontSize: 14.5, color: '#0f172a', lineHeight: 20 },
+  switchHint: { fontFamily: 'Manrope_400Regular', fontSize: 12.5, color: '#475569', lineHeight: 18 },
   stampRow: {
     flexDirection: 'row',
     alignItems: 'center',

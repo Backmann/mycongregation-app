@@ -4586,7 +4586,9 @@
     "confirmedByAt": "Checked {{date}} at {{time}} · {{name}}",
     "confirmedAtTime": "Checked {{date}} at {{time}}",
     "listDue": "Contacts not confirmed this year",
-    "listNoAccount": "No account — the secretary confirms"
+    "listNoAccount": "No account — the secretary confirms",
+    "homeOffMap": "Do not show my home on the territory map",
+    "homeOffMapHint": "Otherwise the territory servant, the service committee and the administrators see your home with your name on the map. It helps them to choose a territory near you."
   },
   "profileExtra": {
     "songsSub": "Bring in the congregation's songbook",

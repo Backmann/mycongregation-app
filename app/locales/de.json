@@ -4586,7 +4586,9 @@
     "confirmedByAt": "Geprüft am {{date}} um {{time}} · {{name}}",
     "confirmedAtTime": "Geprüft am {{date}} um {{time}}",
     "listDue": "Kontaktdaten dieses Jahr nicht bestätigt",
-    "listNoAccount": "Kein Konto — der Sekretär bestätigt"
+    "listNoAccount": "Kein Konto — der Sekretär bestätigt",
+    "homeOffMap": "Meine Wohnung nicht auf der Gebietskarte zeigen",
+    "homeOffMapHint": "Sonst sehen der Gebietsdiener, das Dienstkomitee und die Administratoren Ihr Haus mit Ihrem Namen auf der Karte. So können sie ein Gebiet in Ihrer Nähe auswählen."
   },
   "profileExtra": {
     "songsSub": "Liederbuch der Versammlung übernehmen",
