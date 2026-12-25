@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TerritoryGeometry } from '../../lib/api';
@@ -30,6 +30,16 @@ export interface MapShape {
   tone: TerritoryTone | 'mine';
   /** Its own colour over the tone's (the parts of a re-cut, 15 November 2026). */
   color?: string;
+  /** Not what is looked for (filter, search): drawn pale. */
+  faded?: boolean;
+  /** The one chosen: a thick line round it. */
+  chosen?: boolean;
+}
+
+/** The view a person moved the map to; null while the map stands as framed. */
+export interface MapView {
+  center: [number, number];
+  zoom: number;
 }
 
 /** A business of a business territory's list, numbered (13 November 2026). */
@@ -139,6 +149,8 @@ export function TerritoryMap({
   guide,
   onDot,
   photoButton,
+  view,
+  viewKey,
 }: {
   shapes: MapShape[];
   boundary?: TerritoryGeometry | null;
@@ -179,6 +191,10 @@ export function TerritoryMap({
   onDot?: (i: number) => void;
   /** «Фото»: the aerial photograph under the lines (R-67). Left out: on maps of one territory or a division. */
   photoButton?: boolean;
+  /** Kept by the screen: where the person moved the map, for the full map and back. */
+  view?: MutableRefObject<MapView | null>;
+  /** Changed when `view` was changed elsewhere: go there. */
+  viewKey?: number;
 }) {
   if (Platform.OS !== 'web') return null;
   return (
@@ -202,6 +218,8 @@ export function TerritoryMap({
       // A close look only: over the whole congregation the photograph is a blur (zoom < 12).
       photoButton={photoButton ?? !!(focus || (routes && routes.length) || (fit && fit.length) || place)}
       onDot={onDot}
+      view={view}
+      viewKey={viewKey}
     />
   );
 }
@@ -212,7 +230,7 @@ function featuresOf(shapes: MapShape[]) {
     features: shapes.map((s) => ({
       type: 'Feature',
       id: s.id,
-      properties: { id: s.id, number: s.number, color: s.color ?? TONE_COLOR[s.tone] },
+      properties: { id: s.id, number: s.number, color: s.color ?? TONE_COLOR[s.tone], faded: !!s.faded, chosen: !!s.chosen },
       geometry: s.geometry,
     })),
   };
@@ -353,6 +371,8 @@ function WebMap({
   guide,
   onDot,
   photoButton,
+  view,
+  viewKey,
 }: {
   shapes: MapShape[];
   boundary: TerritoryGeometry | null;
@@ -372,6 +392,8 @@ function WebMap({
   guide: LonLat[] | null;
   onDot?: (i: number) => void;
   photoButton: boolean;
+  view?: MutableRefObject<MapView | null>;
+  viewKey?: number;
 }) {
   const { t } = useTranslation();
   const [photo, setPhoto] = useState(false);
@@ -395,12 +417,17 @@ function WebMap({
   });
   const streets = file ? file.ready : accessQ.data?.mapReady;
 
-  const box = useMemo(() => {
+  const boxNow = useMemo(() => {
     const target = focus ? shapes.filter((s) => s.id === focus) : shapes;
     const geoms = target.map((s) => s.geometry);
     if (!focus && boundary) geoms.push(boundary);
     return boxOf(geoms);
   }, [shapes, boundary, focus]);
+  // The same box is the same view: a territory given out, or a list read
+  // again, must not throw the map back to the whole (25 December 2026).
+  const boxKey = boxNow ? boxNow.flat().map((v) => v.toFixed(6)).join() : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const box = useMemo(() => boxNow, [boxKey]);
 
   // The map itself, once.
   useEffect(() => {
@@ -449,6 +476,12 @@ function WebMap({
         m.touchZoomRotate?.disableRotation();
         m.touchPitch?.disable();
         m.keyboard?.disableRotation();
+        // Moved by a person (a fit of ours carries no original event).
+        m.on('moveend', (e: unknown) => {
+          if (!view || !(e as { originalEvent?: unknown }).originalEvent) return;
+          const c = m.getCenter();
+          view.current = { center: [c.lng, c.lat], zoom: m.getZoom() };
+        });
         m.on('load', () => {
           if (gone) return;
           if (streets) {
@@ -482,13 +515,17 @@ function WebMap({
             id: 'terr-fill',
             type: 'fill',
             source: 'terr',
-            paint: { 'fill-color': ['get', 'color'], 'fill-opacity': outline ? 0 : 0.28 },
+            paint: { 'fill-color': ['get', 'color'], 'fill-opacity': outline ? 0 : ['case', ['get', 'chosen'], 0.42, ['get', 'faded'], 0.05, 0.28] },
           });
           m.addLayer({
             id: 'terr-line',
             type: 'line',
             source: 'terr',
-            paint: { 'line-color': ['get', 'color'], 'line-width': 1.6 },
+            paint: {
+              'line-color': ['get', 'color'],
+              'line-width': ['case', ['get', 'chosen'], 4, 1.6],
+              'line-opacity': ['case', ['all', ['get', 'faded'], ['!', ['get', 'chosen']]], 0.35, 1],
+            },
           });
           m.addLayer({
             id: 'terr-label',
@@ -817,13 +854,35 @@ function WebMap({
     if (!ready || !map.current) return;
     const b = fitRef.current ? boxAround(fitRef.current) : null;
     if (!b) return;
+    if (view) {
+      const m = map.current;
+      m.once('moveend', () => {
+        const c = m.getCenter();
+        view.current = { center: [c.lng, c.lat], zoom: m.getZoom() };
+      });
+    }
     map.current.fitBounds(b, { padding: 36, animate: true, duration: 600, maxZoom: 17.5 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, fitKey]);
 
+  // Moved elsewhere (the full map closed): stand where he left it.
+  useEffect(() => {
+    if (ready && viewKey && view?.current) map.current?.jumpTo(view.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, viewKey]);
+
   // The view: the territory in focus, or everything.
+  const framed = useRef('');
   useEffect(() => {
     if (!ready || !map.current || !box) return;
     if (fitRef.current && fitRef.current.length) return;
+    if (view?.current && !place && (!framed.current || framed.current === boxKey)) {
+      framed.current = boxKey;
+      map.current.jumpTo(view.current);
+      return;
+    }
+    framed.current = boxKey;
+    if (view) view.current = null;
     if (place) {
       // About 1.2 km across: the spot and the territories around it (a
       // spot is listed up to a few hundred metres from the nearest border).
@@ -839,6 +898,7 @@ function WebMap({
     // Room at the foot for the «no streets yet» note when it is shown.
     const padding = noStreets ? { top: 28, left: 28, right: 28, bottom: 64 } : 28;
     map.current.fitBounds(box, { padding, animate: false, maxZoom: 17 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, box, noStreets, place?.[0], place?.[1]]);
 
   return (

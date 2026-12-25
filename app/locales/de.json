@@ -8239,6 +8239,13 @@
     "route": "Route",
     "map": {
       "failed": "Die Karte wurde nicht geladen. Die Liste unten funktioniert.",
+      "full": "Vollbild",
+      "fullClose": "Karte schließen",
+      "fullOpen": "Gebiet öffnen",
+      "fullClear": "Suche leeren",
+      "fullNone": "Kein Gebiet gefunden",
+      "inBrowser": "Karte aller Gebiete",
+      "inBrowserHint": "Öffnet sich auf der Website im Browser",
       "noStreets": "Die Straßenkarte ist noch nicht geladen — nur die Gebietsumrisse sind zu sehen.",
       "photo": "Luftbild",
       "plan": "Karte"

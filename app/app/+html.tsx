@@ -26,6 +26,19 @@ export default function Root({ children }: PropsWithChildren) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
         />
+        {/* THE PAGE THAT JUMPS CLOSER ON AN IPHONE (25 December 2026): iOS
+            zooms the whole page when a field with text under 16 px is
+            tapped, and leaves it zoomed. 167 of our 223 fields are such.
+            `maximum-scale=1` stops that; on iOS two fingers still zoom (it
+            has not obeyed this word for pinching since iOS 10). Elsewhere the
+            word WOULD forbid pinching, so only iOS gets it. An iPad calls
+            itself a Mac — with a touch screen. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var n=navigator;if(/iP(hone|ad|od)/.test(n.userAgent)||(/Macintosh/.test(n.userAgent)&&n.maxTouchPoints>1)){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content',m.getAttribute('content')+', maximum-scale=1')}})()",
+          }}
+        />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />

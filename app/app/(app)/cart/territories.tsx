@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -9,7 +9,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +29,8 @@ import { LoadFailure } from '../../../components/LoadFailure';
 import { NoAccess } from '../../../components/NoAccess';
 import { TerritoryImport } from '../../../components/territories/TerritoryImport';
 import { NoCallReview } from '../../../components/territories/NoCallReview';
-import { TerritoryMap, type MapShape } from '../../../components/territories/TerritoryMap';
+import { TerritoryMap, type MapShape, type MapView } from '../../../components/territories/TerritoryMap';
+import { FullMap } from '../../../components/territories/FullMap';
 import { AssignSheet } from '../../../components/territories/AssignSheet';
 import { CampaignSheet } from '../../../components/territories/CampaignSheet';
 import { PrintMapSheet } from '../../../components/territories/PrintMapSheet';
@@ -47,6 +49,8 @@ import { formatDateISO } from '../../../lib/dates';
 import { SOON_DAYS, daysBetween } from '../../../lib/desk';
 import {
   formatDayShort,
+  LATE_TEXT,
+  siteOrigin,
   TONE_COLOR,
   toneOf,
   type TerritoryTone,
@@ -130,6 +134,16 @@ export default function TerritoriesScreen() {
   const [checksOpen, setChecksOpen] = useState(false);
   const [spotsShown, setSpotsShown] = useState(false);
   const [mapPlace, setMapPlace] = useState<[number, number] | null>(null);
+  // The full map (25 December 2026), and where the person moved the map:
+  // the small one and the full one share it.
+  const params = useLocalSearchParams<{ map?: string }>();
+  const [fullMap, setFullMap] = useState(params.map === 'full');
+  const mapView = useRef<MapView | null>(null);
+  const [mapViewKey, setMapViewKey] = useState(0);
+  const closeFullMap = () => {
+    setFullMap(false);
+    setMapViewKey((n) => n + 1);
+  };
   const [query, setQuery] = useState('');
   const [giving, setGiving] = useState<string | null>(null);
   const [campaign, setCampaign] = useState(false);
@@ -315,8 +329,74 @@ export default function TerritoriesScreen() {
   );
   const paperQueue = (listQ.data ?? []).filter((r) => r.holder?.paperWanted).map((r) => r.id);
 
+  const mapBlock =
+    Platform.OS === 'web' ? (
+      <>
+        <View nativeID="territory-map">
+          <TerritoryMap
+            shapes={shapes}
+            boundary={boundaryQ.data?.geometry ?? null}
+            onSelect={(id) => router.push(`/cart/territory/${id}`)}
+            height={twoCols ? 560 : wide ? 440 : 300}
+            spots={spotsShown ? gapsQ.data?.spots : undefined}
+            place={mapPlace}
+            view={mapView}
+            viewKey={mapViewKey}
+          />
+          <Pressable onPress={() => setFullMap(true)} style={s.fullBtn} accessibilityRole="button">
+            <Ionicons name="expand-outline" size={18} color={INK} />
+            <Text style={s.fullText}>{t('territories.map.full')}</Text>
+          </Pressable>
+        </View>
+        <View style={s.legend}>
+          {(['held', 'overdue', 'idle', 'free'] as TerritoryTone[]).map((tone) => (
+            <View key={tone} style={s.legendItem}>
+              <View style={[s.legendDot, { backgroundColor: TONE_COLOR[tone] }]} />
+              <Text style={s.legendText}>{t(`territories.tone.${tone}`)}</Text>
+            </View>
+          ))}
+        </View>
+      </>
+    ) : (
+      // The phone app has no map of its own yet: the same map on the site.
+      <Pressable
+        onPress={() => void WebBrowser.openBrowserAsync(`${siteOrigin()}/cart/territories?map=full`)}
+        style={({ pressed }) => [s.recutBanner, pressed && { opacity: 0.85 }]}
+        accessibilityRole="link"
+      >
+        <Ionicons name="map-outline" size={20} color={BRAND} />
+        <View style={{ flex: 1 }}>
+          <Text style={s.deskTitle}>{t('territories.map.inBrowser')}</Text>
+          <Text style={s.deskHint}>{t('territories.map.inBrowserHint')}</Text>
+        </View>
+        <Ionicons name="open-outline" size={16} color={MUTED} />
+      </Pressable>
+    );
+
   return (
     <KeyboardScroll style={s.screen} contentContainerStyle={[s.content, twoCols && s.contentWide]}>
+      {fullMap && Platform.OS === 'web' && rows.length ? (
+        <FullMap
+          rows={rows}
+          boundary={boundaryQ.data?.geometry ?? null}
+          spots={spotsShown ? gapsQ.data?.spots : undefined}
+          today={today}
+          view={mapView}
+          onClose={closeFullMap}
+          onOpen={(id) => {
+            closeFullMap();
+            router.push(`/cart/territory/${id}`);
+          }}
+          onGive={
+            a.keeps
+              ? (id) => {
+                  closeFullMap();
+                  setGiving(id);
+                }
+              : undefined
+          }
+        />
+      ) : null}
       <View style={s.head}>
         <Text style={s.kicker}>{t('territories.kicker')}</Text>
         <Text style={s.sub}>
@@ -527,28 +607,7 @@ export default function TerritoriesScreen() {
           ) : null}
               </View>
               <View style={s.colMap}>
-          {Platform.OS === 'web' ? (
-            <>
-              <View nativeID="territory-map">
-                <TerritoryMap
-                  shapes={shapes}
-                  boundary={boundaryQ.data?.geometry ?? null}
-                  onSelect={(id) => router.push(`/cart/territory/${id}`)}
-                  height={twoCols ? 560 : wide ? 440 : 300}
-                  spots={spotsShown ? gapsQ.data?.spots : undefined}
-                  place={mapPlace}
-                />
-              </View>
-              <View style={s.legend}>
-                {(['held', 'overdue', 'idle', 'free'] as TerritoryTone[]).map((tone) => (
-                  <View key={tone} style={s.legendItem}>
-                    <View style={[s.legendDot, { backgroundColor: TONE_COLOR[tone] }]} />
-                    <Text style={s.legendText}>{t(`territories.tone.${tone}`)}</Text>
-                  </View>
-                ))}
-              </View>
-            </>
-          ) : null}
+          {mapBlock}
 
           <View style={s.tools}>
             {a.keeps ? (
@@ -689,28 +748,7 @@ export default function TerritoriesScreen() {
             </View>
           ) : (
             <>
-          {Platform.OS === 'web' ? (
-            <>
-              <View nativeID="territory-map">
-                <TerritoryMap
-                  shapes={shapes}
-                  boundary={boundaryQ.data?.geometry ?? null}
-                  onSelect={(id) => router.push(`/cart/territory/${id}`)}
-                  height={twoCols ? 560 : wide ? 440 : 300}
-                  spots={spotsShown ? gapsQ.data?.spots : undefined}
-                  place={mapPlace}
-                />
-              </View>
-              <View style={s.legend}>
-                {(['held', 'overdue', 'idle', 'free'] as TerritoryTone[]).map((tone) => (
-                  <View key={tone} style={s.legendItem}>
-                    <View style={[s.legendDot, { backgroundColor: TONE_COLOR[tone] }]} />
-                    <Text style={s.legendText}>{t(`territories.tone.${tone}`)}</Text>
-                  </View>
-                ))}
-              </View>
-            </>
-          ) : null}
+          {mapBlock}
 
           <View style={s.tiles}>
             <Tile value={counts.total} label={t('territories.tiles.total')} />
@@ -1137,7 +1175,7 @@ function Row({
           <Text style={s.giveText}>{t('territories.handOn.button')}</Text>
         </Pressable>
       ) : h?.dueOn ? (
-        <Text style={[s.due, h.dueOn < today && { color: TONE_COLOR.overdue }]}>
+        <Text style={[s.due, h.dueOn < today && { color: LATE_TEXT }]}>
           {t('territories.row.due', { date: formatDayShort(h.dueOn, lang) })}
         </Text>
       ) : onGive ? (
@@ -1251,6 +1289,22 @@ const s = StyleSheet.create({
   deskTitle: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15, color: INK },
   deskHint: { fontFamily: 'Manrope_600SemiBold', fontSize: 12.5, color: MUTED, marginTop: 1 },
   queueBtn: { borderColor: '#fcd34d', backgroundColor: '#fffbeb' },
+  // Top left: «Фото» and the map's own note stand at the foot, «+ / −» at the right.
+  fullBtn: {
+    position: 'absolute',
+    left: 10,
+    top: 10,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: LINE,
+  },
+  fullText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: INK },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: -4 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 10, height: 10, borderRadius: 3 },
