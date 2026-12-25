@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { TerritoryGeometry, TerritoryRow } from '../../lib/api';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { SegmentedControl } from '../SegmentedControl';
+import { Toast } from '../Toast';
 import {
   boxOf,
   formatDayShort,
@@ -241,6 +242,7 @@ export function FullMap({
             ))}
           </View>
         )}
+        <Toast layer />
       </View>
     </Modal>
   );
