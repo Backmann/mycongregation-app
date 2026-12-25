@@ -26,6 +26,8 @@ const FILTERS: MapFilter[] = ['attention', 'held', 'free', 'all'];
 const TONES: TerritoryTone[] = ['held', 'overdue', 'idle', 'free'];
 /** Found territories offered under the search field. */
 const FOUND_MAX = 6;
+/** Why a home is not on the map, the easiest to put right first. */
+const LOST_WHY = ['town', 'house', 'address', 'place'] as const;
 
 /**
  * The map of all the territories on the whole screen (25 December 2026,
@@ -296,7 +298,15 @@ export function FullMap({
             {lost ? (
               // keyboard-ok: names to read, no field in it.
               <ScrollView style={s.lostList}>
-                <Text style={s.homesLine}>{homes.notFound.map((p) => p.name).join(', ')}</Text>
+                {LOST_WHY.map((why) => {
+                  const names = homes.notFound.filter((p) => p.why === why).map((p) => p.name);
+                  return names.length ? (
+                    <View key={why} style={s.lostGroup}>
+                      <Text style={s.lostWhy}>{t(`territories.map.homesWhy.${why}`)}</Text>
+                      <Text style={s.homesLine}>{names.join(', ')}</Text>
+                    </View>
+                  ) : null;
+                })}
                 <Text style={s.lostHint}>{t('territories.map.homesNotFoundHint')}</Text>
               </ScrollView>
             ) : null}
@@ -453,7 +463,9 @@ const s = StyleSheet.create({
   homesLine: { fontFamily: 'Manrope_500Medium', fontSize: 13.5, color: INK },
   lostBtn: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 4 },
   lostText: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: BRAND },
-  lostList: { width: '100%', maxHeight: 120 },
+  lostList: { width: '100%', maxHeight: 200 },
+  lostGroup: { marginBottom: 8 },
+  lostWhy: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: MUTED },
   lostHint: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 4 },
   dot: { width: 10, height: 10, borderRadius: 3 },
   legend: {
