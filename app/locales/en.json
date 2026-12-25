@@ -8258,7 +8258,13 @@
       "homesShown_other": "{{count}} homes on the map",
       "homesNoAddress": "no address, or asked not to be shown: {{count}}",
       "homesNotFound": "Not found: {{count}}",
-      "homesNotFoundHint": "The card has an address, but its house could not be placed. It helps to write it as “Street 5, postcode Town”."
+      "homesNotFoundHint": "The address is corrected on the card. “Street 5, postcode Town” is read best.",
+      "homesWhy": {
+        "town": "No town in the address",
+        "house": "No such house in the official list: check street and number",
+        "address": "The address could not be read",
+        "place": "The house is not in a territory of that town"
+      }
     },
     "tone": {
       "held": "Checked out",

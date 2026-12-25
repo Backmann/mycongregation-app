@@ -8258,7 +8258,13 @@
       "homesShown_other": "{{count}} Häuser auf der Karte",
       "homesNoAddress": "ohne Adresse oder auf Wunsch nicht gezeigt: {{count}}",
       "homesNotFound": "Nicht gefunden: {{count}}",
-      "homesNotFoundHint": "Die Adresse ist eingetragen, das Haus ließ sich aber nicht bestimmen. Es hilft die Schreibweise „Straße 5, PLZ Ort“."
+      "homesNotFoundHint": "Die Adresse wird auf der Karte der Person berichtigt. Am besten lesbar: „Straße 5, PLZ Ort“.",
+      "homesWhy": {
+        "town": "Kein Ort in der Adresse",
+        "house": "Kein solches Haus im amtlichen Verzeichnis: Straße und Nummer prüfen",
+        "address": "Die Adresse ließ sich nicht lesen",
+        "place": "Das Haus liegt in keinem Gebiet dieses Ortes"
+      }
     },
     "tone": {
       "held": "Ausgegeben",

@@ -9209,7 +9209,7 @@ export interface TerritoryHomes {
 export interface MemberHomes {
   homes: { lon: number; lat: number; people: { id: string; name: string }[] }[];
   /** An address is written, but its house was not found with certainty. */
-  notFound: { id: string; name: string }[];
+  notFound: { id: string; name: string; why: "address" | "town" | "house" | "place" }[];
   withoutAddress: number;
 }
 
