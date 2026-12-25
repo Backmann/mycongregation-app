@@ -1,9 +1,12 @@
 import { useMemo, useState, type MutableRefObject } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { TerritoryGeometry, TerritoryRow } from '../../lib/api';
+import { territoriesApi, type TerritoryGeometry, type TerritoryRow } from '../../lib/api';
+import { ariaPressed } from '../../lib/aria';
+import type { LonLat } from '../../lib/way';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { SegmentedControl } from '../SegmentedControl';
 import { Toast } from '../ErrorToast';
@@ -30,6 +33,10 @@ const FOUND_MAX = 6;
  * others pale: the map stays where the person moved it. It goes somewhere
  * by itself in one case — a found territory is chosen by name.
  *
+ * «Где живут» (R-75): the territory servant may lay the homes of the
+ * congregation over it. Off at every opening, asked for only when switched
+ * on, forgotten on closing; not on the small map, a print or a shared link.
+ *
  * A tap on a territory shows its card at the foot rather than leaving the
  * map; the view is given back to the small map on closing.
  */
@@ -39,6 +46,7 @@ export function FullMap({
   spots,
   today,
   view,
+  homesAllowed,
   onClose,
   onOpen,
   onGive,
@@ -48,6 +56,8 @@ export function FullMap({
   spots?: MapSpot[];
   today: string;
   view: MutableRefObject<MapView | null>;
+  /** The server lets this person see where people live. */
+  homesAllowed: boolean;
   onClose: () => void;
   onOpen: (id: string) => void;
   /** Left out for whoever may not give out. */
@@ -60,7 +70,31 @@ export function FullMap({
   const [chosen, setChosen] = useState<string | null>(null);
   const [height, setHeight] = useState(0);
   // Where to go for a found one: its box, framed once per choice.
-  const [go, setGo] = useState<{ id: string; n: number } | null>(null);
+  const [go, setGo] = useState<{ id: string; n: number; at?: LonLat } | null>(null);
+  const [homesOn, setHomesOn] = useState(false);
+  const [house, setHouse] = useState<string | null>(null);
+  const [lost, setLost] = useState(false);
+  const homesQ = useQuery({
+    queryKey: ['territories', 'member-homes'],
+    queryFn: () => territoriesApi.memberHomes(),
+    enabled: homesAllowed && homesOn,
+    // Not kept once the map is closed.
+    gcTime: 0,
+    staleTime: 5 * 60 * 1000,
+  });
+  const homes = homesOn ? homesQ.data : undefined;
+  const homeMarks = useMemo(
+    () => homes?.homes.map((h) => ({ lon: h.lon, lat: h.lat, names: h.people.map((p) => p.name).join('\n') })),
+    [homes],
+  );
+  const people = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!homes || !q) return [];
+    return homes.homes.flatMap((h) =>
+      h.people.filter((p) => p.name.toLowerCase().includes(q)).map((p) => ({ ...p, at: [h.lon, h.lat] as LonLat })),
+    );
+  }, [homes, query]);
+  const houseNow = homes?.homes.find((h) => `${h.lon},${h.lat}` === house) ?? null;
 
   const picked = useMemo(
     () => new Set(rows.filter((r) => mapPick(r, filter, query)).map((r) => r.row.id)),
@@ -89,7 +123,19 @@ export function FullMap({
   );
   const now = rows.find((r) => r.row.id === chosen) ?? null;
   const goTo = go ? rows.find((r) => r.row.id === go.id) : null;
-  const fitPoints = useMemo(() => (goTo ? boxOf([goTo.row.geometry]) : null), [goTo]);
+  const at = go?.at;
+  const fitPoints = useMemo<LonLat[] | null>(
+    () =>
+      at
+        ? [
+            [at[0] - 0.009, at[1] - 0.0056],
+            [at[0] + 0.009, at[1] + 0.0056],
+          ]
+        : goTo
+          ? boxOf([goTo.row.geometry])
+          : null,
+    [goTo, at],
+  );
   const route = now ? routeLink(now.row.geometry) : null;
   const h = now?.row.holder;
 
@@ -146,10 +192,26 @@ export function FullMap({
           {query.trim() ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <View style={s.found}>
+                {people.slice(0, FOUND_MAX).map((p) => (
+                  <Pressable
+                    key={p.id}
+                    onPress={() => {
+                      setChosen(null);
+                      setHouse(p.at.join());
+                      setGo((was) => ({ id: p.id, n: (was?.n ?? 0) + 1, at: p.at }));
+                    }}
+                    style={s.foundItem}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name="home" size={15} color={INK} />
+                    <Text style={s.foundText}>{p.name}</Text>
+                  </Pressable>
+                ))}
                 {found.slice(0, FOUND_MAX).map(({ row, tone }) => (
                   <Pressable
                     key={row.id}
                     onPress={() => {
+                      setHouse(null);
                       setChosen(row.id);
                       setGo((was) => ({ id: row.id, n: (was?.n ?? 0) + 1 }));
                     }}
@@ -160,7 +222,7 @@ export function FullMap({
                     <Text style={s.foundText}>{row.number}</Text>
                   </Pressable>
                 ))}
-                {found.length === 0 ? <Text style={s.none}>{t('territories.map.fullNone')}</Text> : null}
+                {found.length === 0 && people.length === 0 ? <Text style={s.none}>{t('territories.map.fullNone')}</Text> : null}
               </View>
             </ScrollView>
           ) : null}
@@ -171,7 +233,17 @@ export function FullMap({
             <TerritoryMap
               shapes={shapes}
               boundary={boundary}
-              onSelect={setChosen}
+              onSelect={(id) => {
+                setHouse(null);
+                setChosen(id);
+              }}
+              homes={homeMarks}
+              onHome={(i) => {
+                const h = homes?.homes[i];
+                if (!h) return;
+                setChosen(null);
+                setHouse(`${h.lon},${h.lat}`);
+              }}
               height={height}
               spots={spots}
               view={view}
@@ -179,9 +251,79 @@ export function FullMap({
               fitKey={go ? `${go.id}:${go.n}` : ''}
             />
           ) : null}
+          {homesAllowed ? (
+            <Pressable
+              onPress={() => {
+                setHomesOn((v) => !v);
+                setHouse(null);
+                setLost(false);
+              }}
+              style={[s.homesBtn, homesOn && s.homesOn]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: homesOn, busy: homesOn && homesQ.isLoading }}
+              {...ariaPressed(homesOn)}
+            >
+              <Ionicons name="home" size={16} color={homesOn ? '#fff' : INK} />
+              <Text style={[s.homesText, homesOn && s.homesTextOn]}>
+                {homesOn && homesQ.isLoading ? t('common.loading') : t('territories.map.homes')}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
 
-        {now ? (
+        {homesOn && homesQ.isError ? (
+          <View style={s.homesFoot}>
+            <Text style={s.homesLine}>{t('territories.map.homesFailed')}</Text>
+          </View>
+        ) : homes ? (
+          <View style={s.homesFoot}>
+            <Text style={s.homesLine}>
+              {t('territories.map.homesShown', { count: homes.homes.length })}
+              {homes.withoutAddress ? ` · ${t('territories.map.homesNoAddress', { count: homes.withoutAddress })}` : ''}
+            </Text>
+            {homes.notFound.length ? (
+              <Pressable
+                onPress={() => setLost((v) => !v)}
+                style={s.lostBtn}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: lost }}
+                aria-expanded={lost}
+              >
+                <Text style={s.lostText}>{t('territories.map.homesNotFound', { count: homes.notFound.length })}</Text>
+                <Ionicons name={lost ? 'chevron-down' : 'chevron-up'} size={16} color={BRAND} />
+              </Pressable>
+            ) : null}
+            {lost ? (
+              // keyboard-ok: names to read, no field in it.
+              <ScrollView style={s.lostList}>
+                <Text style={s.homesLine}>{homes.notFound.map((p) => p.name).join(', ')}</Text>
+                <Text style={s.lostHint}>{t('territories.map.homesNotFoundHint')}</Text>
+              </ScrollView>
+            ) : null}
+          </View>
+        ) : null}
+
+        {houseNow ? (
+          <View style={[s.card, { borderLeftColor: INK }]}>
+            <View style={s.cardHead}>
+              <View style={{ flex: 1 }}>
+                {houseNow.people.map((p) => (
+                  <Text key={p.id} style={s.number}>
+                    {p.name}
+                  </Text>
+                ))}
+              </View>
+              <Pressable
+                onPress={() => setHouse(null)}
+                style={s.cardClose}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close')}
+              >
+                <Ionicons name="close" size={20} color={MUTED} />
+              </Pressable>
+            </View>
+          </View>
+        ) : now ? (
           <View style={[s.card, { borderLeftColor: TONE_COLOR[now.tone] }]}>
             <View style={s.cardHead}>
               <View style={{ flex: 1 }}>
@@ -281,6 +423,38 @@ const s = StyleSheet.create({
   foundText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: INK },
   none: { fontFamily: 'Manrope_500Medium', fontSize: 13.5, color: MUTED, paddingVertical: 8 },
   map: { flex: 1, minHeight: 0, overflow: 'hidden' },
+  homesBtn: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: LINE,
+    backgroundColor: 'rgba(255,255,255,0.95)',
+  },
+  homesOn: { backgroundColor: INK, borderColor: INK },
+  homesText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: INK },
+  homesTextOn: { color: '#fff' },
+  homesFoot: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: LINE,
+  },
+  homesLine: { fontFamily: 'Manrope_500Medium', fontSize: 13.5, color: INK },
+  lostBtn: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  lostText: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: BRAND },
+  lostList: { width: '100%', maxHeight: 120 },
+  lostHint: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 4 },
   dot: { width: 10, height: 10, borderRadius: 3 },
   legend: {
     flexDirection: 'row',

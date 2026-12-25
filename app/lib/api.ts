@@ -442,6 +442,8 @@ export interface Publisher {
   mobilePhone: string | null;
   email: string | null;
   address: string | null;
+  /** Asked not to be on the territory servant's map (R-75); absent where contacts are not shown. */
+  homeOffMap?: boolean;
   isActive: boolean;
   /** Computed status — present only for admins/elders (pastoral information). */
   status?: PublisherStatus;
@@ -502,6 +504,7 @@ export interface CreatePublisherInput {
   mobilePhone?: string;
   email?: string;
   address?: string;
+  homeOffMap?: boolean;
   serviceGroupId?: string | null;
   userId?: string;
   isActive?: boolean;
@@ -8636,6 +8639,8 @@ export interface TerritoryGeometry {
 export interface TerritoryAccess {
   seesAll: boolean;
   keeps: boolean;
+  /** Sees where the congregation's people live (R-75); absent from an older server. */
+  homes?: boolean;
   verified: boolean;
   verifiedAt: string | null;
   territories: number;
@@ -9200,7 +9205,17 @@ export interface TerritoryHomes {
   gone: { lon: number; lat: number; home: boolean; markedAt: string }[];
 }
 
+/** Where people live, for the territory servant alone: points and names, never an address (R-75). */
+export interface MemberHomes {
+  homes: { lon: number; lat: number; people: { id: string; name: string }[] }[];
+  /** An address is written, but its house was not found with certainty. */
+  notFound: { id: string; name: string }[];
+  withoutAddress: number;
+}
+
 export const territoriesApi = {
+  memberHomes: async (): Promise<MemberHomes> =>
+    (await api.get<MemberHomes>("/territories/member-homes")).data,
   access: async (): Promise<TerritoryAccess> =>
     (await api.get<TerritoryAccess>("/territories/access")).data,
   list: async (): Promise<TerritoryRow[]> =>

@@ -8,6 +8,8 @@
  *   - the filter picks what is bright on the full map, by the list's rule;
  *   - the map is framed again only when what it frames changed, never
  *     because the list was read again;
+ *   - where people live (R-75) is on the full map alone, off at first, only
+ *     for whom the server allows, and not kept after closing;
  *   - iOS alone is told not to zoom the page into a field (elsewhere the
  *     same word would forbid pinching).
  */
@@ -16,6 +18,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
@@ -80,6 +83,15 @@ assert.match(map, /const box = useMemo\(\(\) => boxNow, \[boxKey\]\)/, 'the fram
 const full = readFileSync(join(ROOT, 'components/territories/FullMap.tsx'), 'utf8');
 assert.match(full, /onChange=\{setFilter\}/, 'the filter of the full map changes nothing but itself');
 
+// Where people live: one door, shut at first.
+assert.match(full, /const \[homesOn, setHomesOn\] = useState\(false\)/, 'the homes are off at every opening');
+assert.match(full, /enabled: homesAllowed && homesOn/, 'the homes are asked for only when allowed and switched on');
+assert.match(full, /gcTime: 0/, 'the homes are not kept after closing');
+const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.]memberHomes|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
+  .trim()
+  .split('\n');
+assert.deepEqual(askers, ['components/territories/FullMap.tsx'], 'only the full map shows where people live');
+
 // iOS and the field: the script of +html run on pretend devices.
 const html = readFileSync(join(ROOT, 'app/+html.tsx'), 'utf8');
 const src = /"(\(function\(\)\{var n=navigator.*?\}\)\(\))"/.exec(html)?.[1];
@@ -94,4 +106,4 @@ assert.ok(run('Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', 5), 'iPh
 assert.ok(run('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), 'iPad');
 assert.ok(!run('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0), 'a Mac is left alone');
 assert.ok(!run('Mozilla/5.0 (Linux; Android 17; SM-S928B)', 5), 'Android keeps pinching');
-console.log('✓ Territory map: colours apart, filter, steady view, no page zoom on iOS');
+console.log('✓ Territory map: colours apart, filter, steady view, homes behind one door, no page zoom on iOS');

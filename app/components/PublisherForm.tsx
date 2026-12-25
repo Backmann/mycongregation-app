@@ -119,6 +119,7 @@ export function PublisherForm({
     mobilePhone: initial?.mobilePhone ?? '',
     email: initial?.email ?? '',
     address: initial?.address ?? '',
+    homeOffMap: initial ? initial.homeOffMap : false,
     appointment: initial?.appointment ?? 'publisher',
     baptismDate: initial?.baptismDate ?? '',
     spiritualStatus: initial?.spiritualStatus ?? 'unknown',
@@ -399,6 +400,20 @@ export function PublisherForm({
           onChangeText={(v) => update('address', v)}
           multiline
         />
+        {form.homeOffMap !== undefined ? (
+          <View style={styles.circumstanceRow}>
+            <View style={styles.circumstanceText}>
+              <Text style={styles.circumstanceLabel}>{t('publishers.fields.homeOffMap')}</Text>
+            </View>
+            <Switch
+              value={form.homeOffMap}
+              onValueChange={(v) => update('homeOffMap', v)}
+              accessibilityLabel={t('publishers.fields.homeOffMap')}
+              trackColor={{ false: '#e2e8f0', true: '#7dd3fc' }}
+              thumbColor={form.homeOffMap ? '#0ea5e9' : '#f8fafc'}
+            />
+          </View>
+        ) : null}
         {isNew ? (
           <DuplicateHint
             only="contacts"
