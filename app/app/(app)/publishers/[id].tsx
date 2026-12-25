@@ -305,6 +305,9 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
         onCorrectPioneerKind={async (kind) => {
           await publishersApi.correctPioneerKind(id!, kind);
           await queryClient.invalidateQueries({ queryKey: ['publisher', id] });
+          // An address or the wish «не показывать дом»: an open territory card asks again.
+          void queryClient.invalidateQueries({ queryKey: ['territories', 'homes-in'] });
+          void queryClient.invalidateQueries({ queryKey: ['territories', 'member-homes'] });
         }}
         isSubmitting={updateMutation.isPending}
         submitLabel={t('publishers.actions.save')}

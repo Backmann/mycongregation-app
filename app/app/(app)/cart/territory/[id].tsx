@@ -15,6 +15,7 @@ import {
 import { failsScreen } from '../../../../lib/screen-failure';
 import { LoadFailure } from '../../../../components/LoadFailure';
 import { NoAccess } from '../../../../components/NoAccess';
+import { PeopleHere } from '../../../../components/territories/PeopleHere';
 import { TerritoryMap } from '../../../../components/territories/TerritoryMap';
 import { AssignSheet } from '../../../../components/territories/AssignSheet';
 import { PrintMapSheet } from '../../../../components/territories/PrintMapSheet';
@@ -71,6 +72,21 @@ export default function TerritoryScreen() {
     enabled: open && !!id,
     throwOnError: failsScreen,
   });
+  // Who lives here (25 December 2026): asked for only where the server allows,
+  // forgotten when the card is closed, or the right or the answer is lost.
+  const peopleQ = useQuery({
+    queryKey: ['territories', 'homes-in', id],
+    queryFn: () => territoriesApi.homesIn(id!),
+    enabled: open && a?.homes === true && !!id,
+    gcTime: 0,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+  const people = a?.homes === true && !peopleQ.isError ? peopleQ.data : undefined;
+  const homeMarks = useMemo(
+    () => people?.homes.map((h) => ({ lon: h.lon, lat: h.lat, names: h.people.map((p) => p.name).join('\n') })),
+    [people],
+  );
   const today = formatDateISO(new Date());
   const [giving, setGiving] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -173,6 +189,7 @@ export default function TerritoryScreen() {
           focus={d.id}
           height={280}
           points={business ? pointsOf(businessesQ.data) : undefined}
+          homes={homeMarks}
         />
       ) : current ? (
         <OpenMapButton assignmentId={current.id} />
@@ -180,7 +197,7 @@ export default function TerritoryScreen() {
 
       <View style={s.titleRow}>
         {/* The number is the screen's title above; here only where it is. */}
-        <Text style={[s.sub, { flex: 1 }]}>{d.locality ?? ''}</Text>
+        <Text style={[s.sub, { flexGrow: 1 }]}>{d.locality ?? ''}</Text>
         {route ? (
           <Pressable
             onPress={() => void Linking.openURL(route)}
@@ -340,6 +357,8 @@ export default function TerritoryScreen() {
           <BusinessList territoryId={d.id} keeps={a.keeps && !d.archivedAt} canMark={a.keeps} />
         </>
       ) : null}
+
+      {a.homes ? <PeopleHere people={people} failed={peopleQ.isError} /> : null}
 
       <Text style={s.section}>{t('territories.detail.noCalls', { count: d.noCalls.length })}</Text>
       <View style={[cardStyles.card, s.list]}>
@@ -547,7 +566,8 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#f3f5f7' },
   content: { padding: 16, paddingBottom: 40, maxWidth: 760, width: '100%', alignSelf: 'center', gap: 12 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // Five buttons do not fit one line anywhere: they go to the next one.
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 8 },
   sub: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: MUTED },
   route: {
     flexDirection: 'row',

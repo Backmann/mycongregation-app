@@ -8,7 +8,7 @@
  *   - the filter picks what is bright on the full map, by the list's rule;
  *   - the map is framed again only when what it frames changed, never
  *     because the list was read again;
- *   - where people live (R-75) is on the full map alone, off at first, only
+ *   - where people live (R-75) is on the full map (off at first) and a territory's card, only
  *     for whom the server allows, and not kept after closing;
  *   - iOS alone is told not to zoom the page into a field (elsewhere the
  *     same word would forbid pinching).
@@ -87,10 +87,16 @@ assert.match(full, /onChange=\{setFilter\}/, 'the filter of the full map changes
 assert.match(full, /const \[homesOn, setHomesOn\] = useState\(false\)/, 'the homes are off at every opening');
 assert.match(full, /enabled: homesAllowed && homesOn/, 'the homes are asked for only when allowed and switched on');
 assert.match(full, /gcTime: 0/, 'the homes are not kept after closing');
-const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.]memberHomes|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
+const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.](memberHomes|homesIn)|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
   .trim()
   .split('\n');
-assert.deepEqual(askers, ['components/territories/FullMap.tsx'], 'only the full map shows where people live');
+assert.deepEqual(
+  askers.sort(),
+  ['app/(app)/cart/territory/[id].tsx', 'components/territories/FullMap.tsx'],
+  'only the full map and the territory’s own card show where people live',
+);
+const card = readFileSync(join(ROOT, 'app/(app)/cart/territory/[id].tsx'), 'utf8');
+assert.match(card, /enabled: open && a\?\.homes === true && !!id,\s*gcTime: 0/, 'the card asks only where allowed, and keeps nothing');
 
 // iOS and the field: the script of +html run on pretend devices.
 const html = readFileSync(join(ROOT, 'app/+html.tsx'), 'utf8');
