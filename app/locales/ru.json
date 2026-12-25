@@ -322,7 +322,8 @@
       "isBlind": "Слепой",
       "isImprisoned": "Находится в заключении",
       "pioneerMonthGoal": "Норма в месяц",
-      "memberSince": "В нашем собрании с"
+      "memberSince": "В нашем собрании с",
+      "homeOffMap": "Не показывать дом на карте участков"
     },
     "appointment": {
       "publisher": "Возвещатель",
@@ -5148,6 +5149,7 @@
       "ministryStartDate": "Начало служения",
       "isDeaf": "Глухой",
       "isBlind": "Слепой",
+      "homeOffMap": "Не показывать дом на карте",
       "isImprisoned": "В заключении",
       "retroactive": "Исправлено задним числом",
       "notice": "Пометка",
@@ -5373,7 +5375,8 @@
       "homeMarkNot": "отмечено не жилым",
       "homeMarkRule": "отметка снята"
     },
-    "onlyPerson": "Только: {{name}} ✕"
+    "onlyPerson": "Только: {{name}} ✕",
+    "memberHomes": "карту «Где живут»"
   },
   "attendance": {
     "cardTitle": "Посещаемость встречи",
@@ -8548,7 +8551,16 @@
       "inBrowserHint": "Откроется на сайте в браузере",
       "noStreets": "Подложка карты ещё не загружена — видны только контуры участков.",
       "photo": "Фото",
-      "plan": "Карта"
+      "plan": "Карта",
+      "homes": "Где живут",
+      "homesFailed": "Не удалось загрузить, где живут. Выключите и включите ещё раз.",
+      "homesShown_one": "На карте {{count}} дом",
+      "homesShown_few": "На карте {{count}} дома",
+      "homesShown_many": "На карте {{count}} домов",
+      "homesShown_other": "На карте {{count}} дома",
+      "homesNoAddress": "без адреса или по просьбе не показаны: {{count}}",
+      "homesNotFound": "Не нашлись: {{count}}",
+      "homesNotFoundHint": "Адрес есть в карточке, но дом по нему не определился. Помогает запись вида «Улица 5, индекс Город»."
     },
     "tone": {
       "held": "На руках",

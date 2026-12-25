@@ -320,7 +320,8 @@
       "isBlind": "Blind",
       "isImprisoned": "In Haft",
       "pioneerMonthGoal": "Monatliches Stundenziel",
-      "memberSince": "In unserer Versammlung seit"
+      "memberSince": "In unserer Versammlung seit",
+      "homeOffMap": "Wohnung nicht auf der Gebietskarte zeigen"
     },
     "appointment": {
       "publisher": "Verkündiger",
@@ -4932,6 +4933,7 @@
       "ministryStartDate": "Beginn im Predigtdienst",
       "isDeaf": "Gehörlos",
       "isBlind": "Blind",
+      "homeOffMap": "Wohnung nicht auf der Karte",
       "isImprisoned": "In Haft",
       "retroactive": "Nachträglich korrigiert",
       "notice": "Hinweis",
@@ -5155,7 +5157,8 @@
       "homeMarkNot": "als kein Wohnhaus markiert",
       "homeMarkRule": "Markierung entfernt"
     },
-    "onlyPerson": "Nur: {{name}} ✕"
+    "onlyPerson": "Nur: {{name}} ✕",
+    "memberHomes": "die Karte „Wer wo wohnt“"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",
@@ -8248,7 +8251,14 @@
       "inBrowserHint": "Öffnet sich auf der Website im Browser",
       "noStreets": "Die Straßenkarte ist noch nicht geladen — nur die Gebietsumrisse sind zu sehen.",
       "photo": "Luftbild",
-      "plan": "Karte"
+      "plan": "Karte",
+      "homes": "Wer wo wohnt",
+      "homesFailed": "Die Wohnorte konnten nicht geladen werden. Bitte aus- und wieder einschalten.",
+      "homesShown_one": "{{count}} Haus auf der Karte",
+      "homesShown_other": "{{count}} Häuser auf der Karte",
+      "homesNoAddress": "ohne Adresse oder auf Wunsch nicht gezeigt: {{count}}",
+      "homesNotFound": "Nicht gefunden: {{count}}",
+      "homesNotFoundHint": "Die Adresse ist eingetragen, das Haus ließ sich aber nicht bestimmen. Es hilft die Schreibweise „Straße 5, PLZ Ort“."
     },
     "tone": {
       "held": "Ausgegeben",

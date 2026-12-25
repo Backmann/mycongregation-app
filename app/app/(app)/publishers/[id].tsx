@@ -281,6 +281,8 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
           mobilePhone: publisher.mobilePhone ?? undefined,
           email: publisher.email ?? undefined,
           address: publisher.address ?? undefined,
+          // Absent where the reader has no contacts: then it is not sent back.
+          homeOffMap: publisher.homeOffMap,
           appointment: publisher.appointment,
           baptismDate: publisher.baptismDate ?? undefined,
           // Missing since the field came (13 July 2026): the form started at

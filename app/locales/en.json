@@ -320,7 +320,8 @@
       "isBlind": "Blind",
       "isImprisoned": "In prison",
       "pioneerMonthGoal": "Monthly hours",
-      "memberSince": "In our congregation since"
+      "memberSince": "In our congregation since",
+      "homeOffMap": "Do not show the home on the territory map"
     },
     "appointment": {
       "publisher": "Publisher",
@@ -4932,6 +4933,7 @@
       "ministryStartDate": "Began in the ministry",
       "isDeaf": "Deaf",
       "isBlind": "Blind",
+      "homeOffMap": "Home not shown on the map",
       "isImprisoned": "In prison",
       "retroactive": "Corrected after the fact",
       "notice": "Notice",
@@ -5155,7 +5157,8 @@
       "homeMarkNot": "marked not a home",
       "homeMarkRule": "mark removed"
     },
-    "onlyPerson": "Only: {{name}} ✕"
+    "onlyPerson": "Only: {{name}} ✕",
+    "memberHomes": "the map “Where people live”"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
@@ -8248,7 +8251,14 @@
       "inBrowserHint": "Opens on the website in the browser",
       "noStreets": "The street map is not loaded yet — only the territory outlines are shown.",
       "photo": "Photo",
-      "plan": "Map"
+      "plan": "Map",
+      "homes": "Where people live",
+      "homesFailed": "Could not load where people live. Switch it off and on again.",
+      "homesShown_one": "{{count}} home on the map",
+      "homesShown_other": "{{count}} homes on the map",
+      "homesNoAddress": "no address, or asked not to be shown: {{count}}",
+      "homesNotFound": "Not found: {{count}}",
+      "homesNotFoundHint": "The card has an address, but its house could not be placed. It helps to write it as “Street 5, postcode Town”."
     },
     "tone": {
       "held": "Checked out",

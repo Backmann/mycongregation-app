@@ -535,6 +535,7 @@ function fieldWord(
       field === 'isDeaf' ||
       field === 'isBlind' ||
       field === 'isImprisoned' ||
+      field === 'homeOffMap' ||
       // A programme part corrected after it became the record (13 October 2026).
       field === 'retroactive'
     ) {
@@ -699,6 +700,9 @@ function Row({
   }
   if (entry.action === 'VIEW' && entry.detail?.document === 'S-21') {
     parts.push(t('journal.s21'));
+  }
+  if (entry.action === 'VIEW' && entry.detail?.document === 'member-homes') {
+    parts.push(t('journal.memberHomes'));
   }
   if (entry.action === 'DENY' && typeof entry.detail?.reason === 'string') {
     parts.push(

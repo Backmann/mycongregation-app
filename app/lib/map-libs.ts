@@ -44,6 +44,7 @@ export interface MapLibreMap {
   once: (event: string, cb: () => void) => void;
   addSource: (id: string, source: Record<string, unknown>) => void;
   getSource: (id: string) => { setData: (data: unknown) => void } | undefined;
+  addImage?: (id: string, image: ImageData, options?: { pixelRatio?: number }) => void;
   addLayer: (layer: Record<string, unknown>) => void;
   fitBounds: (
     bounds: [[number, number], [number, number]],

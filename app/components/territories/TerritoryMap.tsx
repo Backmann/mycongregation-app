@@ -113,6 +113,63 @@ export interface MapSpot {
   houses: number;
 }
 
+/** A house where the congregation's people live (25 December 2026, R-75). */
+export interface MapHome {
+  lon: number;
+  lat: number;
+  /** The names, one to a line. */
+  names: string;
+}
+
+const HOME_INK = '#1e1b4b';
+/**
+ * From this zoom the names stand by the houses; further out — the houses
+ * alone. A whole number: MapLibre lays text out by whole zooms only.
+ */
+const HOME_NAMES_ZOOM = 12;
+
+/** The mark of a house: a white disc with a dark house in it, drawn here (no file). */
+function homeIcon(): ImageData | null {
+  const px = 56;
+  const canvas = document.createElement('canvas');
+  canvas.width = px;
+  canvas.height = px;
+  const c = canvas.getContext('2d');
+  if (!c) return null;
+  c.beginPath();
+  c.arc(28, 28, 25, 0, Math.PI * 2);
+  c.fillStyle = '#ffffff';
+  c.fill();
+  c.lineWidth = 4;
+  c.strokeStyle = HOME_INK;
+  c.stroke();
+  c.beginPath();
+  c.moveTo(28, 13);
+  c.lineTo(43, 27);
+  c.lineTo(39, 27);
+  c.lineTo(39, 40);
+  c.lineTo(17, 40);
+  c.lineTo(17, 27);
+  c.lineTo(13, 27);
+  c.closePath();
+  c.fillStyle = HOME_INK;
+  c.fill();
+  c.fillStyle = '#ffffff';
+  c.fillRect(24, 30, 8, 10);
+  return c.getImageData(0, 0, px, px);
+}
+
+function homesOf(homes: MapHome[]) {
+  return {
+    type: 'FeatureCollection',
+    features: homes.map((h, i) => ({
+      type: 'Feature',
+      properties: { names: h.names, i },
+      geometry: { type: 'Point', coordinates: [h.lon, h.lat] },
+    })),
+  };
+}
+
 const BOUNDARY = '#0e7490';
 const SPOT = '#d97706';
 const POINT = '#7c3aed';
@@ -149,6 +206,8 @@ export function TerritoryMap({
   guide,
   onDot,
   photoButton,
+  homes,
+  onHome,
   view,
   viewKey,
 }: {
@@ -191,6 +250,10 @@ export function TerritoryMap({
   onDot?: (i: number) => void;
   /** «Фото»: the aerial photograph under the lines (R-67). Left out: on maps of one territory or a division. */
   photoButton?: boolean;
+  /** Where people live: the territory servant's full map alone (R-75). */
+  homes?: MapHome[];
+  /** A house tapped: its index in `homes`. */
+  onHome?: (i: number) => void;
   /** Kept by the screen: where the person moved the map, for the full map and back. */
   view?: MutableRefObject<MapView | null>;
   /** Changed when `view` was changed elsewhere: go there. */
@@ -218,6 +281,8 @@ export function TerritoryMap({
       // A close look only: over the whole congregation the photograph is a blur (zoom < 12).
       photoButton={photoButton ?? !!(focus || (routes && routes.length) || (fit && fit.length) || place)}
       onDot={onDot}
+      homes={homes ?? EMPTY_HOMES}
+      onHome={onHome}
       view={view}
       viewKey={viewKey}
     />
@@ -240,6 +305,7 @@ const EMPTY_SPOTS: MapSpot[] = [];
 const EMPTY_POINTS: MapPoint[] = [];
 const EMPTY_ROUTES: MapRoute[] = [];
 const EMPTY_DOTS: MapDot[] = [];
+const EMPTY_HOMES: MapHome[] = [];
 
 function dotsOf(dots: MapDot[]) {
   return {
@@ -371,6 +437,8 @@ function WebMap({
   guide,
   onDot,
   photoButton,
+  homes,
+  onHome,
   view,
   viewKey,
 }: {
@@ -392,6 +460,8 @@ function WebMap({
   guide: LonLat[] | null;
   onDot?: (i: number) => void;
   photoButton: boolean;
+  homes: MapHome[];
+  onHome?: (i: number) => void;
   view?: MutableRefObject<MapView | null>;
   viewKey?: number;
 }) {
@@ -407,6 +477,8 @@ function WebMap({
   select.current = onSelect;
   const dot = useRef(onDot);
   dot.current = onDot;
+  const home = useRef(onHome);
+  home.current = onHome;
   // Whether the map file is there: until the server's map job has run it is
   // not, and asking for it would only fail. The same answer the door reads.
   const accessQ = useQuery({
@@ -791,7 +863,43 @@ function WebMap({
           m.on('mouseleave', 'dots-hit', () => {
             m.getCanvas().style.cursor = '';
           });
+          // Where people live (R-75): over everything; a name that finds no
+          // room gives way, its house never does.
+          const icon = homeIcon();
+          if (icon) m.addImage?.('home', icon, { pixelRatio: 2 });
+          m.addSource('homes', { type: 'geojson', data: homesOf(homes) });
+          m.addLayer({
+            id: 'homes',
+            type: 'symbol',
+            source: 'homes',
+            layout: {
+              'icon-image': 'home',
+              'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 13, 0.8, 16, 1.1],
+              'icon-allow-overlap': true,
+              // A house never pushes the territory's number off the map.
+              'icon-ignore-placement': true,
+              'text-field': ['step', ['zoom'], '', HOME_NAMES_ZOOM, ['get', 'names']],
+              'text-font': [MAP_FILES.labelFont],
+              'text-size': ['interpolate', ['linear'], ['zoom'], 12.5, 11.5, 16, 14],
+              'text-max-width': 40,
+              'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
+              'text-radial-offset': 1.15,
+              'text-justify': 'auto',
+              'text-optional': true,
+              'text-padding': 3,
+            },
+            paint: { 'text-color': HOME_INK, 'text-halo-color': '#ffffff', 'text-halo-width': 2.2 },
+          });
+          m.on('click', 'homes', (e: unknown) => {
+            const ev = e as { features?: { properties?: { i?: number } }[]; preventDefault?: () => void };
+            const i = ev.features?.[0]?.properties?.i;
+            if (typeof i !== 'number' || !home.current) return;
+            // The territory under it is not what was tapped.
+            ev.preventDefault?.();
+            home.current(i);
+          });
           m.on('click', 'terr-fill', (e: unknown) => {
+            if ((e as { defaultPrevented?: boolean }).defaultPrevented) return;
             const f = (e as { features?: { properties?: { id?: string } }[] }).features?.[0];
             const id = f?.properties?.id;
             if (id && select.current) select.current(id);
@@ -835,10 +943,11 @@ function WebMap({
     map.current.getSource('routes')?.setData(routesOf(routes));
     map.current.getSource('badges')?.setData(badgesOf(routes));
     map.current.getSource('dots')?.setData(dotsOf(dots));
+    map.current.getSource('homes')?.setData(homesOf(homes));
     map.current.getSource('guide')?.setData(guideOf(guide));
     map.current.getSource('here')?.setData(hereOf(here));
     map.current.getSource('here-dot')?.setData(hereDotOf(here));
-  }, [ready, shapes, boundary, spots, points, routes, dots, guide, here]);
+  }, [ready, shapes, boundary, spots, points, routes, dots, homes, guide, here]);
 
   // «Фото» / «Карта» (R-67).
   useEffect(() => {

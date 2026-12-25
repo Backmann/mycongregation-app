@@ -382,6 +382,7 @@ export default function TerritoriesScreen() {
           spots={spotsShown ? gapsQ.data?.spots : undefined}
           today={today}
           view={mapView}
+          homesAllowed={accessQ.data?.homes === true}
           onClose={closeFullMap}
           onOpen={(id) => {
             closeFullMap();
