@@ -4850,6 +4850,8 @@ export interface MyPublisherLite {
   mobilePhone: string | null;
   email: string | null;
   address: string | null;
+  /** Own wish: the home is not on the territory map (R-75); absent from an older server. */
+  homeOffMap?: boolean;
   /** Yearly check: when the contacts were last confirmed, and by whom. */
   contactsConfirmedAt: string | null;
   contactsConfirmedByUserId: string | null;
@@ -5165,6 +5167,7 @@ export const meApi = {
     mobilePhone?: string | null;
     email?: string | null;
     address?: string | null;
+    homeOffMap?: boolean;
   }): Promise<MyPublisherIdentityResponse> {
     const { data } = await api.patch<MyPublisherIdentityResponse>(
       "/me/publisher/contacts",
