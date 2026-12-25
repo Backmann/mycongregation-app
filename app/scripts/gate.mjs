@@ -135,6 +135,8 @@ const STEPS = [
   // The phone walk's rule for keys and unfilled slots on screen (19.12.2026).
   ['Ключи и подстановки на экране', 'node', ['scripts/check-screen-text-defects.mjs']],
   // Dates in the app's language, not the phone's (19.12.2026, German walk).
+  // The territory servant's wishes (25.12.2026).
+  ['Карта всех участков', 'node', ['scripts/check-territory-map.mjs']],
   ['Даты на языке приложения', 'node', ['scripts/check-dates-in-app-language.mjs']],
   ['Задачи для любого исполнителя (R-12)', 'node', ['scripts/check-task-recipients.mjs']],
   // The lines under the «Собрание» doors: which are amber, whose absences

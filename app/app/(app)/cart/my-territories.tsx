@@ -22,7 +22,7 @@ import {
   formatDayShort,
   formatMonthYear,
   routeLink,
-  TONE_COLOR,
+  LATE_TEXT,
 } from '../../../lib/territory-view';
 import { BusinessList, pointsOf, useBusinesses } from '../../../components/territories/BusinessList';
 import { DivisionButton } from '../../../components/territories/DivisionButton';
@@ -304,7 +304,7 @@ function Item({
         ) : null}
         {a.dueOn ? (
           <View style={[s.due, soon && s.dueSoon, late && s.dueLate]}>
-            <Text style={[s.dueText, (soon || late) && { color: TONE_COLOR.overdue }]}>
+            <Text style={[s.dueText, (soon || late) && { color: LATE_TEXT }]}>
               {t('territories.my.due', { date: formatDayShort(a.dueOn, lang) })}
               {left !== null
                 ? ` · ${late ? t('territories.my.late', { count: -left }) : t('territories.my.left', { count: left })}`

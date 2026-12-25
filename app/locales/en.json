@@ -8239,6 +8239,13 @@
     "route": "Route",
     "map": {
       "failed": "The map did not load. The list below works.",
+      "full": "Full screen",
+      "fullClose": "Close the map",
+      "fullOpen": "Open territory",
+      "fullClear": "Clear the search",
+      "fullNone": "No territory found",
+      "inBrowser": "Map of all territories",
+      "inBrowserHint": "Opens on the website in the browser",
       "noStreets": "The street map is not loaded yet — only the territory outlines are shown.",
       "photo": "Photo",
       "plan": "Map"

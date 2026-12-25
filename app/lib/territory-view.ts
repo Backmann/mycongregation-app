@@ -65,13 +65,44 @@ export function toneOf(
   return !row.lastCompletedOn || row.lastCompletedOn < yearAgo ? 'idle' : 'free';
 }
 
+/**
+ * 25 December 2026, asked by the territory servant: held past its day is
+ * blue, not worked for a year is red (it needs somebody first). The shades
+ * are chosen so that no two are alike for the common colour blindnesses
+ * (scripts/check-territory-map.mjs).
+ */
 export const TONE_COLOR: Record<TerritoryTone | 'mine', string> = {
-  overdue: '#c2410c',
-  held: '#15803d',
-  idle: '#0e7490',
+  overdue: '#1d4ed8',
+  held: '#22a35a',
+  idle: '#b91c1c',
   free: '#94a3b8',
   mine: '#0e7490',
 };
+
+/** The four tabs over the list, and over the full map. */
+export type MapFilter = 'attention' | 'held' | 'free' | 'all';
+
+/** Is this territory what the tab and the search ask for? The list's own rule. */
+export function mapPick(
+  r: {
+    tone: TerritoryTone;
+    row: { number: string; locality?: string | null; holder: { name: string; handOnTo?: unknown } | null };
+  },
+  filter: MapFilter,
+  query: string,
+): boolean {
+  const needle = query.trim().toLowerCase();
+  const { row, tone } = r;
+  if (needle && ![row.number, row.locality ?? '', row.holder?.name ?? ''].some((x) => x.toLowerCase().includes(needle)))
+    return false;
+  if (filter === 'held') return tone === 'held' || tone === 'overdue';
+  if (filter === 'free') return tone === 'idle' || tone === 'free';
+  if (filter === 'attention') return tone === 'overdue' || tone === 'idle' || !!row.holder?.handOnTo;
+  return true;
+}
+
+/** The words «day passed» beside a person: a warning, so warm, not the map's blue. */
+export const LATE_TEXT = '#c2410c';
 
 /** Every point of a Polygon or MultiPolygon. */
 function pointsOf(g: TerritoryGeometry): [number, number][] {

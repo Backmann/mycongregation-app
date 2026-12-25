@@ -49,6 +49,10 @@ export interface MapLibreMap {
     bounds: [[number, number], [number, number]],
     options?: Record<string, unknown>,
   ) => void;
+  /* The view a person chose, carried between the small map and the full one. */
+  getCenter: () => { lng: number; lat: number };
+  getZoom: () => number;
+  jumpTo: (view: { center: [number, number]; zoom: number }) => void;
   addControl: (control: unknown, position?: string) => void;
   getCanvas: () => HTMLCanvasElement;
   unproject: (point: [number, number]) => { lng: number; lat: number };
