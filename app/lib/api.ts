@@ -9213,7 +9213,17 @@ export interface MemberHomes {
   withoutAddress: number;
 }
 
+/** Who lives inside one territory's outline, for the same readers (R-75). */
+export interface TerritoryPeople {
+  /** `near`: not inside, but no other territory is nearer. */
+  homes: (MemberHomes["homes"][number] & { near?: true })[];
+  /** People whose home is not known: they may live here too. */
+  unknown: number;
+}
+
 export const territoriesApi = {
+  homesIn: async (id: string): Promise<TerritoryPeople> =>
+    (await api.get<TerritoryPeople>(`/territories/${id}/member-homes`)).data,
   memberHomes: async (): Promise<MemberHomes> =>
     (await api.get<MemberHomes>("/territories/member-homes")).data,
   access: async (): Promise<TerritoryAccess> =>

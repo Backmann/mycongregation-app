@@ -704,6 +704,9 @@ function Row({
   if (entry.action === 'VIEW' && entry.detail?.document === 'member-homes') {
     parts.push(t('journal.memberHomes'));
   }
+  if (entry.action === 'VIEW' && entry.detail?.document === 'territory-homes') {
+    parts.push(t('journal.territoryHomes'));
+  }
   if (entry.action === 'DENY' && typeof entry.detail?.reason === 'string') {
     parts.push(
       t(`journal.denyReason.${entry.detail.reason}`, {

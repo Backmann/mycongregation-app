@@ -5158,7 +5158,8 @@
       "homeMarkRule": "Markierung entfernt"
     },
     "onlyPerson": "Nur: {{name}} ✕",
-    "memberHomes": "die Karte „Wer wo wohnt“"
+    "memberHomes": "die Karte „Wer wo wohnt“",
+    "territoryHomes": "wer im Gebiet wohnt"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",
@@ -8306,7 +8307,12 @@
       "historyKept": "Korrigieren und ergänzen lässt sich für fünf Dienstjahre (ab {{date}}). Namen bewahrt das S-13 für das laufende und das vorige Jahr auf (ab {{names}}) — in älteren Einträgen steht statt des Namens „—“.",
       "returned": "unbearbeitet zurück {{date}}",
       "stillHeld": "ausgegeben",
-      "wasDue": "Frist war {{date}}"
+      "wasDue": "Frist war {{date}}",
+      "livesHere": "Wer hier wohnt",
+      "livesHereNone": "Keine bekannten Wohnungen aus der Versammlung in diesem Gebiet.",
+      "livesHereFailed": "Wer hier wohnt, konnte nicht geladen werden.",
+      "livesHereUnknown": "Es können weitere hier wohnen: Wohnung unbekannt bei {{count}}.",
+      "livesHereNear": "am Rand des Gebiets"
     },
     "method": {
       "door_to_door": "von Haus zu Haus",

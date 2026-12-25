@@ -5158,7 +5158,8 @@
       "homeMarkRule": "mark removed"
     },
     "onlyPerson": "Only: {{name}} ✕",
-    "memberHomes": "the map “Where people live”"
+    "memberHomes": "the map “Where people live”",
+    "territoryHomes": "who lives in the territory"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
@@ -8306,7 +8307,12 @@
       "historyKept": "Lines can be corrected and added for five service years (since {{date}}). The S-13 keeps names for the current and the previous year (since {{names}}) — older lines show “—” instead of a name.",
       "returned": "returned unworked {{date}}",
       "stillHeld": "checked out",
-      "wasDue": "was due {{date}}"
+      "wasDue": "was due {{date}}",
+      "livesHere": "Who lives here",
+      "livesHereNone": "No known homes of the congregation in this territory.",
+      "livesHereFailed": "Could not load who lives here.",
+      "livesHereUnknown": "Others may live here too: homes not known: {{count}}.",
+      "livesHereNear": "by the edge of the territory"
     },
     "method": {
       "door_to_door": "door to door",
