@@ -927,7 +927,10 @@ function Give({
             {[
               c.row.locality,
               c.row.lastCompletedOn
-                ? t('territories.desk.workedOn', { date: formatDayShort(c.row.lastCompletedOn, lang) })
+                ? t('territories.desk.workedOn', {
+                    // «2025 г.» does not break before its last letter.
+                    date: formatDayShort(c.row.lastCompletedOn, lang).replace(/ (?=г\.$)/, '\u00a0'),
+                  })
                 : t('territories.desk.neverWorked'),
             ]
               .filter(Boolean)
