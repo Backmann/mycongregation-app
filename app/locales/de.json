@@ -4588,7 +4588,7 @@
     "listDue": "Kontaktdaten dieses Jahr nicht bestätigt",
     "listNoAccount": "Kein Konto — der Sekretär bestätigt",
     "homeOffMap": "Meine Wohnung nicht auf der Gebietskarte zeigen",
-    "homeOffMapHint": "Sonst sehen der Gebietsdiener, das Dienstkomitee und die Administratoren Ihr Haus mit Ihrem Namen auf der Karte. So können sie ein Gebiet in Ihrer Nähe auswählen."
+    "homeOffMapHint": "Sonst sehen der Gebietsdiener, das Dienstkomitee und die Administratoren Ihr Haus mit Ihrem Namen auf der Karte und beim Zuteilen die Entfernung zum Gebiet. So können sie ein Gebiet in Ihrer Nähe auswählen."
   },
   "profileExtra": {
     "songsSub": "Liederbuch der Versammlung übernehmen",
@@ -8410,7 +8410,7 @@
       "show": "Anzeigen",
       "km": "≈ {{km}} km",
       "livesHere": "wohnt hier",
-      "noRecord": "Lange kein Gebiet",
+      "noRecord": "Ohne Gebiet seit {{date}}",
       "without_one": "Seit {{count}} Monat ohne Gebiet",
       "without_other": "Seit {{count}} Monaten ohne Gebiet",
       "withoutNew": "Seit weniger als einem Monat ohne Gebiet",
@@ -8430,10 +8430,11 @@
         "nearHint": "Bis {{km}} km von der Wohnung zum Gebiet, zurzeit ohne Gebiet",
         "free": "Zurzeit ohne Gebiet",
         "freeHint": "Zuerst, wer am längsten ohne ist",
-        "none": "Lange kein Gebiet",
-        "noneHint": "Keine Einträge seit {{date}} — den Grund kennen Sie",
+        "none": "Ohne Gebiet seit {{date}}",
+        "noneHint": "Den Grund kennen Sie",
         "has": "Haben schon ein Gebiet"
-      }
+      },
+      "forGroup": "Für die Gruppe:"
     },
     "my": {
       "title": "Meine Gebiete",

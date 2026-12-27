@@ -9417,7 +9417,7 @@ export const territoriesApi = {
     (await api.put<{ id: string; paperWanted: boolean }>(`/territories/assignments/${assignmentId}/paper`, { wanted })).data,
   /** How far their homes are from it (R-76): the readers of «Где живут» only. */
   near: async (id: string): Promise<{ people: { publisherId: string; km: number }[] }> =>
-    (await api.get(`/territories/${id}/near`, { timeout: 8_000 })).data,
+    (await api.get(`/territories/${id}/near`, { timeout: 5_000 })).data,
   candidates: async (id: string): Promise<TerritoryCandidates> =>
     (await api.get<TerritoryCandidates>(`/territories/${id}/candidates`)).data,
   assign: async (

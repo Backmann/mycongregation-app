@@ -71,11 +71,14 @@ try {
   check('km, whole beyond five', kmWords(6.3, 'de'), '6');
 
   // The window itself: distances are asked for only by whoever may see homes,
-  // the list waits for them (a row must not move under a finger), and nobody
+  // the list is drawn once, from what was asked anew (a row must not move
+  // under a finger), the map is not held back by them, and nobody
   // is told off by a word.
   const sheet = readFileSync(join(ROOT, 'components', 'territories', 'AssignSheet.tsx'), 'utf8');
   check('near is asked for by the readers of homes only', /enabled: visible && access\.data\?\.homes === true/.test(sheet), true);
-  check('the list waits for the distances', /loading=\{q\.isLoading \|\| access\.isLoading \|\| nearQ\.isLoading\}/.test(sheet), true);
+  check('drawn from fresh answers only', /const settled = !q\.isFetching && !access\.isLoading && !nearQ\.isFetching;/.test(sheet), true);
+  check('and drawn once', /else if \(!shown && settled && q\.data\)/.test(sheet) && /data=\{shown\?\.people\}/.test(sheet), true);
+  check('given out: not held back by the distances', /predicate: \(x\) => x\.queryKey\[1\] !== 'near'/.test(sheet), true);
   for (const lang of ['ru', 'de', 'en']) {
     const a = JSON.parse(readFileSync(join(ROOT, 'locales', `${lang}.json`), 'utf8')).territories.assign;
     for (const k of ['asks', 'near', 'free', 'none', 'has']) check(`${lang}: group ${k} has a name`, !!a.groups?.[k], true);

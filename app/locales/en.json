@@ -4588,7 +4588,7 @@
     "listDue": "Contacts not confirmed this year",
     "listNoAccount": "No account — the secretary confirms",
     "homeOffMap": "Do not show my home on the territory map",
-    "homeOffMapHint": "Otherwise the territory servant, the service committee and the administrators see your home with your name on the map. It helps them to choose a territory near you."
+    "homeOffMapHint": "Otherwise the territory servant, the service committee and the administrators see your home with your name on the map and, when assigning, its distance to the territory. It helps them to choose a territory near you."
   },
   "profileExtra": {
     "songsSub": "Bring in the congregation's songbook",
@@ -8410,7 +8410,7 @@
       "show": "Show",
       "km": "≈ {{km}} km",
       "livesHere": "lives here",
-      "noRecord": "No territory for a long time",
+      "noRecord": "Without a territory since {{date}}",
       "without_one": "Without a territory for {{count}} month",
       "without_other": "Without a territory for {{count}} months",
       "withoutNew": "Without a territory for less than a month",
@@ -8430,10 +8430,11 @@
         "nearHint": "Up to {{km}} km from home to the territory, without one now",
         "free": "Without a territory now",
         "freeHint": "The longest first",
-        "none": "No territory for a long time",
-        "noneHint": "No records since {{date}} — you know the reason",
+        "none": "Without a territory since {{date}}",
+        "noneHint": "You know the reason",
         "has": "Already have one"
-      }
+      },
+      "forGroup": "For the group:"
     },
     "my": {
       "title": "My territories",

@@ -51,8 +51,9 @@ export function WhomList({
   const groups = useMemo(() => whomGroups(people, km), [people, km]);
   const today = data?.today ?? '';
 
+  const since = data?.recordsFrom ? formatDayShort(data.recordsFrom, lang) : '';
   const without = (p: Candidate) => {
-    if (!p.lastEndedOn) return t('territories.assign.noRecord');
+    if (!p.lastEndedOn) return t('territories.assign.noRecord', { date: since });
     const n = wholeMonths(p.lastEndedOn, today);
     return n ? t('territories.assign.without', { count: n }) : t('territories.assign.withoutNew');
   };
@@ -113,7 +114,7 @@ export function WhomList({
       : key === 'free'
         ? t('territories.assign.groups.freeHint')
         : key === 'none'
-          ? t('territories.assign.groups.noneHint', { date: formatDayShort(data!.recordsFrom!, lang) })
+          ? t('territories.assign.groups.noneHint')
           : '';
 
   return (
@@ -162,7 +163,7 @@ export function WhomList({
             <View key={g.key} style={s.group}>
               <View style={s.head}>
                 <Text style={s.title} accessibilityRole="header">
-                  {t(`territories.assign.groups.${g.key}`)}
+                  {t(`territories.assign.groups.${g.key}`, { date: since })}
                   <Text style={s.count}> {g.people.length}</Text>
                 </Text>
                 {hint(g.key) ? <Text style={s.hint}>{hint(g.key)}</Text> : null}
@@ -174,7 +175,7 @@ export function WhomList({
                     onPress={() => setOpen({ ...open, [g.key]: true })}
                     style={({ pressed }) => [s.more, shown.length > 0 && s.divided, pressed && s.pressed]}
                     accessibilityRole="button"
-                    accessibilityLabel={`${t(`territories.assign.groups.${g.key}`)}: ${t('territories.assign.more', { count: left })}`}
+                    accessibilityLabel={`${t(`territories.assign.groups.${g.key}`, { date: since })}: ${t('territories.assign.more', { count: left })}`}
                   >
                     <Text style={s.moreText}>
                       {shown.length ? t('territories.assign.more', { count: left }) : t('territories.assign.show')}
