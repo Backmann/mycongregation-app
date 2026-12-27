@@ -27,10 +27,13 @@ name: Клавиатура и нижние поля форм
     visible: "Адрес"
     timeout: 20000
 - takeScreenshot: kb-01-contacts-before
+# По месту, а не «below»: пустое или чужое поле Maestro под подписью не видит
+# и нажимает на кнопку «Последние» самого телефона (замечено 27.12.2026 —
+# сценарий при этом «проходил»). Что приложение осталось на экране, проверяет assertVisible.
 - tapOn:
-    below:
-      text: "Адрес"
+    point: "50%,57%"
 - waitForAnimationToEnd
+- assertVisible: "Мои контакты"
 - takeScreenshot: kb-02-contacts-address
 - hideKeyboard
 - back
@@ -77,9 +80,9 @@ name: Клавиатура и нижние поля форм
       - scrollUntilVisible:
           element: "Общие заметки"
       - tapOn:
-          below:
-            text: "Общие заметки"
+          point: "50%,59%"
       - waitForAnimationToEnd
+      - assertVisible: "Новый возвещатель"
       - takeScreenshot: kb-06-new-card-notes
       - hideKeyboard
 - back
