@@ -8,6 +8,9 @@ import { NEAR_KM, OPEN_ROWS, kmWords, whomGroups, wholeMonths, type WhomGroupKey
 import { BRAND, INK, LINE } from '../reports/ReportBits';
 import type { Candidate } from './PersonPicker';
 
+/** A phrase that stands mid-line elsewhere, here a line of its own. */
+const asLine = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Muted, but 4.5:1 on the sheet's grey as well as on white. */
 const SOFT = '#526074';
 
@@ -90,7 +93,7 @@ export function WhomList({
           {line ? <Text style={[s.meta, p.overdue > 0 && s.metaDue]}>{line}</Text> : null}
           {p.hadThisOn ? (
             <Text style={s.meta}>
-              {t('territories.assign.hadOn', { date: formatDayShort(p.hadThisOn, lang) })}
+              {asLine(t('territories.assign.hadOn', { date: formatDayShort(p.hadThisOn, lang) }))}
             </Text>
           ) : null}
         </View>

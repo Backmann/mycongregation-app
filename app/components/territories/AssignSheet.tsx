@@ -178,7 +178,6 @@ export function AssignSheet({
     onError: (e) => setError(extractErrorMessage(e)),
   });
 
-  const months = Math.round((Date.parse(days.dueOn) - Date.parse(day0)) / (30.4 * 86_400_000));
   // Until the keeper has answered the warning, nothing is given out.
   const warned = !!waiting && !anyway;
   // Not given out before the draft has been asked (a keeper only; a refusal
@@ -287,9 +286,6 @@ export function AssignSheet({
               dueLabel={t('territories.assign.dueOn')}
               notesBelow={false}
               sideBySide
-              afterDue={
-                months > 0 ? <Text style={s.meta}>{t('territories.assign.months', { count: months })}</Text> : null
-              }
             />
           ) : null}
           <GiveNotes days={days} />
@@ -303,7 +299,7 @@ export function AssignSheet({
             {give.isPending ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={s.goText}>
+              <Text style={[s.goText, !ready && s.goTextOff]}>
                 {person
                   ? t('territories.assign.giveTo', { name: person.name })
                   : t('territories.assign.choose')}
@@ -366,7 +362,6 @@ const s = StyleSheet.create({
   daysBtn: { minHeight: 32, justifyContent: 'center' },
   daysBtnText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: BRAND },
   hint: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 8 },
-  meta: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 2 },
   label: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: INK, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: LINE },
@@ -376,6 +371,7 @@ const s = StyleSheet.create({
   foot: { gap: 8 },
   error: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#b91c1c' },
   go: { backgroundColor: BRAND, borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
-  goOff: { opacity: 0.45 },
+  goOff: { backgroundColor: '#dbe3ea' },
+  goTextOff: { color: '#475569' },
   goText: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: '#fff' },
 });
