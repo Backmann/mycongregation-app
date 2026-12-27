@@ -87,7 +87,7 @@ assert.match(full, /onChange=\{setFilter\}/, 'the filter of the full map changes
 assert.match(full, /const \[homesOn, setHomesOn\] = useState\(false\)/, 'the homes are off at every opening');
 assert.match(full, /enabled: homesAllowed && homesOn/, 'the homes are asked for only when allowed and switched on');
 assert.match(full, /gcTime: 0/, 'the homes are not kept after closing');
-const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.](memberHomes|homesIn|near|nearHome)\b|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
+const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.](memberHomes|homesIn|near|nearHome)[(]|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
   .trim()
   .split('\n');
 assert.deepEqual(
