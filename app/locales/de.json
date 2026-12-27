@@ -5162,7 +5162,8 @@
     "onlyPerson": "Nur: {{name}} ✕",
     "memberHomes": "die Karte „Wer wo wohnt“",
     "territoryHomes": "wer im Gebiet wohnt",
-    "territoryNear": "Entfernung der Wohnungen zum Gebiet"
+    "territoryNear": "Entfernung der Wohnungen zum Gebiet",
+    "homeNear": "Entfernung der Wohnung zu den Gebieten"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",
@@ -8930,7 +8931,14 @@
       "takeBack": "Gebiet zurückholen",
       "takeBackGo": "Zurücknehmen",
       "takeBackLine": "weggezogen {{date}} · Gebiet noch bei ihm",
-      "takeBackNoDay": "weggezogen · Gebiet noch bei ihm"
+      "takeBackNoDay": "weggezogen · Gebiet noch bei ihm",
+      "nearTitle": "In der Nähe der Wohnung",
+      "nearHint": "Bis {{km}} km von der Wohnung, lange nicht bearbeitete zuerst",
+      "restTitle": "Weitere freie Gebiete",
+      "another": "Anderes Gebiet wählen",
+      "livesHere": "wohnt hier",
+      "homeUnknown": "Die Wohnung ist auf der Karte nicht angezeigt, deshalb gibt es keine Entfernungen.",
+      "nearFailed": "Die Entfernungen konnten gerade nicht geladen werden. Zuteilen geht auch ohne sie."
     },
     "handover": {
       "title": "Wie bekommt er die Karte?",

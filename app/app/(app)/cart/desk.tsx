@@ -39,12 +39,14 @@ import {
   attentionOf,
   entriesOf,
   freeFor,
+  nearFirst,
   searchDesk,
   takeBackOf,
   yearOf,
   type DeskEntry,
   type DeskOut,
 } from '../../../lib/desk';
+import { NEAR_KM, kmWords } from '../../../lib/whom-to-give';
 import { daysBetween, formatDayShort } from '../../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../../../components/reports/ReportBits';
 
@@ -292,6 +294,7 @@ export default function DeskScreen() {
 
         {step.at === 'give' && entry ? (
           <Give
+            seesHomes={a?.homes === true}
             entry={entry}
             desk={desk}
             rows={listQ.data}
@@ -826,12 +829,16 @@ function Person({
   );
 }
 
+/** How many near his home stand open; the rest behind «Показать ещё». */
+const NEAR_ROWS = 3;
+
 function Give({
   entry,
   desk,
   rows,
   today,
   lang,
+  seesHomes,
   onGiven,
 }: {
   entry: DeskEntry;
@@ -839,6 +846,8 @@ function Give({
   rows: TerritoryRow[];
   today: string;
   lang: string;
+  /** May see where people live — and so how far that is. */
+  seesHomes: boolean;
   onGiven: (r: { id: string; dueOn: string | null }, row: TerritoryRow) => void;
 }) {
   const { t } = useTranslation();
@@ -875,6 +884,77 @@ function Give({
       (!place || c.row.locality === place) &&
       (!q || c.row.number.toLowerCase().includes(q) || (c.row.locality ?? '').toLowerCase().includes(q)),
   );
+  // How far they are from his home (R-77): only for the readers of «Где
+  // живут»; the assistant gives out by the same form without it. Asked anew
+  // each time and not kept, as the homes are not; the list waits for it, so
+  // that no row moves under a finger. A failure takes only the distances.
+  const nearQ = useQuery({
+    queryKey: ['territories', 'near-home', entry.publisherId],
+    queryFn: () => territoriesApi.nearHome(entry.publisherId!),
+    enabled: seesHomes && !!entry.publisherId,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+    meta: { inlineError: true },
+  });
+  const waiting = nearQ.isFetching;
+  const km = nearQ.data?.territories.length
+    ? new Map(nearQ.data.territories.map((x) => [x.territoryId, x.km]))
+    : null;
+  const { near, rest } = nearFirst(shown, km, NEAR_KM);
+  const [nearAll, setNearAll] = useState(false);
+  const rowOf = (c: (typeof all)[number]) => {
+    const on = chosen?.id === c.row.id;
+    return (
+      <Pressable
+        key={c.row.id}
+        onPress={() => {
+          setError(null);
+          setChosen(on ? null : c.row);
+        }}
+        style={({ pressed }) => [s.terr, on && s.terrOn, pressed && { opacity: 0.7 }]}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: on }}
+        aria-checked={on}
+      >
+        <View style={[s.tile, on && { backgroundColor: BRAND }]}>
+          <Ionicons name="home-outline" size={15} color={on ? '#fff' : BRAND} />
+          <Text style={[s.tileText, on && { color: '#fff' }]}>{c.houses ?? '—'}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.name}>{c.row.number}</Text>
+          <Text style={s.sub}>
+            {[
+              c.row.locality,
+              c.row.lastCompletedOn
+                ? t('territories.desk.workedOn', { date: formatDayShort(c.row.lastCompletedOn, lang) })
+                : t('territories.desk.neverWorked'),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          <View style={s.pills}>
+            {c.longAgo ? <Text style={[s.pill, s.pillLate]}>{t('territories.desk.longAgo')}</Text> : null}
+            {c.hadOn ? (
+              <Text style={[s.pill, s.pillSoon]}>
+                {t('territories.desk.hadOn', { date: formatDayShort(c.hadOn, lang) })}
+              </Text>
+            ) : null}
+            {c.noCalls ? (
+              <Text style={[s.pill, s.pillMuted]}>{t('territories.desk.noCalls', { count: c.noCalls })}</Text>
+            ) : null}
+          </View>
+        </View>
+        {km?.has(c.row.id) ? (
+          <Text style={s.km}>
+            {km.get(c.row.id) === 0
+              ? t('territories.desk.livesHere')
+              : t('territories.assign.km', { km: kmWords(km.get(c.row.id)!, lang) })}
+          </Text>
+        ) : null}
+      </Pressable>
+    );
+  };
   const give = useMutation({
     mutationFn: () =>
       territoriesApi.assign(chosen!.id, {
@@ -916,6 +996,24 @@ function Give({
           ))}
         </View>
       ) : null}
+      {/* Once a territory is chosen the list gives way to it: the days and
+          the button used to stand under forty rows. */}
+      {chosen ? (
+        <View style={s.card}>
+          {all.filter((c) => c.row.id === chosen.id).map(rowOf)}
+          <Pressable
+            onPress={() => {
+              setError(null);
+              setChosen(null);
+            }}
+            style={({ pressed }) => [s.moreRow, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+          >
+            <Text style={s.moreRowText}>{t('territories.desk.another')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
       <View style={s.search}>
         <Ionicons name="search" size={17} color={MUTED} />
         <TextInput
@@ -953,55 +1051,50 @@ function Give({
           ))}
         </View>
       ) : null}
-      <Text style={s.section}>{t('territories.desk.freeTitle')}</Text>
-      <View style={s.card}>
-        {shown.length === 0 ? <Text style={s.muted}>{t('territories.desk.freeNone')}</Text> : null}
-        {shown.slice(0, 40).map((c) => {
-          const on = chosen?.id === c.row.id;
-          return (
-            <Pressable
-              key={c.row.id}
-              onPress={() => {
-                setError(null);
-                setChosen(on ? null : c.row);
-              }}
-              style={({ pressed }) => [s.terr, on && s.terrOn, pressed && { opacity: 0.7 }]}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              aria-checked={on}
-            >
-              <View style={[s.tile, on && { backgroundColor: BRAND }]}>
-                <Ionicons name="home-outline" size={15} color={on ? '#fff' : BRAND} />
-                <Text style={[s.tileText, on && { color: '#fff' }]}>{c.houses ?? '—'}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.name}>{c.row.number}</Text>
-                <Text style={s.sub}>
-                  {[
-                    c.row.locality,
-                    c.row.lastCompletedOn
-                      ? t('territories.desk.workedOn', { date: formatDayShort(c.row.lastCompletedOn, lang) })
-                      : t('territories.desk.neverWorked'),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                <View style={s.pills}>
-                  {c.longAgo ? <Text style={[s.pill, s.pillLate]}>{t('territories.desk.longAgo')}</Text> : null}
-                  {c.hadOn ? (
-                    <Text style={[s.pill, s.pillSoon]}>
-                      {t('territories.desk.hadOn', { date: formatDayShort(c.hadOn, lang) })}
-                    </Text>
-                  ) : null}
-                  {c.noCalls ? (
-                    <Text style={[s.pill, s.pillMuted]}>{t('territories.desk.noCalls', { count: c.noCalls })}</Text>
-                  ) : null}
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+          {waiting ? (
+            <ActivityIndicator color={BRAND} style={{ marginVertical: 28 }} />
+          ) : (
+            <>
+              {nearQ.isError ? (
+                <Text style={s.small}>{t('territories.desk.nearFailed')}</Text>
+              ) : nearQ.data && !nearQ.data.territories.length ? (
+                <Text style={s.small}>{t('territories.desk.homeUnknown')}</Text>
+              ) : null}
+              {near.length ? (
+                <>
+                  <Text style={s.section}>{t('territories.desk.nearTitle')}</Text>
+                  <Text style={s.nearHint}>{t('territories.desk.nearHint', { km: NEAR_KM })}</Text>
+                  <View style={s.card}>
+                    {near.slice(0, nearAll || q ? near.length : NEAR_ROWS).map(rowOf)}
+                    {!nearAll && !q && near.length > NEAR_ROWS ? (
+                      <Pressable
+                        onPress={() => setNearAll(true)}
+                        style={({ pressed }) => [s.moreRow, pressed && { opacity: 0.7 }]}
+                        accessibilityRole="button"
+                      >
+                        <Text style={s.moreRowText}>
+                          {t('territories.assign.more', { count: near.length - NEAR_ROWS })}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </>
+              ) : null}
+              {rest.length || !near.length ? (
+                <>
+                  <Text style={s.section}>
+                    {t(near.length ? 'territories.desk.restTitle' : 'territories.desk.freeTitle')}
+                  </Text>
+                  <View style={s.card}>
+                    {rest.length === 0 ? <Text style={s.muted}>{t('territories.desk.freeNone')}</Text> : null}
+                    {rest.slice(0, 40).map(rowOf)}
+                  </View>
+                </>
+              ) : null}
+            </>
+          )}
+        </>
+      )}
 
       {chosen ? (
         <View style={s.confirm}>
@@ -1140,6 +1233,10 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: INK },
   chipText: { fontFamily: 'Manrope_700Bold', fontSize: 12.5, color: MUTED },
   chipTextOn: { color: '#fff' },
+  km: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: '#0b6075' },
+  nearHint: { fontFamily: 'Manrope_500Medium', fontSize: 13, lineHeight: 18, color: '#526074', marginTop: -4, marginBottom: 8, marginLeft: 4 },
+  moreRow: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: '#e9eef3', marginTop: 4 },
+  moreRowText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: BRAND },
   terr: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderRadius: 14 },
   terrOn: { backgroundColor: '#ecfeff', marginHorizontal: -8, paddingHorizontal: 8 },
   tile: { width: 46, height: 46, borderRadius: 13, backgroundColor: '#ecfeff', alignItems: 'center', justifyContent: 'center' },

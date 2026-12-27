@@ -246,6 +246,24 @@ export function freeFor<T extends FreeRow>(
     });
 }
 
+/**
+ * Near his home first (R-77, 27 December 2026). Until then the first three
+ * offered lay some 11 km from the person: only the last working counted.
+ * The order within each part stays — the longest ago first — so nearness
+ * does not push an old territory behind a fresh one next door.
+ */
+export function nearFirst<T extends FreeRow>(
+  choices: FreeChoice<T>[],
+  /** By territory; null or empty — his home is not known here. */
+  km: ReadonlyMap<string, number> | null,
+  within: number,
+): { near: FreeChoice<T>[]; rest: FreeChoice<T>[] } {
+  const near: FreeChoice<T>[] = [];
+  const rest: FreeChoice<T>[] = [];
+  for (const c of choices) ((km?.get(c.row.id) ?? Infinity) <= within ? near : rest).push(c);
+  return { near, rest };
+}
+
 /** His service year in figures: worked, back without working, days each. */
 export function yearOf(
   history: DeskHistory[],

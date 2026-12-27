@@ -710,6 +710,9 @@ function Row({
   if (entry.action === 'VIEW' && entry.detail?.document === 'territory-near') {
     parts.push(t('journal.territoryNear'));
   }
+  if (entry.action === 'VIEW' && entry.detail?.document === 'home-near') {
+    parts.push(t('journal.homeNear'));
+  }
   if (entry.action === 'DENY' && typeof entry.detail?.reason === 'string') {
     parts.push(
       t(`journal.denyReason.${entry.detail.reason}`, {
