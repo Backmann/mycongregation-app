@@ -39,7 +39,9 @@ name: Дома на участке и «Мои контакты»
     timeout: 20000
     centerElement: true
 - takeScreenshot: 01-list
-- evalScript: ${output.i = 0}
+# Первая строка может быть срезана шапкой — берём вторую, третью и четвёртую.
+- scroll
+- evalScript: ${output.i = 1}
 - repeat:
     times: 30
     while:
@@ -67,12 +69,12 @@ name: Дома на участке и «Мои контакты»
             - evalScript: ${output.i = output.i + 1}
             - runFlow:
                 when:
-                  true: ${output.i > 2}
+                  true: ${output.i > 3}
                 commands:
                   - scroll
                   - waitForAnimationToEnd:
                       timeout: 3000
-                  - evalScript: ${output.i = 0}
+                  - evalScript: ${output.i = 1}
 - assertVisible: "(?i)(Кто здесь живёт|Who lives here|Wer hier wohnt) · \\d+"
 - takeScreenshot: 03-people-here
 - pressKey: back
