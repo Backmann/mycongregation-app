@@ -23,10 +23,13 @@ name: Проверка адреса при вводе
 - scrollUntilVisible:
     element: "Адрес"
     centerElement: true
+# Не «below: Адрес»: пустое поле Maestro не видит и нажимает на кнопку
+# «Последние» самого телефона. Подпись стоит на трети экрана, поле под ней.
 - tapOn:
-    below:
-      text: "Адрес"
+    point: "50%,36%"
+- waitForAnimationToEnd
 - inputText: "Bahnhofstr. 5"
+- assertVisible: "Bahnhofstr. 5"
 - extendedWaitUntil:
     visible: { id: "address-check" }
     timeout: 10000
@@ -37,8 +40,8 @@ name: Проверка адреса при вводе
       visible: "Возможно, вы имели в виду:"
     commands:
       - tapOn:
-          below:
-            text: "Возможно, вы имели в виду:"
+          text: "Вставить адрес: .*"
+          index: 0
       - extendedWaitUntil:
           visible: "Дом найден на карте"
           timeout: 10000
