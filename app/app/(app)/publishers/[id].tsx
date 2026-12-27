@@ -2,7 +2,7 @@ import { BecomePublisherSheet } from '../../../components/publisher-card/BecomeP
 import { useBottomRoom } from '../../../components/Sheet';
 import { KeyboardScroll } from '../../../components/KeyboardScroll';
 import { goBack } from '../../../components/NavHistory';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -13,7 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -75,19 +75,35 @@ function describePurgeHolders(
 }
 
 export default function PublisherDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <PublisherDetail id={id} />;
+  const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
+  // By its person: a form begun on one card never stays open over another.
+  return <PublisherDetail key={id} id={id} editAddress={edit === 'address'} />;
 }
 
 /**
  * The card itself — on its own screen, and beside the list on a wide screen
  * (app/(app)/publishers/list.tsx, 22 October 2026, mockup «Ширина экранов»).
  */
-export function PublisherDetail({ id }: { id: string | undefined }) {
+export function PublisherDetail({
+  id,
+  editAddress = false,
+}: {
+  id: string | undefined;
+  /** Come from «Не нашлись» on the map (R-78): straight to the address. */
+  editAddress?: boolean;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [atAddress, setAtAddress] = useState(false);
+  useEffect(() => {
+    if (!editAddress) return;
+    setAtAddress(true);
+    setEditing(true);
+    // Once: leaving the form must not open it again.
+    router.setParams({ edit: undefined });
+  }, [editAddress, id]);
   const confirmContactsMutation = useMutation({
     mutationFn: () => publishersApi.confirmContacts(id as string),
     onSuccess: () => {
@@ -269,7 +285,7 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
     );
   }
 
-  if (editing) {
+  if (editing && canEditPublishers) {
     return (
       <PublisherForm
         initial={{
@@ -302,6 +318,7 @@ export function PublisherDetail({ id }: { id: string | undefined }) {
         }}
         onSubmit={updateMutation.mutateAsync}
         publisherId={id}
+        focusAddress={atAddress}
         onCorrectPioneerKind={async (kind) => {
           await publishersApi.correctPioneerKind(id!, kind);
           await queryClient.invalidateQueries({ queryKey: ['publisher', id] });

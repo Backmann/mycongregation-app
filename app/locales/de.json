@@ -8269,7 +8269,9 @@
         "house": "Kein solches Haus im amtlichen Verzeichnis: Straße und Nummer prüfen",
         "address": "Die Adresse ließ sich nicht lesen",
         "place": "Das Haus liegt in keinem Gebiet dieses Ortes"
-      }
+      },
+      "homesFix": "Adresse berichtigen: {{name}}",
+      "homesFixHint": "Zum Berichtigen auf den Namen tippen. Am besten lesbar: „Straße 5, PLZ Ort“."
     },
     "tone": {
       "held": "Ausgegeben",
@@ -10504,5 +10506,16 @@
     "guestPlaceholder": "Vor- und Nachname",
     "guestHint": "Zum Beispiel ein Bruder der eingeladenen Versammlung oder der Gast des Besuchs. Die Versammlung bei Bedarf nach einem Komma.",
     "themeAdd": "+ Thema eintragen"
+  },
+  "addressCheck": {
+    "found": "Haus auf der Karte gefunden",
+    "maybe": "Vielleicht meinten Sie:",
+    "take": "Adresse übernehmen: {{address}}",
+    "why": {
+      "town": "Der Ort fehlt, deshalb wurde das Haus nicht auf der Karte gefunden.",
+      "house": "Dieses Haus steht nicht im amtlichen Verzeichnis. Bitte Straße und Hausnummer prüfen.",
+      "address": "Straße und Hausnummer waren nicht lesbar. Am besten: „Straße 5, PLZ Ort“.",
+      "place": "Diese Adresse liegt außerhalb unserer Gebiete und erscheint nicht auf der Karte."
+    }
   }
 }

@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { FormField } from '../../../components/FormField';
+import { AddressCheck } from '../../../components/AddressCheck';
 import { FormSection } from '../../../components/FormSection';
 import { extractErrorMessage, meApi, territoriesApi } from '../../../lib/api';
 import { contactsCheckLine } from '../../../lib/contacts-check';
@@ -160,6 +161,15 @@ export default function MyContactsScreen() {
             setForm((p) => ({ ...p, address: v }));
           }}
         />
+        {mapInUse && !form.homeOffMap ? (
+          <AddressCheck
+            value={form.address}
+            onPick={(v) => {
+              setDirty(true);
+              setForm((p) => ({ ...p, address: v }));
+            }}
+          />
+        ) : null}
         {mapInUse && me.homeOffMap !== undefined ? (
           <View style={styles.switchRow}>
             <View style={styles.switchText}>

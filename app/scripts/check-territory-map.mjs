@@ -114,6 +114,24 @@ assert.match(
 const card = readFileSync(join(ROOT, 'app/(app)/cart/territory/[id].tsx'), 'utf8');
 assert.match(card, /enabled: open && a\?\.homes === true && !!id,\s*gcTime: 0/, 'the card asks only where allowed, and keeps nothing');
 
+// «Не нашлись» leads to the address only whoever may edit cards (R-78).
+assert.match(
+  readFileSync(join(ROOT, 'app/(app)/cart/territories.tsx'), 'utf8'),
+  /onFixAddress=\{\s*canEditPublishers\s*\?/,
+  'names lead to the card only where it may be edited',
+);
+const person = readFileSync(join(ROOT, 'app/(app)/publishers/[id].tsx'), 'utf8');
+assert.match(person, /if \(editing && canEditPublishers\)/, 'a link never opens the form to whoever may not edit');
+assert.match(person, /<PublisherDetail key=\{id\}/, 'a form begun on one card never stays open over another');
+
+// The check under the address: silent, keeping nothing, never in the way.
+const check = readFileSync(join(ROOT, 'components/AddressCheck.tsx'), 'utf8');
+assert.match(check, /retry: false,[\s\S]*gcTime: 0/, 'an address asked about is not kept');
+assert.match(check, /asked !== typed\) return null/, 'an answer is shown only for what stands in the field');
+for (const form of ['components/PublisherForm.tsx', 'app/(app)/profile/contacts.tsx']) {
+  assert.match(readFileSync(join(ROOT, form), 'utf8'), /homeOffMap[^\n]*\n?[^\n]*<AddressCheck/, `${form}: checked, but not for a home kept off the map`);
+}
+
 // iOS and the field: the script of +html run on pretend devices.
 const html = readFileSync(join(ROOT, 'app/+html.tsx'), 'utf8');
 const src = /"(\(function\(\)\{var n=navigator.*?\}\)\(\))"/.exec(html)?.[1];
