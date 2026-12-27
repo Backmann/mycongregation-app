@@ -5162,7 +5162,8 @@
     "onlyPerson": "Only: {{name}} ✕",
     "memberHomes": "the map “Where people live”",
     "territoryHomes": "who lives in the territory",
-    "territoryNear": "how far homes are from the territory"
+    "territoryNear": "how far homes are from the territory",
+    "homeNear": "how far the territories are from the home"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
@@ -8930,7 +8931,17 @@
       "takeBack": "Take the territory back",
       "takeBackGo": "Take back",
       "takeBackLine": "left {{date}} · still holds it",
-      "takeBackNoDay": "left · still holds it"
+      "takeBackNoDay": "left · still holds it",
+      "nearTitle": "Near the home",
+      "nearHint": "Up to {{km}} km from home, the longest unworked first",
+      "restTitle": "Other free territories",
+      "another": "Choose another territory",
+      "livesHere": "lives here",
+      "homeUnknown": "This home is not shown on the map, so there are no distances.",
+      "nearFailed": "The distances could not be loaded just now. You can assign without them.",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "taken": "This territory has been given out meanwhile. Please choose another."
     },
     "handover": {
       "title": "How will they get the map?",

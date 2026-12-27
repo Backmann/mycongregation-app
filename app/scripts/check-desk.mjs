@@ -101,9 +101,27 @@ try {
   check('business asked: business only', D.freeFor(rows, { publisherId: null, history, houses: null, noCalls: {}, today, category: 'business' }).map((f) => f.row.number), ['G-1']);
   check('no register: no houses', D.freeFor(rows, { publisherId: null, history, houses: null, noCalls: {}, today })[0].houses, null);
 
+  // Near his home first (R-77): the old order within each part, everybody once.
+  const split = (km, within = 3) => {
+    const r = D.nearFirst(free, km, within);
+    return [r.near.map((f) => f.row.number), r.rest.map((f) => f.row.number)];
+  };
+  const id = (n) => rows.find((r) => r.number === n).id;
+  check('near first, the longest ago first in both', split(new Map([[id('Hamm08'), 0], [id('Hamm63'), 3], [id('Hamm14'), 3.1]])), [['Hamm63', 'Hamm08'], ['Hamm99', 'Hamm14']]);
+  check('his home is not known: the old list, nothing lost', split(null), [[], ['Hamm99', 'Hamm63', 'Hamm14', 'Hamm08']]);
+  check('no territory near: the old list', split(new Map([[id('Hamm08'), 12]])), [[], ['Hamm99', 'Hamm63', 'Hamm14', 'Hamm08']]);
+
   check('his year: worked, back, days', D.yearOf(history, 'p1', today), { worked: 1, returned: 1, avgDays: 45 });
   check('nothing this year', D.yearOf(history, 'p2', today), { worked: 0, returned: 0, avgDays: null });
   check('days between', [D.daysBetween('2026-11-03', today), D.daysBetween(today, '2026-11-13')], [10, 0]);
+
+  // What the review of R-77 found: only the readers of homes ask, the list is
+  // not taken away by a later reading, a territory given meanwhile is said.
+  const desk = readFileSync(join(ROOT, 'app/(app)/cart/desk.tsx'), 'utf8');
+  check('the screen says who may see homes', /seesHomes=\{a\?\.homes === true\}/.test(desk), true);
+  check('waits for the first answer only', /const waiting = asks && !distances;/.test(desk) && /if \(distances \|\| !asks \|\| nearQ\.isFetching\) return;/.test(desk), true);
+  check('one given meanwhile cannot be given', /const ready = !!stillFree &&/.test(desk), true);
+  check('the list gives way to the chosen one', /\{chosen \? \(\s*<View style=\{s\.card\}>\s*\{rowOf\(/.test(desk), true);
 
   // Every word the screen uses, in every language.
   const used = new Set();

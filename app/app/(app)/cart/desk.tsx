@@ -1,9 +1,10 @@
 import { groupInSentence } from '../../../lib/group-name';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -39,12 +40,14 @@ import {
   attentionOf,
   entriesOf,
   freeFor,
+  nearFirst,
   searchDesk,
   takeBackOf,
   yearOf,
   type DeskEntry,
   type DeskOut,
 } from '../../../lib/desk';
+import { NEAR_KM, kmWords } from '../../../lib/whom-to-give';
 import { daysBetween, formatDayShort } from '../../../lib/territory-view';
 import { BRAND, INK, LINE, MUTED } from '../../../components/reports/ReportBits';
 
@@ -101,6 +104,10 @@ export default function DeskScreen() {
     throwOnError: failsScreen,
   });
   const [step, setStep] = useState<Step>({ at: 'home' });
+  // Where the list of free territories stood before one was chosen.
+  const scroller = useRef<ScrollView>(null);
+  const scrolled = useRef(0);
+  const listAt = useRef(0);
   // «Нужно сделать» or «Что происходит» (17 November 2026; mockup board 6).
   const [tab, setTab] = useState<'todo' | 'feed'>('todo');
   const [query, setQuery] = useState('');
@@ -209,7 +216,14 @@ export default function DeskScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
       <Stack.Screen options={{ title }} />
-      <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={s.content}>
+      <KeyboardScroll
+        ref={scroller}
+        style={{ flex: 1 }}
+        contentContainerStyle={s.content}
+        onScroll={(e) => {
+          scrolled.current = e.nativeEvent.contentOffset.y;
+        }}
+      >
         {step.at !== 'home' ? (
           <Pressable
             onPress={() =>
@@ -292,6 +306,16 @@ export default function DeskScreen() {
 
         {step.at === 'give' && entry ? (
           <Give
+            key={entry.key}
+            seesHomes={a?.homes === true}
+            onFold={() => {
+              listAt.current = scrolled.current;
+              scroller.current?.scrollTo({ y: 0, animated: false });
+            }}
+            onUnfold={() => {
+              const y = listAt.current;
+              setTimeout(() => scroller.current?.scrollTo({ y, animated: false }), 60);
+            }}
             entry={entry}
             desk={desk}
             rows={listQ.data}
@@ -826,12 +850,18 @@ function Person({
   );
 }
 
+/** How many near his home stand open; the rest behind «Показать ещё». */
+const NEAR_ROWS = 3;
+
 function Give({
   entry,
   desk,
   rows,
   today,
   lang,
+  seesHomes,
+  onFold,
+  onUnfold,
   onGiven,
 }: {
   entry: DeskEntry;
@@ -839,6 +869,11 @@ function Give({
   rows: TerritoryRow[];
   today: string;
   lang: string;
+  /** May see where people live — and so how far that is. */
+  seesHomes: boolean;
+  /** The list gives way to the chosen one: up to it — and back to where one was. */
+  onFold: () => void;
+  onUnfold: () => void;
   onGiven: (r: { id: string; dueOn: string | null }, row: TerritoryRow) => void;
 }) {
   const { t } = useTranslation();
@@ -855,7 +890,6 @@ function Give({
     ? (desk.giveFromById?.[chosen.id] ?? (desk.giveFrom ? { on: desk.giveFrom, why: 'kept' as const } : null))
     : null;
   const days = useGiveDays(today, giveFrom);
-  const ready = !!days.assignedOn && !!days.dueOn && !days.problem;
   const hasBusiness = rows.some((r) => r.category === 'business' && !r.holder);
   const all = freeFor(rows, {
     publisherId: entry.publisherId,
@@ -865,6 +899,9 @@ function Give({
     today,
     category,
   });
+  // Somebody else may have got it meanwhile: said, and not given (the server refuses it too).
+  const stillFree = chosen ? all.find((c) => c.row.id === chosen.id) : undefined;
+  const ready = !!stillFree && !!days.assignedOn && !!days.dueOn && !days.problem;
   const places = [...new Set(all.map((c) => c.row.locality).filter((x): x is string => !!x))]
     .map((p) => ({ p, n: all.filter((c) => c.row.locality === p).length }))
     .sort((a, b) => b.n - a.n)
@@ -875,6 +912,98 @@ function Give({
       (!place || c.row.locality === place) &&
       (!q || c.row.number.toLowerCase().includes(q) || (c.row.locality ?? '').toLowerCase().includes(q)),
   );
+  // How far they are from his home (R-77): only for the readers of «Где
+  // живут»; the assistant gives out by the same form without it. Asked anew
+  // each time and not kept, as the homes are not; the list waits for it, so
+  // that no row moves under a finger. A failure takes only the distances.
+  const nearQ = useQuery({
+    queryKey: ['territories', 'near-home', entry.publisherId],
+    queryFn: () => territoriesApi.nearHome(entry.publisherId!),
+    enabled: seesHomes && !!entry.publisherId,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+    meta: { inlineError: true },
+  });
+  // Taken once, when they have come: a later reading (every change of a
+  // territory asks for all of them again) must neither put the spinner in the
+  // list's place nor move its rows (review, 27 December).
+  const asks = seesHomes && !!entry.publisherId;
+  const [distances, setDistances] = useState<{
+    km: ReadonlyMap<string, number> | null;
+    said: 'failed' | 'unknown' | null;
+  } | null>(null);
+  useEffect(() => {
+    if (distances || !asks || nearQ.isFetching) return;
+    if (nearQ.data) {
+      const at = nearQ.data.territories;
+      setDistances({
+        km: at.length ? new Map(at.map((x) => [x.territoryId, x.km])) : null,
+        said: at.length ? null : 'unknown',
+      });
+    } else if (nearQ.isError) setDistances({ km: null, said: 'failed' });
+  }, [distances, asks, nearQ.isFetching, nearQ.data, nearQ.isError]);
+  const waiting = asks && !distances;
+  const km = distances?.km ?? null;
+  const { near, rest } = nearFirst(shown, km, NEAR_KM);
+  const [nearAll, setNearAll] = useState(false);
+  const rowOf = (c: (typeof all)[number]) => {
+    const on = chosen?.id === c.row.id;
+    return (
+      <Pressable
+        key={c.row.id}
+        onPress={() => {
+          setError(null);
+          setChosen(on ? null : c.row);
+          if (on) onUnfold();
+          else onFold();
+        }}
+        style={({ pressed }) => [s.terr, on && s.terrOn, pressed && { opacity: 0.7 }]}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: on }}
+        aria-checked={on}
+      >
+        <View style={[s.tile, on && { backgroundColor: BRAND }]}>
+          <Ionicons name="home-outline" size={15} color={on ? '#fff' : BRAND} />
+          <Text style={[s.tileText, on && { color: '#fff' }]}>{c.houses ?? '—'}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={s.name}>{c.row.number}</Text>
+          <Text style={s.sub}>
+            {[
+              c.row.locality,
+              c.row.lastCompletedOn
+                ? t('territories.desk.workedOn', {
+                    // «2025 г.» does not break before its last letter.
+                    date: formatDayShort(c.row.lastCompletedOn, lang).replace(/ (?=г\.$)/, '\u00a0'),
+                  })
+                : t('territories.desk.neverWorked'),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          <View style={s.pills}>
+            {c.longAgo ? <Text style={[s.pill, s.pillLate]}>{t('territories.desk.longAgo')}</Text> : null}
+            {c.hadOn ? (
+              <Text style={[s.pill, s.pillSoon]}>
+                {t('territories.desk.hadOn', { date: formatDayShort(c.hadOn, lang) })}
+              </Text>
+            ) : null}
+            {c.noCalls ? (
+              <Text style={[s.pill, s.pillMuted]}>{t('territories.desk.noCalls', { count: c.noCalls })}</Text>
+            ) : null}
+          </View>
+        </View>
+        {km?.has(c.row.id) ? (
+          <Text style={s.km}>
+            {km.get(c.row.id) === 0
+              ? t('territories.desk.livesHere')
+              : t('territories.assign.km', { km: kmWords(km.get(c.row.id)!, lang) })}
+          </Text>
+        ) : null}
+      </Pressable>
+    );
+  };
   const give = useMutation({
     mutationFn: () =>
       territoriesApi.assign(chosen!.id, {
@@ -916,6 +1045,28 @@ function Give({
           ))}
         </View>
       ) : null}
+      {/* Once a territory is chosen the list gives way to it: the days and
+          the button used to stand under forty rows. */}
+      {chosen ? (
+        <View style={s.card}>
+          {rowOf(
+            stillFree ?? { row: chosen, houses: null, noCalls: 0, hadOn: null, longAgo: false },
+          )}
+          {stillFree ? null : <Text style={s.error}>{t('territories.desk.taken')}</Text>}
+          <Pressable
+            onPress={() => {
+              setError(null);
+              setChosen(null);
+              onUnfold();
+            }}
+            style={({ pressed }) => [s.moreRow, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+          >
+            <Text style={s.moreRowText}>{t('territories.desk.another')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
       <View style={s.search}>
         <Ionicons name="search" size={17} color={MUTED} />
         <TextInput
@@ -953,55 +1104,50 @@ function Give({
           ))}
         </View>
       ) : null}
-      <Text style={s.section}>{t('territories.desk.freeTitle')}</Text>
-      <View style={s.card}>
-        {shown.length === 0 ? <Text style={s.muted}>{t('territories.desk.freeNone')}</Text> : null}
-        {shown.slice(0, 40).map((c) => {
-          const on = chosen?.id === c.row.id;
-          return (
-            <Pressable
-              key={c.row.id}
-              onPress={() => {
-                setError(null);
-                setChosen(on ? null : c.row);
-              }}
-              style={({ pressed }) => [s.terr, on && s.terrOn, pressed && { opacity: 0.7 }]}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              aria-checked={on}
-            >
-              <View style={[s.tile, on && { backgroundColor: BRAND }]}>
-                <Ionicons name="home-outline" size={15} color={on ? '#fff' : BRAND} />
-                <Text style={[s.tileText, on && { color: '#fff' }]}>{c.houses ?? '—'}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.name}>{c.row.number}</Text>
-                <Text style={s.sub}>
-                  {[
-                    c.row.locality,
-                    c.row.lastCompletedOn
-                      ? t('territories.desk.workedOn', { date: formatDayShort(c.row.lastCompletedOn, lang) })
-                      : t('territories.desk.neverWorked'),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                <View style={s.pills}>
-                  {c.longAgo ? <Text style={[s.pill, s.pillLate]}>{t('territories.desk.longAgo')}</Text> : null}
-                  {c.hadOn ? (
-                    <Text style={[s.pill, s.pillSoon]}>
-                      {t('territories.desk.hadOn', { date: formatDayShort(c.hadOn, lang) })}
-                    </Text>
-                  ) : null}
-                  {c.noCalls ? (
-                    <Text style={[s.pill, s.pillMuted]}>{t('territories.desk.noCalls', { count: c.noCalls })}</Text>
-                  ) : null}
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
+          {waiting ? (
+            <ActivityIndicator color={BRAND} style={{ marginVertical: 28 }} />
+          ) : (
+            <>
+              {distances?.said === 'failed' ? (
+                <Text style={s.small}>{t('territories.desk.nearFailed')}</Text>
+              ) : distances?.said === 'unknown' ? (
+                <Text style={s.small}>{t('territories.desk.homeUnknown')}</Text>
+              ) : null}
+              {near.length ? (
+                <>
+                  <Text style={s.section}>{t('territories.desk.nearTitle')}</Text>
+                  <Text style={s.nearHint}>{t('territories.desk.nearHint', { km: NEAR_KM })}</Text>
+                  <View style={s.card}>
+                    {near.slice(0, nearAll || q ? near.length : NEAR_ROWS).map(rowOf)}
+                    {!nearAll && !q && near.length > NEAR_ROWS ? (
+                      <Pressable
+                        onPress={() => setNearAll(true)}
+                        style={({ pressed }) => [s.moreRow, pressed && { opacity: 0.7 }]}
+                        accessibilityRole="button"
+                      >
+                        <Text style={s.moreRowText}>
+                          {t('territories.desk.more', { count: near.length - NEAR_ROWS })}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                </>
+              ) : null}
+              {rest.length || !near.length ? (
+                <>
+                  <Text style={s.section}>
+                    {t(near.length ? 'territories.desk.restTitle' : 'territories.desk.freeTitle')}
+                  </Text>
+                  <View style={s.card}>
+                    {rest.length === 0 ? <Text style={s.muted}>{t('territories.desk.freeNone')}</Text> : null}
+                    {rest.slice(0, 40).map(rowOf)}
+                  </View>
+                </>
+              ) : null}
+            </>
+          )}
+        </>
+      )}
 
       {chosen ? (
         <View style={s.confirm}>
@@ -1140,6 +1286,10 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: INK },
   chipText: { fontFamily: 'Manrope_700Bold', fontSize: 12.5, color: MUTED },
   chipTextOn: { color: '#fff' },
+  km: { maxWidth: 66, textAlign: 'right', fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: '#0b6075' },
+  nearHint: { fontFamily: 'Manrope_500Medium', fontSize: 13, lineHeight: 18, color: '#526074', marginTop: -4, marginBottom: 8, marginLeft: 4 },
+  moreRow: { minHeight: 46, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: '#e9eef3', marginTop: 4 },
+  moreRowText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: BRAND },
   terr: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderRadius: 14 },
   terrOn: { backgroundColor: '#ecfeff', marginHorizontal: -8, paddingHorizontal: 8 },
   tile: { width: 46, height: 46, borderRadius: 13, backgroundColor: '#ecfeff', alignItems: 'center', justifyContent: 'center' },

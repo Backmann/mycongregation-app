@@ -87,13 +87,23 @@ assert.match(full, /onChange=\{setFilter\}/, 'the filter of the full map changes
 assert.match(full, /const \[homesOn, setHomesOn\] = useState\(false\)/, 'the homes are off at every opening');
 assert.match(full, /enabled: homesAllowed && homesOn/, 'the homes are asked for only when allowed and switched on');
 assert.match(full, /gcTime: 0/, 'the homes are not kept after closing');
-const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.](memberHomes|homesIn|near)|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
+const askers = execFileSync("git", ["grep", "-lE", "territoriesApi[.](memberHomes|homesIn|near|nearHome)[(]|homeMarks", "--", "*.tsx", "*.ts"], { cwd: ROOT, encoding: "utf8" })
   .trim()
   .split('\n');
 assert.deepEqual(
   askers.sort(),
-  ['app/(app)/cart/territory/[id].tsx', 'components/territories/AssignSheet.tsx', 'components/territories/FullMap.tsx'],
+  [
+    'app/(app)/cart/desk.tsx',
+    'app/(app)/cart/territory/[id].tsx',
+    'components/territories/AssignSheet.tsx',
+    'components/territories/FullMap.tsx',
+  ],
   'only the full map, the territory’s own card and the giving out show where people live',
+);
+assert.match(
+  readFileSync(join(ROOT, 'app/(app)/cart/desk.tsx'), 'utf8'),
+  /enabled: seesHomes && !!entry\.publisherId,\s*retry: false,\s*staleTime: Infinity,\s*gcTime: 0/,
+  'the desk asks for distances only where allowed, and keeps nothing',
 );
 const giving = readFileSync(join(ROOT, 'components/territories/AssignSheet.tsx'), 'utf8');
 assert.match(
