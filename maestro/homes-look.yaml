@@ -1,0 +1,91 @@
+# Кто живёт на участке и свой переключатель карты (27 декабря 2026) — на
+# телефоне, на живых данных, ТОЛЬКО СМОТРИТ. Открывает участки из «Все» по
+# очереди, пока не встретит тот, где есть известный дом; снимает раздел «Кто
+# здесь живёт» и там, где дома есть, и там, где их нет. Потом «Мои контакты»
+# с переключателем «Не показывать мой дом на карте участков» — НЕ трогает его
+# и ничего не сохраняет.
+# Приложение открыто и разблокировано заранее (см. back-nav.yaml).
+appId: com.backmann.mycongregation
+name: Дома на участке и «Мои контакты»
+---
+# Чужое окно поверх приложения («Поделиться») — закрыть, не выбирая ничего.
+- runFlow:
+    when:
+      visible: "WhatsApp|Telegram"
+    commands:
+      - pressKey: back
+- openLink: mycongregation://cart/territories
+- runFlow:
+    when:
+      visible: "Позже|Later|Später"
+    commands:
+      - tapOn: "Позже|Later|Später"
+# Сначала список показывает только первоочередные; «Все» — все участки.
+# Экран помнит прокрутку с прошлого раза — ищем и выше, и ниже.
+- scrollUntilVisible:
+    element: "Все|All|Alle"
+    direction: UP
+    timeout: 25000
+    optional: true
+- scrollUntilVisible:
+    element: "Все|All|Alle"
+    direction: DOWN
+    timeout: 40000
+    centerElement: true
+- tapOn: "Все|All|Alle"
+- scrollUntilVisible:
+    element: "[A-ZÄÖÜ][a-zäöüß]{2,}\\d+ · .*"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: 01-list
+# Первая строка может быть срезана шапкой — берём вторую, третью и четвёртую.
+- scroll
+- evalScript: ${output.i = 1}
+- repeat:
+    times: 30
+    while:
+      notVisible: "(?i)(Кто здесь живёт|Who lives here|Wer hier wohnt) · \\d+"
+    commands:
+      - tapOn:
+          text: "[A-ZÄÖÜ][a-zäöüß]{2,}\\d+ · .*"
+          index: ${output.i}
+      # Открылась карточка, а не что-то другое: списка уже нет.
+      - assertNotVisible: "Все|All|Alle"
+      - scrollUntilVisible:
+          element: "(?i)(Не посещать|Do not call|Nicht besuchen) · \\d+"
+          direction: DOWN
+          timeout: 40000
+      - assertVisible: "(?i)(Кто здесь живёт|Who lives here|Wer hier wohnt).*"
+      - runFlow:
+          when:
+            visible: "Известных домов.*|No known homes.*|Keine bekannten Wohnungen.*"
+          commands:
+            - takeScreenshot: 02-nobody-here
+            - pressKey: back
+            - extendedWaitUntil:
+                visible: "[A-ZÄÖÜ][a-zäöüß]{2,}\\d+ · .*"
+                timeout: 20000
+            - evalScript: ${output.i = output.i + 1}
+            - runFlow:
+                when:
+                  true: ${output.i > 3}
+                commands:
+                  - scroll
+                  - waitForAnimationToEnd:
+                      timeout: 3000
+                  - evalScript: ${output.i = 1}
+- assertVisible: "(?i)(Кто здесь живёт|Who lives here|Wer hier wohnt) · \\d+"
+- takeScreenshot: 03-people-here
+- pressKey: back
+
+# «Мои контакты»: переключатель на месте, помещается, подпись под ним видна
+- openLink: mycongregation://profile/contacts
+- scrollUntilVisible:
+    element: "Иначе дом с вашим именем.*|Otherwise .*|Sonst .*"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- assertVisible: "Не показывать мой дом на карте участков|Do not show my home on the territory map|Meine Wohnung nicht auf der Gebietskarte zeigen"
+- takeScreenshot: 04-my-contacts
+- openLink: mycongregation://home
