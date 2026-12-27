@@ -8390,8 +8390,6 @@
       "holds_other": "Hat: {{count}} ({{list}})",
       "overdue_one": "{{count}} überfällig",
       "overdue_other": "{{count}} überfällig",
-      "months_one": "{{count}} Monat",
-      "months_other": "{{count}} Monate",
       "givenOn": "Ausgegeben am",
       "earlier": "Rückwirkend: Dieses Datum steht in der S-13 und beim Verkündiger.",
       "from": "Nicht vor dem {{date}} – da kam das Gebiet zurück.",

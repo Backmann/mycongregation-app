@@ -8390,8 +8390,6 @@
       "holds_other": "Holds: {{count}} ({{list}})",
       "overdue_one": "{{count}} overdue",
       "overdue_other": "{{count}} overdue",
-      "months_one": "{{count}} month",
-      "months_other": "{{count}} months",
       "givenOn": "Given out on",
       "earlier": "An earlier day: this date goes into the S-13 and to the publisher.",
       "from": "Not before {{date}} — it came back then.",
