@@ -1,0 +1,52 @@
+# Окно «Выдать участок» (R-76, 27 декабря 2026) — на телефоне, на живых
+# данных, ТОЛЬКО СМОТРИТ. Никого не выбирает: пока человек не выбран, кнопка
+# внизу — «Выберите, кому», и выдать участок нельзя. Открывает окно, смотрит
+# группы, «А–Я», даты по «Изменить» и закрывает его «Отменой».
+# Приложение открыто и разблокировано заранее (см. back-nav.yaml).
+appId: com.backmann.mycongregation
+name: Окно «Выдать участок»
+---
+- openLink: mycongregation://home
+- openLink: mycongregation://cart/territories
+- runFlow:
+    when:
+      visible: "Позже|Later|Später"
+    commands:
+      - tapOn: "Позже|Later|Später"
+# Экран помнит прокрутку с прошлого раза — ищем и ниже, и выше.
+- scrollUntilVisible:
+    element: "Выдать|Assign|Ausgeben"
+    direction: DOWN
+    timeout: 20000
+    optional: true
+- scrollUntilVisible:
+    element: "Выдать|Assign|Ausgeben"
+    direction: UP
+    timeout: 25000
+    centerElement: true
+- tapOn:
+    text: "Выдать|Assign|Ausgeben"
+    index: 0
+- extendedWaitUntil:
+    visible: "А–Я|A–Z"
+    timeout: 15000
+# Открылось окно выдачи и никто не выбран — иначе дальше не идём.
+- assertVisible: "Выдать участок|Assign territory|Gebiet ausgeben"
+- assertVisible: "Выберите, кому|Choose whom|Wem ausgeben\\?"
+- takeScreenshot: 01-groups
+- tapOn: "А–Я|A–Z"
+- takeScreenshot: 02-by-name
+- tapOn: "А–Я|A–Z"
+- tapOn: "Изменить|Change|Ändern"
+- assertVisible: "Готово|Done|Fertig"
+- takeScreenshot: 03-days
+- tapOn: "Готово|Done|Fertig"
+- scrollUntilVisible:
+    element: "(Уже с участком|Already have one|Haben schon ein Gebiet).*"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Выберите, кому|Choose whom|Wem ausgeben\\?"
+- takeScreenshot: 04-lower
+- tapOn: "Отмена|Cancel|Abbrechen"
+- assertNotVisible: "Выберите, кому|Choose whom|Wem ausgeben\\?"
+- openLink: mycongregation://home
