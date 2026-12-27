@@ -10516,6 +10516,7 @@
       "house": "This house is not in the official list. Check the street and number.",
       "address": "The street and number could not be read. Best is “Street 5, postcode Town”.",
       "place": "This address is outside our territories and will not be on the map."
-    }
+    },
+    "placeAsk": "There is no such house in our territories in this town."
   }
 }

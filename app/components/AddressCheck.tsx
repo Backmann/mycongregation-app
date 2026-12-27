@@ -56,7 +56,7 @@ export function AddressCheck({ value, onPick }: { value: string | undefined; onP
           size={16}
           color={quiet ? '#64748b' : '#b45309'}
         />
-        <Text style={[s.text, quiet ? s.quiet : s.warn]}>{t(`addressCheck.why.${data.why}`)}</Text>
+        <Text style={[s.text, quiet ? s.quiet : s.warn]}>{t(data.why === 'place' && ask ? 'addressCheck.placeAsk' : `addressCheck.why.${data.why}`)}</Text>
       </View>
       {ask ? <Text style={s.maybe}>{t('addressCheck.maybe')}</Text> : null}
       {data.suggestions.map((one) => (

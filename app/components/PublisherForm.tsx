@@ -1,7 +1,8 @@
 import { KeyboardScroll } from './KeyboardScroll';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -81,6 +82,14 @@ export function PublisherForm({
   const { user } = useAuth();
   // The same door the server uses: pastoral facts are for admins and elders.
   const canSeePastoral = user?.role === 'admin' || user?.role === 'elder';
+
+  // A browser brings the field just inside the edge: what is said under it
+  // would be out of sight.
+  useEffect(() => {
+    if (!focusAddress || Platform.OS !== 'web') return;
+    const id = setTimeout(() => document.activeElement?.scrollIntoView({ block: 'center' }), 50);
+    return () => clearTimeout(id);
+  }, [focusAddress]);
 
   const GENDER_OPTIONS: { value: Gender; label: string }[] = [
     { value: 'brother', label: t('publishers.gender.brother') },

@@ -10516,6 +10516,7 @@
       "house": "Dieses Haus steht nicht im amtlichen Verzeichnis. Bitte Straße und Hausnummer prüfen.",
       "address": "Straße und Hausnummer waren nicht lesbar. Am besten: „Straße 5, PLZ Ort“.",
       "place": "Diese Adresse liegt außerhalb unserer Gebiete und erscheint nicht auf der Karte."
-    }
+    },
+    "placeAsk": "In diesem Ort gibt es dieses Haus in unseren Gebieten nicht."
   }
 }

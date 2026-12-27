@@ -13,7 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -96,14 +96,15 @@ export function PublisherDetail({
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [editing, setEditing] = useState(false);
+  const navigation = useNavigation();
   const [atAddress, setAtAddress] = useState(false);
   useEffect(() => {
     if (!editAddress) return;
     setAtAddress(true);
     setEditing(true);
     // Once: leaving the form must not open it again.
-    router.setParams({ edit: undefined });
-  }, [editAddress, id]);
+    navigation.setParams({ edit: undefined } as never);
+  }, [editAddress, navigation]);
   const confirmContactsMutation = useMutation({
     mutationFn: () => publishersApi.confirmContacts(id as string),
     onSuccess: () => {
@@ -361,7 +362,10 @@ export function PublisherDetail({
         actions={{
           canEdit: canEditPublishers,
           canS21: canGenerateS21 && publisher.appointment !== 'student',
-          onEdit: () => setEditing(true),
+          onEdit: () => {
+            setAtAddress(false);
+            setEditing(true);
+          },
           onS21: () => setS21Open(true),
           onConfirmContacts: () => confirmContactsMutation.mutate(),
           confirmingContacts: confirmContactsMutation.isPending,
