@@ -40,8 +40,8 @@ name: Проверка адреса при вводе
       visible: "Возможно, вы имели в виду:"
     commands:
       - tapOn:
-          below:
-            text: "Возможно, вы имели в виду:"
+          text: "Вставить адрес: .*"
+          index: 0
       - extendedWaitUntil:
           visible: "Дом найден на карте"
           timeout: 10000
