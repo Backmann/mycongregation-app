@@ -1,5 +1,5 @@
 # Кто живёт на участке и свой переключатель карты (27 декабря 2026) — на
-# телефоне, на живых данных, ТОЛЬКО СМОТРИТ. Открывает свободные участки по
+# телефоне, на живых данных, ТОЛЬКО СМОТРИТ. Ищет участки по цифре и открывает по
 # очереди, пока не встретит тот, где есть известный дом; снимает раздел «Кто
 # здесь живёт» и там, где дома есть, и там, где их нет. Потом «Мои контакты»
 # с переключателем «Не показывать мой дом на карте участков» — НЕ трогает его
@@ -14,20 +14,29 @@ name: Дома на участке и «Мои контакты»
       visible: "Позже|Later|Später"
     commands:
       - tapOn: "Позже|Later|Später"
+# Без поиска список показывает только первоочередные; поиск — по всем.
 - scrollUntilVisible:
-    element: "(Свободен|Free|Frei)( · .*)?"
+    element: "Номер, место или фамилия|Number, place or surname|Nummer, Ort oder Nachname"
     direction: DOWN
     timeout: 40000
+    centerElement: true
+- tapOn: "Номер, место или фамилия|Number, place or surname|Nummer, Ort oder Nachname"
+- inputText: "1"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "[A-ZÄÖÜ][A-Za-zÄÖÜäöüß. -]*\\d+ · .*"
+    direction: DOWN
+    timeout: 20000
     centerElement: true
 - takeScreenshot: 01-list
 - evalScript: ${output.i = 0}
 - repeat:
-    times: 24
+    times: 30
     while:
       notVisible: "(?i)(Кто здесь живёт|Who lives here|Wer hier wohnt) · \\d+"
     commands:
       - tapOn:
-          text: "(Свободен|Free|Frei)( · .*)?"
+          text: "[A-ZÄÖÜ][A-Za-zÄÖÜäöüß. -]*\\d+ · .*"
           index: ${output.i}
       - scrollUntilVisible:
           element: "(?i)(Не посещать|Do not call|Nicht besuchen) · \\d+"
@@ -41,7 +50,7 @@ name: Дома на участке и «Мои контакты»
             - takeScreenshot: 02-nobody-here
             - pressKey: back
             - extendedWaitUntil:
-                visible: "(Свободен|Free|Frei)( · .*)?"
+                visible: "[A-ZÄÖÜ][A-Za-zÄÖÜäöüß. -]*\\d+ · .*"
                 timeout: 20000
             - evalScript: ${output.i = output.i + 1}
             - runFlow:
