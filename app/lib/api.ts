@@ -9233,7 +9233,20 @@ export interface TerritoryPeople {
   unknown: number;
 }
 
+/** Is an address being typed on the map; `off`: no territories are kept here (R-78). */
+export type AddressCheckResult =
+  | { state: "off" }
+  | { state: "found" }
+  | {
+      state: "unknown";
+      why: MemberHomes["notFound"][number]["why"];
+      suggestions: string[];
+    };
+
 export const territoriesApi = {
+  /** In the body: an address does not belong in an address line. */
+  checkAddress: async (address: string): Promise<AddressCheckResult> =>
+    (await api.post<AddressCheckResult>("/territories/address-check", { address })).data,
   homesIn: async (id: string): Promise<TerritoryPeople> =>
     (await api.get<TerritoryPeople>(`/territories/${id}/member-homes`)).data,
   memberHomes: async (): Promise<MemberHomes> =>

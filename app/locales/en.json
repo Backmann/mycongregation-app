@@ -8269,7 +8269,9 @@
         "house": "No such house in the official list: check street and number",
         "address": "The address could not be read",
         "place": "The house is not in a territory of that town"
-      }
+      },
+      "homesFix": "Correct the address: {{name}}",
+      "homesFixHint": "Tap a name to correct the address. “Street 5, postcode Town” is read best."
     },
     "tone": {
       "held": "Checked out",
@@ -10504,5 +10506,17 @@
     "guestPlaceholder": "First and last name",
     "guestHint": "For example, a brother of the invited congregation or the visit’s guest. Add the congregation after a comma if needed.",
     "themeAdd": "+ Add the theme"
+  },
+  "addressCheck": {
+    "found": "House found on the map",
+    "maybe": "Perhaps you meant:",
+    "take": "Use the address: {{address}}",
+    "why": {
+      "town": "The town is missing from the address.",
+      "house": "This house is not in the official list. Check the street and number.",
+      "address": "The street and number could not be read. Best is “Street 5, postcode Town”.",
+      "place": "This address is outside our territories and will not be on the map."
+    },
+    "placeAsk": "There is no such house in our territories in this town."
   }
 }

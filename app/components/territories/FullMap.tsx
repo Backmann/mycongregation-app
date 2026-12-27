@@ -51,6 +51,7 @@ export function FullMap({
   homesAllowed,
   onClose,
   onOpen,
+  onFixAddress,
   onGive,
 }: {
   rows: { row: TerritoryRow; tone: TerritoryTone }[];
@@ -62,6 +63,8 @@ export function FullMap({
   homesAllowed: boolean;
   onClose: () => void;
   onOpen: (id: string) => void;
+  /** To the address in somebody's card; left out for whoever may not edit cards. */
+  onFixAddress?: (publisherId: string) => void;
   /** Left out for whoever may not give out. */
   onGive?: (id: string) => void;
 }) {
@@ -299,15 +302,32 @@ export function FullMap({
               // keyboard-ok: names to read, no field in it.
               <ScrollView style={s.lostList}>
                 {LOST_WHY.map((why) => {
-                  const names = homes.notFound.filter((p) => p.why === why).map((p) => p.name);
-                  return names.length ? (
+                  const people = homes.notFound.filter((p) => p.why === why);
+                  return people.length ? (
                     <View key={why} style={s.lostGroup}>
                       <Text style={s.lostWhy}>{t(`territories.map.homesWhy.${why}`)}</Text>
-                      <Text style={s.homesLine}>{names.join(', ')}</Text>
+                      {onFixAddress ? (
+                        <View style={s.lostNames}>
+                          {people.map((p) => (
+                            <Pressable
+                              key={p.id}
+                              onPress={() => onFixAddress(p.id)}
+                              style={({ pressed }) => [s.lostName, pressed && { opacity: 0.6 }]}
+                              accessibilityRole="link"
+                              accessibilityLabel={t('territories.map.homesFix', { name: p.name })}
+                            >
+                              <Text style={s.lostText}>{p.name}</Text>
+                              <Ionicons name="create-outline" size={15} color={BRAND} />
+                            </Pressable>
+                          ))}
+                        </View>
+                      ) : (
+                        <Text style={s.homesLine}>{people.map((p) => p.name).join(', ')}</Text>
+                      )}
                     </View>
                   ) : null;
                 })}
-                <Text style={s.lostHint}>{t('territories.map.homesNotFoundHint')}</Text>
+                <Text style={s.lostHint}>{t(onFixAddress ? 'territories.map.homesFixHint' : 'territories.map.homesNotFoundHint')}</Text>
               </ScrollView>
             ) : null}
           </View>
@@ -465,6 +485,18 @@ const s = StyleSheet.create({
   lostText: { fontFamily: 'Manrope_700Bold', fontSize: 13.5, color: BRAND },
   lostList: { width: '100%', maxHeight: 200 },
   lostGroup: { marginBottom: 8 },
+  lostNames: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
+  lostName: {
+    minHeight: 40,
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: LINE,
+    borderRadius: 10,
+  },
   lostWhy: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: MUTED },
   lostHint: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 4 },
   dot: { width: 10, height: 10, borderRadius: 3 },

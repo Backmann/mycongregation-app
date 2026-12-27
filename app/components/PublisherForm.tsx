@@ -1,7 +1,8 @@
 import { KeyboardScroll } from './KeyboardScroll';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Switch,
@@ -9,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { FormField } from './FormField';
+import { AddressCheck } from './AddressCheck';
 import { DateField } from './DateField';
 import { FormSection } from './FormSection';
 import { FormChips } from './FormChips';
@@ -52,6 +54,8 @@ interface Props {
   onCorrectPioneerKind?: (kind: PioneerType) => Promise<unknown>;
   /** The card being edited — for what ending a pioneer's service would meet. */
   publisherId?: string;
+  /** Opened to put the address right (R-78): the cursor is there. */
+  focusAddress?: boolean;
 }
 
 const PERMANENT_KINDS: PioneerType[] = ['regular', 'special', 'missionary'];
@@ -69,6 +73,7 @@ export function PublisherForm({
   onSubmit,
   onCorrectPioneerKind,
   publisherId,
+  focusAddress,
   onCancel,
   isSubmitting,
   submitLabel,
@@ -77,6 +82,14 @@ export function PublisherForm({
   const { user } = useAuth();
   // The same door the server uses: pastoral facts are for admins and elders.
   const canSeePastoral = user?.role === 'admin' || user?.role === 'elder';
+
+  // A browser brings the field just inside the edge: what is said under it
+  // would be out of sight.
+  useEffect(() => {
+    if (!focusAddress || Platform.OS !== 'web') return;
+    const id = setTimeout(() => document.activeElement?.scrollIntoView({ block: 'center' }), 50);
+    return () => clearTimeout(id);
+  }, [focusAddress]);
 
   const GENDER_OPTIONS: { value: Gender; label: string }[] = [
     { value: 'brother', label: t('publishers.gender.brother') },
@@ -399,7 +412,11 @@ export function PublisherForm({
           value={form.address}
           onChangeText={(v) => update('address', v)}
           multiline
+          autoFocus={focusAddress}
         />
+        {form.homeOffMap ? null : (
+          <AddressCheck value={form.address} onPick={(v) => update('address', v)} />
+        )}
         {form.homeOffMap !== undefined ? (
           <View style={styles.circumstanceRow}>
             <View style={styles.circumstanceText}>

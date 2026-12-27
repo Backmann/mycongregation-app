@@ -30,6 +30,7 @@ import { NoAccess } from '../../../components/NoAccess';
 import { TerritoryImport } from '../../../components/territories/TerritoryImport';
 import { NoCallReview } from '../../../components/territories/NoCallReview';
 import { TerritoryMap, type MapShape, type MapView } from '../../../components/territories/TerritoryMap';
+import { usePermissions } from '../../../lib/permissions';
 import { FullMap } from '../../../components/territories/FullMap';
 import { AssignSheet } from '../../../components/territories/AssignSheet';
 import { CampaignSheet } from '../../../components/territories/CampaignSheet';
@@ -136,6 +137,7 @@ export default function TerritoriesScreen() {
   const [mapPlace, setMapPlace] = useState<[number, number] | null>(null);
   // The full map (25 December 2026), and where the person moved the map:
   // the small one and the full one share it.
+  const { canEditPublishers } = usePermissions();
   const params = useLocalSearchParams<{ map?: string }>();
   const [fullMap, setFullMap] = useState(params.map === 'full');
   const mapView = useRef<MapView | null>(null);
@@ -388,6 +390,14 @@ export default function TerritoriesScreen() {
             closeFullMap();
             router.push(`/cart/territory/${id}`);
           }}
+          onFixAddress={
+            canEditPublishers
+              ? (id) => {
+                  closeFullMap();
+                  router.push(`/publishers/${id}?edit=address`);
+                }
+              : undefined
+          }
           onGive={
             a.keeps
               ? (id) => {

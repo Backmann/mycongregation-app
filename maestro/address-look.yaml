@@ -1,0 +1,47 @@
+# Подсказка под адресом видна над клавиатурой? (27 декабря 2026, R-78)
+#
+# НИЧЕГО НЕ СОХРАНЯЕТ: форма новой карточки, в поле адреса вводится
+# выдуманный адрес без города, снимок, подсказка вставляется, снимок, и
+# выход назад без кнопки «Сохранить». Адреса людей не открываются.
+appId: com.backmann.mycongregation
+name: Проверка адреса при вводе
+---
+- stopApp
+- openLink: mycongregation://home
+- runFlow:
+    when:
+      visible: "Позже|Later|Später"
+    commands:
+      - tapOn: "Позже|Later|Später"
+- extendedWaitUntil:
+    visible: { id: "tab-home" }
+    timeout: 30000
+- openLink: mycongregation://publishers/new
+- extendedWaitUntil:
+    visible: "Новый возвещатель|Имя.*"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Адрес"
+    centerElement: true
+- tapOn:
+    below:
+      text: "Адрес"
+- inputText: "Bahnhofstr. 5"
+- extendedWaitUntil:
+    visible: { id: "address-check" }
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: address-01-hint-over-keyboard
+- runFlow:
+    when:
+      visible: "Возможно, вы имели в виду:"
+    commands:
+      - tapOn:
+          below:
+            text: "Возможно, вы имели в виду:"
+      - extendedWaitUntil:
+          visible: "Дом найден на карте"
+          timeout: 10000
+      - takeScreenshot: address-02-taken
+- hideKeyboard
+- back
