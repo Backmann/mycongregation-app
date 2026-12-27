@@ -4588,7 +4588,7 @@
     "listDue": "Contacts not confirmed this year",
     "listNoAccount": "No account — the secretary confirms",
     "homeOffMap": "Do not show my home on the territory map",
-    "homeOffMapHint": "Otherwise the territory servant, the service committee and the administrators see your home with your name on the map. It helps them to choose a territory near you."
+    "homeOffMapHint": "Otherwise the territory servant, the service committee and the administrators see your home with your name on the map and, when assigning, its distance to the territory. It helps them to choose a territory near you."
   },
   "profileExtra": {
     "songsSub": "Bring in the congregation's songbook",
@@ -5161,7 +5161,8 @@
     },
     "onlyPerson": "Only: {{name}} ✕",
     "memberHomes": "the map “Where people live”",
-    "territoryHomes": "who lives in the territory"
+    "territoryHomes": "who lives in the territory",
+    "territoryNear": "how far homes are from the territory"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
@@ -8389,8 +8390,6 @@
       "holds_other": "Holds: {{count}} ({{list}})",
       "overdue_one": "{{count}} overdue",
       "overdue_other": "{{count}} overdue",
-      "months_one": "{{count}} month",
-      "months_other": "{{count}} months",
       "givenOn": "Given out on",
       "earlier": "An earlier day: this date goes into the S-13 and to the publisher.",
       "from": "Not before {{date}} — it came back then.",
@@ -8403,7 +8402,39 @@
         "beforeShape": "Not before {{date}} — the territory has had these borders since then."
       },
       "soon": "Four months from that day ({{date}}) have passed or are about to. Set to a month from today; you can change it.",
-      "fromShape": "Not before {{date}} — the territory has had these borders since then."
+      "fromShape": "Not before {{date}} — the territory has had these borders since then.",
+      "abc": "A–Z",
+      "byName": "Everyone by name",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "show": "Show",
+      "km": "≈ {{km}} km",
+      "livesHere": "lives here",
+      "noRecord": "Without a territory since {{date}}",
+      "without_one": "Without a territory for {{count}} month",
+      "without_other": "Without a territory for {{count}} months",
+      "withoutNew": "Without a territory for less than a month",
+      "asks_one": "Has been asking for {{count}} day",
+      "asks_other": "Has been asking for {{count}} days",
+      "asksToday": "Asked for a territory today",
+      "nearFailed": "The distances could not be loaded just now. You can assign without them.",
+      "idle_one": "Not worked for {{count}} month",
+      "idle_other": "Not worked for {{count}} months",
+      "daysToday": "Today, return by",
+      "daysFrom": "From {{from}}, return by",
+      "daysEdit": "Change",
+      "daysDone": "Done",
+      "groups": {
+        "asks": "Asking for a territory",
+        "near": "Live nearby",
+        "nearHint": "Up to {{km}} km from home to the territory, without one now",
+        "free": "Without a territory now",
+        "freeHint": "The longest first",
+        "none": "Without a territory since {{date}}",
+        "noneHint": "You know the reason",
+        "has": "Already have one"
+      },
+      "forGroup": "For the group:"
     },
     "my": {
       "title": "My territories",

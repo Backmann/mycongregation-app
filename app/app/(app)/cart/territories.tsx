@@ -1004,6 +1004,7 @@ export default function TerritoriesScreen() {
       {giving ? (
         <AssignSheet
           territoryId={giving}
+          lastCompletedOn={listQ.data?.find((r) => r.id === giving)?.lastCompletedOn}
           visible
           onClose={() => setGiving(null)}
           onPrint={(id) => setPrintIds([id])}
