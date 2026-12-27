@@ -488,6 +488,7 @@ export default function TerritoryScreen() {
       {giving ? (
         <AssignSheet
           territoryId={d.id}
+          lastCompletedOn={lastDone}
           visible
           onClose={() => setGiving(false)}
           onPrint={() => setPrinting(true)}

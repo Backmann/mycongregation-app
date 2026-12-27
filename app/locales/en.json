@@ -5161,7 +5161,8 @@
     },
     "onlyPerson": "Only: {{name}} ✕",
     "memberHomes": "the map “Where people live”",
-    "territoryHomes": "who lives in the territory"
+    "territoryHomes": "who lives in the territory",
+    "territoryNear": "how far homes are from the territory"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
@@ -8403,7 +8404,38 @@
         "beforeShape": "Not before {{date}} — the territory has had these borders since then."
       },
       "soon": "Four months from that day ({{date}}) have passed or are about to. Set to a month from today; you can change it.",
-      "fromShape": "Not before {{date}} — the territory has had these borders since then."
+      "fromShape": "Not before {{date}} — the territory has had these borders since then.",
+      "abc": "A–Z",
+      "byName": "Everyone by name",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "show": "Show",
+      "km": "≈ {{km}} km",
+      "livesHere": "lives here",
+      "noRecord": "No territory for a long time",
+      "without_one": "Without a territory for {{count}} month",
+      "without_other": "Without a territory for {{count}} months",
+      "withoutNew": "Without a territory for less than a month",
+      "asks_one": "Has been asking for {{count}} day",
+      "asks_other": "Has been asking for {{count}} days",
+      "asksToday": "Asked for a territory today",
+      "nearFailed": "The distances could not be loaded just now. You can assign without them.",
+      "idle_one": "Not worked for {{count}} month",
+      "idle_other": "Not worked for {{count}} months",
+      "daysToday": "Today, return by",
+      "daysFrom": "From {{from}}, return by",
+      "daysEdit": "Change",
+      "daysDone": "Done",
+      "groups": {
+        "asks": "Asking for a territory",
+        "near": "Live nearby",
+        "nearHint": "Up to {{km}} km from home to the territory, without one now",
+        "free": "Without a territory now",
+        "freeHint": "The longest first",
+        "none": "No territory for a long time",
+        "noneHint": "No records since {{date}} — you know the reason",
+        "has": "Already have one"
+      }
     },
     "my": {
       "title": "My territories",

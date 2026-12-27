@@ -54,6 +54,7 @@ export function GiveDays({
   dueLabel,
   afterDue,
   notesBelow = true,
+  sideBySide = false,
 }: {
   days: GiveDaysState;
   today: string;
@@ -68,6 +69,8 @@ export function GiveDays({
    * them below the edge (stand walk, 4 December 2026).
    */
   notesBelow?: boolean;
+  /** The two days beside each other: at a sheet's foot height is dear. */
+  sideBySide?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const day = (iso: string) => formatDayShort(iso, i18n.language);
@@ -75,9 +78,25 @@ export function GiveDays({
   // Why not earlier, said only for a reason of this territory's own.
   const bound = giveFrom && giveFrom.why !== 'kept' ? giveFrom : null;
   const p = days.problem;
+  const given = (
+    <DateField label={t('territories.assign.givenOn')} value={days.assignedOn} onChange={days.setAssignedOn} />
+  );
+  const due = (
+    <>
+      <DateField label={dueLabel} value={days.dueOn} onChange={days.setDueOn} />
+      {afterDue}
+    </>
+  );
   return (
-    <View style={s.wrap}>
-      <DateField label={t('territories.assign.givenOn')} value={days.assignedOn} onChange={days.setAssignedOn} />
+    <View style={sideBySide ? s.tight : s.wrap}>
+      {sideBySide ? (
+        <View style={s.pair}>
+          <View style={s.half}>{given}</View>
+          <View style={s.half}>{due}</View>
+        </View>
+      ) : (
+        given
+      )}
       {earlier && !p ? <Text style={s.hint}>{t('territories.assign.earlier')}</Text> : null}
       {earlier && bound && !p ? (
         <Text style={s.hint}>
@@ -86,10 +105,7 @@ export function GiveDays({
           })}
         </Text>
       ) : null}
-      <View style={s.due}>
-        <DateField label={dueLabel} value={days.dueOn} onChange={days.setDueOn} />
-        {afterDue}
-      </View>
+      {sideBySide ? null : <View style={s.due}>{due}</View>}
       {notesBelow ? <GiveNotes days={days} /> : null}
     </View>
   );
@@ -120,6 +136,9 @@ const WARN = '#92400e';
 
 const s = StyleSheet.create({
   wrap: { marginTop: 16, gap: 6 },
+  tight: { gap: 6 },
+  pair: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1, minWidth: 0, gap: 4 },
   due: { marginTop: 8, gap: 4 },
   hint: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, lineHeight: 17 },
   warn: {

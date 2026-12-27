@@ -8920,6 +8920,8 @@ export interface TerritoryCandidates {
   };
   /** The congregation's own day, which the form counts from (R-50). */
   today?: string;
+  /** The first day whose names are kept (R-76); an older server leaves it out. */
+  recordsFrom?: string;
   groups: { id: string; name: string; overseerPublisherId: string | null }[];
   people: {
     publisherId: string;
@@ -8929,6 +8931,13 @@ export interface TerritoryCandidates {
     holds: string[];
     overdue: number;
     hadThisOn: string | null;
+    /**
+     * The day his last territory came back (R-76); null — no record since
+     * `recordsFrom`, which is not «never». An older server leaves it out.
+     */
+    lastEndedOn?: string | null;
+    /** The day he asked for a territory, while the request is open. */
+    askedOn?: string | null;
     /** Sees his territories in the app; else a link or paper. */
     hasApp?: boolean;
   }[];
@@ -9406,6 +9415,9 @@ export const territoriesApi = {
     (await api.get<TerritoryDesk>("/territories/desk")).data,
   paper: async (assignmentId: string, wanted: boolean) =>
     (await api.put<{ id: string; paperWanted: boolean }>(`/territories/assignments/${assignmentId}/paper`, { wanted })).data,
+  /** How far their homes are from it (R-76): the readers of «Где живут» only. */
+  near: async (id: string): Promise<{ people: { publisherId: string; km: number }[] }> =>
+    (await api.get(`/territories/${id}/near`, { timeout: 8_000 })).data,
   candidates: async (id: string): Promise<TerritoryCandidates> =>
     (await api.get<TerritoryCandidates>(`/territories/${id}/candidates`)).data,
   assign: async (

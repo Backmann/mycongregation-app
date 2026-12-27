@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -16,9 +16,11 @@ import { router } from 'expo-router';
 import { extractErrorMessage, recutApi, territoriesApi } from '../../lib/api';
 import { RECUT_KEY } from '../../lib/recut';
 import { formatDateISO } from '../../lib/dates';
+import { formatDayShort } from '../../lib/territory-view';
+import { wholeMonths } from '../../lib/whom-to-give';
 import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
 import { HandOver } from './HandOver';
-import { PersonPicker } from './PersonPicker';
+import { WhomList } from './WhomList';
 import { RecutWaitingCard } from './RecutWaitingCard';
 import { GiveDays, GiveNotes, useGiveDays } from './GiveDays';
 
@@ -28,24 +30,28 @@ type Whom = 'person' | 'group';
  * «Выдать участок» (11 November 2026, mockup «Выдать участок»).
  *
  * Always to a person; «Участок группы» marks it for his group, and the
- * group is then the one whose members see it. Under each name: what he
- * holds now and when he last had this one — the two things the territory
- * servant weighs. Inactive and departed cards are not offered (the server
- * leaves them out and refuses them anyway).
+ * group is then the one whose members see it. Whom to give it to is
+ * <WhomList> (R-76, 27 December 2026): who asks, who lives near, who has
+ * been without one. Inactive and departed cards are not offered (the server
+ * leaves them out and refuses them anyway). The two days stand at the foot,
+ * beside the button: under a list of ninety people nobody saw them.
  */
 export function AssignSheet({
   territoryId,
+  lastCompletedOn,
   visible,
   onClose,
   onPrint,
 }: {
   territoryId: string;
+  /** When it was last worked: said at the top once it is over a year. */
+  lastCompletedOn?: string | null;
   visible: boolean;
   onClose: () => void;
   /** Offered on the web: once given out, print the holder's map. */
   onPrint?: (territoryId: string) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const { width } = useWindowDimensions();
   const today = formatDateISO(new Date());
@@ -87,6 +93,29 @@ export function AssignSheet({
     queryFn: () => territoriesApi.candidates(territoryId),
     enabled: visible,
   });
+  // How far from home (R-76): for the readers of «Где живут» alone — the
+  // assistant gives out by the same window without it. The list waits for
+  // it: a row that moves under a finger would give it to the wrong man. A
+  // failure takes the distances away, not the giving out.
+  const access = useQuery({
+    queryKey: ['territories', 'access'],
+    queryFn: () => territoriesApi.access(),
+    enabled: visible,
+    retry: false,
+  });
+  const nearQ = useQuery({
+    queryKey: ['territories', 'near', territoryId],
+    queryFn: () => territoriesApi.near(territoryId),
+    enabled: visible && access.data?.homes === true,
+    retry: false,
+    staleTime: 5 * 60_000,
+    meta: { inlineError: true },
+  });
+  const km = useMemo(
+    () => (nearQ.data ? new Map(nearQ.data.people.map((p) => [p.publisherId, p.km])) : null),
+    [nearQ.data],
+  );
+  const [daysOpen, setDaysOpen] = useState(false);
   // Since when and until when (R-50): the earliest day, and the
   // congregation's own today, come with the candidates — the form says it
   // before «Выдать», counted from the same day as the server.
@@ -105,6 +134,7 @@ export function AssignSheet({
     setError(null);
     setHanding(null);
     setAnyway(false);
+    setDaysOpen(false);
   }, [visible, today]);
 
   const person = q.data?.people.find((p) => p.publisherId === chosen) ?? null;
@@ -186,17 +216,82 @@ export function AssignSheet({
     );
   }
 
+  const idle = lastCompletedOn ? wholeMonths(lastCompletedOn, day0) : 0;
+  const day = (iso: string) => formatDayShort(iso, i18n.language);
+
   return (
     <Sheet
       visible={visible}
       title={t('territories.assign.title')}
-      subtitle={q.data ? q.data.territory.number : undefined}
+      subtitle={
+        q.data ? (
+          <View>
+            <Text style={s.number}>
+              {q.data.territory.number}
+              {q.data.territory.locality ? <Text style={s.place}>  {q.data.territory.locality}</Text> : null}
+            </Text>
+            {idle >= 12 ? (
+              <Text style={s.idle}>{t('territories.assign.idle', { count: idle })}</Text>
+            ) : null}
+          </View>
+        ) : undefined
+      }
       onClose={onClose}
       closeLabel={t('common.cancel')}
       // Rises from the edge on a phone, a card in the middle on a wide screen.
       variant={width >= 900 ? 'centered' : 'bottom'}
       footer={
         <View style={s.foot}>
+          {whom === 'group' && person ? (
+            <View>
+              <Text style={s.label}>{t('territories.assign.whichGroup')}</Text>
+              <View style={s.chips}>
+                {groups.map((g) => (
+                  <Pressable
+                    key={g.id}
+                    onPress={() => setGroupId(g.id)}
+                    style={[s.chip, groupId === g.id && s.chipOn]}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: groupId === g.id }}
+                    aria-checked={groupId === g.id}
+                  >
+                    <Text style={[s.chipText, groupId === g.id && s.chipTextOn]}>{g.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+          <View style={s.daysLine}>
+            <Text style={s.daysText}>
+              {days.earlier
+                ? t('territories.assign.daysFrom', { from: day(days.earlier) })
+                : t('territories.assign.daysToday')}
+              {days.dueOn ? <Text style={s.daysDue}> {day(days.dueOn)}</Text> : null}
+            </Text>
+            <Pressable
+              onPress={() => setDaysOpen(!daysOpen)}
+              style={s.daysBtn}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: daysOpen }}
+              aria-expanded={daysOpen}
+            >
+              <Text style={s.daysBtnText}>{t(daysOpen ? 'territories.assign.daysDone' : 'territories.assign.daysEdit')}</Text>
+            </Pressable>
+          </View>
+          {daysOpen ? (
+            <GiveDays
+              days={days}
+              today={day0}
+              giveFrom={giveFrom}
+              dueLabel={t('territories.assign.dueOn')}
+              notesBelow={false}
+              sideBySide
+              afterDue={
+                months > 0 ? <Text style={s.meta}>{t('territories.assign.months', { count: months })}</Text> : null
+              }
+            />
+          ) : null}
           <GiveNotes days={days} />
           {error ? <Text style={s.error}>{error}</Text> : null}
           <Pressable
@@ -245,9 +340,11 @@ export function AssignSheet({
         <Text style={s.hint}>{t('territories.assign.groupHint')}</Text>
       ) : null}
 
-      <PersonPicker
+      {nearQ.isError ? <Text style={s.hint}>{t('territories.assign.nearFailed')}</Text> : null}
+      <WhomList
         data={q.data}
-        loading={q.isLoading}
+        km={km}
+        loading={q.isLoading || access.isLoading || nearQ.isLoading}
         error={q.error}
         chosen={chosen}
         onChoose={(p) => {
@@ -255,46 +352,21 @@ export function AssignSheet({
           setGroupId(null);
         }}
       />
-
-      {whom === 'group' && person ? (
-        <View style={s.groups}>
-          <Text style={s.label}>{t('territories.assign.whichGroup')}</Text>
-          <View style={s.chips}>
-            {groups.map((g) => (
-              <Pressable
-                key={g.id}
-                onPress={() => setGroupId(g.id)}
-                style={[s.chip, groupId === g.id && s.chipOn]}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: groupId === g.id }}
-                aria-checked={groupId === g.id}
-              >
-                <Text style={[s.chipText, groupId === g.id && s.chipTextOn]}>{g.name}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
-
-      <GiveDays
-        days={days}
-        today={day0}
-        giveFrom={giveFrom}
-        dueLabel={t('territories.assign.dueOn')}
-        notesBelow={false}
-        afterDue={
-          months > 0 ? <Text style={s.meta}>{t('territories.assign.months', { count: months })}</Text> : null
-        }
-      />
     </Sheet>
   );
 }
 
 const s = StyleSheet.create({
+  number: { fontFamily: 'Manrope_800ExtraBold', fontSize: 15.5, lineHeight: 21, color: BRAND },
+  place: { fontFamily: 'Manrope_500Medium', fontSize: 13.5, color: MUTED },
+  idle: { fontFamily: 'Manrope_600SemiBold', fontSize: 13.5, lineHeight: 19, color: '#b91c1c' },
+  daysLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 4 },
+  daysText: { flex: 1, fontFamily: 'Manrope_500Medium', fontSize: 14, lineHeight: 20, color: '#526074' },
+  daysDue: { fontFamily: 'Manrope_700Bold', color: INK },
+  daysBtn: { minHeight: 32, justifyContent: 'center' },
+  daysBtnText: { fontFamily: 'Manrope_700Bold', fontSize: 14, color: BRAND },
   hint: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 8 },
   meta: { fontFamily: 'Manrope_500Medium', fontSize: 12.5, color: MUTED, marginTop: 2 },
-  groups: { marginTop: 16 },
   label: { fontFamily: 'Manrope_700Bold', fontSize: 13, color: INK, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: LINE },

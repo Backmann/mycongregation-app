@@ -8,7 +8,7 @@ export type DocKey = 'impressum' | 'privacy' | 'terms' | 'disclaimer' | 'sources
 export type Block = { h?: string; p?: string; li?: string[] };
 export type Doc = { title: string; tab: string; blocks: Block[] };
 
-export const LEGAL_UPDATED = '26.12.2026';
+export const LEGAL_UPDATED = '27.12.2026';
 
 /**
  * Chrome strings for the legal screen itself (header title + footer notes).
@@ -77,7 +77,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
         { li: [
           'Организация встреч, назначений и служения — согласие (ст. 6(1)(a)) и законный интерес собрания (ст. 6(1)(f)); для религиозных данных — ст. 9(2)(a)/(d).',
           'Учётная запись, вход и безопасность — ст. 6(1)(b)/(f).',
-          'Карта участков: дом члена собрания показывается на ней с именем (место определяется по адресу из его карточки и не сохраняется), чтобы дать участок ближе к дому — законный интерес собрания (ст. 6(1)(f)), ст. 9(2)(a)/(d). Видят только ответственный за участки, служебный комитет и администраторы; просмотры записываются в журнал. Возразить можно в любой момент: Профиль → Мои контакты → «Не показывать мой дом на карте участков».',
+          'Карта участков: дом члена собрания показывается на ней с именем (место определяется по адресу из его карточки и не сохраняется), чтобы дать участок ближе к дому; при выдаче рядом с именем показывается расстояние от дома до участка — законный интерес собрания (ст. 6(1)(f)), ст. 9(2)(a)/(d). Видят только ответственный за участки, служебный комитет и администраторы; просмотры записываются в журнал. Возразить можно в любой момент: Профиль → Мои контакты → «Не показывать мой дом на карте участков».',
         ] },
         { h: 'Кому передаются данные (субпроцессоры)' },
         { li: [
@@ -196,7 +196,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
         { li: [
           'Organisation von Zusammenkünften, Zuteilungen und Dienst — Einwilligung (Art. 6(1)(a)) und berechtigtes Interesse der Versammlung (Art. 6(1)(f)); für religiöse Daten Art. 9(2)(a)/(d).',
           'Konto, Anmeldung und Sicherheit — Art. 6(1)(b)/(f).',
-          'Gebietskarte: Das Haus eines Mitglieds wird dort mit Namen angezeigt (der Ort wird aus der Anschrift bestimmt und nicht gespeichert), um ein Gebiet in Wohnortnähe zuzuteilen — berechtigtes Interesse der Versammlung (Art. 6(1)(f)), Art. 9(2)(a)/(d). Sichtbar nur für den Gebietsdiener, das Dienstkomitee und die Administratoren; Aufrufe werden protokolliert. Widerspruch ist jederzeit möglich: Profil → Meine Kontaktdaten → „Meine Wohnung nicht auf der Gebietskarte zeigen“.',
+          'Gebietskarte: Das Haus eines Mitglieds wird dort mit Namen angezeigt (der Ort wird aus der Anschrift bestimmt und nicht gespeichert), um ein Gebiet in Wohnortnähe zuzuteilen; bei der Zuteilung wird neben dem Namen die Entfernung von der Wohnung zum Gebiet angezeigt — berechtigtes Interesse der Versammlung (Art. 6(1)(f)), Art. 9(2)(a)/(d). Sichtbar nur für den Gebietsdiener, das Dienstkomitee und die Administratoren; Aufrufe werden protokolliert. Widerspruch ist jederzeit möglich: Profil → Meine Kontaktdaten → „Meine Wohnung nicht auf der Gebietskarte zeigen“.',
         ] },
         { h: 'Empfänger (Auftragsverarbeiter)' },
         { li: [
@@ -315,7 +315,7 @@ export const LEGAL: Record<Lang, Record<DocKey, Doc>> = {
         { li: [
           'Organizing meetings, assignments and ministry — consent (Art. 6(1)(a)) and the legitimate interest of the congregation (Art. 6(1)(f)); for religious data Art. 9(2)(a)/(d).',
           'Account, login and security — Art. 6(1)(b)/(f).',
-          'Territory map: a member\u2019s home is shown on it with the name (the place is worked out from the address on the card and is not stored), so that a territory near home can be assigned — legitimate interest of the congregation (Art. 6(1)(f)), Art. 9(2)(a)/(d). Visible only to the territory servant, the service committee and the administrators; views are logged. You may object at any time: Profile → My contacts → “Do not show my home on the territory map”.',
+          'Territory map: a member\u2019s home is shown on it with the name (the place is worked out from the address on the card and is not stored), so that a territory near home can be assigned; when one is assigned, the distance from the home to it is shown beside the name — legitimate interest of the congregation (Art. 6(1)(f)), Art. 9(2)(a)/(d). Visible only to the territory servant, the service committee and the administrators; views are logged. You may object at any time: Profile → My contacts → “Do not show my home on the territory map”.',
         ] },
         { h: 'Recipients (processors)' },
         { li: [

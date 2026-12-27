@@ -105,6 +105,8 @@ const STEPS = [
   ['Коммиты по-английски', 'node', ['scripts/check-commit-english.mjs']],
   ['Участки: проверка и места', 'node', ['scripts/check-territory-place.mjs']],
   ['Участки: деловая территория', 'node', ['scripts/check-business-view.mjs']],
+  // Whom a territory is offered to first, and to whom distances are not shown (R-76).
+  ['Участки: кому выдать', 'node', ['scripts/check-whom-to-give.mjs']],
   ['Участки: выдача и приём', 'node', ['scripts/check-desk.mjs']],
   ['Участки: на группы', 'node', ['scripts/check-division.mjs']],
   ['Участки: куда идти', 'node', ['scripts/check-way.mjs']],

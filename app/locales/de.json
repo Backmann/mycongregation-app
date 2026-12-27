@@ -5161,7 +5161,8 @@
     },
     "onlyPerson": "Nur: {{name}} ✕",
     "memberHomes": "die Karte „Wer wo wohnt“",
-    "territoryHomes": "wer im Gebiet wohnt"
+    "territoryHomes": "wer im Gebiet wohnt",
+    "territoryNear": "Entfernung der Wohnungen zum Gebiet"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",
@@ -8403,7 +8404,38 @@
         "beforeShape": "Nicht vor dem {{date}} – seitdem hat das Gebiet diese Grenzen."
       },
       "soon": "Vier Monate ab diesem Tag ({{date}}) sind vorbei oder fast vorbei. Gesetzt auf einen Monat ab heute – änderbar.",
-      "fromShape": "Nicht vor dem {{date}} – seitdem hat das Gebiet diese Grenzen."
+      "fromShape": "Nicht vor dem {{date}} – seitdem hat das Gebiet diese Grenzen.",
+      "abc": "A–Z",
+      "byName": "Alle nach Namen",
+      "more_one": "{{count}} weiteren zeigen",
+      "more_other": "{{count}} weitere zeigen",
+      "show": "Anzeigen",
+      "km": "≈ {{km}} km",
+      "livesHere": "wohnt hier",
+      "noRecord": "Lange kein Gebiet",
+      "without_one": "Seit {{count}} Monat ohne Gebiet",
+      "without_other": "Seit {{count}} Monaten ohne Gebiet",
+      "withoutNew": "Seit weniger als einem Monat ohne Gebiet",
+      "asks_one": "Bittet seit {{count}} Tag um ein Gebiet",
+      "asks_other": "Bittet seit {{count}} Tagen um ein Gebiet",
+      "asksToday": "Bittet seit heute um ein Gebiet",
+      "nearFailed": "Die Entfernungen konnten gerade nicht geladen werden. Zuteilen geht auch ohne sie.",
+      "idle_one": "Seit {{count}} Monat nicht bearbeitet",
+      "idle_other": "Seit {{count}} Monaten nicht bearbeitet",
+      "daysToday": "Heute, zurück bis",
+      "daysFrom": "Ab {{from}}, zurück bis",
+      "daysEdit": "Ändern",
+      "daysDone": "Fertig",
+      "groups": {
+        "asks": "Bitten um ein Gebiet",
+        "near": "Wohnen in der Nähe",
+        "nearHint": "Bis {{km}} km von der Wohnung zum Gebiet, zurzeit ohne Gebiet",
+        "free": "Zurzeit ohne Gebiet",
+        "freeHint": "Zuerst, wer am längsten ohne ist",
+        "none": "Lange kein Gebiet",
+        "noneHint": "Keine Einträge seit {{date}} — den Grund kennen Sie",
+        "has": "Haben schon ein Gebiet"
+      }
     },
     "my": {
       "title": "Meine Gebiete",
