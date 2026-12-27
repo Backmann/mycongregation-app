@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { territoriesApi } from '../lib/api';
+import { useRevealAboveKeyboard } from './KeyboardScroll';
 
 /** Long enough to be over with the typing, short enough to be seen before «Сохранить». */
 const PAUSE = 900;
@@ -19,6 +20,8 @@ const PAUSE = 900;
  */
 export function AddressCheck({ value, onPick }: { value: string | undefined; onPick: (address: string) => void }) {
   const { t } = useTranslation();
+  const box = useRef<View>(null);
+  const reveal = useRevealAboveKeyboard();
   const typed = (value ?? '').trim();
   const [asked, setAsked] = useState(typed);
   useEffect(() => {
@@ -49,7 +52,16 @@ export function AddressCheck({ value, onPick }: { value: string | undefined; onP
   // Living elsewhere is no mistake.
   const quiet = data.why === 'place' && !ask;
   return (
-    <View style={s.box} testID="address-check" accessibilityLiveRegion="polite">
+    <View
+      key="unknown"
+      ref={box}
+      // The suggestions would lie under the keyboard of a phone.
+      onLayout={() => reveal(box.current)}
+      collapsable={false}
+      style={s.box}
+      testID="address-check"
+      accessibilityLiveRegion="polite"
+    >
       <View style={s.line}>
         <Ionicons
           name={quiet ? 'information-circle-outline' : 'alert-circle-outline'}

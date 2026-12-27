@@ -1,6 +1,8 @@
 import {
+  createContext,
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -15,6 +17,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewProps,
+  type View,
 } from 'react-native';
 
 /**
@@ -59,6 +62,19 @@ const GAP = 72;
 let lastTouched = 0;
 let nextId = 1;
 
+/** How much of what stands above a revealed hint stays in sight: its field. */
+const FIELD_ABOVE = 140;
+
+type Reveal = (hint: View | null) => void;
+const RevealContext = createContext<Reveal>(() => {});
+
+/**
+ * For what appears under a field while it is being typed in (a hint, a
+ * suggestion to tap): brings it above the keyboard too, once it is laid out.
+ * Does nothing without a keyboard, and never pushes the field itself away.
+ */
+export const useRevealAboveKeyboard = () => useContext(RevealContext);
+
 export interface KeyboardScrollProps extends ScrollViewProps {
   /** Add room under the content for the keyboard (default). */
   pad?: boolean;
@@ -102,6 +118,26 @@ export const KeyboardScroll = forwardRef<ScrollView, KeyboardScrollProps>(
       });
     }, [id, pad]);
 
+    const revealHint = useCallback<Reveal>(
+      (hint) => {
+        const top = keyboardTop.current;
+        const scroller = inner.current as unknown as {
+          measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void;
+        } | null;
+        if (top == null || lastTouched !== id || !hint || !scroller?.measureInWindow) return;
+        scroller.measureInWindow((_sx, sy, _sw, sh) => {
+          hint.measureInWindow((_x, y, _w, h) => {
+            const limit = pad ? Math.min(top, sy + sh) : sy + sh;
+            const by = Math.min(y + h + GAP - limit, y - FIELD_ABOVE - sy);
+            if (by > 0) {
+              inner.current?.scrollTo({ y: offset.current + by, animated: true });
+            }
+          });
+        });
+      },
+      [id, pad],
+    );
+
     // The scroller shown last is the one in front (a sheet opens over a form).
     useEffect(() => {
       lastTouched = id;
@@ -132,31 +168,33 @@ export const KeyboardScroll = forwardRef<ScrollView, KeyboardScrollProps>(
       (typeof base.padding === 'number' ? base.padding : 0);
 
     return (
-      <ScrollView
-        ref={inner}
-        keyboardShouldPersistTaps="handled"
-        {...rest}
-        contentContainerStyle={
-          pad && room > 0
-            ? [contentContainerStyle, { paddingBottom: basePad + room }]
-            : contentContainerStyle
-        }
-        scrollEventThrottle={rest.scrollEventThrottle ?? 32}
-        onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
-          offset.current = e.nativeEvent.contentOffset.y;
-          onScroll?.(e);
-        }}
-        onTouchStart={(e) => {
-          lastTouched = id;
-          onTouchStart?.(e);
-        }}
-        onTouchEnd={(e) => {
-          // Another field tapped while the keyboard is up: no new
-          // «keyboardDidShow» comes, so look again once focus has moved.
-          if (keyboardTop.current != null) setTimeout(reveal, 250);
-          onTouchEnd?.(e);
-        }}
-      />
+      <RevealContext.Provider value={revealHint}>
+        <ScrollView
+          ref={inner}
+          keyboardShouldPersistTaps="handled"
+          {...rest}
+          contentContainerStyle={
+            pad && room > 0
+              ? [contentContainerStyle, { paddingBottom: basePad + room }]
+              : contentContainerStyle
+          }
+          scrollEventThrottle={rest.scrollEventThrottle ?? 32}
+          onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
+            offset.current = e.nativeEvent.contentOffset.y;
+            onScroll?.(e);
+          }}
+          onTouchStart={(e) => {
+            lastTouched = id;
+            onTouchStart?.(e);
+          }}
+          onTouchEnd={(e) => {
+            // Another field tapped while the keyboard is up: no new
+            // «keyboardDidShow» comes, so look again once focus has moved.
+            if (keyboardTop.current != null) setTimeout(reveal, 250);
+            onTouchEnd?.(e);
+          }}
+        />
+      </RevealContext.Provider>
     );
   },
 );

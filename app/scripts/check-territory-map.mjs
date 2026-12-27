@@ -127,6 +127,7 @@ assert.match(person, /<PublisherDetail key=\{id\}/, 'a form begun on one card ne
 // The check under the address: silent, keeping nothing, never in the way.
 const check = readFileSync(join(ROOT, 'components/AddressCheck.tsx'), 'utf8');
 assert.match(check, /retry: false,[\s\S]*gcTime: 0/, 'an address asked about is not kept');
+assert.match(check, /onLayout=\{\(\) => reveal\(box\.current\)\}/, 'the suggestions come above the keyboard');
 assert.match(check, /asked !== typed\) return null/, 'an answer is shown only for what stands in the field');
 for (const form of ['components/PublisherForm.tsx', 'app/(app)/profile/contacts.tsx']) {
   assert.match(readFileSync(join(ROOT, form), 'utf8'), /homeOffMap[^\n]*\n?[^\n]*<AddressCheck/, `${form}: checked, but not for a home kept off the map`);
