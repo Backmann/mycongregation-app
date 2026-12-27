@@ -10512,7 +10512,7 @@
     "maybe": "Perhaps you meant:",
     "take": "Use the address: {{address}}",
     "why": {
-      "town": "The town is missing, so the house was not found on the map.",
+      "town": "The town is missing from the address.",
       "house": "This house is not in the official list. Check the street and number.",
       "address": "The street and number could not be read. Best is “Street 5, postcode Town”.",
       "place": "This address is outside our territories and will not be on the map."
