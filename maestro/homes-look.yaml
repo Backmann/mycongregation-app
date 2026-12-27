@@ -8,6 +8,12 @@
 appId: com.backmann.mycongregation
 name: Дома на участке и «Мои контакты»
 ---
+# Чужое окно поверх приложения («Поделиться») — закрыть, не выбирая ничего.
+- runFlow:
+    when:
+      visible: "WhatsApp|Telegram"
+    commands:
+      - pressKey: back
 - openLink: mycongregation://cart/territories
 - runFlow:
     when:
@@ -28,7 +34,7 @@ name: Дома на участке и «Мои контакты»
     centerElement: true
 - tapOn: "Все|All|Alle"
 - scrollUntilVisible:
-    element: "[A-ZÄÖÜ][A-Za-zÄÖÜäöüß. -]*\\d+ · .*"
+    element: "[A-ZÄÖÜ][a-zäöüß]{2,}\\d+ · .*"
     direction: DOWN
     timeout: 20000
     centerElement: true
@@ -40,8 +46,10 @@ name: Дома на участке и «Мои контакты»
       notVisible: "(?i)(Кто здесь живёт|Who lives here|Wer hier wohnt) · \\d+"
     commands:
       - tapOn:
-          text: "[A-ZÄÖÜ][A-Za-zÄÖÜäöüß. -]*\\d+ · .*"
+          text: "[A-ZÄÖÜ][a-zäöüß]{2,}\\d+ · .*"
           index: ${output.i}
+      # Открылась карточка, а не что-то другое: списка уже нет.
+      - assertNotVisible: "Все|All|Alle"
       - scrollUntilVisible:
           element: "(?i)(Не посещать|Do not call|Nicht besuchen) · \\d+"
           direction: DOWN
@@ -54,7 +62,7 @@ name: Дома на участке и «Мои контакты»
             - takeScreenshot: 02-nobody-here
             - pressKey: back
             - extendedWaitUntil:
-                visible: "[A-ZÄÖÜ][A-Za-zÄÖÜäöüß. -]*\\d+ · .*"
+                visible: "[A-ZÄÖÜ][a-zäöüß]{2,}\\d+ · .*"
                 timeout: 20000
             - evalScript: ${output.i = output.i + 1}
             - runFlow:
