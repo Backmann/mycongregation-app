@@ -8938,7 +8938,10 @@
       "another": "Anderes Gebiet wählen",
       "livesHere": "wohnt hier",
       "homeUnknown": "Die Wohnung ist auf der Karte nicht angezeigt, deshalb gibt es keine Entfernungen.",
-      "nearFailed": "Die Entfernungen konnten gerade nicht geladen werden. Zuteilen geht auch ohne sie."
+      "nearFailed": "Die Entfernungen konnten gerade nicht geladen werden. Zuteilen geht auch ohne sie.",
+      "more_one": "{{count}} weiteres zeigen",
+      "more_other": "{{count}} weitere zeigen",
+      "taken": "Dieses Gebiet ist inzwischen ausgegeben. Bitte wählen Sie ein anderes."
     },
     "handover": {
       "title": "Wie bekommt er die Karte?",

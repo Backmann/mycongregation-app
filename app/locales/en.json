@@ -8938,7 +8938,10 @@
       "another": "Choose another territory",
       "livesHere": "lives here",
       "homeUnknown": "This home is not shown on the map, so there are no distances.",
-      "nearFailed": "The distances could not be loaded just now. You can assign without them."
+      "nearFailed": "The distances could not be loaded just now. You can assign without them.",
+      "more_one": "Show {{count}} more",
+      "more_other": "Show {{count}} more",
+      "taken": "This territory has been given out meanwhile. Please choose another."
     },
     "handover": {
       "title": "How will they get the map?",

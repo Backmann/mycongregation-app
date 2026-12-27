@@ -115,6 +115,14 @@ try {
   check('nothing this year', D.yearOf(history, 'p2', today), { worked: 0, returned: 0, avgDays: null });
   check('days between', [D.daysBetween('2026-11-03', today), D.daysBetween(today, '2026-11-13')], [10, 0]);
 
+  // What the review of R-77 found: only the readers of homes ask, the list is
+  // not taken away by a later reading, a territory given meanwhile is said.
+  const desk = readFileSync(join(ROOT, 'app/(app)/cart/desk.tsx'), 'utf8');
+  check('the screen says who may see homes', /seesHomes=\{a\?\.homes === true\}/.test(desk), true);
+  check('waits for the first answer only', /const waiting = asks && !distances;/.test(desk) && /if \(distances \|\| !asks \|\| nearQ\.isFetching\) return;/.test(desk), true);
+  check('one given meanwhile cannot be given', /const ready = !!stillFree &&/.test(desk), true);
+  check('the list gives way to the chosen one', /\{chosen \? \(\s*<View style=\{s\.card\}>\s*\{rowOf\(/.test(desk), true);
+
   // Every word the screen uses, in every language.
   const used = new Set();
   for (const f of [
