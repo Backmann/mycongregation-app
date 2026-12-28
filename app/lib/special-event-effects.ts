@@ -40,6 +40,11 @@ const CODES = [
   'EVENT_SPECIAL_TALK_IN_JOURNAL',
   'EVENT_MEMORIAL_NEEDS_TIME',
   'EVENT_MEMORIAL_TAKEN',
+  'EVENT_TYPE_LOCKED',
+  // Servers from 28 December 2026.
+  'EVENT_DATE_INVALID',
+  'EVENT_TOO_LONG',
+  'EVENT_TITLE_NEEDED',
 ] as const;
 
 export function eventErrorMessage(

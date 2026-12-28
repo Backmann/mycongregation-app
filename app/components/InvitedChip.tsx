@@ -20,7 +20,11 @@ export function InvitedChip({
   if (!who) return null;
   const text = [
     t(`specialEvents.invited.for.${who}`),
-    typeof count === 'number' ? t('specialEvents.invited.count', { count }) : null,
+    typeof count === 'number'
+      ? count === 0
+        ? t('specialEvents.invited.none')
+        : t('specialEvents.invited.count', { count })
+      : null,
   ]
     .filter(Boolean)
     .join(' · ');
