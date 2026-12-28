@@ -2902,7 +2902,23 @@
     "planNextWeek": "Plan next week: {{week}}",
     "deadlineRange": "No earlier than {{from}} and no later than {{to}}, the last day planned",
     "skippedPast_one": "{{count}} day is already over — not added.",
-    "skippedPast_other": "{{count}} days are already over — not added."
+    "skippedPast_other": "{{count}} days are already over — not added.",
+    "signupOpenFor": "Sign-up is open for {{week}}",
+    "othersStand_one": "{{count}} person on the plan",
+    "othersStand_other": "{{count}} people on the plan",
+    "changeDeadline": "Sign-up deadline",
+    "deadlineBody": "Nobody is told about this. The reminder comes the day before the new deadline.",
+    "noDeadline": "No deadline",
+    "warnEvent": "On this day: {{event}}. Check whether the stand is needed.",
+    "publishClash_one": "{{count}} day falls on a convention or the Memorial.",
+    "publishClash_other": "{{count}} days fall on a convention or the Memorial.",
+    "gone": "The card was removed — take the person off and find someone else",
+    "settles": "People hear of changes in one message, 10 minutes after the last one. If the shift is less than 12 hours away, at once.",
+    "home": {
+      "open": "Stand: sign-up is open for {{week}}",
+      "until": "Mark when you can — by {{date}}",
+      "hide": "Hide for this week"
+    }
   },
   "cartLocations": {
     "add": "Add location",
@@ -5078,7 +5094,8 @@
       "noteText": "Note",
       "weekFrom": "From the week",
       "placeKind": "Where",
-      "placeTyped": "Place"
+      "placeTyped": "Place",
+      "signupUntil": "Sign up by"
     },
     "noValue": "empty",
     "values": {
@@ -7292,7 +7309,8 @@
       "SPECIAL_MEETING_EXISTS": "This visit already has its congregation meeting.",
       "SPECIAL_MEETING_VISIT_GONE": "The visit itself was removed — bring it back first.",
       "SPECIAL_MEETING_OWN": "A special meeting is changed on its visit’s page.",
-      "SPECIAL_MEETING_LATE": "The meeting is over: only an administrator can enter it afterwards."
+      "SPECIAL_MEETING_LATE": "The meeting is over: only an administrator can enter it afterwards.",
+      "CART_ALREADY_OFF": "This time is already called off."
     }
   },
   "stage": {
