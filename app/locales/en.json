@@ -3007,7 +3007,8 @@
         "pastNotice": "The date is past: the event is recorded for history. Nobody is notified and the program does not change.",
         "needWeek": "Choose the week",
         "memorialTaken": "This service year's Memorial is already recorded — {{when}}",
-        "visitTaken": "A visit is already recorded for this week — {{when}}"
+        "visitTaken": "A visit is already recorded for this week — {{when}}",
+        "tooLong": "Too long: check the last day"
       },
       "changeKind": "Change type",
       "kindHint": "Looks like “{{kind}}” — choose this kind?",
@@ -3057,8 +3058,9 @@
         "visitMidweek": "Midweek meeting — {{day}}{{time}}",
         "visitProgramme": "At the midweek meeting, his service talk replaces the Congregation Bible Study; at the weekend meeting, he gives the public talk and the concluding talk",
         "noMeetings": "No meeting on: {{days}}",
-        "notifyNew": "Everyone is notified, and reminded the evening before",
-        "notifyEdit": "If the days, time, place or meeting change, everyone is notified"
+        "notifyNew": "Everyone gets one notification, a few minutes after your last edit, and a reminder the evening before",
+        "notifyEdit": "If the days, time, place or meeting change, everyone gets one notification, a few minutes after your last edit",
+        "notifyAsked": "This change is told in one notification, a few minutes after your last edit"
       },
       "titleExample": "For example, grounds cleaning",
       "midweekHeld": "The midweek meeting ({{day}}) is already past — its program stays as it was.",
@@ -3073,7 +3075,10 @@
       "inOurHall": "In our hall",
       "elsewhere": "Elsewhere",
       "placeLater": "The address can be added later — until then everywhere says “place to be announced”.",
-      "later": "Later"
+      "later": "Later",
+      "tell": "Tell everyone about this change",
+      "tellInvited": "Tell the invited about this change",
+      "tellHint": "A new title, note or link does not send a notification by itself. The reminder the evening before includes the note."
     },
     "types": {
       "regional_convention": "Regional convention",
@@ -3114,7 +3119,10 @@
       "EVENT_SPECIAL_TALK_IN_JOURNAL": "A special talk is recorded in the talk log — under “Incoming”, with its speaker.",
       "EVENT_MEMORIAL_NEEDS_TIME": "The Memorial needs its starting time — without it no reminder is sent.",
       "EVENT_MEMORIAL_TAKEN": "This service year already has a Memorial.",
-      "EVENT_TYPE_LOCKED": "The kind of this event cannot change: the invitations have gone out. Delete it and enter it again."
+      "EVENT_TYPE_LOCKED": "The kind of this event cannot change: the invitations have gone out. Delete it and enter it again.",
+      "EVENT_DATE_INVALID": "Check the date: there is no such day in the calendar.",
+      "EVENT_TOO_LONG": "The event is too long. Check the last day.",
+      "EVENT_TITLE_NEEDED": "Enter a title for the event."
     },
     "remove": {
       "title": "Remove “{{title}}”?",
@@ -3263,7 +3271,9 @@
       },
       "formReminders": "The invited are reminded a week ahead and the evening before; it appears in their phone calendar.",
       "busy": "busy {{range}}: {{what}}",
-      "busySelected": "Invited on those days: {{what}}, {{range}}"
+      "busySelected": "Invited on those days: {{what}}, {{range}}",
+      "none": "nobody to invite yet",
+      "noneNow": "There is nobody to invite at present: no card has the appointment or service needed. Only those who manage events will see it."
     },
     "strip": {
       "title": "Upcoming events",

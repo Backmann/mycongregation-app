@@ -3007,7 +3007,8 @@
         "pastNotice": "Das Datum ist vorbei: Das Ereignis wird nur zur Dokumentation eingetragen. Niemand wird benachrichtigt, das Programm ändert sich nicht.",
         "needWeek": "Woche wählen",
         "memorialTaken": "Das Gedächtnismahl dieses Dienstjahres ist schon eingetragen — {{when}}",
-        "visitTaken": "Für diese Woche ist schon ein Besuch eingetragen — {{when}}"
+        "visitTaken": "Für diese Woche ist schon ein Besuch eingetragen — {{when}}",
+        "tooLong": "Zu lang: Bitte den letzten Tag prüfen"
       },
       "changeKind": "Art ändern",
       "kindHint": "Sieht aus wie „{{kind}}“ – diese Art wählen?",
@@ -3057,8 +3058,9 @@
         "visitMidweek": "Zusammenkunft unter der Woche — {{day}}{{time}}",
         "visitProgramme": "Unter der Woche ersetzt seine Dienstansprache das Versammlungsbibelstudium; am Wochenende hält er den öffentlichen Vortrag und den Schlussvortrag",
         "noMeetings": "Keine Zusammenkunft: {{days}}",
-        "notifyNew": "Alle werden benachrichtigt und am Vorabend erinnert",
-        "notifyEdit": "Ändern sich Tage, Uhrzeit, Ort oder Zusammenkunft, werden alle benachrichtigt"
+        "notifyNew": "Alle erhalten eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung – und am Vorabend eine Erinnerung",
+        "notifyEdit": "Ändern sich Tage, Uhrzeit, Ort oder Zusammenkunft, erhalten alle eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung",
+        "notifyAsked": "Über diese Änderung wird einmal benachrichtigt – einige Minuten nach Ihrer letzten Änderung"
       },
       "titleExample": "Zum Beispiel Grundstückspflege",
       "midweekHeld": "Die Zusammenkunft unter der Woche ({{day}}) ist schon vorbei – ihr Programm bleibt unverändert.",
@@ -3073,7 +3075,10 @@
       "inOurHall": "In unserem Saal",
       "elsewhere": "An einem anderen Ort",
       "placeLater": "Die Adresse kann später eingetragen werden — bis dahin steht überall „Ort folgt“.",
-      "later": "Später"
+      "later": "Später",
+      "tell": "Alle über diese Änderung informieren",
+      "tellInvited": "Die Eingeladenen über diese Änderung informieren",
+      "tellHint": "Ein neuer Titel, eine Notiz oder ein Link allein lösen keine Benachrichtigung aus. Die Erinnerung am Vorabend enthält die Notiz."
     },
     "types": {
       "regional_convention": "Regionaler Kongress",
@@ -3114,7 +3119,10 @@
       "EVENT_SPECIAL_TALK_IN_JOURNAL": "Ein Sondervortrag wird im Vortragsprotokoll eingetragen — „Zu uns“, mit dem Redner.",
       "EVENT_MEMORIAL_NEEDS_TIME": "Das Gedächtnismahl braucht eine Anfangszeit — sonst kommt keine Erinnerung.",
       "EVENT_MEMORIAL_TAKEN": "In diesem Dienstjahr ist das Gedächtnismahl schon eingetragen.",
-      "EVENT_TYPE_LOCKED": "Die Art dieses Ereignisses lässt sich nicht ändern: Die Einladungen sind verschickt. Löschen Sie es bitte und legen Sie es neu an."
+      "EVENT_TYPE_LOCKED": "Die Art dieses Ereignisses lässt sich nicht ändern: Die Einladungen sind verschickt. Löschen Sie es bitte und legen Sie es neu an.",
+      "EVENT_DATE_INVALID": "Bitte das Datum prüfen: Diesen Tag gibt es im Kalender nicht.",
+      "EVENT_TOO_LONG": "Das Ereignis dauert zu lange. Bitte den letzten Tag prüfen.",
+      "EVENT_TITLE_NEEDED": "Bitte einen Titel eingeben."
     },
     "remove": {
       "title": "„{{title}}“ entfernen?",
@@ -3263,7 +3271,9 @@
       },
       "formReminders": "Die Eingeladenen werden eine Woche vorher und am Vorabend erinnert; es erscheint in ihrem Handykalender.",
       "busy": "verhindert {{range}}: {{what}}",
-      "busySelected": "An diesen Tagen eingeladen: {{what}}, {{range}}"
+      "busySelected": "An diesen Tagen eingeladen: {{what}}, {{range}}",
+      "none": "noch niemand einzuladen",
+      "noneNow": "Zurzeit gibt es niemanden einzuladen: Bei niemandem ist die passende Aufgabe oder der passende Dienst eingetragen. Das Ereignis sehen nur diejenigen, die die Termine verwalten."
     },
     "strip": {
       "title": "Nächste Ereignisse",

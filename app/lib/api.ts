@@ -4691,6 +4691,9 @@ export type MeetingMode = "usual" | "changed" | "none";
  */
 export type UpdateSpecialEventInput = {
   [K in keyof CreateSpecialEventInput]?: CreateSpecialEventInput[K] | null;
+} & {
+  /** Tell a new title, note or programme link too (28 December 2026). */
+  tell?: boolean;
 };
 
 export type CircuitOverseerRole = "overseer" | "substitute";
@@ -5800,6 +5803,14 @@ export const specialEventsApi = {
       params: { from, to },
     });
     return data;
+  },
+  /** How many an event of this kind would invite on this day — for its form. */
+  async invitedCount(type: string, date: string): Promise<number> {
+    const { data } = await api.get<{ count: number }>(
+      "/special-events/invited-count",
+      { params: { type, date } },
+    );
+    return data.count;
   },
   /**
    * Upcoming events by default; `all` for everything ever recorded; `since`
