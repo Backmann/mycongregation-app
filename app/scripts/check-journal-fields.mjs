@@ -225,7 +225,7 @@ if (!/const computed = entry\.source === 'computed'/.test(journalSrc) || !/t\('j
 // Every kind the server writes has a word for its section.
 const kinds = new Set();
 for (const file of files(SERVER)) {
-  for (const m of readFileSync(file, 'utf8').matchAll(/entityType: '([a-z_]+)'/g)) kinds.add(m[1]);
+  for (const m of readFileSync(file, 'utf8').matchAll(/(?:entityType: |const ENTITY\w* = )'([a-z_]+)'/g)) kinds.add(m[1]);
 }
 for (const l of LANGS) {
   const words = JSON.parse(readFileSync(join(ROOT, `locales/${l}.json`), 'utf8')).journal.sections;

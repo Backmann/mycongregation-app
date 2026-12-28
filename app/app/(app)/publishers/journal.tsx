@@ -779,12 +779,14 @@ function Row({
   // Said once: a creation or a deletion lists what it was given, and the
   // date, the name and the person already stand above.
   const above = new Set<unknown>(
-    [ctx?.date, ctx?.eventType, ctx?.kind, ctx?.title, entry.subject?.id].filter(Boolean),
+    [ctx?.date, ctx?.eventType, ctx?.kind, ctx?.title].filter(Boolean),
   );
   // An end that falls on the beginning is news of its own: one day, one month.
   const said = (field: string, v: unknown) =>
     !field.startsWith('end') &&
-    (above.has(v) || (!!ctx?.month && typeof v === 'string' && v.slice(0, 7) === ctx.month));
+    (above.has(v) ||
+      // Only as «the person»: as the host or the assistant he is news.
+      ((field === 'publisherId' || field === 'userId') && !!v && v === entry.subject?.id) || (!!ctx?.month && typeof v === 'string' && v.slice(0, 7) === ctx.month));
   const changes: {
     label: string;
     was: string | null;
