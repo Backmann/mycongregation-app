@@ -351,7 +351,7 @@ function Item({
             <Text key={n.id} style={s.address}>
               {n.address}
               {n.surname ? ` · ${n.surname}` : ''}
-              {noCallMarks.missing.has(n.id) ? ` · ${t('territories.noCall.notOnMap')}` : ''}
+              {noCallMarks.said.has(n.id) ? ` · ${noCallMarks.said.get(n.id)}` : ''}
             </Text>
           ))}
           <Text style={s.small}>{t('territories.my.noCallsRule')}</Text>

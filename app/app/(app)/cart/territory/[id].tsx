@@ -147,7 +147,7 @@ export default function TerritoryScreen() {
   // A business territory's list (13 November 2026): its dots on the map too.
   const business = d?.category === 'business';
   const businessesQ = useBusinesses(id, open && business);
-  const noCallMarks = useNoCallPlaces(open ? d?.id : undefined, d?.noCalls.length ?? 0);
+  const noCallMarks = useNoCallPlaces(open && !d?.archivedAt ? d?.id : undefined, d?.noCalls.length ?? 0);
   const lastDone = useMemo(() => {
     if (!d) return null;
     // The server's count first: a joined territory counts only from the join.
@@ -394,7 +394,7 @@ export default function TerritoryScreen() {
                           date: formatMonthYear(n.reviewOn, lang),
                         })}`
                       : ''}
-                    {noCallMarks.missing.has(n.id) ? ` · ${t('territories.noCall.notOnMap')}` : ''}
+                    {noCallMarks.said.has(n.id) ? ` · ${noCallMarks.said.get(n.id)}` : ''}
                   </Text>
                 </View>
                 {a.keeps ? <Ionicons name="create-outline" size={16} color={MUTED} /> : null}

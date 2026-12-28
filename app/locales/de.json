@@ -8805,7 +8805,8 @@
       "keep": "2 Jahre behalten",
       "reviewRule": "Ohne Entscheidung bleibt die Adresse — und diese Karte. Jede Entscheidung wird protokolliert.",
       "notOnMap": "nicht auf der Karte",
-      "mapKey": "Nicht besuchen: an diesem Haus vorbeigehen"
+      "mapKey": "Nicht besuchen: die Adresse steht unten in der Liste",
+      "partlyOnMap": "nicht alle Häuser auf der Karte"
     },
     "card": {
       "title": "Gebietskarte",

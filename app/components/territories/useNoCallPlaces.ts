@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { territoriesApi } from '../../lib/api';
 import type { MapPoint } from './TerritoryMap';
 
@@ -15,6 +16,7 @@ export const NO_CALL_COLOR = '#c2410c';
  * such answer, and then nothing is marked and nothing is said.
  */
 export function useNoCallPlaces(territoryId: string | undefined, count: number) {
+  const { t } = useTranslation();
   const q = useQuery({
     queryKey: ['territories', 'no-call-places', territoryId, count],
     queryFn: () => territoriesApi.noCallPlaces(territoryId!),
@@ -35,6 +37,15 @@ export function useNoCallPlaces(territoryId: string | undefined, count: number) 
         kind: 'nocall' as const,
       })),
     );
-    return { points, missing: new Set((places ?? []).filter((p) => p.missing).map((p) => p.id)) };
-  }, [places]);
+    // What the list says beside an address the map could not place, or not whole.
+    const said = new Map(
+      (places ?? [])
+        .filter((p) => p.missing)
+        .map((p) => [
+          p.id,
+          t(p.at.length ? 'territories.noCall.partlyOnMap' : 'territories.noCall.notOnMap'),
+        ]),
+    );
+    return { points, said };
+  }, [places, t]);
 }

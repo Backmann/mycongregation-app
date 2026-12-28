@@ -8805,7 +8805,8 @@
       "keep": "Keep for 2 years",
       "reviewRule": "Without a decision the address stays, and so does this card. Every decision is written to the log.",
       "notOnMap": "not on the map",
-      "mapKey": "Do not call: pass this house by"
+      "mapKey": "Do not call: the address is in the list below",
+      "partlyOnMap": "not all houses are on the map"
     },
     "card": {
       "title": "Territory card",

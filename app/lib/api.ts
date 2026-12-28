@@ -9574,13 +9574,13 @@ export const territoriesApi = {
   /** «Отменить» after removing a line, within minutes: the same line. */
   restoreAssignment: async (assignmentId: string) =>
     (await api.post(`/territories/assignments/${assignmentId}/restore`)).data,
-  /** A two-hour link to open the map in the phone's browser. */
   /** Where the «не посещать» addresses stand on the map; a 404 from an older server. */
   noCallPlaces: async (territoryId: string) =>
     (await api.get<TerritoryNoCallPlace[]>(`/territories/${territoryId}/no-call-places`)).data,
   /** The map of a territory, given out or not, for those who see all of them. */
   territoryViewLink: async (territoryId: string) =>
     (await api.post<{ path: string }>(`/territories/${territoryId}/view-link`)).data,
+  /** A two-hour link to open the map in the phone's browser. */
   viewLink: async (assignmentId: string) =>
     (
       await api.post<{ path: string }>(
