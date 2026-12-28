@@ -19,6 +19,7 @@ export function useCartNearest() {
     queryFn: () => cartWeeksApi.nearest(),
     retry: false,
     staleTime: 60 * 1000,
+    refetchOnMount: 'always',
   });
 }
 

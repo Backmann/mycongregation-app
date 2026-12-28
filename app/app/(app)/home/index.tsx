@@ -781,7 +781,7 @@ function TodoSection() {
             ),
           })}
           sub={signup.signupUntil ? t("witnessing.home.until", { date: dayMonth(signup.signupUntil) }) : null}
-          onPress={() => router.push(`/cart/witnessing?week=${signup.weekStartDate}`)}
+          onPress={() => router.push(`/cart/witnessing?week=${signup.weekStartDate}&at=${Date.now()}`)}
           onHide={signup.hide}
           hideLabel={t("witnessing.home.hide")}
         />

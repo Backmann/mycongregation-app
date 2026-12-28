@@ -80,7 +80,8 @@ export default function WitnessingScreen() {
   const mayArrange = perms.canEditCartWitnessing || perms.canEditFieldServiceMeetings;
 
   // A notification about a week opens that week.
-  const { week: weekParam } = useLocalSearchParams<{ week?: string }>();
+  // `at` makes a second tap on the same link a new one, after the arrows.
+  const { week: weekParam, at } = useLocalSearchParams<{ week?: string; at?: string }>();
   const [picked, setMondayState] = useState<Date | null>(() =>
     typeof weekParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(weekParam)
       ? startOfWeekMonday(parseISODate(weekParam))
@@ -91,9 +92,10 @@ export default function WitnessingScreen() {
   // the next one was open. Decided once; from then on the arrows lead.
   const nearestQuery = useCartNearest();
   const nearest = nearestQuery.data ?? null;
-  const deciding = !picked && nearestQuery.isLoading;
+  // The answer of a minute ago may be of a week since deleted: asked again.
+  const deciding = !picked && nearestQuery.isFetching;
   const nearestWeek = nearest?.weekStartDate ?? null;
-  const settledOn = !picked && !nearestQuery.isLoading;
+  const settledOn = !picked && !nearestQuery.isFetching;
   useEffect(() => {
     if (settledOn) setMondayState(startOfWeekMonday(nearestWeek ? parseISODate(nearestWeek) : new Date()));
   }, [settledOn, nearestWeek]);
@@ -105,7 +107,7 @@ export default function WitnessingScreen() {
     if (typeof weekParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(weekParam)) {
       setMondayState(startOfWeekMonday(parseISODate(weekParam)));
     }
-  }, [weekParam]);
+  }, [weekParam, at]);
   const weekISO = formatDateISO(monday);
   const thisMonday = formatDateISO(startOfWeekMonday(new Date()));
   const nextMonday = formatDateISO(addWeeks(startOfWeekMonday(new Date()), 1));
