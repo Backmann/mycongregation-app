@@ -5067,7 +5067,17 @@
       "visitProgramme": "Program of the week",
       "helper": "Helper",
       "timeSpan": "Hours",
-      "monthState": "Month"
+      "monthState": "Month",
+      "assigneePublisherId": "Responsible",
+      "assigneeText": "Responsible (typed in)",
+      "cartLocationId": "Cart location",
+      "forWife": "For the overseer’s wife",
+      "withWife": "Together with his wife",
+      "memorialTheme": "Talk theme",
+      "memorialThemeUrl": "Link to the theme",
+      "noteText": "Note",
+      "weekFrom": "From the week",
+      "placeKind": "Where"
     },
     "noValue": "empty",
     "values": {

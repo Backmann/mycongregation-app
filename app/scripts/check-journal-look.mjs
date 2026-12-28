@@ -333,6 +333,9 @@ try {
     ['talk_exchange', 'UPDATE', { riskSeen: 'absence' }],
     ['talk_exchange', 'UPDATE', { riskSeen: 'departed' }],
     ['talk_exchange', 'UPDATE', { riskSeen: 'needs_brother' }],
+    ['duty', 'CREATE', { weekStartDate: D, eventType: 'midweek', label: 'Beispiel' }],
+    ['absence', 'DELETE', { startDate: D }],
+    ['assignment', 'UPDATE', { from: `${year}-03-02`, to: `${year}-03-09` }],
     ['report_month', 'UPDATE', { reportMonth: D, monthState: 'closed' }],
     ['report_month', 'UPDATE', { reportMonth: D, monthState: 'reopened' }],
     ['territory_request', 'CREATE', {}],
@@ -395,6 +398,12 @@ try {
     const off = one({ entityType: 'meeting_attendance', changedFields: ['count', 'notHeld'], before: { count: 96, notHeld: false }, detail: { count: null, notHeld: true } });
     /* cyrillic-ok: the words under test */
     truly('a figure taken back is not «nobody»', !off.title.includes('не назначено'), off.title);
+    const aside = one({ entityType: 'talk_exchange', subject: anna, changedFields: ['setAsideBy'], before: { setAsideBy: null }, detail: { setAsideBy: GONE } });
+    truly('a talk set aside is not a lost record', !JSON.stringify(aside).includes('удален') && aside.title.endsWith('Да'), JSON.stringify(aside));
+    for (const placeKind of ['kingdom_hall', 'cart_location', 'custom']) {
+      const item = one({ entityType: 'co_visit_item', action: 'CREATE', subject: anna, changedFields: ['kind', 'itemDate', 'startTime', 'forWife', 'placeKind', 'assigneePublisherId', 'noteText'], detail: { kind: 'lunch', itemDate: D, startTime: '12:15', forWife: false, placeKind, assigneePublisherId: ANNA, noteText: '<redacted>' } });
+      truly(`a line of the timetable, ${placeKind}`, !/_|redacted|lunch|custom/.test(JSON.stringify([item.title, item.when, ...item.lines.flatMap((x) => [x.label, x.now])])), JSON.stringify(item));
+    }
     const shut = one({ entityType: 'user', action: 'CREATE', subject: anna, changedFields: ['isActive'], detail: { isActive: false } });
     check('an account made closed says so', shut.lines.length, 1);
     const plot = one({ entityType: 'territory', detail: { before: { number: 'N 07', locality: null }, after: { number: 'N 07', locality: 'Nord' } } });

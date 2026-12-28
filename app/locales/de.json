@@ -5067,7 +5067,17 @@
       "visitProgramme": "Programm der Woche",
       "helper": "Helfer",
       "timeSpan": "Uhrzeiten",
-      "monthState": "Monat"
+      "monthState": "Monat",
+      "assigneePublisherId": "Zuständig",
+      "assigneeText": "Zuständig (eingetragen)",
+      "cartLocationId": "Standort des Trolleys",
+      "forWife": "Für die Frau des Kreisaufsehers",
+      "withWife": "Zusammen mit seiner Frau",
+      "memorialTheme": "Vortragsthema",
+      "memorialThemeUrl": "Link zum Thema",
+      "noteText": "Notiz",
+      "weekFrom": "Von der Woche",
+      "placeKind": "Wo"
     },
     "noValue": "leer",
     "values": {

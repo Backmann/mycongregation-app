@@ -71,6 +71,7 @@ const PERSON_IS: Record<string, string> = {
   duty: 'publisherId',
   field_service_meeting: 'conductorPublisherId',
   local_need: 'speakerPublisherId',
+  co_visit_item: 'assigneePublisherId',
 };
 
 /** What was looked at, in the nominative. */

@@ -5283,7 +5283,17 @@
       "visitProgramme": "Программа недели",
       "helper": "Помощник",
       "timeSpan": "Часы",
-      "monthState": "Месяц"
+      "monthState": "Месяц",
+      "assigneePublisherId": "Ответственный",
+      "assigneeText": "Ответственный (вписан)",
+      "cartLocationId": "Место стенда",
+      "forWife": "Для жены районного",
+      "withWife": "Вместе с женой",
+      "memorialTheme": "Тема речи",
+      "memorialThemeUrl": "Ссылка на тему",
+      "noteText": "Заметка",
+      "weekFrom": "С недели",
+      "placeKind": "Где"
     },
     "noValue": "пусто",
     "values": {
