@@ -491,7 +491,7 @@ export default function WitnessingScreen() {
             return (
               <View key={s} style={styles.step}>
                 <View style={[styles.stepDot, done && styles.stepDone, now2 && styles.stepNow]}>
-                  <Text style={[styles.stepNum, (done || now2) && styles.stepNumOn]}>
+                  <Text style={[styles.stepNum, done && styles.stepNumOn, now2 && styles.stepTextNow]}>
                     {done ? '✓' : String(i + 1)}
                   </Text>
                 </View>
@@ -688,18 +688,18 @@ export default function WitnessingScreen() {
                 <Pressable style={styles.smallBtn} onPress={planPdf}>
                   <Text style={styles.smallBtnText}>{t('witnessing.sharePdf')}</Text>
                 </Pressable>
-                {week.status === 'collecting' && (
-                  <Pressable
-                    style={styles.smallBtn}
-                    onPress={() => {
-                      setDeadline(week.signupUntil ?? '');
-                      setShowOpen(true);
-                    }}
-                  >
-                    <Text style={styles.smallBtnText}>{t('witnessing.changeDeadline')}</Text>
-                  </Pressable>
-                )}
               </View>
+              {week.status === 'collecting' && (
+                <Pressable
+                  style={styles.smallBtnWide}
+                  onPress={() => {
+                    setDeadline(week.signupUntil ?? '');
+                    setShowOpen(true);
+                  }}
+                >
+                  <Text style={styles.smallBtnText}>{t('witnessing.changeDeadline')}</Text>
+                </Pressable>
+              )}
               {mayOpen('/cart/witnessing-archive') && (
                 <Pressable style={styles.linkRow} onPress={() => router.push('/cart/witnessing-archive')}>
                   <Ionicons name="archive-outline" size={18} color="#0e7490" />
