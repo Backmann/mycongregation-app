@@ -4968,7 +4968,13 @@
       "territory": "Участки",
       "territory_no_call": "Участки: «не посещать»",
       "meeting_announcement": "Объявления",
-      "announcement_template": "Объявления: шаблоны"
+      "announcement_template": "Объявления: шаблоны",
+      "cart_day": "Стенд: день",
+      "cart_assignment": "Стенд: запись на смену",
+      "cart_week": "Стенд: неделя",
+      "pioneer_school_helper": "Помощники школы",
+      "field_service_settings": "Проповедь: настройки",
+      "duty_places": "Обязанности: места"
     },
     "actions": {
       "CREATE": "добавил",
@@ -5381,7 +5387,10 @@
     "memberHomes": "карту «Где живут»",
     "territoryHomes": "кто живёт на участке",
     "territoryNear": "расстояние от домов до участка",
-    "homeNear": "расстояние от дома до участков"
+    "homeNear": "расстояние от дома до участков",
+    "doneByPerson": "Что менял сам человек",
+    "computed": "пересчитала",
+    "computedAfter": "после внесения данных: {{name}}"
   },
   "attendance": {
     "cardTitle": "Посещаемость встречи",

@@ -4752,7 +4752,13 @@
       "territory": "Gebiete",
       "territory_no_call": "Gebiete: Nicht besuchen",
       "meeting_announcement": "Bekanntmachungen",
-      "announcement_template": "Bekanntmachungen: Vorlagen"
+      "announcement_template": "Bekanntmachungen: Vorlagen",
+      "cart_day": "Trolley: Tag",
+      "cart_assignment": "Trolley: Schichteintrag",
+      "cart_week": "Trolley: Woche",
+      "pioneer_school_helper": "Helfer der Schule",
+      "field_service_settings": "Predigtdienst: Einstellungen",
+      "duty_places": "Dienste: Plätze"
     },
     "actions": {
       "CREATE": "hat hinzugefügt",
@@ -5163,7 +5169,10 @@
     "memberHomes": "die Karte „Wer wo wohnt“",
     "territoryHomes": "wer im Gebiet wohnt",
     "territoryNear": "Entfernung der Wohnungen zum Gebiet",
-    "homeNear": "Entfernung der Wohnung zu den Gebieten"
+    "homeNear": "Entfernung der Wohnung zu den Gebieten",
+    "doneByPerson": "Selbst vorgenommene Änderungen",
+    "computed": "hat neu berechnet",
+    "computedAfter": "nach Eingabe von Daten: {{name}}"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",

@@ -7365,7 +7365,7 @@ export interface JournalEntry {
   id: string;
   occurredAt: string;
   action: "CREATE" | "UPDATE" | "DELETE" | "RESTORE" | "VIEW" | "DOWNLOAD" | "DENY" | "PUBLISH";
-  source: "user" | "system";
+  source: "user" | "system" | "computed";
   entityType: string;
   entityId: string;
   actor: JournalPerson | null;
@@ -7399,6 +7399,8 @@ export interface JournalEntry {
     eventType?: string;
     kind?: string;
     title?: string;
+    /** «2026-11»: a report's month. */
+    month?: string;
   } | null;
   detail: Record<string, unknown> | null;
   /** Values cleared at the subject's request; the entry itself remains. */
@@ -7417,7 +7419,10 @@ export interface JournalFilters {
   before?: string;
   entityType?: string;
   action?: string;
+  /** Everything about this person, by his card's id or his account's. */
   personId?: string;
+  /** What this person changed himself. */
+  doneBy?: string;
   actorUserId?: string;
   from?: string;
   to?: string;
