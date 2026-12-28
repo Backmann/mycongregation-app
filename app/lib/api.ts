@@ -7398,6 +7398,8 @@ export interface JournalEntry {
     date?: string;
     eventType?: string;
     kind?: string;
+    /** The meeting's own day; `date` is its week's Monday. */
+    day?: string;
     title?: string;
     /** «2026-11»: a report's month. */
     month?: string;
@@ -7504,6 +7506,16 @@ export const journalApi = {
     const { data } = await api.get<JournalPage>("/journal", {
       params: filters,
     });
+    return data;
+  },
+  /** Who changed anything, those who did most first. */
+  async authors(): Promise<JournalPerson[]> {
+    const { data } = await api.get<JournalPerson[]>("/journal/authors");
+    return data;
+  },
+  /** Whose history can be asked for: those who left as well. */
+  async people(): Promise<{ id: string; name: string; left: boolean }[]> {
+    const { data } = await api.get<{ id: string; name: string; left: boolean }[]>("/journal/people");
     return data;
   },
   /** What a revert would change — asked before it is done. */

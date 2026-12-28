@@ -50,17 +50,19 @@ const names = Object.fromEntries(
 
 /**
  * Detail keys the journal says in its own sentence rather than as a line
- * (HANDLED_DETAIL in app/(app)/publishers/journal.tsx), and keys it never
+ * (HANDLED_DETAIL in lib/journal-words.ts), and keys it never
  * shows as a field of its own.
  */
-const journalSrc = readFileSync(join(ROOT, 'app/(app)/publishers/journal.tsx'), 'utf8');
+const journalSrc = ['lib/journal-words.ts', 'lib/journal-entry.ts']
+  .map((f) => readFileSync(join(ROOT, f), 'utf8'))
+  .join('\n');
 const handled = new Set(
   [...(/const HANDLED_DETAIL = new Set\(\[([^\]]*)\]/.exec(journalSrc)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
     (m) => m[1],
   ),
 );
 const NOT_SHOWN = new Map([
-  // the journal's own tail already speaks these (journal.tsx Row)
+  // the journal's own tail already speaks these (lib/journal-entry.ts)
   ['document', 'S-21 view'],
   ['reason', 'refusal reason'],
   // an object (the dates a month's preparation passed over, with why): the
@@ -68,7 +70,7 @@ const NOT_SHOWN = new Map([
   ['skipped', 'object, not shown'],
 ]);
 
-const METHODS = new Set(['logUpdate', 'logCreate', 'logRawUpdate', 'logFieldsChanged', 'logEvent']);
+const METHODS = new Set(['logUpdate', 'logCreate', 'logRawUpdate', 'logFieldsChanged', 'logEvent', 'logFact']);
 
 function files(dir) {
   const out = [];
@@ -89,7 +91,7 @@ const note = (field, where) => {
 
 for (const file of files(SERVER)) {
   const src = readFileSync(file, 'utf8');
-  if (!/\.log(Update|Create|RawUpdate|FieldsChanged|Event)\(/.test(src)) continue;
+  if (!/\.log(Update|Create|RawUpdate|FieldsChanged|Event|Fact)\(/.test(src)) continue;
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true);
 
   // Constants and functions of this file, by name.
@@ -148,6 +150,11 @@ for (const file of files(SERVER)) {
       if (!expr) return null;
     }
     if (ts.isIdentifier(expr) && consts.has(expr.text)) return keysOf(consts.get(expr.text));
+    // «…(guest ? { guest } : {})»: either may be written.
+    if (ts.isConditionalExpression(expr)) {
+      const both = [keysOf(expr.whenTrue), keysOf(expr.whenFalse)];
+      return both.includes(null) ? null : both.flat();
+    }
     if (!ts.isObjectLiteralExpression(expr)) return null;
     const out = [];
     for (const p of expr.properties) {
@@ -184,7 +191,10 @@ for (const file of files(SERVER)) {
       else if (method === 'logRawUpdate' || method === 'logFieldsChanged') {
         fields = stringsOf(props.get('changedFields') ?? props.get('fields'));
       } else if (method === 'logCreate') fields = keysOf(props.get('after'));
-      else if (method === 'logEvent') fields = props.has('detail') ? keysOf(props.get('detail')) : [];
+      // The territory section says its facts in sentences of its own
+      // (lib/territory-sentence.ts, held by check-journal-look.mjs).
+      else if (method === 'logFact' && ent.startsWith('territory')) fields = [];
+      else if (method === 'logEvent' || method === 'logFact') fields = props.has('detail') ? keysOf(props.get('detail')) : [];
       if (fields === null) {
         unresolved++;
         if (process.env.VERBOSE) console.log(`  не разобрать: ${method} ${where}`);
