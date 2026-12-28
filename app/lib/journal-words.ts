@@ -90,6 +90,7 @@ export const JOURNAL_SECTIONS = {
     'local_need',
     'meeting_announcement',
     'announcement_template',
+    'song',
   ],
   duties: ['duty', 'duty_places'],
   cleaning: ['cleaning'],
@@ -107,11 +108,12 @@ export const JOURNAL_SECTIONS = {
     'pioneer_school_duty',
     'pioneer_school_helper',
   ],
-  fieldService: ['field_service_meeting', 'field_service_template', 'field_service_settings'],
-  cart: ['cart_location', 'cart_day', 'cart_assignment', 'cart_week', 'cart_slot'],
+  fieldService: ['field_service_meeting', 'field_service_template', 'field_service_settings', 'field_service_theme'],
+  cart: ['cart_location', 'cart_day', 'cart_assignment', 'cart_request', 'cart_week', 'cart_slot', 'cart_settings'],
   territories: [
     'territory',
     'territory_assignment',
+    'territory_request',
     'territory_no_call',
     'territory_boundary',
     'territory_import',
@@ -276,6 +278,8 @@ export function fieldLabel(
     const d = /^(\d{4}-\d{2}-\d{2}) · (.+)$/.exec(field);
     if (d) return `${dayjs(d[1]).locale(language).format('D MMMM')} · ${d[2]}`;
   }
+  // A helper of the school, by his name.
+  if (entityType.startsWith('pioneer_school') && field === 'name') return t('journal.fieldNames.helper');
   // The day talks were retired from — not «where from», as elsewhere.
   if (entityType === 'public_talk_catalog' && field === 'from') return t('journal.fieldNames.sinceDay');
   return t(`journal.fieldNames.${field}`, { defaultValue: field });
@@ -298,6 +302,9 @@ function fieldWord(
     if (entityType === 'cart_location' && field === 'kind') {
       return t(`journal.words.cartKind.${v}`, { defaultValue: '' });
     }
+    if (field === 'visitProgramme') return t(`journal.words.visitProgramme.${v}`, { defaultValue: '' });
+    if (field === 'invitation') return t(`journal.words.invitation.${v}`, { defaultValue: '' });
+    if (field === 'riskSeen') return t(`journal.words.riskSeen.${v}`, { defaultValue: '' });
     if (entityType === 'memorial_item' && field === 'section') {
       return t(`journal.words.memorialSection.${v}`, { defaultValue: '' });
     }

@@ -316,6 +316,34 @@ try {
     ['user', 'UPDATE', { signInCode: 'issued' }],
     ['user', 'UPDATE', { signedOutEverywhere: 2 }],
     ['publisher', 'UPDATE', { loginNotNeeded: 'declined', loginNotNeededUntil: D }],
+    // What the journal hears of since R-05 (28 December 2026).
+    ['assignment', 'UPDATE', { weekStartDate: `${year}-03-02`, visitProgramme: 'arranged', parts: 9 }],
+    ['assignment', 'UPDATE', { weekStartDate: `${year}-03-02`, visitProgramme: 'given_back', parts: 9 }],
+    ['publisher', 'UPDATE', { contactsConfirmed: true }],
+    ['publisher', 'UPDATE', { notSameAs: PAULA }],
+    ['user', 'UPDATE', { invitation: 'issued' }],
+    ['user', 'UPDATE', { invitation: 'revoked' }],
+    ['user', 'erase', {}],
+    ['elders_meeting', 'UPDATE', { date: D, approved: true }],
+    ['meeting_announcement', 'UPDATE', { weekStartDate: D, eventType: 'midweek', reordered: true }],
+    ['meeting_announcement', 'UPDATE', { weekStartDate: D, eventType: 'midweek', letGoUnread: true }],
+    ['meeting_announcement', 'UPDATE', { weekStartDate: `${year}-03-02`, suggestionDeclined: true }],
+    ['talk_exchange', 'UPDATE', { riskSeen: 'absence' }],
+    ['talk_exchange', 'UPDATE', { riskSeen: 'departed' }],
+    ['talk_exchange', 'UPDATE', { riskSeen: 'needs_brother' }],
+    ['territory_request', 'CREATE', {}],
+    ['territory_request', 'UPDATE', { request: 'not_now' }],
+    ['territory_request', 'DELETE', {}],
+    ['territory_import', 'CREATE', { noCalls: { saved: 4 } }],
+    ['cart_request', 'CREATE', { date: D, time: '09:00–11:00', place: 'Bahnhof' }],
+    ['cart_request', 'DELETE', { date: D, time: '09:00–11:00', place: 'Bahnhof' }],
+    ['cart_day', 'UPDATE', { date: D, time: '09:00–11:00', place: 'Bahnhof', was: '10:00–12:00' }],
+    ['field_service_theme', 'CREATE', { year, month: 3, theme: 'Beispiel' }],
+    ['field_service_theme', 'UPDATE', { year, month: 3, theme: 'Beispiel', was: 'Muster' }],
+    ['song', 'UPDATE', { parsed: 160, created: 1, updated: 2, unchanged: 157 }],
+    ['pioneer_school', 'UPDATE', { date: D, time: '09:00–17:00', was: '09:00–16:00' }],
+    ['pioneer_school_duty', 'CREATE', { date: D, label: 'Beispiel', name: 'Muster Max' }],
+    ['pioneer_school_helper', 'RESTORE', { name: 'Muster Max' }],
   ];
   for (const l of ['ru', 'de', 'en']) {
     i18next.changeLanguage(l);
@@ -352,6 +380,12 @@ try {
     }
   }
   i18next.changeLanguage('ru');
+  {
+    // What followed by itself never reads as somebody's choice.
+    const s = journalSentence({ ...base, ...samples.replaced, source: 'computed' }, names, i18next.t.bind(i18next), 'ru');
+    /* cyrillic-ok: the words under test */
+    check('followed by itself', [s.by, s.act, s.notes], ['Система', 'Расписание · изменено автоматически', ['Вслед за изменением: Vogt Markus']]);
+  }
   {
     const one = (o) => journalSentence({ ...base, ...o }, names, i18next.t.bind(i18next), 'ru');
     const off = one({ entityType: 'meeting_attendance', changedFields: ['count', 'notHeld'], before: { count: 96, notHeld: false }, detail: { count: null, notHeld: true } });

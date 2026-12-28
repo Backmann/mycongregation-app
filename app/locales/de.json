@@ -4757,7 +4757,12 @@
       "cart_week": "Trolley: Woche",
       "pioneer_school_helper": "Helfer der Schule",
       "field_service_settings": "Predigtdienst: Einstellungen",
-      "duty_places": "Dienste: Plätze"
+      "duty_places": "Dienste: Plätze",
+      "song": "Lieder",
+      "field_service_theme": "Predigtdienst: Thema des Monats",
+      "cart_settings": "Trolley: Einstellungen",
+      "cart_request": "Trolley: Wunsch nach einer Schicht",
+      "territory_request": "Gebiete: Anfragen"
     },
     "bulk": "{{count}} auf einmal",
     "leftByRemovedMeetingNew": "Platz einer gelöschten Zusammenkunft — einer neuen Zusammenkunft dieser Woche gewichen",
@@ -5041,7 +5046,26 @@
       "added": "Übernommene Einträge",
       "completion": "Fortschritt",
       "recipients": "An wen",
-      "sinceDay": "Ab welchem Tag"
+      "sinceDay": "Ab welchem Tag",
+      "approved": "Tagesordnung bestätigt",
+      "closingPrayerPublisherId": "Schlussgebet",
+      "openingPrayerPublisherId": "Anfangsgebet",
+      "coAccommodationAddress": "Adresse der Unterkunft des Kreisaufsehers",
+      "coAccommodationPublisherId": "Unterkunft des Kreisaufsehers bei",
+      "congregationName": "Versammlung",
+      "contactsConfirmed": "Kontaktdaten bestätigt",
+      "durationSec": "Dauer, Sek.",
+      "invitation": "Einladung",
+      "letGoUnread": "Nicht verlesene Bekanntmachung entfernt",
+      "memo": "Merkblatt",
+      "notSameAs": "Nicht dieselbe Person wie",
+      "number": "Nummer",
+      "reordered": "Reihenfolge der Bekanntmachungen geändert",
+      "riskSeen": "Hinweis zur Kenntnis genommen",
+      "suggestionDeclined": "Vorgeschlagene Bekanntmachung abgelehnt",
+      "visitProgramme": "Programm der Woche",
+      "helper": "Helfer",
+      "timeSpan": "Uhrzeiten"
     },
     "noValue": "leer",
     "values": {
@@ -5117,6 +5141,19 @@
         "programme": "Programm",
         "emblems": "Symbole",
         "duty": "Dienste"
+      },
+      "visitProgramme": {
+        "arranged": "für den Besuch des Kreisaufsehers angepasst",
+        "given_back": "nach Absage des Besuchs wiederhergestellt"
+      },
+      "invitation": {
+        "issued": "verschickt",
+        "revoked": "zurückgezogen"
+      },
+      "riskSeen": {
+        "absence": "Redner abwesend",
+        "departed": "Redner nicht mehr in der Versammlung",
+        "needs_brother": "Redner wird gebraucht"
       }
     },
     "territory": {
@@ -5205,7 +5242,8 @@
       "DENY": "abgelehnt",
       "RESTORE": "wiederhergestellt",
       "PUBLISH": "veröffentlicht",
-      "computed": "anhand der Berichte neu berechnet"
+      "computed": "anhand der Berichte neu berechnet",
+      "erase": "Daten auf Wunsch gelöscht"
     },
     "looked": {
       "s21": "S-21-Karte",
@@ -5277,12 +5315,19 @@
       "proposals_other": "{{count}} Vorschläge",
       "measure": "Entwurf der Neuaufteilung: Maße geändert",
       "figures": "Entwurf der Neuaufteilung: Entfernungen neu berechnet",
-      "class": "Entwurf der Neuaufteilung: Art des Gebiets geändert"
+      "class": "Entwurf der Neuaufteilung: Art des Gebiets geändert",
+      "asked": "Bittet um ein Gebiet",
+      "askedBack": "Anfrage nach einem Gebiet zurückgezogen",
+      "notNow": "Antwort auf die Anfrage: zurzeit nicht",
+      "importedNoCalls": "Adressen „nicht besuchen“ aus der Datei übernommen",
+      "importNoCalls": "Einträge: {{saved}}"
     },
     "weekOf": "Woche ab {{date}}",
     "whom": "Betrifft",
     "seriesMeeting": "Zusammenkunft {{days}}",
-    "seriesMeetings": "Zusammenkünfte {{days}}"
+    "seriesMeetings": "Zusammenkünfte {{days}}",
+    "followed": "Ausgelöst durch: {{name}}",
+    "byItself": "automatisch {{done}}"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",

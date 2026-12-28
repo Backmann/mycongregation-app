@@ -4973,7 +4973,12 @@
       "cart_week": "Стенд: неделя",
       "pioneer_school_helper": "Помощники школы",
       "field_service_settings": "Проповедь: настройки",
-      "duty_places": "Обязанности: места"
+      "duty_places": "Обязанности: места",
+      "song": "Песни",
+      "field_service_theme": "Проповедь: тема месяца",
+      "cart_settings": "Стенд: настройки",
+      "cart_request": "Стенд: просьба о смене",
+      "territory_request": "Участки: просьбы"
     },
     "bulk": "сразу {{count}}",
     "leftByRemovedMeetingNew": "место удалённой встречи — уступило новой встрече этой недели",
@@ -5236,7 +5241,7 @@
       "durationMinutes": "длительность, мин",
       "invitedCongregations": "приглашённые собрания",
       "replacesKind": "вместо какой встречи",
-      "theme": "тема",
+      "theme": "Тема",
       "translateTo": "перевод на",
       "mergeFinal": "Объединение карточек окончательно",
       "key": "Шаблон",
@@ -5257,7 +5262,26 @@
       "added": "Записей перенесено",
       "completion": "Ход выполнения",
       "recipients": "Кому",
-      "sinceDay": "С какого дня"
+      "sinceDay": "С какого дня",
+      "approved": "Повестка утверждена",
+      "closingPrayerPublisherId": "Заключительная молитва",
+      "openingPrayerPublisherId": "Вступительная молитва",
+      "coAccommodationAddress": "Адрес, где живёт районный",
+      "coAccommodationPublisherId": "У кого живёт районный",
+      "congregationName": "Собрание",
+      "contactsConfirmed": "Контакты подтверждены",
+      "durationSec": "Длительность, с",
+      "invitation": "Приглашение",
+      "letGoUnread": "Непрочитанное объявление убрано",
+      "memo": "Памятка",
+      "notSameAs": "Это не один человек с",
+      "number": "Номер",
+      "reordered": "Порядок объявлений изменён",
+      "riskSeen": "Предупреждение просмотрено",
+      "suggestionDeclined": "Подсказка объявления отклонена",
+      "visitProgramme": "Программа недели",
+      "helper": "Помощник",
+      "timeSpan": "Часы"
     },
     "noValue": "пусто",
     "values": {
@@ -5335,6 +5359,19 @@
         "programme": "программа",
         "emblems": "символы",
         "duty": "обязанности"
+      },
+      "visitProgramme": {
+        "arranged": "перестроена под визит районного",
+        "given_back": "возвращена после отмены визита"
+      },
+      "invitation": {
+        "issued": "отправлено",
+        "revoked": "отозвано"
+      },
+      "riskSeen": {
+        "absence": "докладчик отсутствует",
+        "departed": "докладчик больше не в собрании",
+        "needs_brother": "нужен докладчик"
       }
     },
     "territory": {
@@ -5429,7 +5466,8 @@
       "DENY": "отказано",
       "RESTORE": "возвращено",
       "PUBLISH": "опубликовано",
-      "computed": "пересчитано по отчётам"
+      "computed": "пересчитано по отчётам",
+      "erase": "данные удалены по просьбе"
     },
     "looked": {
       "s21": "Карточка S-21",
@@ -5505,12 +5543,19 @@
       "proposals_other": "{{count}} предложения",
       "measure": "Черновик перекройки: изменены мерки",
       "figures": "Черновик перекройки: пересчитаны расстояния",
-      "class": "Черновик перекройки: изменён вид участка"
+      "class": "Черновик перекройки: изменён вид участка",
+      "asked": "Просит участок",
+      "askedBack": "Просьба об участке снята",
+      "notNow": "На просьбу об участке: не сейчас",
+      "importedNoCalls": "Адреса «не посещать» перенесены из файла",
+      "importNoCalls": "записей: {{saved}}"
     },
     "weekOf": "неделя с {{date}}",
     "whom": "О ком",
     "seriesMeeting": "Встреча {{days}}",
-    "seriesMeetings": "Встречи {{days}}"
+    "seriesMeetings": "Встречи {{days}}",
+    "followed": "Вслед за изменением: {{name}}",
+    "byItself": "{{done}} автоматически"
   },
   "attendance": {
     "cardTitle": "Посещаемость встречи",

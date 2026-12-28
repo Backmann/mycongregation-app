@@ -228,7 +228,7 @@ console.log(
 
 // R-03 (28 December 2026): what the app worked out is never said as somebody's
 // choice, and a removed record is still said to be about somebody.
-if (!/const computed = entry\.source === 'computed'/.test(journalSrc) || !/t\('journal\.computedAfter'/.test(journalSrc)) {
+if (!/const computed = entry\.source === 'computed'/.test(journalSrc) || !/'journal\.computedAfter' : 'journal\.followed'/.test(journalSrc)) {
   console.error('✗ Журнал: пересчитанное приложением должно называться пересчитанным (Р-03).');
   process.exit(1);
 }

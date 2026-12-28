@@ -80,12 +80,17 @@ export function territorySentence(
     return said(t('territories.history.changed'));
   }
 
+  if (entityType === 'territory_request') {
+    return said(k(action === 'CREATE' ? 'asked' : action === 'DELETE' ? 'askedBack' : 'notNow'));
+  }
   if (entityType === 'territory_import') {
     if (d.reset === true) return said(k('reset'));
     const lands = d.territories as Facts | undefined;
     const lines = d.assignments as Facts | undefined;
     if (lands && typeof lands === 'object') return said(k('imported'), k('importLands', { made: num(lands.created), changed: num(lands.updated) }));
     if (lines && typeof lines === 'object') return said(k('importedLines'), k('importLines', { saved: num(lines.saved), skipped: num(lines.skipped) }));
+    const addresses = d.noCalls as Facts | undefined;
+    if (addresses && typeof addresses === 'object') return said(k('importedNoCalls'), k('importNoCalls', { saved: num(addresses.saved) }));
     return said(k('imported'));
   }
   if (entityType === 'territory_settings') {
