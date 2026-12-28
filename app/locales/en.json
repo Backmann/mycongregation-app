@@ -3059,7 +3059,8 @@
         "visitProgramme": "At the midweek meeting, his service talk replaces the Congregation Bible Study; at the weekend meeting, he gives the public talk and the concluding talk",
         "noMeetings": "No meeting on: {{days}}",
         "notifyNew": "Everyone gets one notification, a few minutes after your last edit, and a reminder the evening before",
-        "notifyEdit": "If the days, time, place or meeting change, everyone gets one notification, a few minutes after your last edit"
+        "notifyEdit": "If the days, time, place or meeting change, everyone gets one notification, a few minutes after your last edit",
+        "notifyAsked": "This change is told in one notification, a few minutes after your last edit"
       },
       "titleExample": "For example, grounds cleaning",
       "midweekHeld": "The midweek meeting ({{day}}) is already past — its program stays as it was.",

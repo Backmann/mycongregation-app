@@ -1383,6 +1383,7 @@ export function SpecialEventForm({
         others={others}
         selfId={selfId}
         midweekTime={version?.midweekTime ?? null}
+        asked={!!original && !pastLocked && value.tell && quietlyChanged(original, value)}
       />
     </View>
   );
@@ -1396,6 +1397,7 @@ function Summary({
   others,
   selfId,
   midweekTime,
+  asked,
 }: {
   value: EventFormValue;
   versions: Parameters<typeof meetingDaysCovered>[2];
@@ -1403,6 +1405,8 @@ function Summary({
   others?: SpecialEvent[];
   selfId: string | null;
   midweekTime: string | null;
+  /** The keeper asked to tell this edit. */
+  asked: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -1467,12 +1471,15 @@ function Summary({
       });
     lines.push({ icon: 'people-outline', text: t(`specialEvents.invited.formSees.${invited}`) });
     lines.push({ icon: 'notifications-outline', text: t('specialEvents.invited.formReminders') });
+    if (asked) lines.push({ icon: 'megaphone-outline', text: t('specialEvents.form.sum.notifyAsked') });
   } else lines.push({
     icon: past ? 'archive-outline' : 'notifications-outline',
     text: past
       ? t('specialEvents.form.problem.pastNotice')
       : isNew
         ? t('specialEvents.form.sum.notifyNew')
+        : asked
+        ? t('specialEvents.form.sum.notifyAsked')
         : t('specialEvents.form.sum.notifyEdit'),
   });
 

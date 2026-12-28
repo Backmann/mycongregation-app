@@ -3059,7 +3059,8 @@
         "visitProgramme": "Unter der Woche ersetzt seine Dienstansprache das Versammlungsbibelstudium; am Wochenende hält er den öffentlichen Vortrag und den Schlussvortrag",
         "noMeetings": "Keine Zusammenkunft: {{days}}",
         "notifyNew": "Alle erhalten eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung – und am Vorabend eine Erinnerung",
-        "notifyEdit": "Ändern sich Tage, Uhrzeit, Ort oder Zusammenkunft, erhalten alle eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung"
+        "notifyEdit": "Ändern sich Tage, Uhrzeit, Ort oder Zusammenkunft, erhalten alle eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung",
+        "notifyAsked": "Über diese Änderung wird einmal benachrichtigt – einige Minuten nach Ihrer letzten Änderung"
       },
       "titleExample": "Zum Beispiel Grundstückspflege",
       "midweekHeld": "Die Zusammenkunft unter der Woche ({{day}}) ist schon vorbei – ihr Programm bleibt unverändert.",
