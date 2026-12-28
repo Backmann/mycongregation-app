@@ -128,6 +128,9 @@ try {
     { type: 'user', fields: ['isActive'] },
     { type: 'publisher', fields: ['canViewPrivateData'] },
     { type: 'publisher', fields: ['mergedFrom'] },
+    { type: 'user', fields: ['email'] },
+    { type: 'user', fields: ['passwordHash'] },
+    { type: 'report_month', detail: { monthState: 'reopened' } },
     { action: 'RESTORE' },
     { type: 'assignment', source: 'computed', detail: { visitProgramme: 'arranged' } },
   ]) {

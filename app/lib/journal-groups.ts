@@ -38,6 +38,9 @@ const WEIGHTY = new Set([
   'role',
   'isActive',
   'canViewPrivateData',
+  // Whoever changes these could come in under the person's name.
+  'email',
+  'passwordHash',
   'appointment',
   'mergedFrom',
   'mergedWith',
@@ -49,8 +52,9 @@ function runKey(e: GroupInput, sectionOf: (entityType: string) => string): strin
   if (e.action === 'DENY' || e.action === 'DOWNLOAD' || e.action === 'RESTORE') return null;
   if (e.action === 'DELETE' && (e.entityType === 'publisher' || e.entityType === 'user')) return null;
   if (e.changedFields.some((f) => WEIGHTY.has(f))) return null;
-  // A whole week arranged for a visit is the heading of what follows it.
-  if (e.detail && 'visitProgramme' in e.detail) return null;
+  // A whole week arranged for a visit is the heading of what follows it; a
+  // month of reports closed or opened again is what the journal is asked for.
+  if (e.detail && ('visitProgramme' in e.detail || 'monthState' in e.detail)) return null;
   const by = e.source === 'user' ? (e.actor?.id ?? '') : e.source;
   const what = e.action === 'DELETE' || e.action === 'PUBLISH' ? e.action : 'change';
   return `${by}|${sectionOf(e.entityType)}|${what}`;
