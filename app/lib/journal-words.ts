@@ -90,6 +90,7 @@ export const JOURNAL_SECTIONS = {
     'local_need',
     'meeting_announcement',
     'announcement_template',
+    'song',
   ],
   duties: ['duty', 'duty_places'],
   cleaning: ['cleaning'],
@@ -98,7 +99,7 @@ export const JOURNAL_SECTIONS = {
   people: ['publisher', 'service_group', 'responsibility'],
   absences: ['absence'],
   accounts: ['user'],
-  reports: ['service_report', 'monthly_report', 'annual_report', 'meeting_attendance'],
+  reports: ['service_report', 'report_month', 'monthly_report', 'annual_report', 'meeting_attendance'],
   pioneers: [
     'auxiliary_pioneer',
     'aux_application',
@@ -107,11 +108,12 @@ export const JOURNAL_SECTIONS = {
     'pioneer_school_duty',
     'pioneer_school_helper',
   ],
-  fieldService: ['field_service_meeting', 'field_service_template', 'field_service_settings'],
-  cart: ['cart_location', 'cart_day', 'cart_assignment', 'cart_week', 'cart_slot'],
+  fieldService: ['field_service_meeting', 'field_service_template', 'field_service_settings', 'field_service_theme'],
+  cart: ['cart_location', 'cart_day', 'cart_assignment', 'cart_request', 'cart_week', 'cart_slot', 'cart_settings'],
   territories: [
     'territory',
     'territory_assignment',
+    'territory_request',
     'territory_no_call',
     'territory_boundary',
     'territory_import',
@@ -161,6 +163,9 @@ export function readValue(
   language: string,
   at?: { entityType: string; field: string },
 ): string | null {
+  // Which visit it was says nothing here, and one removed since read «record
+  // deleted», as if the talk itself were lost: only whether.
+  if (at?.field === 'setAsideBy') return v ? t('common.yes') : t('common.no');
   if (v === null || v === undefined || v === '') return t('journal.noValue');
   // A list (the brothers a task is given to, a speaker's talk numbers) is
   // each of its values, read the same way. It used to be dropped as «no
@@ -276,6 +281,10 @@ export function fieldLabel(
     const d = /^(\d{4}-\d{2}-\d{2}) · (.+)$/.exec(field);
     if (d) return `${dayjs(d[1]).locale(language).format('D MMMM')} · ${d[2]}`;
   }
+  // Two weeks' talks changed places: from which week, not from what source.
+  if (entityType === 'assignment' && field === 'from') return t('journal.fieldNames.weekFrom');
+  // A helper of the school, by his name.
+  if (entityType.startsWith('pioneer_school') && field === 'name') return t('journal.fieldNames.helper');
   // The day talks were retired from — not «where from», as elsewhere.
   if (entityType === 'public_talk_catalog' && field === 'from') return t('journal.fieldNames.sinceDay');
   return t(`journal.fieldNames.${field}`, { defaultValue: field });
@@ -298,6 +307,15 @@ function fieldWord(
     if (entityType === 'cart_location' && field === 'kind') {
       return t(`journal.words.cartKind.${v}`, { defaultValue: '' });
     }
+    if (field === 'visitProgramme') return t(`journal.words.visitProgramme.${v}`, { defaultValue: '' });
+    if (field === 'invitation') return t(`journal.words.invitation.${v}`, { defaultValue: '' });
+    if (entityType === 'co_visit_item' && field === 'placeKind') {
+      return t(
+        v === 'kingdom_hall' ? 'coVisit.kingdomHall' : v === 'cart_location' ? 'journal.fieldNames.cartLocationId' : 'coVisit.placeOther',
+      );
+    }
+    if (field === 'monthState') return t(`journal.words.monthState.${v}`, { defaultValue: '' });
+    if (field === 'riskSeen') return t(`journal.words.riskSeen.${v}`, { defaultValue: '' });
     if (entityType === 'memorial_item' && field === 'section') {
       return t(`journal.words.memorialSection.${v}`, { defaultValue: '' });
     }

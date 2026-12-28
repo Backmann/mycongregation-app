@@ -4757,7 +4757,13 @@
       "cart_week": "Cart: week",
       "pioneer_school_helper": "School helpers",
       "field_service_settings": "Field service: settings",
-      "duty_places": "Duties: places"
+      "duty_places": "Duties: places",
+      "song": "Songs",
+      "field_service_theme": "Field service: theme of the month",
+      "cart_settings": "Cart: settings",
+      "cart_request": "Cart: shift request",
+      "territory_request": "Territories: requests",
+      "report_month": "Reports: month"
     },
     "bulk": "{{count}} at once",
     "leftByRemovedMeetingNew": "a removed meeting's place — gave way to a new meeting this week",
@@ -5020,7 +5026,7 @@
       "durationMinutes": "length, min",
       "invitedCongregations": "congregations invited",
       "replacesKind": "instead of which meeting",
-      "theme": "theme",
+      "theme": "Theme",
       "translateTo": "interpreted into",
       "mergeFinal": "Card merge is final",
       "key": "Template",
@@ -5041,7 +5047,38 @@
       "added": "Entries copied",
       "completion": "Progress",
       "recipients": "For whom",
-      "sinceDay": "From which day"
+      "sinceDay": "From which day",
+      "approved": "Agenda approved",
+      "closingPrayerPublisherId": "Closing prayer",
+      "openingPrayerPublisherId": "Opening prayer",
+      "coAccommodationAddress": "Address where the circuit overseer stays",
+      "coAccommodationPublisherId": "Circuit overseer stays with",
+      "congregationName": "Congregation",
+      "contactsConfirmed": "Contact details confirmed",
+      "durationSec": "Duration, s",
+      "invitation": "Invitation",
+      "letGoUnread": "Unread announcement let go",
+      "memo": "Memo",
+      "notSameAs": "Not the same person as",
+      "number": "Number",
+      "reordered": "Order of announcements changed",
+      "riskSeen": "Warning acknowledged",
+      "suggestionDeclined": "Suggested announcement declined",
+      "visitProgramme": "Program of the week",
+      "helper": "Helper",
+      "timeSpan": "Hours",
+      "monthState": "Month",
+      "assigneePublisherId": "Responsible",
+      "assigneeText": "Responsible (typed in)",
+      "cartLocationId": "Cart location",
+      "forWife": "For the overseer’s wife",
+      "withWife": "Together with his wife",
+      "memorialTheme": "Talk theme",
+      "memorialThemeUrl": "Link to the theme",
+      "noteText": "Note",
+      "weekFrom": "From the week",
+      "placeKind": "Where",
+      "placeTyped": "Place"
     },
     "noValue": "empty",
     "values": {
@@ -5117,6 +5154,23 @@
         "programme": "program",
         "emblems": "emblems",
         "duty": "duties"
+      },
+      "visitProgramme": {
+        "arranged": "arranged for the circuit overseer’s visit",
+        "given_back": "given back after the visit was removed"
+      },
+      "invitation": {
+        "issued": "issued",
+        "revoked": "revoked"
+      },
+      "riskSeen": {
+        "absence": "speaker absent",
+        "departed": "speaker no longer in the congregation",
+        "needs_brother": "speaker needed"
+      },
+      "monthState": {
+        "closed": "closed",
+        "reopened": "opened again"
       }
     },
     "territory": {
@@ -5205,7 +5259,8 @@
       "DENY": "refused",
       "RESTORE": "restored",
       "PUBLISH": "published",
-      "computed": "recalculated from the reports"
+      "computed": "recalculated from the reports",
+      "erase": "data erased on request"
     },
     "looked": {
       "s21": "S-21 card",
@@ -5277,12 +5332,19 @@
       "proposals_other": "{{count}} proposals",
       "measure": "Redrawing draft: measures changed",
       "figures": "Redrawing draft: distances recalculated",
-      "class": "Redrawing draft: kind of territory changed"
+      "class": "Redrawing draft: kind of territory changed",
+      "asked": "Asks for a territory",
+      "askedBack": "Request for a territory withdrawn",
+      "notNow": "Answer to the request: not now",
+      "importedNoCalls": "No-call addresses imported from the file",
+      "importNoCalls": "entries: {{saved}}"
     },
     "weekOf": "week of {{date}}",
     "whom": "About",
     "seriesMeeting": "Meeting on {{days}}",
-    "seriesMeetings": "Meetings on {{days}}"
+    "seriesMeetings": "Meetings on {{days}}",
+    "followed": "Following a change by: {{name}}",
+    "byItself": "{{done}} automatically"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",

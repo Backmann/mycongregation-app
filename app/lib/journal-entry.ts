@@ -71,6 +71,7 @@ const PERSON_IS: Record<string, string> = {
   duty: 'publisherId',
   field_service_meeting: 'conductorPublisherId',
   local_need: 'speakerPublisherId',
+  co_visit_item: 'assigneePublisherId',
 };
 
 /** What was looked at, in the nominative. */
@@ -81,6 +82,20 @@ const LOOKED: Record<string, string> = {
   'territory-near': 'territoryNear',
   'home-near': 'homeNear',
 };
+
+/** The one fact an entry is written for: it belongs in the title. */
+const NEWS = new Set([
+  'visitProgramme',
+  'contactsConfirmed',
+  'notSameAs',
+  'invitation',
+  'approved',
+  'reordered',
+  'letGoUnread',
+  'suggestionDeclined',
+  'riskSeen',
+  'monthState',
+]);
 
 const HIDDEN = '•••';
 /** A value long enough to be a text of its own does not fit a title. */
@@ -107,7 +122,12 @@ export function journalSentence(
     ? t(`parts.${ctx.kind}`, {
         defaultValue: t(`duties.types.${ctx.kind}`, {
           defaultValue: t(`cleaning.slots.${ctx.kind}`, {
-            defaultValue: entityType === 'elder_task' ? t(`tasks.calendar.${ctx.kind}`, { defaultValue: '' }) : '',
+            defaultValue: 
+              entityType === 'elder_task'
+                ? t(`tasks.calendar.${ctx.kind}`, { defaultValue: '' })
+                : entityType === 'co_visit_item'
+                  ? capital(t(`journal.words.coVisitKind.${ctx.kind}`, { defaultValue: '' }))
+                  : '',
           }),
         }),
       })
@@ -146,7 +166,11 @@ export function journalSentence(
           : kind,
     );
   } else if (ctx?.day) bits.push(formatDay(ctx.day, language, { weekday: 'short' }));
-  else if (ctx?.date) bits.push(formatDay(ctx.date, language));
+  else if (ctx?.date) {
+    // A week's own Monday, when the entry is of the whole week.
+    const day = formatDay(ctx.date, language);
+    bits.push(detail?.weekStartDate === ctx.date && dayjs(ctx.date).day() === 1 ? t('journal.weekOf', { date: day }) : day);
+  }
   if (ctx?.month) bits.push(dayjs(`${ctx.month}-01`).locale(language).format('MMMM YYYY'));
   if (item && item !== person && (ofPerson || entityType === 'field_service_meeting')) bits.push(item);
 
@@ -175,6 +199,7 @@ export function journalSentence(
   let mainNow: string | null = null;
   let mainWas: string | null = null;
   let mainSaid = false;
+  let news: string | null = null;
   const lines: JournalLine[] = [];
   if (!entry.redacted) {
     for (const field of entry.changedFields) {
@@ -225,11 +250,21 @@ export function journalSentence(
         const told = (key === 'removed' || key === 'unjoined') && Array.isArray(value) ? value.length : value;
         const shown = key === 'bytes' ? megabytes(told, language) : read(key, told);
         if (shown === null || shown === none || shown === HIDDEN) continue;
+        // «Время начала: 09:00–11:00» named one hour and said two.
+        const label =
+          key === 'time' && shown.includes('–')
+            ? t('journal.fieldNames.timeSpan')
+            : fieldLabel(entityType, key, t, language);
+        if (NEWS.has(key)) {
+          news = value === true ? label : `${label}: ${shown}`;
+          continue;
+        }
         lines.push({
-          label: fieldLabel(entityType, key, t, language),
+          label,
           was: null,
-          now: shown,
-          valuesKept: true,
+          // «Записался сам: Да» — the word alone says it.
+          now: value === true ? null : shown,
+          valuesKept: value !== true,
         });
       }
     }
@@ -248,6 +283,8 @@ export function journalSentence(
     title = about === section ? what : `${what}: ${about}`;
     // The year of the card, the territory's number: said, or not needed.
     lines.splice(0, lines.length, ...lines.filter((l) => l.now && !title.includes(l.now)));
+  } else if (news) {
+    title = about === section ? news : `${about} · ${news}`;
   } else if (mainSaid) {
     // A figure taken back is no figure, not «nobody».
     title = `${about}: ${mainNow ?? (entityType === 'meeting_attendance' ? none : t('journal.nobody'))}`;
@@ -280,7 +317,11 @@ export function journalSentence(
   if (typeof detail?.count === 'number' && entry.changedFields.length === 0) {
     notes.push(t('journal.bulk', { count: detail.count }));
   }
-  if (computed && entry.actor?.name) notes.push(t('journal.computedAfter', { name: entry.actor.name }));
+  // A status follows from the reports; the rest, from another change.
+  const ofReports = computed && entityType === 'publisher';
+  if (computed && entry.actor?.name) {
+    notes.push(t(ofReports ? 'journal.computedAfter' : 'journal.followed', { name: entry.actor.name }));
+  }
   if (entry.redacted) notes.push(t('journal.redacted'));
 
   // Whoever it is about is named, always: a part's length changed under a
@@ -296,7 +337,8 @@ export function journalSentence(
     });
   }
 
-  const did = computed ? t('journal.done.computed') : t(`journal.done.${action}`, { defaultValue: action });
+  const done = t(`journal.done.${action}`, { defaultValue: action });
+  const did = ofReports ? t('journal.done.computed') : computed ? t('journal.byItself', { done }) : done;
   return {
     title,
     was,
@@ -308,6 +350,8 @@ export function journalSentence(
     about,
   };
 }
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function megabytes(v: unknown, language: string): string | null {
   if (typeof v !== 'number') return null;
