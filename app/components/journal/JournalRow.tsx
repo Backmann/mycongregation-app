@@ -112,8 +112,7 @@ export function JournalSeries({
   const summary = looks
     ? null
     : meetings.length
-      ? t('journal.seriesMeetings', {
-          count: meetings.length,
+      ? t(meetings.length === 1 ? 'journal.seriesMeeting' : 'journal.seriesMeetings', {
           days:
             meetings.length <= DAYS_LISTED
               ? formatDayList(meetings, i18n.language)
@@ -126,7 +125,13 @@ export function JournalSeries({
   const who = [...new Set(said.map((x) => x.by))];
   const from = time(entries[count - 1].occurredAt, i18n.language);
   const to = time(newest.occurredAt, i18n.language);
-  const title = looks ? t('journal.looks', { count }) : t('journal.series', { count, section: word });
+  // Taken away or published: said by that name, never as «changes».
+  const title = looks
+    ? t('journal.looks', { count })
+    : newest.action === 'DELETE' || newest.action === 'PUBLISH'
+      ? `${word} · ${t(`journal.done.${newest.action}`)}: ${count}`
+      : t('journal.series', { count, section: word });
+  const span = from !== to ? `${from}–${to}` : to;
 
   return (
     <View style={!first && st.divided} testID={looks ? 'journal-looks' : 'journal-series'}>
@@ -136,7 +141,7 @@ export function JournalSeries({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
-        accessibilityLabel={title}
+        accessibilityLabel={[title, summary, who.join(', '), span].filter(Boolean).join('. ')}
       >
         {looks ? <Mark icon="eye-outline" tone="#64748b" /> : <Mark entityType={newest.entityType} />}
         <View style={st.body}>

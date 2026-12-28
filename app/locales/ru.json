@@ -4980,7 +4980,9 @@
     "leftByRemovedMeeting": "место удалённой встречи — уступило перенесённой",
     "denyReason": {
       "past_frozen": "встреча уже прошла",
-      "programme_frozen": "программа встречи уже стала записью"
+      "programme_frozen": "программа встречи уже стала записью",
+      "past_memorial_frozen": "программа Вечери уже стала записью",
+      "past_visit_frozen": "визит уже прошёл"
     },
     "fieldNames": {
       "notHeldReason": "Почему встреча не состоялась",
@@ -5410,10 +5412,6 @@
     "series_few": "{{section}}: {{count}} изменения",
     "series_many": "{{section}}: {{count}} изменений",
     "series_other": "{{section}}: {{count}} изменения",
-    "seriesMeetings_one": "Встреча {{days}}",
-    "seriesMeetings_few": "Встречи {{days}}",
-    "seriesMeetings_many": "Встречи {{days}}",
-    "seriesMeetings_other": "Встречи {{days}}",
     "looks": "Просмотры карточек и карт: {{count}}",
     "meetings": {
       "midweek": "Встреча",
@@ -5472,7 +5470,8 @@
         "week": "7 дней",
         "month": "30 дней",
         "ever": "Всё время"
-      }
+      },
+      "left": "уже не в собрании"
     },
     "ground": {
       "linkMade": "Создана ссылка для держателя",
@@ -5508,7 +5507,10 @@
       "figures": "Черновик перекройки: пересчитаны расстояния",
       "class": "Черновик перекройки: изменён вид участка"
     },
-    "weekOf": "неделя с {{date}}"
+    "weekOf": "неделя с {{date}}",
+    "whom": "О ком",
+    "seriesMeeting": "Встреча {{days}}",
+    "seriesMeetings": "Встречи {{days}}"
   },
   "attendance": {
     "cardTitle": "Посещаемость встречи",

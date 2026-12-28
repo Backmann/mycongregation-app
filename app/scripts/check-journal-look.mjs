@@ -71,9 +71,10 @@ try {
     source: o.source ?? 'user',
     actor: o.source && o.source !== 'user' ? null : { id: o.by ?? 'A' },
     entityType: o.type ?? 'duty',
+    changedFields: o.fields ?? [],
   });
-  const shape = (list) =>
-    groupJournal(list, (iso) => iso.slice(0, 10), sectionOf).map((d) => [
+  const shape = (list, oneByOne) =>
+    groupJournal(list, (iso) => iso.slice(0, 10), sectionOf, oneByOne).map((d) => [
       d.day,
       ...d.items.map((i) => (i.type === 'one' ? i.entry.id : `${i.type}:${i.entries.map((x) => x.id).join('')}`)),
     ]);
@@ -116,6 +117,22 @@ try {
     ]),
     [['2026-12-20', 'series:abc', 'n', 's', 'looks:vw']],
   );
+  const run = (o) => ['10:20', '10:15', '10:10'].map((hm, i) => e('abc'[i], hm, o));
+  check('deletions are a series of their own', shape([...run({ action: 'DELETE' }), e('d', '10:09'), e('f', '10:08')]), [
+    ['2026-12-20', 'series:abc', 'd', 'f'],
+  ]);
+  for (const o of [
+    { type: 'publisher', action: 'DELETE' },
+    { type: 'user', fields: ['role'] },
+    { type: 'user', fields: ['isActive'] },
+    { type: 'publisher', fields: ['canViewPrivateData'] },
+    { type: 'publisher', fields: ['mergedFrom'] },
+    { action: 'RESTORE' },
+  ]) {
+    check(`never folded: ${JSON.stringify(o)}`, shape(run(o)), [['2026-12-20', 'a', 'b', 'c']]);
+    check(`nor waited for: ${JSON.stringify(o)}`, lastSeriesOpen(run(o), sectionOf), false);
+  }
+  check('looking for what to put back, each by itself', shape(run({ action: 'DELETE' }), true), [['2026-12-20', 'a', 'b', 'c']]);
   {
     // Whatever comes, nobody is lost and nobody is said twice.
     let x = 11;
@@ -131,6 +148,7 @@ try {
           source: ['user', 'user', 'system', 'computed'][any(4)],
           actor: { id: 'AB'[any(2)] },
           entityType: ['duty', 'assignment', 'publisher'][any(3)],
+          changedFields: [[], ['role'], ['status']][any(3)],
         };
       });
       const ids = groupJournal(list, (iso) => iso.slice(0, 10), sectionOf)
@@ -312,6 +330,38 @@ try {
       if (process.env.SAY === l) console.log(all);
     }
   }
+  // Whoever it is about is named, whatever the change was.
+  for (const [entityType, action, over] of [
+    ['cart_assignment', 'CREATE', { detail: { date: D, time: '09:00', place: 'Bahnhof', self: true } }],
+    ['cart_assignment', 'DELETE', { detail: { date: D, time: '09:00', place: 'Bahnhof' } }],
+    ['assignment', 'UPDATE', { changedFields: ['assistantPublisherId'], before: { assistantPublisherId: null }, detail: { assistantPublisherId: PAULA }, context: midweek }],
+    ['assignment', 'UPDATE', { changedFields: ['durationMinutes'], before: { durationMinutes: 4 }, detail: { durationMinutes: 5 }, context: midweek }],
+    ['field_service_meeting', 'UPDATE', { changedFields: ['startTime'], before: { startTime: '09:30' }, detail: { startTime: '10:00' }, context: { day: D } }],
+    ['field_service_meeting', 'DELETE', { detail: { weekStartDate: D, startTime: '10:00' } }],
+    ['local_need', 'UPDATE', { changedFields: ['minutes'], before: { minutes: 10 }, detail: { minutes: 15 }, context: { title: 'Beispiel' } }],
+    ['local_need', 'DELETE', { detail: {}, context: { title: 'Beispiel' } }],
+    ['talk_exchange', 'UPDATE', { changedFields: ['date'], before: { date: D }, detail: { date: `${year}-03-11` } }],
+    ['publisher', 'UPDATE', { changedFields: ['serviceGroupId'], before: { serviceGroupId: null }, detail: { serviceGroupId: NORTH } }],
+  ]) {
+    for (const l of ['ru', 'de', 'en']) {
+      i18next.changeLanguage(l);
+      const s = journalSentence({ ...base, entityType, action, subject: anna, ...over }, names, i18next.t.bind(i18next), l);
+      const all = [s.title, s.was, s.when, ...s.notes, ...s.lines.flatMap((x) => [x.label, x.was, x.now])].filter(Boolean).join(' | ');
+      check(`${entityType} ${action} names its person once in ${l}: ${all}`, all.split('Weber Anna').length, 2);
+      if (process.env.SAY === l) console.log(all);
+    }
+  }
+  i18next.changeLanguage('ru');
+  {
+    const one = (o) => journalSentence({ ...base, ...o }, names, i18next.t.bind(i18next), 'ru');
+    const off = one({ entityType: 'meeting_attendance', changedFields: ['count', 'notHeld'], before: { count: 96, notHeld: false }, detail: { count: null, notHeld: true } });
+    /* cyrillic-ok: the words under test */
+    truly('a figure taken back is not «nobody»', !off.title.includes('не назначено'), off.title);
+    const shut = one({ entityType: 'user', action: 'CREATE', subject: anna, changedFields: ['isActive'], detail: { isActive: false } });
+    check('an account made closed says so', shut.lines.length, 1);
+    const plot = one({ entityType: 'territory', detail: { before: { number: 'N 07', locality: null }, after: { number: 'N 07', locality: 'Nord' } } });
+    truly('a territory corrected says which', JSON.stringify(plot).includes('N 07'), JSON.stringify(plot));
+  }
   check('every fact has a word', [...unnamed], []);
   i18next.changeLanguage('ru');
 
@@ -330,9 +380,16 @@ try {
         return statSync(p).isDirectory() ? files(p) : p.endsWith('.ts') && !p.endsWith('.spec.ts') ? [p] : [];
       });
     const written = new Set();
+    const reasons = new Set();
     for (const f of files(SERVER)) {
       for (const m of readFileSync(f, 'utf8').matchAll(/(?:entityType: |const ENTITY\w* = )'([a-z_]+)'/g)) written.add(m[1]);
+      for (const m of readFileSync(f, 'utf8').matchAll(/detail: \{ reason: '([a-z_]+)'/g)) reasons.add(m[1]);
     }
+    for (const l of ['ru', 'de', 'en']) {
+      const said = resources[l].translation.journal;
+      check(`every refusal has a reason in ${l}`, [...reasons].filter((r) => !said.denyReason[r]), []);
+    }
+    truly('refusals were found', reasons.size >= 4, [...reasons].join());
     check('every kind the server writes can be searched for', [...written].filter((k) => !kinds.includes(k)), []);
   }
 } finally {

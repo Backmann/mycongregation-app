@@ -7513,6 +7513,11 @@ export const journalApi = {
     const { data } = await api.get<JournalPerson[]>("/journal/authors");
     return data;
   },
+  /** Whose history can be asked for: those who left as well. */
+  async people(): Promise<{ id: string; name: string; left: boolean }[]> {
+    const { data } = await api.get<{ id: string; name: string; left: boolean }[]>("/journal/people");
+    return data;
+  },
   /** What a revert would change — asked before it is done. */
   async revertPlan(id: string): Promise<RevertPlan> {
     const { data } = await api.get<RevertPlan>(`/journal/${id}/revert`);

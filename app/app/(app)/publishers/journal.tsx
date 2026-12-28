@@ -59,7 +59,7 @@ export default function JournalScreen() {
         personId: ask.person && !ask.byHim ? ask.person.id : undefined,
         doneBy: ask.person && ask.byHim ? ask.person.id : ask.author?.id,
         from: ask.from ? dayjs(ask.from).startOf('day').toISOString() : undefined,
-        to: ask.to ? dayjs(ask.to).add(1, 'day').startOf('day').toISOString() : undefined,
+        to: ask.from ? dayjs(ask.to ?? ask.from).add(1, 'day').startOf('day').toISOString() : undefined,
       }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: mayRevert,
@@ -73,16 +73,18 @@ export default function JournalScreen() {
     [query.data],
   );
   const days = useMemo(
-    () => groupJournal(entries, (iso) => dayjs(iso).format('YYYY-MM-DD'), sectionOf),
-    [entries],
+    // What can be put back is looked for one by one, by its button.
+    () => groupJournal(entries, (iso) => dayjs(iso).format('YYYY-MM-DD'), sectionOf, ask.restorable),
+    [entries, ask.restorable],
   );
 
   const pages = query.data?.pages.length ?? 0;
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
   useEffect(() => {
     if (!hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    if (ask.restorable) return;
     if (pages % MOST_BY_ITSELF !== 0 && lastSeriesOpen(entries, sectionOf)) void fetchNextPage();
-  }, [entries, pages, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+  }, [ask.restorable, entries, pages, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   const dayLabel = (key: string) => {
     const day = dayjs(key);

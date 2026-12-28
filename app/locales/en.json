@@ -4764,7 +4764,9 @@
     "leftByRemovedMeeting": "a removed meeting's place — gave way to the meeting moved here",
     "denyReason": {
       "past_frozen": "the meeting has already taken place",
-      "programme_frozen": "the meeting’s program is already locked as a record"
+      "programme_frozen": "the meeting’s program is already locked as a record",
+      "past_memorial_frozen": "the Memorial program is already a record",
+      "past_visit_frozen": "the visit is already over"
     },
     "fieldNames": {
       "notHeldReason": "Why the meeting was not held",
@@ -5186,8 +5188,6 @@
     "andMore_other": "and {{count}} more",
     "series_one": "{{section}}: {{count}} change",
     "series_other": "{{section}}: {{count}} changes",
-    "seriesMeetings_one": "Meeting on {{days}}",
-    "seriesMeetings_other": "Meetings on {{days}}",
     "looks": "Cards and maps viewed: {{count}}",
     "meetings": {
       "midweek": "Meeting",
@@ -5246,7 +5246,8 @@
         "week": "7 days",
         "month": "30 days",
         "ever": "All time"
-      }
+      },
+      "left": "no longer in the congregation"
     },
     "ground": {
       "linkMade": "Link for the holder created",
@@ -5278,7 +5279,10 @@
       "figures": "Redrawing draft: distances recalculated",
       "class": "Redrawing draft: kind of territory changed"
     },
-    "weekOf": "week of {{date}}"
+    "weekOf": "week of {{date}}",
+    "whom": "About",
+    "seriesMeeting": "Meeting on {{days}}",
+    "seriesMeetings": "Meetings on {{days}}"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",

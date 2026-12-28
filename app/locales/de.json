@@ -4764,7 +4764,9 @@
     "leftByRemovedMeeting": "Platz einer gelöschten Zusammenkunft — der hierher verlegten gewichen",
     "denyReason": {
       "past_frozen": "die Zusammenkunft hat bereits stattgefunden",
-      "programme_frozen": "Programm bereits aufgezeichnet"
+      "programme_frozen": "Programm bereits aufgezeichnet",
+      "past_memorial_frozen": "das Programm des Gedächtnismahls ist bereits festgeschrieben",
+      "past_visit_frozen": "der Besuch ist bereits vorbei"
     },
     "fieldNames": {
       "notHeldReason": "Warum die Zusammenkunft ausfiel",
@@ -5186,8 +5188,6 @@
     "andMore_other": "und {{count}} weitere",
     "series_one": "{{section}}: {{count}} Änderung",
     "series_other": "{{section}}: {{count}} Änderungen",
-    "seriesMeetings_one": "Zusammenkunft {{days}}",
-    "seriesMeetings_other": "Zusammenkünfte {{days}}",
     "looks": "Angesehene Karten und Pläne: {{count}}",
     "meetings": {
       "midweek": "Zusammenkunft",
@@ -5246,7 +5246,8 @@
         "week": "7 Tage",
         "month": "30 Tage",
         "ever": "Gesamte Zeit"
-      }
+      },
+      "left": "nicht mehr in der Versammlung"
     },
     "ground": {
       "linkMade": "Link für den Inhaber erstellt",
@@ -5278,7 +5279,10 @@
       "figures": "Entwurf der Neuaufteilung: Entfernungen neu berechnet",
       "class": "Entwurf der Neuaufteilung: Art des Gebiets geändert"
     },
-    "weekOf": "Woche ab {{date}}"
+    "weekOf": "Woche ab {{date}}",
+    "whom": "Betrifft",
+    "seriesMeeting": "Zusammenkunft {{days}}",
+    "seriesMeetings": "Zusammenkünfte {{days}}"
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",

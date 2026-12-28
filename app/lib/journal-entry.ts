@@ -65,6 +65,14 @@ const MAIN_FIELD: Record<string, string> = {
   meeting_attendance: 'count',
 };
 
+/** What a person is to the item, where one word says it better than «about». */
+const PERSON_IS: Record<string, string> = {
+  assignment: 'publisherId',
+  duty: 'publisherId',
+  field_service_meeting: 'conductorPublisherId',
+  local_need: 'speakerPublisherId',
+};
+
 /** What was looked at, in the nominative. */
 const LOOKED: Record<string, string> = {
   'S-21': 's21',
@@ -116,7 +124,9 @@ export function journalSentence(
   const item = action === 'PUBLISH' ? '' : sheetName || readerTitle(ctx?.title) || kindName;
   const person = entry.subject ? (entry.subject.name ?? t('journal.goneRecord')) : '';
   const land = entityType.startsWith('territory');
-  const number = land && typeof detail?.number === 'string' ? `№ ${detail.number}` : '';
+  // A correction keeps the number among what it was and became.
+  const plot = detail?.number ?? (detail?.after as { number?: unknown } | undefined)?.number;
+  const number = land && typeof plot === 'string' ? `№ ${plot}` : '';
   const ofPerson = OF_A_PERSON.has(entityType);
   // A place is where a meeting for field service is, not what it is.
   const about = (ofPerson ? person : entityType === 'field_service_meeting' ? '' : item || number) || section;
@@ -179,7 +189,8 @@ export function journalSentence(
       }
       // What a creation was given, not what it was left at: «Нет» four times
       // under every meeting's figure said nothing.
-      if (isCreate && (said(field, v) || v === false || v === null || v === '')) continue;
+      // An account made closed is the exception: that «no» is the news.
+      if (isCreate && (said(field, v) || (v === false && field !== 'isActive') || v === null || v === '')) continue;
       const kept = (before !== null && field in before) || (detail !== null && field in detail);
       const secret = now === HIDDEN || was === HIDDEN;
       lines.push({
@@ -238,7 +249,8 @@ export function journalSentence(
     // The year of the card, the territory's number: said, or not needed.
     lines.splice(0, lines.length, ...lines.filter((l) => l.now && !title.includes(l.now)));
   } else if (mainSaid) {
-    title = `${about}: ${mainNow ?? t('journal.nobody')}`;
+    // A figure taken back is no figure, not «nobody».
+    title = `${about}: ${mainNow ?? (entityType === 'meeting_attendance' ? none : t('journal.nobody'))}`;
     was = mainWas;
   } else if (main === 'publisherId' && person && !isCreate && action !== 'UPDATE') {
     // A part taken away with its brother on it.
@@ -270,6 +282,19 @@ export function journalSentence(
   }
   if (computed && entry.actor?.name) notes.push(t('journal.computedAfter', { name: entry.actor.name }));
   if (entry.redacted) notes.push(t('journal.redacted'));
+
+  // Whoever it is about is named, always: a part's length changed under a
+  // brother, a meeting for service cancelled, a shift signed up for (review,
+  // 28 December 2026).
+  const whom = entry.redacted ? null : entry.subject?.name;
+  if (whom && ![title, was, ...bits, ...notes, ...lines.flatMap((l) => [l.was, l.now])].some((x) => x?.includes(whom))) {
+    lines.unshift({
+      label: PERSON_IS[entityType] ? fieldLabel(entityType, PERSON_IS[entityType], t, language) : t('journal.whom'),
+      was: null,
+      now: whom,
+      valuesKept: true,
+    });
+  }
 
   const did = computed ? t('journal.done.computed') : t(`journal.done.${action}`, { defaultValue: action });
   return {

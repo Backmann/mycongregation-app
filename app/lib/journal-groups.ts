@@ -6,12 +6,17 @@
  *
  *  - series: three or more by one hand in one section, each within a quarter
  *    of an hour of the next, on one day. What others did in between does not
- *    break it; the series stands where its newest entry stood;
+ *    break it; the series stands where its newest entry stood. Deletions
+ *    and publications make series of their own, said by name: three rows
+ *    taken away are never «3 changes»;
+ *  - what the journal is opened for stands by itself: a refusal, a copy
+ *    leaving the server, somebody's card or account taken away, a role, a
+ *    right or an access changed, cards merged;
  *  - looks (a card opened, a map viewed): one line at the end of the day,
  *    never dropped — a granted right to see is answered for here.
  *
  * Nothing is left out: every entry is in exactly one item. No imports: the
- * gate runs this file on its own (scripts/check-journal-groups.mjs).
+ * gate runs this file on its own (scripts/check-journal-look.mjs).
  */
 
 export const SERIES_GAP_MS = 15 * 60 * 1000;
@@ -24,6 +29,28 @@ export interface GroupInput {
   source: string;
   actor: { id: string } | null;
   entityType: string;
+  changedFields: string[];
+}
+
+/** A change of who may do or see what, or of who is who. */
+const WEIGHTY = new Set([
+  'role',
+  'isActive',
+  'canViewPrivateData',
+  'appointment',
+  'mergedFrom',
+  'mergedWith',
+  'mergeFinal',
+]);
+
+/** What an entry may be gathered with; null: with nothing. */
+function runKey(e: GroupInput, sectionOf: (entityType: string) => string): string | null {
+  if (e.action === 'DENY' || e.action === 'DOWNLOAD' || e.action === 'RESTORE') return null;
+  if (e.action === 'DELETE' && (e.entityType === 'publisher' || e.entityType === 'user')) return null;
+  if (e.changedFields.some((f) => WEIGHTY.has(f))) return null;
+  const by = e.source === 'user' ? (e.actor?.id ?? '') : e.source;
+  const what = e.action === 'DELETE' || e.action === 'PUBLISH' ? e.action : 'change';
+  return `${by}|${sectionOf(e.entityType)}|${what}`;
 }
 
 export type JournalItem<E> =
@@ -41,6 +68,8 @@ export function groupJournal<E extends GroupInput>(
   entries: E[],
   dayOf: (iso: string) => string,
   sectionOf: (entityType: string) => string,
+  /** Each by itself: no series at all. */
+  oneByOne = false,
 ): JournalDay<E>[] {
   const days: { day: string; runs: E[][]; looks: E[]; open: Map<string, E[]> }[] = [];
   for (const e of entries) {
@@ -54,12 +83,8 @@ export function groupJournal<E extends GroupInput>(
       d.looks.push(e);
       continue;
     }
-    const by = e.source === 'user' ? (e.actor?.id ?? '') : e.source;
-    // A refusal and a copy leaving the server are what the journal is opened
-    // for: each stands by itself.
-    const alone = e.action === 'DENY' || e.action === 'DOWNLOAD';
-    const key = `${by}|${sectionOf(e.entityType)}`;
-    const run = alone ? undefined : d.open.get(key);
+    const key = oneByOne ? null : runKey(e, sectionOf);
+    const run = key === null ? undefined : d.open.get(key);
     const last = run?.[run.length - 1];
     if (run && last && +new Date(last.occurredAt) - +new Date(e.occurredAt) <= SERIES_GAP_MS) {
       run.push(e);
@@ -67,7 +92,7 @@ export function groupJournal<E extends GroupInput>(
     }
     const fresh = [e];
     d.runs.push(fresh);
-    if (!alone) d.open.set(key, fresh);
+    if (key !== null) d.open.set(key, fresh);
   }
   return days.map(({ day, runs, looks }) => {
     const items: { at: number; item: JournalItem<E> }[] = [];
@@ -98,13 +123,14 @@ export function lastSeriesOpen<E extends GroupInput>(
 ): boolean {
   const last = entries[entries.length - 1];
   if (!last || last.action === 'VIEW') return !!last && entries.slice(-SERIES_MIN).every((e) => e.action === 'VIEW');
-  const by = (e: E) => `${e.source === 'user' ? (e.actor?.id ?? '') : e.source}|${sectionOf(e.entityType)}`;
+  const key = runKey(last, sectionOf);
+  if (key === null) return false;
   const tail = entries.slice(-SERIES_MIN);
   return (
     tail.length === SERIES_MIN &&
     tail.every(
       (e, i) =>
-        by(e) === by(last) &&
+        runKey(e, sectionOf) === key &&
         (i === 0 || +new Date(tail[i - 1].occurredAt) - +new Date(e.occurredAt) <= SERIES_GAP_MS),
     )
   );

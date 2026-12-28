@@ -8,7 +8,6 @@ import { extractErrorMessage, journalApi } from '../../lib/api';
 import { ariaPressed } from '../../lib/aria';
 import { formatDayRange } from '../../lib/date-range';
 import { JOURNAL_SECTIONS, SECTION_TONE, type JournalSection } from '../../lib/journal-words';
-import { useAllPublishers } from '../../lib/useAllPublishers';
 import { KeyboardScroll } from '../KeyboardScroll';
 import { MonthCalendar } from '../MonthCalendar';
 import { SegmentedControl } from '../SegmentedControl';
@@ -17,6 +16,8 @@ import { Sheet } from '../Sheet';
 export interface Named {
   id: string;
   name: string;
+  /** No longer in the congregation. */
+  left?: boolean;
 }
 export interface JournalQuery {
   person: Named | null;
@@ -24,7 +25,7 @@ export interface JournalQuery {
   byHim: boolean;
   section: JournalSection | null;
   author: Named | null;
-  /** Local days, both included. */
+  /** Local days, both included; `to` still empty: the first day alone. */
   from: string | null;
   to: string | null;
   restorable: boolean;
@@ -63,7 +64,14 @@ export function JournalFilters({
     set(part);
     setOpen(null);
   };
-  const roster = useAllPublishers({ enabled: open === 'person' });
+  // Not the congregation's list: it leaves out those who left, and theirs is
+  // the history most often asked for.
+  const roster = useQuery({
+    queryKey: ['journal', 'people'],
+    queryFn: () => journalApi.people(),
+    enabled: open === 'person',
+    staleTime: 5 * 60 * 1000,
+  });
   const authors = useQuery({
     queryKey: ['journal', 'authors'],
     queryFn: () => journalApi.authors(),
@@ -71,7 +79,7 @@ export function JournalFilters({
     staleTime: 5 * 60 * 1000,
   });
   const people = useMemo<Named[]>(
-    () => (roster.data?.data ?? []).map((p) => ({ id: p.id, name: `${p.lastName} ${p.firstName}`.trim() })),
+    () => (roster.data ?? []).map((p) => ({ id: p.id, name: p.name, left: p.left })),
     [roster.data],
   );
   const today = dayjs().format('YYYY-MM-DD');
@@ -155,7 +163,7 @@ export function JournalFilters({
             loading={roster.isLoading}
             error={roster.error}
             chosen={query.person?.id}
-            onPick={(p) => pick({ person: p, byHim: false })}
+            onPick={(p) => pick({ person: { id: p.id, name: p.name }, byHim: false })}
           />
         </KeyboardScroll>
       </Sheet>
@@ -213,7 +221,9 @@ export function JournalFilters({
           start={query.from}
           end={query.to}
           locale={i18n.language}
-          onChange={({ start, end }) => set({ from: start, to: end ?? start })}
+          // The second end stays open until it is chosen: with both set, the
+          // next tap began a new span and no span could be picked at all.
+          onChange={({ start, end }) => set({ from: start, to: end })}
         />
       </Sheet>
     </View>
@@ -299,7 +309,7 @@ function NameList({
       ) : (
         <View style={s.list}>
           {found.map((p) => (
-            <Choice key={p.id} label={p.name} on={p.id === chosen} onPress={() => onPick(p)} />
+            <Choice key={p.id} label={p.left ? `${p.name} · ${t('journal.filters.left')}` : p.name} on={p.id === chosen} onPress={() => onPick(p)} />
           ))}
         </View>
       )}
