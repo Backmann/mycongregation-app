@@ -122,7 +122,12 @@ export function journalSentence(
     ? t(`parts.${ctx.kind}`, {
         defaultValue: t(`duties.types.${ctx.kind}`, {
           defaultValue: t(`cleaning.slots.${ctx.kind}`, {
-            defaultValue: entityType === 'elder_task' ? t(`tasks.calendar.${ctx.kind}`, { defaultValue: '' }) : '',
+            defaultValue: 
+              entityType === 'elder_task'
+                ? t(`tasks.calendar.${ctx.kind}`, { defaultValue: '' })
+                : entityType === 'co_visit_item'
+                  ? capital(t(`journal.words.coVisitKind.${ctx.kind}`, { defaultValue: '' }))
+                  : '',
           }),
         }),
       })
@@ -345,6 +350,8 @@ export function journalSentence(
     about,
   };
 }
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function megabytes(v: unknown, language: string): string | null {
   if (typeof v !== 'number') return null;

@@ -5293,7 +5293,8 @@
       "memorialThemeUrl": "Ссылка на тему",
       "noteText": "Заметка",
       "weekFrom": "С недели",
-      "placeKind": "Где"
+      "placeKind": "Где",
+      "placeTyped": "Место"
     },
     "noValue": "пусто",
     "values": {

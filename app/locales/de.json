@@ -5077,7 +5077,8 @@
       "memorialThemeUrl": "Link zum Thema",
       "noteText": "Notiz",
       "weekFrom": "Von der Woche",
-      "placeKind": "Wo"
+      "placeKind": "Wo",
+      "placeTyped": "Ort"
     },
     "noValue": "leer",
     "values": {
