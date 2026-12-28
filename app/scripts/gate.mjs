@@ -62,6 +62,7 @@ const STEPS = [
   // languages (20 October 2026: 33 showed their code names). Needs the
   // server checked out beside the app; skipped otherwise.
   ['Поля журнала', 'node', ['scripts/check-journal-fields.mjs']],
+  ['Журнал читается фразой', 'node', ['scripts/check-journal-look.mjs']],
   // The phone has no plural rules of its own (Hermes); ours stand in, and
   // must answer as the real ones do (28 September: «86 возвещателя»).
   ['Правила чисел', 'node', ['scripts/check-plural-rules.mjs']],

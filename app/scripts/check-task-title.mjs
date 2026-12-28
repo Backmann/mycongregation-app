@@ -14,7 +14,7 @@ import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ALLOWED = new Set(['lib/task-title.ts', 'app/(app)/publishers/journal.tsx']);
+const ALLOWED = new Set(['lib/task-title.ts', 'lib/journal-entry.ts', 'lib/journal-words.ts']);
 const MUST_ASK = [
   'app/(app)/tasks/index.tsx',
   'app/(app)/profile/my-tasks.tsx',

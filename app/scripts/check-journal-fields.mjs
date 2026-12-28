@@ -50,17 +50,19 @@ const names = Object.fromEntries(
 
 /**
  * Detail keys the journal says in its own sentence rather than as a line
- * (HANDLED_DETAIL in app/(app)/publishers/journal.tsx), and keys it never
+ * (HANDLED_DETAIL in lib/journal-words.ts), and keys it never
  * shows as a field of its own.
  */
-const journalSrc = readFileSync(join(ROOT, 'app/(app)/publishers/journal.tsx'), 'utf8');
+const journalSrc = ['lib/journal-words.ts', 'lib/journal-entry.ts']
+  .map((f) => readFileSync(join(ROOT, f), 'utf8'))
+  .join('\n');
 const handled = new Set(
   [...(/const HANDLED_DETAIL = new Set\(\[([^\]]*)\]/.exec(journalSrc)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
     (m) => m[1],
   ),
 );
 const NOT_SHOWN = new Map([
-  // the journal's own tail already speaks these (journal.tsx Row)
+  // the journal's own tail already speaks these (lib/journal-entry.ts)
   ['document', 'S-21 view'],
   ['reason', 'refusal reason'],
   // an object (the dates a month's preparation passed over, with why): the

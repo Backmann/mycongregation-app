@@ -4920,7 +4920,6 @@
     "system": "Система",
     "someone": "Кто-то",
     "redacted": "Подробности удалены по просьбе человека",
-    "filtersAll": "Всё",
     "sections": {
       "assignment": "Расписание",
       "duty": "Обязанности",
@@ -4976,17 +4975,6 @@
       "field_service_settings": "Проповедь: настройки",
       "duty_places": "Обязанности: места"
     },
-    "actions": {
-      "CREATE": "добавил",
-      "UPDATE": "изменил",
-      "DELETE": "удалил",
-      "VIEW": "открыл",
-      "DOWNLOAD": "скачал",
-      "DENY": "не смог изменить",
-      "RESTORE": "восстановил",
-      "PUBLISH": "опубликовал"
-    },
-    "about": "касается: {{name}}",
     "bulk": "сразу {{count}}",
     "leftByRemovedMeetingNew": "место удалённой встречи — уступило новой встрече этой недели",
     "leftByRemovedMeeting": "место удалённой встречи — уступило перенесённой",
@@ -4994,7 +4982,6 @@
       "past_frozen": "встреча уже прошла",
       "programme_frozen": "программа встречи уже стала записью"
     },
-    "s21": "карточку S-21",
     "fieldNames": {
       "notHeldReason": "Почему встреча не состоялась",
       "onlineCount": "Подключились онлайн",
@@ -5248,10 +5235,10 @@
       "invitedCongregations": "приглашённые собрания",
       "replacesKind": "вместо какой встречи",
       "theme": "тема",
-      "translateTo": "перевод на"
+      "translateTo": "перевод на",
+      "mergeFinal": "Объединение карточек окончательно"
     },
     "noValue": "пусто",
-    "changedNoValues": "изменено (значения не сохраняются)",
     "values": {
       "incoming": "к нам",
       "outgoing": "от нас",
@@ -5326,7 +5313,6 @@
         "duty": "обязанности"
       }
     },
-    "weekOf": "неделя с {{date}}",
     "territory": {
       "territory": "Участок",
       "changed": "Изменено",
@@ -5383,14 +5369,89 @@
       "homeMarkNot": "отмечено не жилым",
       "homeMarkRule": "отметка снята"
     },
-    "onlyPerson": "Только: {{name}} ✕",
-    "memberHomes": "карту «Где живут»",
-    "territoryHomes": "кто живёт на участке",
-    "territoryNear": "расстояние от домов до участка",
-    "homeNear": "расстояние от дома до участков",
-    "doneByPerson": "Что менял сам человек",
-    "computed": "пересчитала",
-    "computedAfter": "после внесения данных: {{name}}"
+    "computedAfter": "После внесения данных: {{name}}",
+    "nobody": "не назначено",
+    "earlier": "Раньше: {{value}}",
+    "earlierInline": "раньше {{value}}",
+    "fold": "Свернуть",
+    "unfold": "Показать все",
+    "emptyAsked": "По этим условиям ничего не нашлось.",
+    "moreLines_one": "Ещё {{count}} строка",
+    "moreLines_few": "Ещё {{count}} строки",
+    "moreLines_many": "Ещё {{count}} строк",
+    "moreLines_other": "Ещё {{count}} строки",
+    "andMore_one": "и ещё {{count}}",
+    "andMore_few": "и ещё {{count}}",
+    "andMore_many": "и ещё {{count}}",
+    "andMore_other": "и ещё {{count}}",
+    "series_one": "{{section}}: {{count}} изменение",
+    "series_few": "{{section}}: {{count}} изменения",
+    "series_many": "{{section}}: {{count}} изменений",
+    "series_other": "{{section}}: {{count}} изменения",
+    "seriesMeetings_one": "Встреча {{days}}",
+    "seriesMeetings_few": "Встречи {{days}}",
+    "seriesMeetings_many": "Встречи {{days}}",
+    "seriesMeetings_other": "Встречи {{days}}",
+    "looks": "Просмотры карточек и карт: {{count}}",
+    "meetings": {
+      "midweek": "Встреча",
+      "weekend": "Встреча",
+      "memorial": "Вечеря",
+      "special": "Специальная встреча",
+      "other": "Встреча"
+    },
+    "done": {
+      "CREATE": "добавлено",
+      "UPDATE": "изменено",
+      "DELETE": "удалено",
+      "VIEW": "просмотр",
+      "DOWNLOAD": "скачано",
+      "DENY": "отказано",
+      "RESTORE": "возвращено",
+      "PUBLISH": "опубликовано",
+      "computed": "пересчитано по отчётам"
+    },
+    "looked": {
+      "s21": "Карточка S-21",
+      "memberHomes": "Карта «Где живут»",
+      "territoryHomes": "Кто живёт на участке",
+      "territoryNear": "Расстояния от домов до участка",
+      "homeNear": "Расстояния от дома до участков"
+    },
+    "groups": {
+      "programme": "Программа встреч",
+      "duties": "Обязанности на встречах",
+      "cleaning": "Уборка",
+      "talks": "Публичные речи и докладчики",
+      "events": "События, Вечеря, визит районного",
+      "people": "Возвещатели и группы",
+      "absences": "Отсутствия",
+      "accounts": "Учётные записи",
+      "reports": "Отчёты и посещаемость",
+      "pioneers": "Пионеры",
+      "fieldService": "Встречи для проповеди",
+      "cart": "Служение со стендом",
+      "territories": "Участки",
+      "elders": "Совет старейшин",
+      "settings": "Настройки и копии"
+    },
+    "filters": {
+      "person": "Найти по имени",
+      "section": "Раздел",
+      "author": "Кто менял",
+      "when": "Когда",
+      "aboutPerson": "О человеке",
+      "byPerson": "Что менял сам",
+      "clearOne": "Убрать: {{what}}",
+      "find": "Имя или фамилия",
+      "nobody": "Никого не нашлось.",
+      "presets": {
+        "today": "Сегодня",
+        "week": "7 дней",
+        "month": "30 дней",
+        "ever": "Всё время"
+      }
+    }
   },
   "attendance": {
     "cardTitle": "Посещаемость встречи",

@@ -4704,7 +4704,6 @@
     "system": "System",
     "someone": "Jemand",
     "redacted": "Einzelheiten auf Wunsch der Person entfernt",
-    "filtersAll": "Alle",
     "sections": {
       "assignment": "Programm",
       "duty": "Dienste",
@@ -4760,17 +4759,6 @@
       "field_service_settings": "Predigtdienst: Einstellungen",
       "duty_places": "Dienste: Plätze"
     },
-    "actions": {
-      "CREATE": "hat hinzugefügt",
-      "UPDATE": "hat geändert",
-      "DELETE": "hat entfernt",
-      "VIEW": "hat geöffnet",
-      "DOWNLOAD": "hat heruntergeladen",
-      "DENY": "konnte nicht ändern",
-      "RESTORE": "hat wiederhergestellt",
-      "PUBLISH": "veröffentlichte"
-    },
-    "about": "betrifft: {{name}}",
     "bulk": "{{count}} auf einmal",
     "leftByRemovedMeetingNew": "Platz einer gelöschten Zusammenkunft — einer neuen Zusammenkunft dieser Woche gewichen",
     "leftByRemovedMeeting": "Platz einer gelöschten Zusammenkunft — der hierher verlegten gewichen",
@@ -4778,7 +4766,6 @@
       "past_frozen": "die Zusammenkunft hat bereits stattgefunden",
       "programme_frozen": "Programm bereits aufgezeichnet"
     },
-    "s21": "die S-21-Karte",
     "fieldNames": {
       "notHeldReason": "Warum die Zusammenkunft ausfiel",
       "onlineCount": "Online zugeschaltet",
@@ -5032,10 +5019,10 @@
       "invitedCongregations": "eingeladene Versammlungen",
       "replacesKind": "anstelle welcher Zusammenkunft",
       "theme": "Thema",
-      "translateTo": "übersetzt ins"
+      "translateTo": "übersetzt ins",
+      "mergeFinal": "Zusammenführung endgültig"
     },
     "noValue": "leer",
-    "changedNoValues": "geändert (Werte werden nicht gespeichert)",
     "values": {
       "incoming": "zu uns",
       "outgoing": "von uns",
@@ -5108,7 +5095,6 @@
         "duty": "Dienste"
       }
     },
-    "weekOf": "Woche ab {{date}}",
     "territory": {
       "territory": "Gebiet",
       "changed": "Geändert",
@@ -5165,14 +5151,81 @@
       "homeMarkNot": "als kein Wohnhaus markiert",
       "homeMarkRule": "Markierung entfernt"
     },
-    "onlyPerson": "Nur: {{name}} ✕",
-    "memberHomes": "die Karte „Wer wo wohnt“",
-    "territoryHomes": "wer im Gebiet wohnt",
-    "territoryNear": "Entfernung der Wohnungen zum Gebiet",
-    "homeNear": "Entfernung der Wohnung zu den Gebieten",
-    "doneByPerson": "Selbst vorgenommene Änderungen",
-    "computed": "hat neu berechnet",
-    "computedAfter": "nach Eingabe von Daten: {{name}}"
+    "computedAfter": "Nach Eingabe von Daten: {{name}}",
+    "nobody": "niemand eingeteilt",
+    "earlier": "Vorher: {{value}}",
+    "earlierInline": "vorher {{value}}",
+    "fold": "Einklappen",
+    "unfold": "Alle anzeigen",
+    "emptyAsked": "Zu dieser Auswahl gibt es keine Einträge.",
+    "moreLines_one": "{{count}} weitere Zeile",
+    "moreLines_other": "{{count}} weitere Zeilen",
+    "andMore_one": "und {{count}} weitere",
+    "andMore_other": "und {{count}} weitere",
+    "series_one": "{{section}}: {{count}} Änderung",
+    "series_other": "{{section}}: {{count}} Änderungen",
+    "seriesMeetings_one": "Zusammenkunft {{days}}",
+    "seriesMeetings_other": "Zusammenkünfte {{days}}",
+    "looks": "Angesehene Karten und Pläne: {{count}}",
+    "meetings": {
+      "midweek": "Zusammenkunft",
+      "weekend": "Zusammenkunft",
+      "memorial": "Gedächtnismahl",
+      "special": "Sonderzusammenkunft",
+      "other": "Zusammenkunft"
+    },
+    "done": {
+      "CREATE": "hinzugefügt",
+      "UPDATE": "geändert",
+      "DELETE": "gelöscht",
+      "VIEW": "angesehen",
+      "DOWNLOAD": "heruntergeladen",
+      "DENY": "abgelehnt",
+      "RESTORE": "wiederhergestellt",
+      "PUBLISH": "veröffentlicht",
+      "computed": "anhand der Berichte neu berechnet"
+    },
+    "looked": {
+      "s21": "S-21-Karte",
+      "memberHomes": "Karte „Wer wohnt wo“",
+      "territoryHomes": "Wer im Gebiet wohnt",
+      "territoryNear": "Entfernungen der Wohnungen zum Gebiet",
+      "homeNear": "Entfernungen der Wohnung zu den Gebieten"
+    },
+    "groups": {
+      "programme": "Programm der Zusammenkünfte",
+      "duties": "Dienste bei den Zusammenkünften",
+      "cleaning": "Reinigung",
+      "talks": "Öffentliche Vorträge und Redner",
+      "events": "Ereignisse, Gedächtnismahl, Kreisaufseher",
+      "people": "Verkündiger und Gruppen",
+      "absences": "Abwesenheiten",
+      "accounts": "Benutzerkonten",
+      "reports": "Berichte und Anwesenheit",
+      "pioneers": "Pioniere",
+      "fieldService": "Treffpunkte für den Predigtdienst",
+      "cart": "Trolley-Dienst",
+      "territories": "Gebiete",
+      "elders": "Ältestenschaft",
+      "settings": "Einstellungen und Sicherungen"
+    },
+    "filters": {
+      "person": "Nach Namen suchen",
+      "section": "Bereich",
+      "author": "Wer geändert hat",
+      "when": "Wann",
+      "aboutPerson": "Über die Person",
+      "byPerson": "Selbst geändert",
+      "clearOne": "Entfernen: {{what}}",
+      "find": "Vor- oder Nachname",
+      "nobody": "Niemand gefunden.",
+      "presets": {
+        "today": "Heute",
+        "week": "7 Tage",
+        "month": "30 Tage",
+        "ever": "Gesamte Zeit"
+      }
+    }
   },
   "attendance": {
     "cardTitle": "Zusammenkunftsbesuch",

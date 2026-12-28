@@ -4704,7 +4704,6 @@
     "system": "System",
     "someone": "Someone",
     "redacted": "Details removed at the person's request",
-    "filtersAll": "All",
     "sections": {
       "assignment": "Schedule",
       "duty": "Duties",
@@ -4760,17 +4759,6 @@
       "field_service_settings": "Field service: settings",
       "duty_places": "Duties: places"
     },
-    "actions": {
-      "CREATE": "added",
-      "UPDATE": "changed",
-      "DELETE": "removed",
-      "VIEW": "opened",
-      "DOWNLOAD": "downloaded",
-      "DENY": "could not change",
-      "RESTORE": "restored",
-      "PUBLISH": "published"
-    },
-    "about": "about {{name}}",
     "bulk": "{{count}} at once",
     "leftByRemovedMeetingNew": "a removed meeting's place — gave way to a new meeting this week",
     "leftByRemovedMeeting": "a removed meeting's place — gave way to the meeting moved here",
@@ -4778,7 +4766,6 @@
       "past_frozen": "the meeting has already taken place",
       "programme_frozen": "the meeting’s program is already locked as a record"
     },
-    "s21": "the S-21 card",
     "fieldNames": {
       "notHeldReason": "Why the meeting was not held",
       "onlineCount": "Joined online",
@@ -5032,10 +5019,10 @@
       "invitedCongregations": "congregations invited",
       "replacesKind": "instead of which meeting",
       "theme": "theme",
-      "translateTo": "interpreted into"
+      "translateTo": "interpreted into",
+      "mergeFinal": "Card merge is final"
     },
     "noValue": "empty",
-    "changedNoValues": "changed (values are not kept)",
     "values": {
       "incoming": "to us",
       "outgoing": "from us",
@@ -5108,7 +5095,6 @@
         "duty": "duties"
       }
     },
-    "weekOf": "week of {{date}}",
     "territory": {
       "territory": "Territory",
       "changed": "Changed",
@@ -5165,14 +5151,81 @@
       "homeMarkNot": "marked not a home",
       "homeMarkRule": "mark removed"
     },
-    "onlyPerson": "Only: {{name}} ✕",
-    "memberHomes": "the map “Where people live”",
-    "territoryHomes": "who lives in the territory",
-    "territoryNear": "how far homes are from the territory",
-    "homeNear": "how far the territories are from the home",
-    "doneByPerson": "Changes this person made",
-    "computed": "recalculated",
-    "computedAfter": "after data was entered: {{name}}"
+    "computedAfter": "After data was entered: {{name}}",
+    "nobody": "nobody assigned",
+    "earlier": "Before: {{value}}",
+    "earlierInline": "was {{value}}",
+    "fold": "Show less",
+    "unfold": "Show all",
+    "emptyAsked": "Nothing matches this selection.",
+    "moreLines_one": "{{count}} more line",
+    "moreLines_other": "{{count}} more lines",
+    "andMore_one": "and {{count}} more",
+    "andMore_other": "and {{count}} more",
+    "series_one": "{{section}}: {{count}} change",
+    "series_other": "{{section}}: {{count}} changes",
+    "seriesMeetings_one": "Meeting on {{days}}",
+    "seriesMeetings_other": "Meetings on {{days}}",
+    "looks": "Cards and maps viewed: {{count}}",
+    "meetings": {
+      "midweek": "Meeting",
+      "weekend": "Meeting",
+      "memorial": "Memorial",
+      "special": "Special meeting",
+      "other": "Meeting"
+    },
+    "done": {
+      "CREATE": "added",
+      "UPDATE": "changed",
+      "DELETE": "deleted",
+      "VIEW": "viewed",
+      "DOWNLOAD": "downloaded",
+      "DENY": "refused",
+      "RESTORE": "restored",
+      "PUBLISH": "published",
+      "computed": "recalculated from the reports"
+    },
+    "looked": {
+      "s21": "S-21 card",
+      "memberHomes": "Map “Where members live”",
+      "territoryHomes": "Who lives in the territory",
+      "territoryNear": "Distances from homes to the territory",
+      "homeNear": "Distances from the home to territories"
+    },
+    "groups": {
+      "programme": "Meeting program",
+      "duties": "Meeting duties",
+      "cleaning": "Cleaning",
+      "talks": "Public talks and speakers",
+      "events": "Events, Memorial, circuit overseer",
+      "people": "Publishers and groups",
+      "absences": "Absences",
+      "accounts": "User accounts",
+      "reports": "Reports and attendance",
+      "pioneers": "Pioneers",
+      "fieldService": "Field service meetings",
+      "cart": "Cart witnessing",
+      "territories": "Territories",
+      "elders": "Body of elders",
+      "settings": "Settings and backups"
+    },
+    "filters": {
+      "person": "Search by name",
+      "section": "Section",
+      "author": "Who changed it",
+      "when": "When",
+      "aboutPerson": "About the person",
+      "byPerson": "Their own changes",
+      "clearOne": "Remove: {{what}}",
+      "find": "First or last name",
+      "nobody": "Nobody found.",
+      "presets": {
+        "today": "Today",
+        "week": "7 days",
+        "month": "30 days",
+        "ever": "All time"
+      }
+    }
   },
   "attendance": {
     "cardTitle": "Meeting attendance",

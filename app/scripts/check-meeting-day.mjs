@@ -39,7 +39,7 @@ const FREE = new Set([
   'lib/api.ts',
   'app/(app)/publishers/meeting-settings.tsx',
   // Names the settings fields in the change log.
-  'app/(app)/publishers/journal.tsx',
+  'lib/journal-words.ts',
 ]);
 
 /**
