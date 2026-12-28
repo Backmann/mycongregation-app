@@ -8803,7 +8803,9 @@
       "reviewTitle_other": "«Nicht besuchen»-Adressen zur Prüfung: {{count}}",
       "reviewLead": "Vor zwei Jahren vermerkt. Entscheidet, ob sie bleiben.",
       "keep": "2 Jahre behalten",
-      "reviewRule": "Ohne Entscheidung bleibt die Adresse — und diese Karte. Jede Entscheidung wird protokolliert."
+      "reviewRule": "Ohne Entscheidung bleibt die Adresse — und diese Karte. Jede Entscheidung wird protokolliert.",
+      "notOnMap": "nicht auf der Karte",
+      "mapKey": "Nicht besuchen: an diesem Haus vorbeigehen"
     },
     "card": {
       "title": "Gebietskarte",

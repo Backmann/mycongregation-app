@@ -13,11 +13,21 @@ import { BRAND, INK, LINE, MUTED } from '../reports/ReportBits';
  * of its own yet, so it asks the server for a two-hour link and opens the
  * territory's map in the phone's browser — no second login there.
  */
-export function OpenMapButton({ assignmentId }: { assignmentId: string }) {
+export function OpenMapButton({
+  assignmentId,
+  territoryId,
+}: {
+  assignmentId?: string;
+  /** A territory nobody holds, for those who see all of them (29 December 2026). */
+  territoryId?: string;
+}) {
   const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const open = useMutation({
-    mutationFn: () => territoriesApi.viewLink(assignmentId),
+    mutationFn: () =>
+      assignmentId
+        ? territoriesApi.viewLink(assignmentId)
+        : territoriesApi.territoryViewLink(territoryId!),
     onSuccess: (r) => {
       setError(null);
       void WebBrowser.openBrowserAsync(`${siteOrigin()}${r.path}`);

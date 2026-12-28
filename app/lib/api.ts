@@ -8775,6 +8775,13 @@ export interface TerritoryNoCallRow {
   reviewOn?: string;
 }
 
+/** Where one stands (29 December 2026): a point a house; `missing` — not all, or none, found. */
+export interface TerritoryNoCallPlace {
+  id: string;
+  at: [number, number][];
+  missing: boolean;
+}
+
 /** A «не посещать» address up for review, with its territory. */
 export interface TerritoryNoCallReview extends TerritoryNoCallRow {
   territoryId: string;
@@ -9568,6 +9575,12 @@ export const territoriesApi = {
   restoreAssignment: async (assignmentId: string) =>
     (await api.post(`/territories/assignments/${assignmentId}/restore`)).data,
   /** A two-hour link to open the map in the phone's browser. */
+  /** Where the «не посещать» addresses stand on the map; a 404 from an older server. */
+  noCallPlaces: async (territoryId: string) =>
+    (await api.get<TerritoryNoCallPlace[]>(`/territories/${territoryId}/no-call-places`)).data,
+  /** The map of a territory, given out or not, for those who see all of them. */
+  territoryViewLink: async (territoryId: string) =>
+    (await api.post<{ path: string }>(`/territories/${territoryId}/view-link`)).data,
   viewLink: async (assignmentId: string) =>
     (
       await api.post<{ path: string }>(
