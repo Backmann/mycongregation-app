@@ -115,6 +115,8 @@ import {
 } from "../../../lib/parts";
 import { isCongressEvent } from "../../../lib/week-rules";
 import { ConductLiveCard } from "../../../components/ConductEntry";
+import { useCartSignupLine } from "../../../lib/useCartSignup";
+import { formatDayRange as cartDayRange } from "../../../lib/date-range";
 import { ChairAnnouncementsLine, useAnnouncementsToDecide } from "../../../components/announcements/HomeCard";
 import { movedDayLabel, withMoveStandIns } from "../../../lib/field-moves";
 import { formatDayList, formatDayRange } from "../../../lib/date-range";
@@ -391,6 +393,8 @@ function Strip({
   sub,
   onPress,
   tone = "due",
+  onHide,
+  hideLabel,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   text: string;
@@ -398,6 +402,9 @@ function Strip({
   onPress: () => void;
   /** «plain»: something held, not yet pressing — a territory far from its day. */
   tone?: "due" | "done" | "plain";
+  /** An offer, not a duty: may be put away. */
+  onHide?: () => void;
+  hideLabel?: string;
 }) {
   const due = tone === "due";
   const plain = tone === "plain";
@@ -426,7 +433,19 @@ function Strip({
         <Text style={s.stripText}>{text}</Text>
         {sub ? <Text style={s.stripSub}>{sub}</Text> : null}
       </View>
-      {due || plain ? (
+      {onHide ? (
+        <Pressable
+          onPress={(e) => {
+            e.stopPropagation?.();
+            onHide();
+          }}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={hideLabel}
+        >
+          <Ionicons name="close" size={20} color="#64748b" />
+        </Pressable>
+      ) : due || plain ? (
         <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
       ) : null}
     </Pressable>
@@ -528,6 +547,8 @@ function TodoSection() {
     0,
   );
   const toDecide = useAnnouncementsToDecide();
+  // Sign-up for the stand is open and he has not marked a time.
+  const signup = useCartSignupLine();
   // Reports before «в нашем собрании с» (R-41): the secretary's decision.
   const beforeMember = useBeforeMember();
   const [beforeMemberOpen, setBeforeMemberOpen] = useState(false);
@@ -543,7 +564,8 @@ function TodoSection() {
     !attention &&
     !nudge.show &&
     notHeldCount === 0 &&
-    !toDecide
+    !toDecide &&
+    !signup
   )
     return null;
 
@@ -714,7 +736,7 @@ function TodoSection() {
   }
 
   const personalCount =
-    (reportDue ? 1 : 0) + (pending?.items.length ?? 0) + (pending && pending.more > 0 ? 1 : 0);
+    (reportDue ? 1 : 0) + (signup ? 1 : 0) + (pending?.items.length ?? 0) + (pending && pending.more > 0 ? 1 : 0);
   const dutyShown = allDuty ? duty : duty.slice(0, DUTY_SHOWN);
   const dutyRest = duty.length - dutyShown.length;
 
@@ -744,6 +766,24 @@ function TodoSection() {
               `/service-reports/new?reportMonth=${report.reportMonth}` as never,
             )
           }
+        />
+      ) : null}
+      {signup ? (
+        <Strip
+          icon="people-outline"
+          tone="plain"
+          text={t("witnessing.home.open", {
+            week: cartDayRange(
+              signup.weekStartDate,
+              addDaysISO(signup.weekStartDate, 6),
+              i18n.language,
+              { month: "short", year: "never" },
+            ),
+          })}
+          sub={signup.signupUntil ? t("witnessing.home.until", { date: dayMonth(signup.signupUntil) }) : null}
+          onPress={() => router.push(`/cart/witnessing?week=${signup.weekStartDate}&at=${Date.now()}`)}
+          onHide={signup.hide}
+          hideLabel={t("witnessing.home.hide")}
         />
       ) : null}
       {pending?.items.map((item) => {

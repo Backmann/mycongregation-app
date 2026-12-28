@@ -2902,7 +2902,23 @@
     "planNextWeek": "Nächste Woche planen: {{week}}",
     "deadlineRange": "Nicht vor {{from}} und nicht nach {{to}}, dem letzten geplanten Tag",
     "skippedPast_one": "{{count}} Tag ist schon vorbei – nicht hinzugefügt.",
-    "skippedPast_other": "{{count}} Tage sind schon vorbei – nicht hinzugefügt."
+    "skippedPast_other": "{{count}} Tage sind schon vorbei – nicht hinzugefügt.",
+    "signupOpenFor": "Eintragung offen für {{week}}",
+    "othersStand_one": "{{count}} Person eingeteilt",
+    "othersStand_other": "{{count}} Personen eingeteilt",
+    "changeDeadline": "Eintragungsfrist",
+    "deadlineBody": "Darüber wird niemand benachrichtigt. Die Erinnerung kommt am Tag vor der neuen Frist.",
+    "noDeadline": "Ohne Frist",
+    "warnEvent": "An diesem Tag: {{event}}. Bitte prüfen Sie, ob der Stand nötig ist.",
+    "publishClash_one": "{{count}} Tag fällt auf einen Kongress oder das Gedächtnismahl.",
+    "publishClash_other": "{{count}} Tage fallen auf einen Kongress oder das Gedächtnismahl.",
+    "gone": "Karte entfernt – bitte herausnehmen und ersetzen",
+    "settles": "Von Änderungen erfahren die Betroffenen mit einer Nachricht 10 Minuten nach der letzten Änderung. Beginnt die Schicht in weniger als 12 Stunden, sofort.",
+    "home": {
+      "open": "Stand: Eintragung offen für {{week}}",
+      "until": "Tragen Sie ein, wann Sie können – bis {{date}}",
+      "hide": "Für diese Woche ausblenden"
+    }
   },
   "cartLocations": {
     "add": "Standort hinzufügen",
@@ -5078,7 +5094,8 @@
       "noteText": "Notiz",
       "weekFrom": "Von der Woche",
       "placeKind": "Wo",
-      "placeTyped": "Ort"
+      "placeTyped": "Ort",
+      "signupUntil": "Eintragen bis"
     },
     "noValue": "leer",
     "values": {
@@ -7292,7 +7309,8 @@
       "SPECIAL_MEETING_EXISTS": "Dieser Besuch hat schon seine Zusammenkunft.",
       "SPECIAL_MEETING_VISIT_GONE": "Der Besuch selbst wurde entfernt — holen Sie ihn zuerst zurück.",
       "SPECIAL_MEETING_OWN": "Eine Sonderzusammenkunft wird auf der Seite ihres Besuchs geändert.",
-      "SPECIAL_MEETING_LATE": "Die Zusammenkunft ist vorbei: nachträglich eintragen kann sie nur ein Administrator."
+      "SPECIAL_MEETING_LATE": "Die Zusammenkunft ist vorbei: nachträglich eintragen kann sie nur ein Administrator.",
+      "CART_ALREADY_OFF": "Diese Zeit ist bereits abgesagt."
     }
   },
   "stage": {

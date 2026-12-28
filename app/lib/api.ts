@@ -3858,6 +3858,8 @@ export interface CartPersonSpan extends CartSpan {
   gender?: Gender | null;
   /** Away that day — only whoever arranges is told. */
   absent?: boolean;
+  /** His card was removed since he was put on; whoever arranges only. */
+  gone?: boolean;
 }
 
 export interface CartWishView extends CartSpan {
@@ -3897,6 +3899,8 @@ export interface CartDayView extends CartSpan {
     alone: CartSpan[];
     brotherSister: CartSpan[];
     longDay: { name: string; minutes: number }[];
+    /** A convention, an assembly or the Memorial that very day; older servers say nothing. */
+    events?: { type: string | null; title: string }[];
   };
 }
 
@@ -3957,7 +3961,21 @@ export interface CartCopySource {
   days: { weekday: number; locationName: string; startTime: string; endTime: string }[];
 }
 
+/** Where the section begins, and the nearest open sign-up of this reader. */
+export interface CartNearest {
+  weekStartDate: string | null;
+  signup: { weekStartDate: string; signupUntil: string | null; asked: boolean } | null;
+}
+
 export const cartWeeksApi = {
+  async nearest(): Promise<CartNearest> {
+    const { data } = await api.get<CartNearest>("/cart-weeks/nearest");
+    return data;
+  },
+  /** The last day for signing up, moved while sign-up is open; null — none. */
+  async setSignupUntil(id: string, signupUntil: string | null): Promise<void> {
+    await api.patch(`/cart-weeks/${id}/signup-until`, { signupUntil });
+  },
   async getWeek(weekStart: string): Promise<CartWeekView | null> {
     const { data } = await api.get<CartWeekView | null>("/cart-weeks", {
       params: { weekStart },

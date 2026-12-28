@@ -219,7 +219,7 @@ export default function WitnessingDayScreen() {
           );
         const partner = r.publisherId ? pairs[r.publisherId]?.[0] : undefined;
         if (partner) bits.push(t('witnessing.recentlyWith', { name: partner.name }));
-        return { ...r, note: bits.join(' · '), mates, absent: !!r.absent };
+        return { ...r, note: bits.join(' · '), mates, absent: !!r.absent, gone: 'gone' in r && !!r.gone };
       })
       .sort((a, b) => toMin(a.startTime) - toMin(b.startTime) || (a.kind === 'plan' ? -1 : 1));
   }, [day, standingQuery.data, pairingsQuery.data, t]);
@@ -233,7 +233,7 @@ export default function WitnessingDayScreen() {
     );
   }
 
-  const live = liveSpans(day, day.plan ?? []);
+  const live = liveSpans(day, (day.plan ?? []).filter((p) => !p.gone));
   const counts = coverage(day, live);
   const marks = halfHours(day);
   const locked = day.locked;
@@ -285,8 +285,15 @@ export default function WitnessingDayScreen() {
         ))}
 
         {!!day.warnings &&
-          (day.warnings.alone.length > 0 || day.warnings.brotherSister.length > 0 || day.warnings.longDay.length > 0) && (
+          ((day.warnings.events ?? []).length > 0 || day.warnings.alone.length > 0 || day.warnings.brotherSister.length > 0 || day.warnings.longDay.length > 0) && (
             <View style={styles.warn}>
+              {(day.warnings.events ?? []).map((e) => (
+                <Text key={`e${e.type}${e.title}`} style={styles.warnText}>
+                  {t('witnessing.warnEvent', {
+                    event: e.type ? t(`specialEvents.types.${e.type}`, { defaultValue: e.title }) : e.title,
+                  })}
+                </Text>
+              ))}
               {day.warnings.alone.map((s) => (
                 <Text key={`a${s.startTime}`} style={styles.warnText}>
                   {t('witnessing.warnAlone', { time: spanText(s) })}
@@ -375,6 +382,7 @@ export default function WitnessingDayScreen() {
                   {m}
                 </Text>
               ))}
+              {r.gone && <Text style={[styles.personNote, styles.absent]}>{t('witnessing.gone')}</Text>}
               {(!!r.note || r.absent) && (
                 <Text style={[styles.personNote, r.absent && styles.absent]}>
                   {r.absent ? `${t('witnessing.absentThatDay')}${r.note ? ' · ' : ''}` : ''}
@@ -384,6 +392,10 @@ export default function WitnessingDayScreen() {
             </View>
           ))}
         </View>
+
+        {!locked && !day.over && week.status === 'published' && (
+          <Text style={styles.personNote}>{t('witnessing.settles')}</Text>
+        )}
 
         {!locked && (
           <View style={{ gap: 8 }}>

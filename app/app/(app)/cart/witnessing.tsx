@@ -46,6 +46,7 @@ import { planHtml, planText } from '../../../lib/cart-plan';
 import { exportHtmlAsPdf } from '../../../lib/pdf';
 import { appFontFaces } from '../../../lib/print-fonts';
 import { useUndo } from '../../../lib/undo';
+import { useCartNearest } from '../../../lib/useCartSignup';
 
 /**
  * Служение в общественных местах — the week (rewritten 2 November 2026).
@@ -79,20 +80,34 @@ export default function WitnessingScreen() {
   const mayArrange = perms.canEditCartWitnessing || perms.canEditFieldServiceMeetings;
 
   // A notification about a week opens that week.
-  const { week: weekParam } = useLocalSearchParams<{ week?: string }>();
-  const [monday, setMonday] = useState<Date>(() =>
-    startOfWeekMonday(
-      typeof weekParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(weekParam)
-        ? parseISODate(weekParam)
-        : new Date(),
-    ),
+  // `at` makes a second tap on the same link a new one, after the arrows.
+  const { week: weekParam, at } = useLocalSearchParams<{ week?: string; at?: string }>();
+  const [picked, setMondayState] = useState<Date | null>(() =>
+    typeof weekParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(weekParam)
+      ? startOfWeekMonday(parseISODate(weekParam))
+      : null,
   );
+  // Without one it begins at the nearest week that has something in it (28
+  // December 2026): this week, empty, said «not open yet» while sign-up for
+  // the next one was open. Decided once; from then on the arrows lead.
+  const nearestQuery = useCartNearest();
+  const nearest = nearestQuery.data ?? null;
+  // The answer of a minute ago may be of a week since deleted: asked again.
+  const deciding = !picked && nearestQuery.isFetching;
+  const nearestWeek = nearest?.weekStartDate ?? null;
+  const settledOn = !picked && !nearestQuery.isFetching;
+  useEffect(() => {
+    if (settledOn) setMondayState(startOfWeekMonday(nearestWeek ? parseISODate(nearestWeek) : new Date()));
+  }, [settledOn, nearestWeek]);
+  const monday = picked ?? startOfWeekMonday(nearestWeek ? parseISODate(nearestWeek) : new Date());
+  const setMonday = (next: Date | ((m: Date) => Date)) =>
+    setMondayState(typeof next === 'function' ? next(monday) : next);
   // …also when the screen is already open underneath.
   useEffect(() => {
     if (typeof weekParam === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(weekParam)) {
-      setMonday(startOfWeekMonday(parseISODate(weekParam)));
+      setMondayState(startOfWeekMonday(parseISODate(weekParam)));
     }
-  }, [weekParam]);
+  }, [weekParam, at]);
   const weekISO = formatDateISO(monday);
   const thisMonday = formatDateISO(startOfWeekMonday(new Date()));
   const nextMonday = formatDateISO(addWeeks(startOfWeekMonday(new Date()), 1));
@@ -112,6 +127,7 @@ export default function WitnessingScreen() {
     throwOnError: failsScreen,
     queryKey: ['cart-week', weekISO],
     queryFn: () => cartWeeksApi.getWeek(weekISO),
+    enabled: !deciding,
   });
   const week = weekQuery.data ?? null;
   const emptyWeek = !week || week.days.length === 0;
@@ -140,7 +156,10 @@ export default function WitnessingScreen() {
   });
 
   const canManage = week ? week.canManage : mayArrange;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['cart-week'] });
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['cart-week'] });
+    queryClient.invalidateQueries({ queryKey: ['cart-nearest'] });
+  };
   const err = (e: unknown) => notify(t('witnessing.actionError'), extractErrorMessage(e));
 
   const build = useMutation({
@@ -175,7 +194,11 @@ export default function WitnessingScreen() {
     onError: err,
   });
   const open = useMutation({
-    mutationFn: (id: string) => cartWeeksApi.open(id, deadline || undefined),
+    // The same window opens sign-up and, once it is open, moves its last day.
+    mutationFn: (id: string) =>
+      week?.status === 'collecting'
+        ? cartWeeksApi.setSignupUntil(id, deadline || null)
+        : cartWeeksApi.open(id, deadline || undefined),
     onSuccess: () => {
       setShowOpen(false);
       refresh();
@@ -316,6 +339,9 @@ export default function WitnessingScreen() {
     if (!r.ok && r.reason === 'popup_blocked') notify(t('witnessing.popupBlocked'));
   };
 
+  const eventName = (e: { type: string | null; title: string }) =>
+    e.type ? t(`specialEvents.types.${e.type}`, { defaultValue: e.title }) : e.title;
+
   const people = (d: CartDayView): CartSpan[] =>
     week?.status === 'published' || canManage
       ? (d.plan ?? []).filter((p) => !d.mine.some((m) => m.id === p.id))
@@ -347,7 +373,7 @@ export default function WitnessingScreen() {
           time: merge(mine).map(spanText).join(', '),
         })
       : others.length
-        ? t('witnessing.othersCount', { count: new Set((week?.status === 'published' ? d.plan ?? [] : d.wishes ?? []).map((p) => p.name)).size })
+        ? t(week?.status === 'published' ? 'witnessing.othersStand' : 'witnessing.othersCount', { count: new Set((week?.status === 'published' ? d.plan ?? [] : d.wishes ?? []).map((p) => p.name)).size })
         : t('witnessing.nobodyYet');
     return `${spanText(d)} · ${head}${off}`;
   };
@@ -467,7 +493,7 @@ export default function WitnessingScreen() {
             return (
               <View key={s} style={styles.step}>
                 <View style={[styles.stepDot, done && styles.stepDone, now2 && styles.stepNow]}>
-                  <Text style={[styles.stepNum, (done || now2) && styles.stepNumOn]}>
+                  <Text style={[styles.stepNum, done && styles.stepNumOn, now2 && styles.stepTextNow]}>
                     {done ? '✓' : String(i + 1)}
                   </Text>
                 </View>
@@ -480,7 +506,29 @@ export default function WitnessingScreen() {
         </View>
       )}
 
-      {weekQuery.isLoading ? (
+      {/* Sign-up open for another week than the one on the screen. */}
+      {!deciding && !!nearest?.signup && !nearest.signup.asked && nearest.signup.weekStartDate !== weekISO && (
+        <Pressable
+          style={styles.signupRow}
+          accessibilityRole="button"
+          onPress={() => setMonday(startOfWeekMonday(parseISODate(nearest.signup!.weekStartDate)))}
+        >
+          <Ionicons name="create-outline" size={18} color="#15803d" />
+          <Text style={styles.signupText}>
+            {t('witnessing.signupOpenFor', {
+              week: formatDayRange(
+                nearest.signup.weekStartDate,
+                formatDateISO(addDays(parseISODate(nearest.signup.weekStartDate), 6)),
+                locale,
+                { month: 'short', year: 'never' },
+              ),
+            })}
+          </Text>
+          <Ionicons name="arrow-forward" size={16} color="#15803d" />
+        </Pressable>
+      )}
+
+      {deciding || weekQuery.isLoading ? (
         <ActivityIndicator style={{ marginTop: 32 }} color="#0e7490" />
       ) : !visible ? (
         <View style={styles.emptyBox}>
@@ -554,6 +602,11 @@ export default function WitnessingScreen() {
                 <Text style={styles.axisText}>{d.endTime}</Text>
               </View>
               <Text style={styles.dayNote}>{dayNote(d)}</Text>
+              {(d.warnings?.events ?? []).map((e) => (
+                <Text key={`${e.type}${e.title}`} style={styles.dayWarn}>
+                  {t('witnessing.warnEvent', { event: eventName(e) })}
+                </Text>
+              ))}
             </Pressable>
           ))}
           {!canManage && (
@@ -585,7 +638,13 @@ export default function WitnessingScreen() {
                 </Pressable>
               )}
               {week.status === 'draft' && (
-                <Pressable style={styles.primaryBtn} onPress={() => setShowOpen(true)}>
+                <Pressable
+                  style={styles.primaryBtn}
+                  onPress={() => {
+                    setDeadline('');
+                    setShowOpen(true);
+                  }}
+                >
                   <Text style={styles.primaryBtnText}>{t('witnessing.openSignup')}</Text>
                 </Pressable>
               )}
@@ -602,9 +661,11 @@ export default function WitnessingScreen() {
                           // Soft, as agreed: said before it goes out, never a refusal.
                           ...(() => {
                             const alone = week.days.reduce((n, d) => n + (d.warnings?.alone.length ?? 0), 0);
+                            const clash = week.days.filter((d) => (d.warnings?.events ?? []).length > 0).length;
                             const empty = week.days.filter((d) => liveSpans(d, d.plan ?? []).length === 0 && d.cancellations.length === 0).length;
                             return [
                               ...(alone ? [t('witnessing.publishAlone', { count: alone })] : []),
+                              ...(clash ? [t('witnessing.publishClash', { count: clash })] : []),
                               ...(empty ? [t('witnessing.publishEmpty', { count: empty })] : []),
                             ];
                           })(),
@@ -630,6 +691,17 @@ export default function WitnessingScreen() {
                   <Text style={styles.smallBtnText}>{t('witnessing.sharePdf')}</Text>
                 </Pressable>
               </View>
+              {week.status === 'collecting' && (
+                <Pressable
+                  style={styles.smallBtnWide}
+                  onPress={() => {
+                    setDeadline(week.signupUntil ?? '');
+                    setShowOpen(true);
+                  }}
+                >
+                  <Text style={styles.smallBtnText}>{t('witnessing.changeDeadline')}</Text>
+                </Pressable>
+              )}
               {mayOpen('/cart/witnessing-archive') && (
                 <Pressable style={styles.linkRow} onPress={() => router.push('/cart/witnessing-archive')}>
                   <Ionicons name="archive-outline" size={18} color="#0e7490" />
@@ -755,8 +827,8 @@ export default function WitnessingScreen() {
       {/* Sign-up opened, with its last day. */}
       <Dialog
         visible={showOpen}
-        title={t('witnessing.openSignup')}
-        confirmLabel={t('witnessing.openSignup')}
+        title={t(week?.status === 'collecting' ? 'witnessing.changeDeadline' : 'witnessing.openSignup')}
+        confirmLabel={t(week?.status === 'collecting' ? 'witnessing.save' : 'witnessing.openSignup')}
         cancelLabel={t('witnessing.cancel')}
         onCancel={() => setShowOpen(false)}
         onConfirm={() => week && open.mutate(week.id)}
@@ -764,12 +836,19 @@ export default function WitnessingScreen() {
         confirmDisabled={!deadlineOk}
       >
         <View style={{ gap: 8 }}>
-          <Text style={styles.small}>{t('witnessing.openBody')}</Text>
+          <Text style={styles.small}>
+            {t(week?.status === 'collecting' ? 'witnessing.deadlineBody' : 'witnessing.openBody')}
+          </Text>
           <DateField label={t('witnessing.deadline')} value={deadline} onChange={setDeadline} />
           {!!lastDay && (
             <Text style={[styles.small, !deadlineOk && styles.bad]}>
               {t('witnessing.deadlineRange', { from: shortDay(todayISO), to: shortDay(lastDay) })}
             </Text>
+          )}
+          {!!deadline && (
+            <Pressable accessibilityRole="button" onPress={() => setDeadline('')}>
+              <Text style={styles.linkText}>{t('witnessing.noDeadline')}</Text>
+            </Pressable>
           )}
         </View>
       </Dialog>
@@ -801,6 +880,17 @@ export default function WitnessingScreen() {
 const MINE_SHOWN = 3;
 
 const styles = StyleSheet.create({
+  signupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#f0fdf4',
+    borderRadius: 12,
+    padding: 12,
+    minHeight: 48,
+  },
+  signupText: { flex: 1, fontFamily: 'Manrope_600SemiBold', fontSize: 14, color: '#166534' },
+  dayWarn: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#92400e' },
   mineMore: { alignSelf: 'flex-start', paddingVertical: 8 },
   container: { flex: 1, backgroundColor: '#f1f5f9' },
   content: { padding: 16, paddingBottom: 40, gap: 12 },
