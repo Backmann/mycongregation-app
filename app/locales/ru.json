@@ -4978,7 +4978,8 @@
       "field_service_theme": "Проповедь: тема месяца",
       "cart_settings": "Стенд: настройки",
       "cart_request": "Стенд: просьба о смене",
-      "territory_request": "Участки: просьбы"
+      "territory_request": "Участки: просьбы",
+      "report_month": "Отчёты: месяц"
     },
     "bulk": "сразу {{count}}",
     "leftByRemovedMeetingNew": "место удалённой встречи — уступило новой встрече этой недели",
@@ -5281,7 +5282,8 @@
       "suggestionDeclined": "Подсказка объявления отклонена",
       "visitProgramme": "Программа недели",
       "helper": "Помощник",
-      "timeSpan": "Часы"
+      "timeSpan": "Часы",
+      "monthState": "Месяц"
     },
     "noValue": "пусто",
     "values": {
@@ -5365,13 +5367,17 @@
         "given_back": "возвращена после отмены визита"
       },
       "invitation": {
-        "issued": "отправлено",
+        "issued": "выдано",
         "revoked": "отозвано"
       },
       "riskSeen": {
         "absence": "докладчик отсутствует",
         "departed": "докладчик больше не в собрании",
         "needs_brother": "нужен докладчик"
+      },
+      "monthState": {
+        "closed": "закрыт",
+        "reopened": "открыт снова"
       }
     },
     "territory": {

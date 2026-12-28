@@ -93,6 +93,7 @@ const NEWS = new Set([
   'letGoUnread',
   'suggestionDeclined',
   'riskSeen',
+  'monthState',
 ]);
 
 const HIDDEN = '•••';

@@ -4762,7 +4762,8 @@
       "field_service_theme": "Field service: theme of the month",
       "cart_settings": "Cart: settings",
       "cart_request": "Cart: shift request",
-      "territory_request": "Territories: requests"
+      "territory_request": "Territories: requests",
+      "report_month": "Reports: month"
     },
     "bulk": "{{count}} at once",
     "leftByRemovedMeetingNew": "a removed meeting's place — gave way to a new meeting this week",
@@ -5065,7 +5066,8 @@
       "suggestionDeclined": "Suggested announcement declined",
       "visitProgramme": "Program of the week",
       "helper": "Helper",
-      "timeSpan": "Hours"
+      "timeSpan": "Hours",
+      "monthState": "Month"
     },
     "noValue": "empty",
     "values": {
@@ -5147,13 +5149,17 @@
         "given_back": "given back after the visit was removed"
       },
       "invitation": {
-        "issued": "sent",
+        "issued": "issued",
         "revoked": "revoked"
       },
       "riskSeen": {
         "absence": "speaker absent",
         "departed": "speaker no longer in the congregation",
         "needs_brother": "speaker needed"
+      },
+      "monthState": {
+        "closed": "closed",
+        "reopened": "opened again"
       }
     },
     "territory": {

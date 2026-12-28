@@ -30,6 +30,7 @@ export interface GroupInput {
   actor: { id: string } | null;
   entityType: string;
   changedFields: string[];
+  detail?: Record<string, unknown> | null;
 }
 
 /** A change of who may do or see what, or of who is who. */
@@ -48,6 +49,8 @@ function runKey(e: GroupInput, sectionOf: (entityType: string) => string): strin
   if (e.action === 'DENY' || e.action === 'DOWNLOAD' || e.action === 'RESTORE') return null;
   if (e.action === 'DELETE' && (e.entityType === 'publisher' || e.entityType === 'user')) return null;
   if (e.changedFields.some((f) => WEIGHTY.has(f))) return null;
+  // A whole week arranged for a visit is the heading of what follows it.
+  if (e.detail && 'visitProgramme' in e.detail) return null;
   const by = e.source === 'user' ? (e.actor?.id ?? '') : e.source;
   const what = e.action === 'DELETE' || e.action === 'PUBLISH' ? e.action : 'change';
   return `${by}|${sectionOf(e.entityType)}|${what}`;

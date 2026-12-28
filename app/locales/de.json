@@ -4762,7 +4762,8 @@
       "field_service_theme": "Predigtdienst: Thema des Monats",
       "cart_settings": "Trolley: Einstellungen",
       "cart_request": "Trolley: Wunsch nach einer Schicht",
-      "territory_request": "Gebiete: Anfragen"
+      "territory_request": "Gebiete: Anfragen",
+      "report_month": "Berichte: Monat"
     },
     "bulk": "{{count}} auf einmal",
     "leftByRemovedMeetingNew": "Platz einer gelöschten Zusammenkunft — einer neuen Zusammenkunft dieser Woche gewichen",
@@ -5065,7 +5066,8 @@
       "suggestionDeclined": "Vorgeschlagene Bekanntmachung abgelehnt",
       "visitProgramme": "Programm der Woche",
       "helper": "Helfer",
-      "timeSpan": "Uhrzeiten"
+      "timeSpan": "Uhrzeiten",
+      "monthState": "Monat"
     },
     "noValue": "leer",
     "values": {
@@ -5147,13 +5149,17 @@
         "given_back": "nach Absage des Besuchs wiederhergestellt"
       },
       "invitation": {
-        "issued": "verschickt",
+        "issued": "ausgestellt",
         "revoked": "zurückgezogen"
       },
       "riskSeen": {
         "absence": "Redner abwesend",
         "departed": "Redner nicht mehr in der Versammlung",
         "needs_brother": "Redner wird gebraucht"
+      },
+      "monthState": {
+        "closed": "abgeschlossen",
+        "reopened": "wieder geöffnet"
       }
     },
     "territory": {

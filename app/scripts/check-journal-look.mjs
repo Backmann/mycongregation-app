@@ -72,6 +72,7 @@ try {
     actor: o.source && o.source !== 'user' ? null : { id: o.by ?? 'A' },
     entityType: o.type ?? 'duty',
     changedFields: o.fields ?? [],
+    detail: o.detail ?? null,
   });
   const shape = (list, oneByOne) =>
     groupJournal(list, (iso) => iso.slice(0, 10), sectionOf, oneByOne).map((d) => [
@@ -128,6 +129,7 @@ try {
     { type: 'publisher', fields: ['canViewPrivateData'] },
     { type: 'publisher', fields: ['mergedFrom'] },
     { action: 'RESTORE' },
+    { type: 'assignment', source: 'computed', detail: { visitProgramme: 'arranged' } },
   ]) {
     check(`never folded: ${JSON.stringify(o)}`, shape(run(o)), [['2026-12-20', 'a', 'b', 'c']]);
     check(`nor waited for: ${JSON.stringify(o)}`, lastSeriesOpen(run(o), sectionOf), false);
@@ -331,6 +333,8 @@ try {
     ['talk_exchange', 'UPDATE', { riskSeen: 'absence' }],
     ['talk_exchange', 'UPDATE', { riskSeen: 'departed' }],
     ['talk_exchange', 'UPDATE', { riskSeen: 'needs_brother' }],
+    ['report_month', 'UPDATE', { reportMonth: D, monthState: 'closed' }],
+    ['report_month', 'UPDATE', { reportMonth: D, monthState: 'reopened' }],
     ['territory_request', 'CREATE', {}],
     ['territory_request', 'UPDATE', { request: 'not_now' }],
     ['territory_request', 'DELETE', {}],

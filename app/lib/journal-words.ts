@@ -99,7 +99,7 @@ export const JOURNAL_SECTIONS = {
   people: ['publisher', 'service_group', 'responsibility'],
   absences: ['absence'],
   accounts: ['user'],
-  reports: ['service_report', 'monthly_report', 'annual_report', 'meeting_attendance'],
+  reports: ['service_report', 'report_month', 'monthly_report', 'annual_report', 'meeting_attendance'],
   pioneers: [
     'auxiliary_pioneer',
     'aux_application',
@@ -304,6 +304,7 @@ function fieldWord(
     }
     if (field === 'visitProgramme') return t(`journal.words.visitProgramme.${v}`, { defaultValue: '' });
     if (field === 'invitation') return t(`journal.words.invitation.${v}`, { defaultValue: '' });
+    if (field === 'monthState') return t(`journal.words.monthState.${v}`, { defaultValue: '' });
     if (field === 'riskSeen') return t(`journal.words.riskSeen.${v}`, { defaultValue: '' });
     if (entityType === 'memorial_item' && field === 'section') {
       return t(`journal.words.memorialSection.${v}`, { defaultValue: '' });
