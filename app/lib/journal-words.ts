@@ -177,8 +177,8 @@ export function readValue(
   if (typeof v === 'string') {
     // A value the journal keeps hidden (a phone number): older rows say it
     // in Russian, newer ones with a mark; both read as the mark.
-    // cyrillic-ok: the old rows' own word, recognised to be replaced
-    if (v === '<скрыто>' || v === '•••') return '•••';
+    // «<redacted>» stands for a password the journal never sees.
+    if (/^<.+>$/.test(v) || v === '•••') return '•••';
     // A name first, then a known code word — "incoming" and "confirmed" are
     // for the machine, not for whoever opens the journal.
     if (names[v]) return names[v];
@@ -237,6 +237,9 @@ const ENUM_WORDS: Record<string, string> = {
   'external_congregation.meetingDow': 'iso-weekday',
   // A month stored as its first day: «1 сентября 2026» named a day nobody chose.
   '*.startMonth': 'month',
+  '*.reportMonth': 'month',
+  'agenda_item.area': 'tasks.areas.',
+  'publisher.loginNotNeeded': 'admin.users.noLogin.reason.',
   '*.endMonth': 'month',
 };
 
@@ -273,6 +276,8 @@ export function fieldLabel(
     const d = /^(\d{4}-\d{2}-\d{2}) · (.+)$/.exec(field);
     if (d) return `${dayjs(d[1]).locale(language).format('D MMMM')} · ${d[2]}`;
   }
+  // The day talks were retired from — not «where from», as elsewhere.
+  if (entityType === 'public_talk_catalog' && field === 'from') return t('journal.fieldNames.sinceDay');
   return t(`journal.fieldNames.${field}`, { defaultValue: field });
 }
 

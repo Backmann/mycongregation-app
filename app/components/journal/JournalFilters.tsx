@@ -344,7 +344,7 @@ const s = StyleSheet.create({
   clear: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.65 },
   scroll: { flex: 1 },
-  scrollIn: { paddingBottom: 28 },
+  scrollIn: { padding: 16, paddingBottom: 28 },
   list: { gap: 6, marginTop: 4 },
   choice: {
     minHeight: 46,
@@ -371,6 +371,6 @@ const s = StyleSheet.create({
     marginBottom: 10,
     backgroundColor: '#fff',
   },
-  searchInput: { flex: 1, minWidth: 0, minHeight: 44, fontFamily: 'Manrope_500Medium', fontSize: 15, color: '#0f172a' },
+  searchInput: { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 6, fontFamily: 'Manrope_500Medium', fontSize: 15, color: '#0f172a' },
   empty: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: '#64748b', textAlign: 'center', marginVertical: 24 },
 });

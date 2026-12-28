@@ -4,6 +4,7 @@ import { formatDay } from './date-range';
 import { fieldLabel, HANDLED_DETAIL, readValue } from './journal-words';
 import { readerTitle } from './reader-titles';
 import { territoryJournalLines } from './territory-journal';
+import { territorySentence } from './territory-sentence';
 
 /**
  * AN ENTRY AS IT IS READ (R-03, step 2, 28 December 2026).
@@ -83,7 +84,8 @@ export function journalSentence(
   t: T,
   language: string,
 ): JournalSentence {
-  const { entityType, action, context: ctx, detail, before } = entry;
+  const { entityType, action, detail, before } = entry;
+  const ctx = entry.context ?? fromFacts(entry);
   // Worked out by the app from what somebody entered: his name says what
   // caused it and never that he chose it.
   const computed = entry.source === 'computed';
@@ -113,10 +115,11 @@ export function journalSentence(
   // of the news (R-16, 22 November 2026).
   const item = action === 'PUBLISH' ? '' : sheetName || readerTitle(ctx?.title) || kindName;
   const person = entry.subject ? (entry.subject.name ?? t('journal.goneRecord')) : '';
-  const number =
-    entityType.startsWith('territory') && typeof detail?.number === 'string' ? `№ ${detail.number}` : '';
+  const land = entityType.startsWith('territory');
+  const number = land && typeof detail?.number === 'string' ? `№ ${detail.number}` : '';
   const ofPerson = OF_A_PERSON.has(entityType);
-  const about = (ofPerson ? person : item || number) || section;
+  // A place is where a meeting for field service is, not what it is.
+  const about = (ofPerson ? person : entityType === 'field_service_meeting' ? '' : item || number) || section;
 
   // ---- when
   const bits: string[] = [];
@@ -126,13 +129,24 @@ export function journalSentence(
       ctx.day
         ? `${kind} ${formatDay(ctx.day, language, { weekday: 'short' })}`
         : ctx.date
-          ? // Not its Monday: a day already, or a week nothing is known of.
-            `${kind} ${formatDay(ctx.date, language)}`
+          ? // A week's Monday nothing more is known of, or the day itself.
+            dayjs(ctx.date).day() === 1
+            ? `${kind}, ${t('journal.weekOf', { date: formatDay(ctx.date, language) })}`
+            : `${kind} ${formatDay(ctx.date, language)}`
           : kind,
     );
-  } else if (ctx?.date) bits.push(formatDay(ctx.date, language));
+  } else if (ctx?.day) bits.push(formatDay(ctx.day, language, { weekday: 'short' }));
+  else if (ctx?.date) bits.push(formatDay(ctx.date, language));
   if (ctx?.month) bits.push(dayjs(`${ctx.month}-01`).locale(language).format('MMMM YYYY'));
-  if (ofPerson && item && item !== person) bits.push(item);
+  if (item && item !== person && (ofPerson || entityType === 'field_service_meeting')) bits.push(item);
+
+  const ground =
+    land && action !== 'VIEW' && !entry.redacted && entry.changedFields.length === 0
+      ? territorySentence(entityType, action, detail, entry.subject?.name ?? null, t, (iso) =>
+          dayjs(iso).locale(language).format('D MMMM YYYY'),
+        )
+      : null;
+  const looked = action === 'VIEW' && typeof detail?.document === 'string' ? LOOKED[detail.document] : undefined;
 
   // ---- the changed fields
   // Said once: a creation or a deletion lists what it was given, and the
@@ -179,23 +193,29 @@ export function journalSentence(
     // An event has no changed fields, but carries the facts of the time:
     // which talk, for which date. The territory section says its facts in
     // its own words (12 November 2026).
-    const facts = entry.changedFields.length === 0 ? detail : null;
-    const ground = facts
+    const facts = entry.changedFields.length === 0 && !ground ? detail : null;
+    const groundLines = facts
       ? territoryJournalLines(entityType, facts, t, (iso) => dayjs(iso).locale(language).format('D MMMM YYYY'))
       : null;
-    if (ground) {
-      for (const l of ground) if (`№ ${l.now}` !== about) lines.push({ ...l, valuesKept: true });
+    if (groundLines) {
+      for (const l of groundLines) if (`№ ${l.now}` !== about) lines.push({ ...l, valuesKept: true });
     } else if (facts) {
       for (const [key, value] of Object.entries(facts)) {
         if (HANDLED_DETAIL.has(key) || key === 'document' || said(key, value)) continue;
         if (key === 'number' && number) continue;
+        // A month's figures: the month stands above.
+        if ((key === 'year' || key === 'month' || key === 'dates') && ctx?.month) continue;
+        // «Нет» and nought say what did not happen; an id nobody can name,
+        // nothing at all; and who it is about is said already.
+        if (value === false || value === 0 || value === person) continue;
+        if (typeof value === 'string' && /Id$/.test(key) && !names[value]) continue;
         // Clearing the overseer's wife out of a week keeps the ids of the
         // rows, to find them again; a reader is told how many (18 November).
         const told = (key === 'removed' || key === 'unjoined') && Array.isArray(value) ? value.length : value;
-        const shown = read(key, told);
+        const shown = key === 'bytes' ? megabytes(told, language) : read(key, told);
         if (shown === null || shown === none || shown === HIDDEN) continue;
         lines.push({
-          label: t(`journal.fieldNames.${key}`, { defaultValue: key }),
+          label: fieldLabel(entityType, key, t, language),
           was: null,
           now: shown,
           valuesKept: true,
@@ -207,8 +227,12 @@ export function journalSentence(
   // ---- the title
   let title = about;
   let was: string | null = null;
-  const looked = action === 'VIEW' && typeof detail?.document === 'string' ? LOOKED[detail.document] : undefined;
-  if (looked) {
+  const notes: string[] = [];
+  if (ground) {
+    title = about === section ? ground.title : `${about} · ${ground.title}`;
+    notes.push(...ground.notes);
+    lines.length = 0;
+  } else if (looked) {
     const what = t(`journal.looked.${looked}`);
     title = about === section ? what : `${what}: ${about}`;
     // The year of the card, the territory's number: said, or not needed.
@@ -216,7 +240,7 @@ export function journalSentence(
   } else if (mainSaid) {
     title = `${about}: ${mainNow ?? t('journal.nobody')}`;
     was = mainWas;
-  } else if (!ofPerson && person && !isCreate && entityType !== 'field_service_meeting' && action !== 'UPDATE') {
+  } else if (main === 'publisherId' && person && !isCreate && action !== 'UPDATE') {
     // A part taken away with its brother on it.
     title = `${about}: ${person}`;
   } else if (action === 'UPDATE' && lines.length === 1) {
@@ -232,7 +256,6 @@ export function journalSentence(
   }
 
   // ---- the notes
-  const notes: string[] = [];
   if (action === 'DENY' && typeof detail?.reason === 'string') {
     notes.push(t(`journal.denyReason.${detail.reason}`, { defaultValue: detail.reason }));
   }
@@ -259,4 +282,31 @@ export function journalSentence(
     by: computed || entry.source === 'system' ? t('journal.system') : (entry.actor?.name ?? t('journal.someone')),
     about,
   };
+}
+
+function megabytes(v: unknown, language: string): string | null {
+  if (typeof v !== 'number') return null;
+  const mb = (Math.round(v / 100000) / 10).toFixed(1);
+  return `${language.startsWith('en') ? mb : mb.replace('.', ',')} MB`;
+}
+
+/**
+ * Which item, by the facts kept with the entry — for one that is gone since:
+ * a part of the programme removed with its meeting, a month prepared.
+ */
+function fromFacts(entry: JournalEntry): JournalEntry['context'] {
+  const d = entry.changedFields.length === 0 ? entry.detail : null;
+  if (!d) return null;
+  const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+  const ctx = {
+    date: text(d.weekStartDate),
+    eventType: text(d.weekStartDate) ? text(d.eventType) : undefined,
+    kind: text(d.partKey),
+    title: entry.entityType === 'duty' ? text(d.label) : text(d.title),
+    month:
+      typeof d.year === 'number' && typeof d.month === 'number'
+        ? `${d.year}-${String(d.month).padStart(2, '0')}`
+        : undefined,
+  };
+  return Object.values(ctx).some(Boolean) ? ctx : null;
 }

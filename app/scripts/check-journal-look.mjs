@@ -32,7 +32,7 @@ const truly = (name, ok, more = '') => (ok ? (passed += 1) : failures.push(`✗ 
 try {
   mkdirSync(join(out, 'lib'));
   writeFileSync(join(out, 'package.json'), '{"type":"commonjs"}');
-  for (const f of ['journal-groups', 'journal-entry', 'journal-words', 'date-range', 'reader-titles', 'territory-journal']) {
+  for (const f of ['journal-groups', 'journal-entry', 'journal-words', 'date-range', 'reader-titles', 'territory-journal', 'territory-sentence', 'territory-history']) {
     writeFileSync(
       join(out, 'lib', `${f}.js`),
       ts.transpileModule(readFileSync(join(ROOT, 'lib', `${f}.ts`), 'utf8'), {
@@ -43,7 +43,17 @@ try {
   const resources = Object.fromEntries(
     ['ru', 'de', 'en'].map((l) => [l, { translation: JSON.parse(readFileSync(join(ROOT, `locales/${l}.json`), 'utf8')) }]),
   );
-  await i18next.init({ lng: 'ru', resources, interpolation: { escapeValue: false } });
+  const unnamed = new Set();
+  await i18next.init({
+    lng: 'ru',
+    resources,
+    interpolation: { escapeValue: false },
+    // A field with no word of its own is printed by its code name.
+    saveMissing: true,
+    missingKeyHandler: (_l, _n, key) => {
+      if (/^journal\.(fieldNames|sections|done|ground|looked|meetings)\./.test(key)) unnamed.add(key);
+    },
+  });
   globalThis.__journalI18n = i18next;
   writeFileSync(join(out, 'lib', 'i18n.js'), 'exports.default = globalThis.__journalI18n; exports.__esModule = true;');
 
@@ -212,6 +222,97 @@ try {
       if (l !== 'ru') truly(`${name} in ${l} has no Russian`, !/[а-яё]/i.test(all), all);
     }
   }
+  // Every shape of fact the live journal held on 28 December 2026 (keys and
+  // kinds of values only), each said in words in three languages.
+  const D = `${year}-03-04`;
+  const line = { holder: 'Lang Timo', onCard: true, forGroup: null, assignedOn: D, dueOn: D, completedOn: null, returnedOn: null, method: null, monthOnly: false };
+  const T = { territoryId: GONE, holder: 'Lang Timo', forGroup: null, number: 'N 04' };
+  const live = [
+    ['assignment', 'CREATE', { bulk: true, count: 12, lessonsSet: 3, weeks: [D] }],
+    ['assignment', 'DELETE', { weekStartDate: D, partKey: 'living_christians_extra' }],
+    ['territory_assignment', 'CREATE', { ...T, assignedOn: D, dueOn: D }],
+    ['territory_assignment', 'CREATE', { ...T, ...line, transferredFrom: GONE, fromHolder: 'Weber Anna', on: D }],
+    ['territory_assignment', 'CREATE', { campaign: ['N 01', 'N 02'], workedOn: D }],
+    ['territory_assignment', 'UPDATE', { ...T, completedOn: D, method: 'door_to_door' }],
+    ['territory_assignment', 'UPDATE', { territoryId: GONE, completedOn: D, method: 'door_to_door' }],
+    ['territory_assignment', 'UPDATE', { ...T, returnedOn: D }],
+    ['territory_assignment', 'UPDATE', { ...T, dueOn: D }],
+    ['territory_assignment', 'UPDATE', { ...T, correction: true, before: line, after: { ...line, completedOn: D, method: 'door_to_door' } }],
+    ['territory_assignment', 'UPDATE', { territoryId: GONE, link: 'created' }],
+    ['territory_assignment', 'UPDATE', { territoryId: GONE, link: 'revoked' }],
+    ['territory_assignment', 'UPDATE', { meeting: GONE, territoryId: GONE, date: D }],
+    ['territory_assignment', 'UPDATE', { meeting: GONE, territoryId: null, droppedFrom: GONE, date: D }],
+    ['territory_assignment', 'UPDATE', { printed: [GONE], withNoCalls: true }],
+    ['territory_assignment', 'DELETE', { ...T, ...line }],
+    ['territory_assignment', 'RESTORE', { ...line }],
+    ['territory', 'CREATE', { recut: 'suggested', made: 112, byHand: [] }],
+    ['territory', 'CREATE', { recut: 'proposal', kind: 'merge', territories: ['N 01', 'N 02'], parts: 1 }],
+    ['territory', 'CREATE', { recut: 'proposal', kind: 'cut', territories: ['N 01'], parts: 2 }],
+    ['territory', 'DELETE', { recut: 'proposal', kind: 'cut' }],
+    ['territory', 'RESTORE', { recut: 'proposal', kind: 'merge' }],
+    ['territory', 'UPDATE', { recut: 'measure', cityMaxKm: 4, cityTargetKm: 3, remoteMaxKm: 9, remoteTargetKm: 7, minKm: 1, remoteMinutes: 9, reopened: 2 }],
+    ['territory', 'UPDATE', { recut: 'figures', territories: 111, halls: 1 }],
+    ['territory', 'UPDATE', { recut: 'approved', queue: 'approved', proposals: 4 }],
+    ['territory', 'UPDATE', { recut: 'class', number: 'N 01', cls: 'far' }],
+    ['territory', 'UPDATE', { recut: 'applied', kind: 'cut', made: ['N 90'], archived: ['N 01'] }],
+    ['territory', 'UPDATE', { recut: 'held', number: 'N 01' }],
+    ['territory', 'UPDATE', { split: 'removed' }],
+    ['territory', 'UPDATE', { split: 'made', mode: 'near', parts: 3, doors: [40, 41, 39] }],
+    ['territory', 'UPDATE', { split: 'made', parts: 2, houses: [12, 11] }],
+    ['territory', 'UPDATE', { number: 'N 02', before: { number: 'N 01', locality: null }, after: { number: 'N 02', locality: null } }],
+    ['territory', 'UPDATE', { number: 'N 02', outline: 'edit', with: ['N 01'], leaving: 3, gaining: 1 }],
+    ['territory_no_call', 'CREATE', { territory: 'N 01' }],
+    ['territory_no_call', 'UPDATE', { territory: 'N 01', changed: ['address', 'surname'] }],
+    ['territory_settings', 'UPDATE', { verified: true, territories: 111 }],
+    ['territory_import', 'CREATE', { territories: { created: 111, updated: 0 } }],
+    ['territory_import', 'CREATE', { assignments: { saved: 90, skipped: 2 } }],
+    ['territory_import', 'DELETE', { reset: true }],
+    ['territory_boundary', 'CREATE', { validFrom: D }],
+    ['field_service_meeting', 'CREATE', { bulk: true, draft: true, fromTemplate: true, year, month: 3, count: 14, dates: [D], withoutConductor: 2, skipped: { exists: 1, past: 0 } }],
+    ['field_service_meeting', 'DELETE', { weekStartDate: D, startTime: '10:00', address: 'Musterstr. 1', draft: false }],
+    ['meeting_announcement', 'CREATE', { weekStartDate: D, eventType: 'midweek' }],
+    ['announcement_template', 'UPDATE', { key: 'memorial', enabled: true, ownWords: true, weeksAhead: 2 }],
+    ['talk_exchange', 'DELETE', { direction: 'incoming', date: D, status: 'did_not_happen', publicTalkId: null, visitingSpeakerId: GONE, speakerName: null, publisherId: ANNA, note: null }],
+    ['service_report', 'RESTORE', { reportMonth: D }],
+    ['service_report', 'DELETE', { reportMonth: D, publisherId: ANNA, publisherName: 'Weber Anna' }],
+    ['public_talk_catalog', 'DELETE', { retiredNumbers: [12, 40], retired: 2, from: D, until: null, reason: 'Beispiel' }],
+    ['public_talk_catalog', 'RESTORE', { parsed: 190, created: 1, updated: 2, unchanged: 187, invalid: 0, missing: 0 }],
+    ['absence', 'DELETE', { startDate: D, endDate: null }],
+    ['co_visit_item', 'UPDATE', { wifeCleared: true, removed: [GONE], unjoined: [GONE] }],
+    ['co_visit_item', 'CREATE', { template_from: D, created: 14, skipped: 0 }],
+    ['co_visit_item', 'DELETE', { kind: 'field_service', itemDate: D, startTime: '10:00', placeText: 'Musterstr. 1', specialEventId: GONE }],
+    ['cart_week', 'CREATE', { date: D, added: 6, copiedFrom: D }],
+    ['cart_week', 'DELETE', { date: D, status: 'draft' }],
+    ['cart_day', 'UPDATE', { date: D, time: '09:00–11:00', place: 'Bahnhof', cancelled: true }],
+    ['cart_assignment', 'CREATE', { date: D, time: '09:00–11:00', place: 'Bahnhof', guest: 'Muster Max', self: true }],
+    ['cart_assignment', 'UPDATE', { date: D, time: '09:00–10:00', place: 'Bahnhof', was: '09:00–11:00' }],
+    ['not_held_clearance', 'DELETE', { weekStartDate: D, eventType: 'midweek', reason: 'memorial', parts: 9, duties: 4 }],
+    ['elders_meeting', 'DELETE', { date: D, agendaItems: 3, agendaOutcomes: 1 }],
+    ['agenda_item', 'DELETE', { area: 'care', minutes: 10, outcome: null, presenterPublisherId: ANNA }],
+    ['visiting_speaker', 'DELETE', { firstName: 'Max', lastName: null }],
+    ['auxiliary_pioneer', 'DELETE', { startMonth: D, endMonth: D }],
+    ['duty', 'DELETE', { weekStartDate: D, eventType: 'weekend', label: 'Mikrofon' }],
+    ['responsibility', 'DELETE', { type: 'life_ministry_overseer', userId: ANNA, replaced: true }],
+    ['backup', 'DOWNLOAD', { file: 'backup.tar.gz', bytes: 123456 }],
+    ['special_event', 'DELETE', { title: 'Beispiel', date: D }],
+    ['user', 'UPDATE', { signInCode: 'issued' }],
+    ['user', 'UPDATE', { signedOutEverywhere: 2 }],
+    ['publisher', 'UPDATE', { loginNotNeeded: 'declined', loginNotNeededUntil: D }],
+  ];
+  for (const l of ['ru', 'de', 'en']) {
+    i18next.changeLanguage(l);
+    for (const [entityType, action, detail] of live) {
+      const s = journalSentence({ ...base, entityType, action, detail, subject: anna }, names, i18next.t.bind(i18next), l);
+      const all = [s.title, s.was, s.when, s.act, ...s.notes, ...s.lines.flatMap((x) => [x.label, x.was, x.now])].filter(Boolean).join(' | ');
+      truly(
+        `${entityType} ${action} ${Object.keys(detail).slice(0, 4)} in ${l}`,
+        !/[0-9a-f]{8}-[0-9a-f]{4}|journal\.|\{\{|undefined|null|\[object|_/.test(all) && (l === 'ru' || !/[а-яё]/i.test(all)),
+        all,
+      );
+      if (process.env.SAY === l) console.log(all);
+    }
+  }
+  check('every fact has a word', [...unnamed], []);
   i18next.changeLanguage('ru');
 
   // ----------------------------------------------------------- 3. sections
