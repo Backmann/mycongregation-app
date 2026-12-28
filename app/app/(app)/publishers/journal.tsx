@@ -195,9 +195,12 @@ export default function JournalScreen() {
     typeof params.person === 'string' && params.person ? params.person : null,
   );
 
+  // About him, or done by him: two questions (R-03, 28 December 2026).
+  const [byHim, setByHim] = useState(false);
+
   const query = useInfiniteQuery({
     throwOnError: failsScreen,
-    queryKey: ['journal', section, restorable, person],
+    queryKey: ['journal', section, restorable, person, byHim],
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       journalApi.list({
@@ -205,7 +208,8 @@ export default function JournalScreen() {
         before: pageParam,
         entityType: section ? (SECTION_TYPES[section] ?? section) : undefined,
         restorable: restorable ? '1' : undefined,
-        personId: person ?? undefined,
+        personId: person && !byHim ? person : undefined,
+        doneBy: person && byHim ? person : undefined,
       }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: user?.role === 'admin',
@@ -258,7 +262,17 @@ export default function JournalScreen() {
               name: typeof params.personName === 'string' ? params.personName : '',
             })}
             active
-            onPress={() => setPerson(null)}
+            onPress={() => {
+              setPerson(null);
+              setByHim(false);
+            }}
+          />
+        ) : null}
+        {person ? (
+          <Chip
+            label={t('journal.doneByPerson')}
+            active={byHim}
+            onPress={() => setByHim(!byHim)}
           />
         ) : null}
         <Chip
@@ -630,17 +644,22 @@ function Row({
   const tone = SECTION_TONE[entry.entityType] ?? '#64748b';
   const notable = NOTABLE.has(entry.action);
 
+  // Worked out by the app from what somebody entered (R-03): his name says
+  // what caused it, below, and never that he chose it.
+  const computed = entry.source === 'computed';
   const actor =
-    entry.source === 'system'
+    entry.source === 'system' || computed
       ? t('journal.system')
       : (entry.actor?.name ?? t('journal.someone'));
 
   const section = t(`journal.sections.${entry.entityType}`, {
     defaultValue: entry.entityType,
   });
-  const action = t(`journal.actions.${entry.action}`, {
-    defaultValue: entry.action,
-  });
+  const action = computed
+    ? t('journal.computed')
+    : t(`journal.actions.${entry.action}`, {
+        defaultValue: entry.action,
+      });
 
   // Which item this concerns: the meeting, its date, the part. Without it a
   // line says a publisher was replaced but never says on what.
@@ -664,6 +683,9 @@ function Row({
     const byWeek =
       ctx.eventType === 'midweek' || ctx.eventType === 'weekend';
     contextBits.push(byWeek ? t('journal.weekOf', { date: day }) : day);
+  }
+  if (ctx?.month) {
+    contextBits.push(dayjs(`${ctx.month}-01`).locale(language).format('MMMM YYYY'));
   }
   // A specific title beats a generic kind; fall back to the kind's own name.
   const kindName = ctx?.kind
@@ -695,8 +717,11 @@ function Row({
   // The tail is what makes a line answer a question instead of merely
   // recording one: whom it concerned, which fields moved, why it was refused.
   const parts: string[] = [];
-  if (entry.subject?.name) {
-    parts.push(t('journal.about', { name: entry.subject.name }));
+  if (entry.subject) {
+    parts.push(t('journal.about', { name: entry.subject.name ?? t('journal.goneRecord') }));
+  }
+  if (computed && entry.actor?.name) {
+    parts.push(t('journal.computedAfter', { name: entry.actor.name }));
   }
   if (entry.action === 'VIEW' && entry.detail?.document === 'S-21') {
     parts.push(t('journal.s21'));
@@ -751,6 +776,15 @@ function Row({
   // after at all, and rendering them through the usual path produced
   // "empty → empty", which reads as a fault rather than as discretion. They
   // now simply say the field was changed.
+  // Said once: a creation or a deletion lists what it was given, and the
+  // date, the name and the person already stand above.
+  const above = new Set<unknown>(
+    [ctx?.date, ctx?.eventType, ctx?.kind, ctx?.title, entry.subject?.id].filter(Boolean),
+  );
+  // An end that falls on the beginning is news of its own: one day, one month.
+  const said = (field: string, v: unknown) =>
+    !field.startsWith('end') &&
+    (above.has(v) || (!!ctx?.month && typeof v === 'string' && v.slice(0, 7) === ctx.month));
   const changes: {
     label: string;
     was: string | null;
@@ -765,6 +799,7 @@ function Row({
       // A creation has no "before" — showing "empty → X" invents a history
       // that never existed. State the value it was given.
       const isCreate = entry.action === 'CREATE';
+      if (isCreate && said(field, entry.detail?.[field])) continue;
       changes.push({
         label,
         was: isCreate
@@ -799,7 +834,7 @@ function Row({
       for (const [key, value] of Object.entries(entry.detail)) {
         // These are already spoken in the tail above; saying them twice reads
         // as a stutter.
-        if (HANDLED_DETAIL.has(key)) continue;
+        if (HANDLED_DETAIL.has(key) || said(key, value)) continue;
         // Clearing the overseer's wife out of a week keeps the ids of the
         // rows, to find them again; a reader is told how many (18 November
         // 2026).

@@ -215,3 +215,23 @@ console.log(
   `OK: журнал — у всех ${found.size} полей сервера есть названия на трёх языках` +
     (unresolved ? ` (${unresolved} вызовов не разобрать статически — их поля не проверены)` : ''),
 );
+
+// R-03 (28 December 2026): what the app worked out is never said as somebody's
+// choice, and a removed record is still said to be about somebody.
+if (!/const computed = entry\.source === 'computed'/.test(journalSrc) || !/t\('journal\.computedAfter'/.test(journalSrc)) {
+  console.error('✗ Журнал: пересчитанное приложением должно называться пересчитанным (Р-03).');
+  process.exit(1);
+}
+// Every kind the server writes has a word for its section.
+const kinds = new Set();
+for (const file of files(SERVER)) {
+  for (const m of readFileSync(file, 'utf8').matchAll(/entityType: '([a-z_]+)'/g)) kinds.add(m[1]);
+}
+for (const l of LANGS) {
+  const words = JSON.parse(readFileSync(join(ROOT, `locales/${l}.json`), 'utf8')).journal.sections;
+  const bare = [...kinds].filter((k) => !words[k]);
+  if (bare.length) {
+    console.error(`✗ Журнал (${l}): нет названия раздела для ${bare.join(', ')} — journal.sections.`);
+    process.exit(1);
+  }
+}

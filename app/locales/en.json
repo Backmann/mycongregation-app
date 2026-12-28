@@ -4752,7 +4752,13 @@
       "territory": "Territories",
       "territory_no_call": "Territories: do not call",
       "meeting_announcement": "Announcements",
-      "announcement_template": "Announcements: templates"
+      "announcement_template": "Announcements: templates",
+      "cart_day": "Cart: day",
+      "cart_assignment": "Cart: shift sign-up",
+      "cart_week": "Cart: week",
+      "pioneer_school_helper": "School helpers",
+      "field_service_settings": "Field service: settings",
+      "duty_places": "Duties: places"
     },
     "actions": {
       "CREATE": "added",
@@ -5163,7 +5169,10 @@
     "memberHomes": "the map “Where people live”",
     "territoryHomes": "who lives in the territory",
     "territoryNear": "how far homes are from the territory",
-    "homeNear": "how far the territories are from the home"
+    "homeNear": "how far the territories are from the home",
+    "doneByPerson": "Changes this person made",
+    "computed": "recalculated",
+    "computedAfter": "after data was entered: {{name}}"
   },
   "attendance": {
     "cardTitle": "Meeting attendance",
