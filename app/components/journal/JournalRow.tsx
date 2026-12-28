@@ -141,7 +141,7 @@ export function JournalSeries({
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         aria-expanded={open}
-        accessibilityLabel={[title, summary, who.join(', '), span].filter(Boolean).join('. ')}
+        accessibilityLabel={[title, summary, who.join(', '), span].filter(Boolean).join(', ')}
       >
         {looks ? <Mark icon="eye-outline" tone="#64748b" /> : <Mark entityType={newest.entityType} />}
         <View style={st.body}>
