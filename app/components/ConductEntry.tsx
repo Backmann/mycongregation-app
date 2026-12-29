@@ -353,6 +353,8 @@ export function liveCardOf(input: {
   nowMs: number;
 }): LiveCardKind | null {
   const { live, run, roles, today, meetingDay, nowMs, partMin } = input;
+  // A kept answer outlives the meeting: once its day is over, no card.
+  if (meetingDay && today > meetingDay) return null;
   const started = !!run && run.meetingStartedAt !== null;
   const finished = !!run && run.finishedAt !== null;
   if (started && !finished) {

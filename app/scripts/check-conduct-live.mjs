@@ -180,16 +180,24 @@ check('who oversees the WEEKEND meeting — as on the server (18 October 2026)',
   assert.equal(L.isConductOverseer('admin', [], 'weekend'), true);
 });
 
+check('an answer kept on the device shuts nobody out of a hall without a signal', () => {
+  const chairman = { mayRun: true, isChairman: true, isTimekeeper: false, hasTimekeeper: true, timekeeperName: 'X' };
+  const kept = { practice: false, canRunLocally: true, answered: false, live: null, roles: chairman, localStarted: false };
+  assert.equal(L.liveMode(kept), 'run', 'the timekeeper has not come, there is no signal: the chairman starts');
+  assert.equal(L.liveMode({ ...kept, answered: true }), 'watch', 'with an answer the timekeeper runs it');
+  assert.equal(L.liveMode({ ...kept, live: { mine: false }, keptRunning: true }), 'watch', 'another device was running it');
+  assert.equal(L.liveMode({ ...kept, live: { mine: true } }), 'run', 'his own, reloaded');
+  assert.equal(L.liveMode({ ...kept, canRunLocally: false }), 'watch');
+});
+
 check('a lost link is said after its time, not after one missed ask (29 December 2026)', () => {
-  const ok = { lastGoodAtMs: T, sinceMs: T - 60_000, nowMs: T + 3000, controllerSilent: false };
+  const ok = { lastGoodAtMs: T, nowMs: T + 3000, controllerSilent: false };
   assert.equal(L.linkLost(ok), false, 'a fresh answer three seconds ago');
   assert.equal(L.linkLost({ ...ok, nowMs: T + 11_000 }), false, 'the server replaced: eleven seconds');
   assert.equal(L.linkLost({ ...ok, nowMs: T + L.LIVE_STALE_MS + 1 }), true, 'nothing new for too long');
   assert.equal(L.linkLost({ ...ok, controllerSilent: true }), true, 'the running device went silent');
-  // Just opened with an answer kept from an hour ago: it has its time first.
-  const opened = { ...ok, lastGoodAtMs: T - 3_600_000, sinceMs: T };
-  assert.equal(L.linkLost(opened), false);
-  assert.equal(L.linkLost({ ...opened, nowMs: T + L.LIVE_STALE_MS + 1 }), true);
+  assert.equal(L.linkLost({ ...ok, lastGoodAtMs: T - 3_600_000 }), true, 'kept from an hour ago');
+  assert.equal(L.linkLost({ ...ok, lastGoodAtMs: T + 3_600_000 }), true, 'the clock was set back');
   // A hung ask must fail before the screen calls itself stale, or the next
   // ask never goes out: the library waits for the one still out.
   assert.ok(L.LIVE_REQUEST_TIMEOUT_MS < L.LIVE_STALE_MS);

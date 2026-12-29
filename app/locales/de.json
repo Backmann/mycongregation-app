@@ -6331,7 +6331,8 @@
       "keeperLost": "Zeitnehmer nicht verbunden seit {{time}} · die Zeit läuft",
       "until": "bis {{time}}",
       "byForecast": "laut Programm",
-      "exactWithLink": "die genaue Zeit kommt mit der Verbindung zurück"
+      "exactWithLink": "die genaue Zeit kommt mit der Verbindung zurück",
+      "linkNone": "Keine Verbindung · die Zeit läuft"
     },
     "pausedSince": "Pause seit {{time}}",
     "weekendRun": {

@@ -6331,7 +6331,8 @@
       "keeperLost": "Timekeeper offline since {{time}} · the clock goes on",
       "until": "until {{time}}",
       "byForecast": "by the program",
-      "exactWithLink": "the exact time returns with the connection"
+      "exactWithLink": "the exact time returns with the connection",
+      "linkNone": "No connection · the clock goes on"
     },
     "pausedSince": "Paused since {{time}}",
     "weekendRun": {

@@ -38,8 +38,9 @@ export const LIVE_STALE_MS = 12_000;
 /**
  * Whether the link to the running meeting is lost: no good answer for
  * LIVE_STALE_MS, or the device that runs it has gone silent — then its taps
- * do not reach the server either. `sinceMs`: when this screen began to ask;
- * an answer kept from before counts for nothing until it has had its time.
+ * do not reach the server either. The screen waits for its first answer
+ * before it asks this (a kept one may be hours old). A device whose clock was
+ * set back holds an answer «from the future»: that is no fresh answer.
  *
  * LOST IS NOT WRONG (29 December 2026). The part goes on by the same wall
  * clock on every device, so the countdown stays as it is, with a word beside
@@ -49,12 +50,11 @@ export const LIVE_STALE_MS = 12_000;
  */
 export function linkLost(input: {
   lastGoodAtMs: number;
-  sinceMs: number;
   nowMs: number;
   controllerSilent: boolean;
 }): boolean {
   if (input.controllerSilent) return true;
-  return input.nowMs - Math.max(input.lastGoodAtMs, input.sinceMs) > LIVE_STALE_MS;
+  return Math.abs(input.nowMs - input.lastGoodAtMs) > LIVE_STALE_MS;
 }
 
 /** The run's fields that are moments, not durations. */
@@ -238,8 +238,12 @@ export interface LiveRoles {
  *   tapping is the timekeeper's (Lionel, 15 October 2026); «Взять ведение» is
  *   there if he does not come. Without one, the chairman runs it as before.
  * - A device that started counting already (no signal at the start) goes on.
- * - No answer from the server at all (no signal, an older server): as before
- *   Live existed — whoever may run it, runs it on his own device.
+ * - No answer from the server in this session (no signal, an older server): as
+ *   before Live existed — whoever may run it, runs it on his own device. Only
+ *   when the answer kept on this device says that somebody else was running
+ *   it (keptRunning) does it open watching: two hands offline would count two
+ *   meetings. A kept answer in which nobody runs it must not shut the door on
+ *   the one who has to start (review, 29 December 2026).
  */
 export function liveMode(input: {
   practice: boolean;
@@ -256,10 +260,13 @@ export function liveMode(input: {
    * now refuses before the day. Absent: as before.
    */
   beforeDay?: boolean;
+  /** Not answered, but kept: another device was running the meeting. */
+  keptRunning?: boolean;
 }): 'run' | 'watch' {
   if (input.practice) return 'run';
   if (input.beforeDay) return input.canRunLocally || !!input.roles?.mayRun ? 'run' : 'watch';
-  if (!input.answered || !input.roles) return input.canRunLocally ? 'run' : 'watch';
+  if (!input.answered) return input.canRunLocally && !input.keptRunning ? 'run' : 'watch';
+  if (!input.roles) return input.canRunLocally ? 'run' : 'watch';
   if (input.live) return input.live.mine ? 'run' : 'watch';
   if (!input.roles.mayRun) return 'watch';
   if (input.localStarted) return 'run';
