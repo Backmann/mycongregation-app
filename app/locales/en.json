@@ -10824,6 +10824,7 @@
     "failed": "The answer was not saved. Check the connection and tap again.",
     "ifLeaves": "if he leaves — {{name}}",
     "mark": "Prayer",
-    "check": "Closing prayer — no second brother chosen in case the speaker leaves"
+    "check": "Closing prayer — no second brother chosen in case the speaker leaves",
+    "stage": "Prayer: {{name}}"
   }
 }

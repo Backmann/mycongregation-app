@@ -517,7 +517,7 @@ export function ConductStage(p: StageProps) {
       {p.next.setting ? <Text style={s.nextSetting}>{p.next.setting}</Text> : null}
       {p.next.prays ? (
         <>
-          <Text style={s.nextPrays}>{t('conduct.weekendRun.prayerBy', { name: p.next.prays.name })}</Text>
+          <Text style={s.nextPrays}>{t('closingPrayer.stage', { name: p.next.prays.name })}</Text>
           {p.next.prays.second ? (
             <Text style={s.nextSecond}>{t('closingPrayer.ifLeaves', { name: p.next.prays.second })}</Text>
           ) : null}

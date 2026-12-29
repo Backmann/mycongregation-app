@@ -10824,6 +10824,7 @@
     "failed": "Die Antwort wurde nicht gespeichert. Prüfen Sie die Verbindung und tippen Sie noch einmal.",
     "ifLeaves": "falls er geht – {{name}}",
     "mark": "Gebet",
-    "check": "Schlussgebet – kein zweiter Bruder gewählt, falls der Redner geht"
+    "check": "Schlussgebet – kein zweiter Bruder gewählt, falls der Redner geht",
+    "stage": "Gebet: {{name}}"
   }
 }
