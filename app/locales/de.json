@@ -7500,7 +7500,8 @@
     "retry": "Erneut senden",
     "offline": "Nicht gesendet – keine Verbindung. Internet prüfen und erneut tippen.",
     "done": "Erledigt – auf allen Bildschirmen sichtbar",
-    "undoHint": "Vertan? „Zurücknehmen“ bei seinem Besuch im Vortragsplan, mit einem Tipp"
+    "undoHint": "Vertan? „Zurücknehmen“ bei seinem Besuch im Vortragsplan, mit einem Tipp",
+    "oursPrays": "Er spricht auch das Schlussgebet. War dafür ein zweiter Bruder gewählt, nimmt die App ihn heraus und teilt es ihm mit."
   },
   "guestField": {
     "fromJournal": "AUS DEM VORTRAGSPLAN",
