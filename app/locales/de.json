@@ -6339,7 +6339,7 @@
       "exactWithLink": "die genaue Zeit kommt mit der Verbindung zurück",
       "linkNone": "Keine Verbindung · die Zeit läuft",
       "byItself": "Die Zeit läuft laut Programm",
-      "nobodyYet": "der Zeitnehmer ist noch nicht dabei"
+      "nobodyYet": "der genaue Countdown startet, sobald der Zeitnehmer zum ersten Mal tippt"
     },
     "pausedSince": "Pause seit {{time}}",
     "weekendRun": {

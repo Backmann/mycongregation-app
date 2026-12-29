@@ -2633,7 +2633,7 @@ export default function ConductScreen({
           ) : null}
           {run.prev ? (
             // Loud for ten seconds after a tap: a mistake is noticed then.
-            <Pressable style={[styles.ghostBtn, undoLoud && styles.undoLoud]} onPress={undo}>
+            <Pressable style={[styles.ghostBtn, undoLoud && styles.undoLoud]} onPress={undo} accessibilityRole="button">
               <Ionicons name="arrow-undo" size={undoLoud ? 18 : 16} color={undoLoud ? '#92400e' : '#0369a1'} />
               <Text style={[styles.ghostBtnText, undoLoud && styles.undoLoudText]}>
                 {undoLoud ? t('conduct.undoLoud') : t('conduct.undo')}

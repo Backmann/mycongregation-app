@@ -6339,7 +6339,7 @@
       "exactWithLink": "the exact time returns with the connection",
       "linkNone": "No connection · the clock goes on",
       "byItself": "The time goes by the program",
-      "nobodyYet": "the timekeeper has not joined yet"
+      "nobodyYet": "the exact countdown starts with the timekeeper’s first tap"
     },
     "pausedSince": "Paused since {{time}}",
     "weekendRun": {
