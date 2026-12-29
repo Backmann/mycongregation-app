@@ -6214,7 +6214,7 @@
       "offlineWatch": "Verbindung weg seit {{time}} · die Zeit läuft",
       "offlineRun": "Kein Netz. Die Zeit läuft wie gewohnt: Was Sie antippen, ist auf diesem Gerät gespeichert und wird von selbst gesendet.",
       "unsure": "Keine aktuellen Daten – die Zeitanzeige stimmt vielleicht nicht",
-      "waitingTimekeeper": "Die Zeit führt {{name}}. Der Countdown erscheint hier, sobald er „Zusammenkunft beginnen“ tippt.",
+      "waitingTimekeeper": "Die Zeit führt {{name}}. Die Zusammenkunft beginnt hier von selbst.",
       "waitingNobody": "Die Zusammenkunft hat noch nicht begonnen.",
       "take": "Zeitführung übernehmen",
       "takeTitle": "Zeitführung übernehmen?",
@@ -6228,7 +6228,7 @@
       "cardBy": "Zeit führt: {{name}}",
       "cardYou": "Sie führen die Zeit",
       "cardKeeper": "Diese Woche sind Sie Zeitnehmer",
-      "cardKeeperHint": "Öffnen Sie die Zeitführung im Saal vor der Zusammenkunft – der Vorsitzende sieht den Countdown bei sich.",
+      "cardKeeperHint": "Die Zusammenkunft beginnt von selbst. Öffnen Sie die Zeitführung vor Beginn, um die Punkte zu markieren.",
       "watch": "Ansehen",
       "open": "Zeitführung öffnen",
       "runningYouElsewhere": "Sie führen die Zeit — auf einem anderen Gerät. Hier wird nur angezeigt.",
@@ -6276,7 +6276,12 @@
         "applyYourself": "Dienst",
         "christianLife": "Leben als Christ"
       },
-      "noteWeekend": "Die Zeit eines Programmpunkts reicht von einem Tippen auf „Nächster Teil“ bis zum nächsten; daneben, wer auf der Bühne stand."
+      "noteWeekend": "Die Zeit eines Programmpunkts reicht von einem Tippen auf „Nächster Teil“ bis zum nächsten; daneben, wer auf der Bühne stand.",
+      "notTimed": "nicht gemessen",
+      "unmeasured": "nicht gemessene Punkte: {{n}}",
+      "curveUnmeasured": "Kein Verlauf: Ein Teil des Programms wurde nicht gemessen.",
+      "linkGood": "Die Verbindung zum Server hielt die ganze Zeit.",
+      "linkDrops": "Verbindung zum Server unterbrochen: {{n}} · insgesamt {{time}} ohne Verbindung. Die Zeitmessung war davon nicht betroffen."
     },
     "stage": {
       "midweek": "Zusammenkunft unter der Woche",
@@ -6288,7 +6293,7 @@
       "notRunHint": "Der Ablauf erscheint hier, sobald der Zeitnehmer „Zusammenkunft beginnen“ drückt.",
       "startsAt": "Beginn um {{time}}",
       "byProgrammeAt": "Laut Programm um {{time}}",
-      "startHint": "Die Zeit läuft, sobald der Zeitnehmer „Zusammenkunft beginnen“ tippt",
+      "startHint": "Die Zusammenkunft beginnt auf dem Bildschirm von selbst",
       "lateHint": "Die Verspätung zählt zum Rückstand: Das Ende verschiebt sich um dieselbe Zeit",
       "delayed": "Beginn verzögert sich",
       "in": "in",
@@ -6332,7 +6337,10 @@
       "until": "bis {{time}}",
       "byForecast": "laut Programm",
       "exactWithLink": "die genaue Zeit kommt mit der Verbindung zurück",
-      "linkNone": "Keine Verbindung · die Zeit läuft"
+      "linkNone": "Keine Verbindung · die Zeit läuft",
+      "byItself": "Die Zeit läuft laut Programm",
+      "nobodyYet": "der genaue Countdown startet, sobald der Zeitnehmer zum ersten Mal tippt",
+      "heldHint": "Der Beginn wird abgewartet: Der Zeitnehmer startet, wenn alles bereit ist"
     },
     "pausedSince": "Pause seit {{time}}",
     "weekendRun": {
@@ -6393,10 +6401,8 @@
       "counsel": "Rat zu Ende"
     },
     "startSub": "tippen, wenn der Vorsitzende vorn ist",
-    "countAfterStart": "Die Zeit läuft nach „Zusammenkunft beginnen“",
     "startsIn": "Beginn um {{time}} · {{in}}",
     "startsAt": "Beginn um {{time}}",
-    "startsLate": "Beginn um {{time}} · {{m}} Min. verspätet",
     "inMinutes": "in {{m}} Min.",
     "inHours": "in {{h}} Std. {{m}} Min.",
     "first": "Beginn der Zusammenkunft",
@@ -6418,12 +6424,6 @@
       "weekend": "Zusammenkunft am Wochenende",
       "keep": "aufbewahrt bis {{day}}",
       "who": "Die Ergebnisse sehen die Administratoren und die Brüder, die für diese Zusammenkünfte verantwortlich sind."
-    },
-    "startAsk": {
-      "title": "Hat die Zusammenkunft um {{time}} begonnen?",
-      "body": "Jetzt ist es {{now}}. Begann das Lied pünktlich, zählt die Zeit ab {{time}} – und der Bildschirm zeigt keine falsche Verspätung.",
-      "yes": "Ja, um {{time}}",
-      "no": "Nein – gerade eben, um {{now}}"
     },
     "setting": {
       "house": "Von Haus zu Haus",
@@ -6447,7 +6447,51 @@
       "more": "Rest jeweils etwas",
       "stage": "Aufholen: {{lag}}"
     },
-    "noSignalYet": "Keine Verbindung zum Server, und auf diesem Gerät sind noch keine Daten zu dieser Zusammenkunft. Der Bildschirm öffnet sich von selbst, sobald die Verbindung zurück ist."
+    "noSignalYet": "Keine Verbindung zum Server, und auf diesem Gerät sind noch keine Daten zu dieser Zusammenkunft. Der Bildschirm öffnet sich von selbst, sobald die Verbindung zurück ist.",
+    "auto": {
+      "beginsAt": "Beginnt von selbst um {{time}}",
+      "nothingToTap": "Sie müssen nichts antippen",
+      "readyProgramme": "Programm gespeichert, Netz nicht nötig",
+      "readyStage": "Bildschirm auf der Bühne ist verbunden",
+      "noStage": "Bildschirm auf der Bühne ist nicht verbunden",
+      "noLink": "Gerade kein Netz. Die Zusammenkunft beginnt trotzdem",
+      "readyAwake": "Der Bildschirm bleibt an",
+      "mayDarken": "Der Bildschirm kann ausgehen. Halten Sie ihn wach",
+      "notYet": "Wir beginnen noch nicht",
+      "notYetHint": "falls es sich verzögert",
+      "startNow": "Jetzt beginnen",
+      "held": "Der Beginn verzögert sich",
+      "heldNote": "Wenn der Vorsitzende nach vorn kommt, tippen Sie „Zusammenkunft beginnen“. Tippt niemand, läuft der Bildschirm nach 15 Minuten laut Programm.",
+      "unhold": "Doch um {{time}} beginnen",
+      "ended": "Laut Programm um {{time}} beendet",
+      "endedNote": "Niemand hat die Zeit geführt, daher gibt es kein Ergebnis.",
+      "earlyTitle": "Früher beginnen?",
+      "earlyBody": "Die Zusammenkunft beginnt um {{time}} von selbst. Zum Ausprobieren öffnen Sie die Übung im Menü „⋯“: Sie speichert nichts.",
+      "lateTitle": "Ist die Zusammenkunft schon vorbei?",
+      "lateBody": "Laut Programm ist sie vorbei. Beginnen Sie nur, wenn sie gerade stattfindet.",
+      "beganAt": "Hat um {{time}} von selbst begonnen",
+      "fix": "Später begonnen? Berichtigen",
+      "notBegun": "Hat noch nicht begonnen",
+      "askTitle": "Was läuft gerade?",
+      "askLead": "Die Zusammenkunft hat um {{time}} von selbst begonnen. Tippen Sie auf den Programmpunkt, der gerade läuft.",
+      "otherLead": "Tippen Sie auf den Programmpunkt, der gerade läuft. Übersprungene Punkte stehen im Ergebnis als „nicht gemessen“.",
+      "byProgrammeNow": "laut Programm jetzt",
+      "showAll": "Ganzes Programm zeigen",
+      "whenTitle": "Wann hat dieser Punkt begonnen?",
+      "began": {
+        "programme": "Laut Programm, {{time}}",
+        "now": "Gerade eben",
+        "two": "Vor 2 Minuten",
+        "five": "Vor 5 Minuten"
+      },
+      "go": "Weiterzählen",
+      "otherPart": "Gerade läuft ein anderer Punkt",
+      "otherPartHint": "Falls ein Tippen fehlt: wählen, was läuft",
+      "rehearsalCut": "Die Übung ist beendet: Die Zusammenkunft hat begonnen.",
+      "cardBegun": "Die Zusammenkunft hat um {{time}} begonnen",
+      "cardBegunSub": "Noch führt niemand die Zeit. Öffnen Sie und wählen Sie, was gerade läuft.",
+      "another": "Anderen Punkt wählen"
+    }
   },
   "serviceHub": {
     "sections": {

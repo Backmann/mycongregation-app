@@ -90,9 +90,13 @@ export interface StageProps {
   phase: 'before' | 'part' | 'counsel' | 'entrance' | 'projected';
   /** «projected» only: «19:31». */
   until?: string | null;
+  /** «projected» because nobody has tapped yet (R-84), not because the link is lost. */
+  nobodyRuns?: boolean;
   /** Before the first tap. */
   startAt: string | null;
   untilStart: number | null;
+  /** «Ещё не начинаем»: the start is held back (R-84). */
+  held?: boolean;
   current: StagePart | null;
   /** The part whose counsel is being given. */
   counselFor: {
@@ -304,7 +308,7 @@ export function ConductStage(p: StageProps) {
             : t('conduct.live.waitingNobody')}
         </Text>
         <Text style={s.person}>
-          {late ? t('conduct.stage.lateHint') : t('conduct.stage.startHint')}
+          {p.held ? t('conduct.stage.heldHint') : late ? t('conduct.stage.lateHint') : t('conduct.stage.startHint')}
         </Text>
         <View style={{ flex: 1, minHeight: 16 }} />
         {p.untilStart !== null && p.untilStart > COUNTDOWN_FROM_SEC && p.startAt ? (
@@ -371,7 +375,7 @@ export function ConductStage(p: StageProps) {
         </Text>
         <View style={s.stateRow}>
           <Text style={s.leftWord}>{t('conduct.stage.byForecast')}</Text>
-          <Text style={s.ofMinutes}>{t('conduct.stage.exactWithLink')}</Text>
+          <Text style={s.ofMinutes}>{t(p.nobodyRuns ? 'conduct.stage.nobodyYet' : 'conduct.stage.exactWithLink')}</Text>
         </View>
       </View>
     );

@@ -63,6 +63,9 @@ export async function resendPendingConductRuns(now = Date.now()): Promise<void> 
           totalSec: state.pending.totalSec,
           plannedSec: state.pending.plannedSec,
           startedAt: state.pending.startedAt ?? null,
+          ...(state.pending.linkDrops != null
+            ? { linkDrops: state.pending.linkDrops, linkDropSec: state.pending.linkDropSec ?? 0 }
+            : {}),
           ...(kind === 'weekend' ? { eventType: 'weekend' as const } : {}),
         });
         await AsyncStorage.setItem(key, writeRunRecord({ ...state, saved: true, pending: null }));

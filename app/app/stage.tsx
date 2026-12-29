@@ -12,11 +12,13 @@ import {
   conductLiveApi,
   meetingSettingsApi,
   publishersApi,
+  serverClockOffset,
   specialEventsApi,
 } from '../lib/api';
 import { addDays, formatDateISO, parseISODate, startOfWeekMonday } from '../lib/dates';
 import { effectiveVersionFor } from '../lib/meeting-schedule';
 import { weekRules, type MeetingKind } from '../lib/week-rules';
+import { programmeStartMs } from '../lib/conduct-auto';
 import ConductScreen from './(app)/schedule/conduct';
 import { StageChrome } from '../components/ConductStage';
 import { useMeetingMoves } from '../lib/useMeetingMoves';
@@ -53,6 +55,8 @@ function statusOf(e: unknown): number | undefined {
 const STAGE_RULES_REFRESH_MS = 2 * 60 * 1000;
 /** How often the hall's screen asks whether a rehearsal runs (R-73). */
 const STAGE_PRACTICE_POLL_MS = 3000;
+/** From its hour the hall's screen belongs to the meeting for this long. */
+const MEETING_MS = 2 * 60 * 60 * 1000;
 
 export default function StageScreen() {
   const { t, i18n } = useTranslation();
@@ -132,8 +136,13 @@ export default function StageScreen() {
   const rehearsal = rehearsalQuery.data?.practice ?? null;
   const rehearsalBegun =
     !!rehearsal && typeof (rehearsal.live.state as { meetingStartedAt?: unknown } | null)?.meetingStartedAt === 'number';
-  const rWeek = rehearsalBegun ? rehearsal.weekStartDate : null;
-  const rKind = rehearsalBegun ? (rehearsal.kind as MeetingKind) : null;
+  // …and from the hour of today's meeting on there is only the meeting
+  // (R-84): it begins by itself, so the server has no run of it to go by.
+  const todayStart = todays ? programmeStartMs(todays.time, todays.date, serverClockOffset()) : null;
+  const meetingHour = todayStart !== null && Date.now() >= todayStart && Date.now() < todayStart + MEETING_MS;
+  const rehearses = rehearsalBegun && !meetingHour;
+  const rWeek = rehearses ? rehearsal.weekStartDate : null;
+  const rKind = rehearses ? (rehearsal.kind as MeetingKind) : null;
   const target = useMemo(
     () =>
       rWeek && rKind
