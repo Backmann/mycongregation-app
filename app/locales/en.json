@@ -6244,7 +6244,8 @@
       "cardChairmanKeeperNoName": "The timekeeper keeps time. The stage display will show the countdown.",
       "cardChairmanAlone": "No timekeeper assigned — you keep time.",
       "standIn": "No timekeeper is assigned, so you keep the time: you are on Zoom. The meeting begins by itself.",
-      "cardStandIn": "You keep the time · {{day}}"
+      "cardStandInToday": "Today you keep the time",
+      "cardStandInTomorrow": "Tomorrow you keep the time"
     },
     "report": {
       "took": "Meeting took",

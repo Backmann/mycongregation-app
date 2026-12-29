@@ -6244,7 +6244,8 @@
       "cardChairmanKeeperNoName": "Die Zeit führt der Zeitnehmer. Der Bühnenbildschirm zeigt den Countdown.",
       "cardChairmanAlone": "Kein Zeitnehmer eingeteilt — Sie führen die Zeit.",
       "standIn": "Es ist kein Zeitnehmer eingeteilt, daher führen Sie die Zeit: Sie sind an Zoom. Die Zusammenkunft beginnt von selbst.",
-      "cardStandIn": "Sie führen die Zeit · {{day}}"
+      "cardStandInToday": "Heute führen Sie die Zeit",
+      "cardStandInTomorrow": "Morgen führen Sie die Zeit"
     },
     "report": {
       "took": "Dauer der Zusammenkunft",

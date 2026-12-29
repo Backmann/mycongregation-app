@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
  * meeting starts; the conduct screen itself asks every two seconds.
  */
 export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const week = formatDateISO(startOfWeekMonday(new Date()));
   // Asked only of those the server would answer (22 October 2026): every
   // other Home asked twice and was refused twice — harmless, but a refusal
@@ -300,7 +300,7 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
     },
     keeper: {
       title: data.roles?.timekeeperReserve
-        ? t('conduct.live.cardStandIn', { day: standInDay(meetingDay, i18n.language) })
+        ? t(meetingDay === formatDateISO(new Date()) ? 'conduct.live.cardStandInToday' : 'conduct.live.cardStandInTomorrow')
         : t('conduct.live.cardKeeper'),
       sub: data.roles?.timekeeperReserve ? t('conduct.live.standIn') : t('conduct.live.cardKeeperHint'),
       action: t('conduct.live.open'),
@@ -346,11 +346,6 @@ const CARD_BEGUN_MS = 105 * 60_000;
 /** The day before, «YYYY-MM-DD». */
 function dayBefore(iso: string): string {
   return formatDateISO(addDays(parseISODate(iso), -1));
-}
-
-/** «среда, 30 декабря». */
-function standInDay(iso: string | null, lang: string): string {
-  return iso ? parseISODate(iso).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 }
 
 type LiveCardKind = 'running' | 'hanging' | 'begun' | 'keeper' | 'chairman';
