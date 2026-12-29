@@ -1952,7 +1952,10 @@ export default function ConductScreen({
         text: takenBy === '' ? t('conduct.live.takenElsewhere') : t('conduct.live.taken', { name: takenBy }),
         tone: 'muted',
       });
-    if (live?.mine) {
+    // Going on here with no signal: the kept answer still names another.
+    const onOwn = !watching && !heard && state.meetingStartedAt !== null;
+    if (onOwn && !live?.mine) liveLines.push({ text: t('conduct.live.runningYou'), tone: 'muted' });
+    else if (live?.mine) {
       liveLines.push({ text: t('conduct.live.runningYou'), tone: 'live' });
       // Whether the chairman looks is his affair (Lionel, 18 October 2026): he
       // opens the screen when he wants, and it must then simply be right. No
