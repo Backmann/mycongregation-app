@@ -725,10 +725,11 @@ export default function ConductScreen({
   // when it is held, at the hour the week rules give. Every device works it
   // out for itself — with no signal too — and nothing is written until
   // somebody taps.
+  // Not before the events are known (or cannot be): a convention week would
+  // seem to have its meeting.
+  const eventsKnown = !!eventsQuery.data || eventsQuery.isError || liveGaveUp;
   const startMs =
-    // Not before the events are known (or cannot be): a convention week would
-    // seem to have its meeting.
-    !watchingRehearsal && (!!eventsQuery.data || eventsQuery.isError || liveGaveUp) && meeting?.held && meetingDay === formatDateISO(new Date())
+    !watchingRehearsal && eventsKnown && meeting?.held && meetingDay === formatDateISO(new Date())
       ? programmeStartMs(meeting.time, meetingDay, offset)
       : null;
   const autoSteps = useMemo(
@@ -1040,10 +1041,13 @@ export default function ConductScreen({
     }
     const { cur, over } = tickDrop(drop.current, askFails, now);
     drop.current = cur;
-    if (over !== null) apply({ ...state, link: addDrop(state.link, over) });
-    // Once a second; the run is read as it is then.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now, askFails, runsHere]);
+    if (over !== null)
+      setState((s) => {
+        const n = { ...s, link: addDrop(s.link, over) };
+        persist(n);
+        return n;
+      });
+  }, [now, askFails, runsHere, persist]);
   const dueMs = current ? stepDueMs(current, run, stepSec(current), between.counsel, ENTRANCE_AUTO_MS) : null;
   // Everything below is worked out by this clock, not by `now`.
   const clk = workingClock(now, lost, dueMs);
@@ -1219,7 +1223,11 @@ export default function ConductScreen({
       void conductLiveApi
         .take(week, kind, undefined, { state: toWire({ ...EMPTY, releasedAt: Date.now() }, serverClockOffset()) }, live?.updatedAt)
         .then(putLive)
-        .catch(() => setTakeFailed(true));
+        .catch((e) => {
+          // Somebody has said or begun something since: see what, do not blame the link.
+          if (statusOf(e) === 409) void liveQuery.refetch();
+          else setTakeFailed(true);
+        });
       return;
     }
     applyRun({ ...EMPTY, releasedAt: Date.now() });
@@ -1449,6 +1457,8 @@ export default function ConductScreen({
     if (!controlling || !loaded) return;
     if (live && !live.mine && !claimable) return;
     if (ownIsTryOut) return; // not the meeting's
+    // Whether the run kept here is one is not known yet: nothing goes over another's word.
+    if (claimable && !eventsKnown) return;
     // nothing to say yet
     if ((!live || claimable) && state.meetingStartedAt === null && (state.heldFrom == null || othersWord)) return;
     const json = JSON.stringify(toWire(state, 0));
@@ -1481,7 +1491,7 @@ export default function ConductScreen({
       });
     // liveQuery is a new object every render; its two moments are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controlling, loaded, state, live, claimable, othersWord, ownIsTryOut, week, pushTick, putLive, liveQuery.dataUpdatedAt, liveQuery.errorUpdatedAt]);
+  }, [controlling, loaded, state, live, claimable, eventsKnown, othersWord, ownIsTryOut, week, pushTick, putLive, liveQuery.dataUpdatedAt, liveQuery.errorUpdatedAt]);
 
   // OURS ON THE SERVER IS NEWER THAN OURS HERE — the same account on another
   // device, or this one reloaded: taken from the server, unless there are
@@ -2955,7 +2965,7 @@ export default function ConductScreen({
       : whoName
         ? {
             text: live?.mineElsewhere ? t('conduct.stage.youRunElsewhere') : t('conduct.stage.runBy', { name: whoName }),
-            tone: (offline || controllerGone || !live ? 'muted' : 'live') as 'muted' | 'live',
+            tone: (offline || controllerGone || !live || claimable ? 'muted' : 'live') as 'muted' | 'live',
           }
         : null;
     const banner = watchingRehearsal
