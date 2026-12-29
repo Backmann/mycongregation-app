@@ -6330,7 +6330,7 @@
       "linkLost": "Connection lost at {{time}} · the clock goes on",
       "keeperLost": "Timekeeper offline since {{time}} · the clock goes on",
       "until": "until {{time}}",
-      "byForecast": "by the programme",
+      "byForecast": "by the program",
       "exactWithLink": "the exact time returns with the connection"
     },
     "pausedSince": "Paused since {{time}}",

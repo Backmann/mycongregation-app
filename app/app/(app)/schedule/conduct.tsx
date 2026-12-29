@@ -1817,7 +1817,12 @@ export default function ConductScreen({
   // «Ведущий не на связи с 20:44» stood over the finished meeting).
   const runEnded = run.finishedAt !== null;
   const controllerGone =
-    !!live && !live.mine && !offline && !runEnded && isSilent(live.controllerSeenAt, serverNowEst);
+    !!live &&
+    !live.mine &&
+    !offline &&
+    !runEnded &&
+    // As of the last answer: one kept from before says nothing of now.
+    isSilent(live.controllerSeenAt, liveQuery.dataUpdatedAt + offset);
   // THE LINK IS LOST, THE CLOCK IS NOT (29 December 2026): the part goes on by
   // the same wall clock here. Its own time up, the screen goes on by the
   // programme (projectRun) — a tap it has not heard of may have come long ago.
