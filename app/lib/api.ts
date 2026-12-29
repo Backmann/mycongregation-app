@@ -7735,6 +7735,8 @@ export interface ConductRunSegment {
    * 2026) — where the pauses between parts fell. Absent in older results.
    */
   startSec?: number | null;
+  /** False: nobody timed this part (R-85). Absent: measured. */
+  measured?: boolean;
 }
 
 export interface ConductRun {
@@ -7746,6 +7748,9 @@ export interface ConductRun {
   plannedSec: number;
   /** When the first part began (16 October 2026); null in older results. */
   startedAt?: string | null;
+  /** How often the running device lost the server, and its seconds (R-84). */
+  linkDrops?: number | null;
+  linkDropSec?: number | null;
   savedAt: string;
   /**
    * The last day it is kept (YYYY-MM-DD): the 4th day after the meeting, in
@@ -7803,6 +7808,8 @@ export const conductRunsApi = {
     totalSec: number;
     plannedSec: number;
     startedAt?: string | null;
+    linkDrops?: number | null;
+    linkDropSec?: number | null;
     /** The weekend meeting (18 October 2026); none — midweek. */
     eventType?: "weekend";
   }): Promise<void> {

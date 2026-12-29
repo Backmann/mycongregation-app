@@ -6214,7 +6214,7 @@
       "offlineWatch": "Connection lost at {{time}} · the clock goes on",
       "offlineRun": "No network. The clock goes on as usual: your taps are kept on this device and will be sent by themselves.",
       "unsure": "No fresh data — the countdown may be wrong",
-      "waitingTimekeeper": "{{name}} keeps the time. The countdown appears here once he taps “Start the meeting”.",
+      "waitingTimekeeper": "{{name}} keeps the time. The meeting begins here by itself.",
       "waitingNobody": "The meeting has not started yet.",
       "take": "Take over",
       "takeTitle": "Take over timekeeping?",
@@ -6228,7 +6228,7 @@
       "cardBy": "Keeping time: {{name}}",
       "cardYou": "You are keeping time",
       "cardKeeper": "This week you are the timekeeper",
-      "cardKeeperHint": "Open timekeeping in the hall before the meeting — the chairman will see the countdown on his screen.",
+      "cardKeeperHint": "The meeting begins by itself. Open timekeeping before the start to mark the parts.",
       "watch": "Watch",
       "open": "Open timekeeping",
       "runningYouElsewhere": "You are keeping time — on another device. This one only shows it.",
@@ -6276,7 +6276,12 @@
         "applyYourself": "Ministry",
         "christianLife": "Christian life"
       },
-      "noteWeekend": "A part’s time runs from one tap on “Next part” to the next; beside it, who was on the platform."
+      "noteWeekend": "A part’s time runs from one tap on “Next part” to the next; beside it, who was on the platform.",
+      "notTimed": "not timed",
+      "unmeasured": "parts not timed: {{n}}",
+      "curveUnmeasured": "No curve: some of the program was not timed.",
+      "linkGood": "The link to the server held for the whole meeting.",
+      "linkDrops": "Link to the server lost: {{n}} · {{time}} without it in all. The clock was not affected."
     },
     "stage": {
       "midweek": "Midweek meeting",
@@ -6288,7 +6293,7 @@
       "notRunHint": "The run appears here when the timekeeper taps “Start the meeting”.",
       "startsAt": "Starts at {{time}}",
       "byProgrammeAt": "By the program — at {{time}}",
-      "startHint": "The countdown begins when the timekeeper taps “Start the meeting”",
+      "startHint": "The meeting begins on the screen by itself",
       "lateHint": "The delay counts as running behind: the end moves back by the same amount",
       "delayed": "start delayed",
       "in": "in",
@@ -6332,7 +6337,9 @@
       "until": "until {{time}}",
       "byForecast": "by the program",
       "exactWithLink": "the exact time returns with the connection",
-      "linkNone": "No connection · the clock goes on"
+      "linkNone": "No connection · the clock goes on",
+      "byItself": "The time goes by the program",
+      "nobodyYet": "the timekeeper has not joined yet"
     },
     "pausedSince": "Paused since {{time}}",
     "weekendRun": {
@@ -6393,10 +6400,8 @@
       "counsel": "Counsel finished"
     },
     "startSub": "tap when the chairman is at the lectern",
-    "countAfterStart": "The time runs after “Start the meeting”",
     "startsIn": "Starts at {{time}} · {{in}}",
     "startsAt": "Starts at {{time}}",
-    "startsLate": "Starts at {{time}} · {{m}} min late",
     "inMinutes": "in {{m}} min",
     "inHours": "in {{h}} h {{m}} min",
     "first": "Opening of the meeting",
@@ -6418,12 +6423,6 @@
       "weekend": "Weekend meeting",
       "keep": "kept until {{day}}",
       "who": "Meeting results are seen by the admins and the brothers responsible for these meetings."
-    },
-    "startAsk": {
-      "title": "Did the meeting start at {{time}}?",
-      "body": "It is {{now}} now. If the song began on time, the count runs from {{time}} — and the screen shows no false lateness.",
-      "yes": "Yes, at {{time}}",
-      "no": "No — it just began, at {{now}}"
     },
     "setting": {
       "house": "House to house",
@@ -6447,7 +6446,50 @@
       "more": "a little from the rest",
       "stage": "catching up: {{lag}}"
     },
-    "noSignalYet": "No connection to the server, and this device has no data on this meeting yet. The screen will open by itself once the connection is back."
+    "noSignalYet": "No connection to the server, and this device has no data on this meeting yet. The screen will open by itself once the connection is back.",
+    "auto": {
+      "beginsAt": "Begins by itself at {{time}}",
+      "nothingToTap": "Nothing to tap",
+      "readyProgramme": "The program is saved, no network needed",
+      "readyStage": "The platform screen is connected",
+      "noStage": "The platform screen is not connected",
+      "noLink": "No network now. The meeting will begin anyway",
+      "readyAwake": "The screen stays on",
+      "mayDarken": "The screen may go dark. Keep it awake",
+      "notYet": "Not starting yet",
+      "notYetHint": "if the meeting is delayed",
+      "startNow": "Start now",
+      "held": "The start is delayed",
+      "heldNote": "When the chairman comes up, tap “Start the meeting”. If nobody taps, the platform screen goes by the program after 15 minutes.",
+      "unhold": "Begin at {{time}} after all",
+      "ended": "Ended at {{time}} by the program",
+      "endedNote": "Nobody kept the time, so there is no result.",
+      "earlyTitle": "Start the meeting early?",
+      "earlyBody": "The meeting begins by itself at {{time}}. To try the screen, open the rehearsal in the “⋯” menu: it saves nothing.",
+      "lateTitle": "Is the meeting over already?",
+      "lateBody": "By the program it is over. Start only if it is going on now.",
+      "beganAt": "Began by itself at {{time}}",
+      "fix": "Began later? Correct it",
+      "notBegun": "Has not begun yet",
+      "askTitle": "What is on now?",
+      "askLead": "The meeting began by itself at {{time}}. Tap the part that is on the platform now.",
+      "otherLead": "Tap the part that is on the platform now. The parts you skip are marked “not timed” in the result.",
+      "byProgrammeNow": "now by the program",
+      "showAll": "Show the whole program",
+      "whenTitle": "When did this part begin?",
+      "began": {
+        "programme": "By the program, {{time}}",
+        "now": "Just now",
+        "two": "2 minutes ago",
+        "five": "5 minutes ago"
+      },
+      "go": "Go on counting",
+      "otherPart": "Another part is on now",
+      "otherPartHint": "If a tap was missed: choose what is on",
+      "rehearsalCut": "The rehearsal has ended: the meeting has begun.",
+      "cardBegun": "The meeting began at {{time}}",
+      "cardBegunSub": "Nobody keeps the time yet. Open it and mark what is on now."
+    }
   },
   "serviceHub": {
     "sections": {

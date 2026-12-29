@@ -90,6 +90,8 @@ export interface StageProps {
   phase: 'before' | 'part' | 'counsel' | 'entrance' | 'projected';
   /** «projected» only: «19:31». */
   until?: string | null;
+  /** «projected» because nobody has tapped yet (R-84), not because the link is lost. */
+  nobodyRuns?: boolean;
   /** Before the first tap. */
   startAt: string | null;
   untilStart: number | null;
@@ -371,7 +373,7 @@ export function ConductStage(p: StageProps) {
         </Text>
         <View style={s.stateRow}>
           <Text style={s.leftWord}>{t('conduct.stage.byForecast')}</Text>
-          <Text style={s.ofMinutes}>{t('conduct.stage.exactWithLink')}</Text>
+          <Text style={s.ofMinutes}>{t(p.nobodyRuns ? 'conduct.stage.nobodyYet' : 'conduct.stage.exactWithLink')}</Text>
         </View>
       </View>
     );

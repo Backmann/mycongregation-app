@@ -12,6 +12,9 @@ export interface ConductSummaryData {
   plannedSec: number;
   /** When the first part began, ISO; null or absent in older results. */
   startedAt?: string | null;
+  /** How the running device's link did (R-84); absent in older results. */
+  linkDrops?: number | null;
+  linkDropSec?: number | null;
 }
 
 /** m:ss */

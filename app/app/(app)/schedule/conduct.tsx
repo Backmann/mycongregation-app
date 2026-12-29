@@ -89,7 +89,6 @@ import {
   songLength,
   songStepSec,
   stageTone,
-  startQuestionAt,
   untilStartSec,
   warnSecFor,
 } from '../../../lib/conduct-stage';
@@ -105,7 +104,6 @@ import {
   readRunRecord,
   settleEntrance,
   snapshot,
-  startFrom,
   undoRun,
   recordPrefix,
   RUN_RECORD_VERSION,
@@ -118,6 +116,21 @@ import { HEADER_ICON } from '../../../lib/header';
 import { tapSaved } from '../../../lib/haptics';
 import { NoAccess } from '../../../components/NoAccess';
 import { useMeetingMoves } from '../../../lib/useMeetingMoves';
+import { ConductPicker } from '../../../components/ConductPicker';
+import {
+  addDrop,
+  autoPhase,
+  autoRun,
+  beganChoices,
+  HOLD_FROM_MS,
+  isTryOut,
+  jumpTo,
+  moveStart,
+  PRESTART_MS,
+  programmeAt,
+  programmeStartMs,
+  programmeSteps,
+} from '../../../lib/conduct-auto';
 
 /**
  * CONDUCT MODE — what the chairman keeps open on a tablet while the midweek
@@ -667,6 +680,24 @@ export default function ConductScreen({
       return st === 403 || st === 404 ? false : LIVE_POLL_MS;
     },
   });
+  // THE MEETING COMES BEFORE ITS REHEARSAL (R-84): one still on at the hour
+  // ends by itself, and the screen turns to the meeting.
+  const [rehearsalCut, setRehearsalCut] = useState(false);
+  const practising = !!practice;
+  const startsAtLocal = meeting?.held && meetingDay === formatDateISO(new Date()) ? programmeStartMs(meeting.time, meetingDay, serverClockOffset()) : null;
+  useEffect(() => {
+    if (!practising || startsAtLocal === null) return;
+    const id = setTimeout(
+      () => {
+        setPractice(null);
+        setRehearsalCut(true);
+      },
+      Math.max(0, startsAtLocal - Date.now()),
+    );
+    return () => clearTimeout(id);
+    // The offset moves by milliseconds with every answer: the minute is what counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [practising, startsAtLocal === null ? null : Math.round(startsAtLocal / 1000)]);
   // «Проверить экран»: when it began (this device only, nothing saved).
   const [check, setCheck] = useState<number | null>(null);
   useEffect(() => {
@@ -682,7 +713,28 @@ export default function ConductScreen({
   // device's clock; nothing of it is kept here.
   const offset =
     serverClockOffset() || (liveData && liveQuery.dataUpdatedAt ? liveData.serverNowMs - liveQuery.dataUpdatedAt : 0);
-  const watched = useMemo(() => (live ? fromWire(live.state, offset) : null) ?? EMPTY, [live, offset]);
+  // THE MEETING BEGINS BY ITSELF (R-84, lib/conduct-auto.ts): on its own day,
+  // when it is held, at the hour the week rules give. Every device works it
+  // out for itself — with no signal too — and nothing is written until
+  // somebody taps.
+  const startMs =
+    !watchingRehearsal && meeting?.held && meetingDay === formatDateISO(new Date())
+      ? programmeStartMs(meeting.time, meetingDay, offset)
+      : null;
+  const autoSteps = useMemo(
+    () => (startMs === null || segments.length === 0 ? null : programmeSteps(segments.map((x) => x.minutes), startMs)),
+    [startMs, segments],
+  );
+  // A run tried out earlier today is not the meeting (isTryOut).
+  const tryOut = (r: RunState, partMin: number | null) =>
+    isTryOut({ run: r, lastMs: lastMoment(r), hanging: runLeftHanging(r, now, partMin), startMs, nowMs: now });
+  const liveRun = useMemo(() => (live ? fromWire(live.state, offset) : null) ?? EMPTY, [live, offset]);
+  const watched = live && tryOut(liveRun, wirePartMin(live.state)) ? EMPTY : liveRun;
+  const ownIsTryOut = tryOut(state, segments[state.index]?.minutes ?? null);
+  const own = ownIsTryOut ? EMPTY : state;
+  // A row in which the meeting is not begun — «Ещё не начинаем» on another
+  // device, a try-out — makes nobody the one who runs it: the first tap does.
+  const claimable = !!live && !live.mine && watched.meetingStartedAt === null;
   // «Взять ведение» with no signal: this device goes on by itself.
   const [runAnyway, setRunAnyway] = useState(false);
   const keptRunning =
@@ -697,16 +749,28 @@ export default function ConductScreen({
     practice: !!practice,
     canRunLocally: canRun,
     answered: heard,
-    live,
+    live: claimable ? null : live,
     roles,
-    localStarted: state.meetingStartedAt !== null,
+    localStarted: own.meetingStartedAt !== null,
     beforeDay: beforeDay && !watchingRehearsal,
     keptRunning,
   });
   const watching = mode === 'watch';
   // A forgotten «Начал» has begun the part by itself (lib/conduct-run-record
   // settleEntrance): the same answer on every device, from the same run.
-  const stored = practice ?? (watching ? watched : state);
+  // «Ещё не начинаем» said on another device holds here too — unless this
+  // one has said something later.
+  const othersWord = claimable && own.meetingStartedAt === null && !keptRunIsNewer(own, watched);
+  const base = practice ?? (watching || othersWord ? watched : own);
+  const phase = autoPhase({
+    steps: practice ? null : autoSteps,
+    nowMs: now,
+    openedAtMs: openedAt,
+    started: base.meetingStartedAt !== null,
+    heldFromMs: base.heldFrom ?? null,
+    watching: watching || !canRun,
+  });
+  const stored = phase === 'first' && startMs !== null ? autoRun(startMs, segKeys) : base;
   const run = settleEntrance(stored, now);
   const applyRun = useCallback(
     (next: RunState) => {
@@ -800,7 +864,7 @@ export default function ConductScreen({
   // On the meeting's day the timekeeper's phone waits awake too (29 December
   // 2026): it went dark before the start, and the start was forgotten.
   const waiting =
-    !watching && canRun && !practice && !meetingOver && state.meetingStartedAt === null && meetingDay === formatDateISO(new Date());
+    !watching && canRun && !practice && !meetingOver && base.meetingStartedAt === null && meetingDay === formatDateISO(new Date()) && phase !== 'ended';
   const keepAwake = ticking || waiting || (watching && !meetingOver) || check !== null;
   // The chairman's screen shows the wall clock and the time to the start,
   // before anything ticks.
@@ -943,6 +1007,23 @@ export default function ConductScreen({
     // As of the last answer: one kept from before says nothing of now.
     isSilent(live.controllerSeenAt, liveQuery.dataUpdatedAt + offset);
   const lost = watching && !!live && run.meetingStartedAt !== null && !runEnded && (offline || controllerGone);
+  // HOW THE HALL'S WI-FI DID (R-84): each stretch the running device had no
+  // link, counted into the result — a number, no names.
+  const noLink =
+    !watching && !practice && canRun && state.meetingStartedAt !== null && state.finishedAt === null && (liveData ? offline : !heard);
+  const noLinkSince = useRef<number | null>(null);
+  useEffect(() => {
+    if (noLink) {
+      noLinkSince.current = Math.max(liveQuery.dataUpdatedAt, openedAt, state.meetingStartedAt ?? 0);
+      return;
+    }
+    const from = noLinkSince.current;
+    noLinkSince.current = null;
+    if (from === null || state.meetingStartedAt === null) return;
+    apply({ ...state, link: addDrop(state.link, from, state.finishedAt ?? Date.now()) });
+    // Only when the link goes or comes back; the run is read as it is then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noLink]);
   const dueMs = current ? stepDueMs(current, run, stepSec(current), between.counsel, ENTRANCE_AUTO_MS) : null;
   // Everything below is worked out by this clock, not by `now`.
   const clk = workingClock(now, lost, dueMs);
@@ -1091,31 +1172,69 @@ export default function ConductScreen({
       return;
     }
     applyRun(begun);
-    if (practice) return;
-    // «Встреча началась в 19:00?» (R-78): tapped after the song had begun.
-    const planned = startQuestionAt(at, meeting?.time ?? null, meetingDay);
-    if (planned === null || !meeting?.time) return;
-    const tapped = new Date(at);
-    const now = `${String(tapped.getHours()).padStart(2, '0')}:${String(tapped.getMinutes()).padStart(2, '0')}`;
-    void confirm({
-      title: t('conduct.startAsk.title', { time: meeting.time }),
-      body: t('conduct.startAsk.body', { now, time: meeting.time }),
-      confirmLabel: t('conduct.startAsk.yes', { time: meeting.time }),
-      cancelLabel: t('conduct.startAsk.no', { now }),
-    }).then((ok) => {
-      if (ok) setStartFromAt(planned);
-    });
   };
-  // «Да»: the meeting counts from the programme's start — applied to the run
-  // as it is by then (the answer may come seconds later).
-  const [startFromAt, setStartFromAt] = useState<number | null>(null);
-  useEffect(() => {
-    if (startFromAt === null) return;
-    setStartFromAt(null);
-    applyRun(startFrom(stored, startFromAt));
-    // stored and applyRun are read as they are when the answer comes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startFromAt]);
+  // WELL BEFORE THE HOUR, OR AFTER THE MEETING, «Начать сейчас» asks first
+  // (R-84): try-outs begun this way stood in the way of the meeting itself.
+  const startNow = async () => {
+    const early = startMs !== null && Date.now() < startMs - PRESTART_MS;
+    if ((early || phase === 'ended') && meeting?.time) {
+      const ok = await confirm({
+        title: t(early ? 'conduct.auto.earlyTitle' : 'conduct.auto.lateTitle'),
+        body: early ? t('conduct.auto.earlyBody', { time: meeting.time }) : t('conduct.auto.lateBody'),
+        confirmLabel: t('conduct.auto.startNow'),
+      });
+      if (!ok) return;
+    }
+    start();
+  };
+  /** «Ещё не начинаем»: the meeting waits, on every screen; the start is a tap again. */
+  const hold = () => {
+    setPicking(false);
+    applyRun({ ...EMPTY, heldFrom: Date.now(), prev: null });
+  };
+  const unhold = () => {
+    if (othersWord) {
+      // Said on another device: this one says that the meeting begins after all.
+      void conductLiveApi
+        .take(week, kind, undefined, { state: toWire(EMPTY, 0) })
+        .then(putLive)
+        .catch(() => setTakeFailed(true));
+      return;
+    }
+    applyRun(EMPTY);
+  };
+  // «Началась позже? Исправить»: while the first step runs since the hour.
+  const [fixing, setFixing] = useState(false);
+  const beganByItself =
+    !practice &&
+    !watching &&
+    startMs !== null &&
+    run.index === 0 &&
+    run.startedAt !== null &&
+    run.meetingStartedAt !== null &&
+    Math.abs(run.meetingStartedAt - startMs) < 2000;
+  const fixStart = (at: number) => {
+    setFixing(false);
+    applyRun({ ...moveStart(run, at), prev: snapshot(run) });
+  };
+  // «Сейчас идёт другая часть»: the question, asked by hand.
+  const [picking, setPicking] = useState(false);
+  const pickStep = (index: number, choice: { kind: 'programme' | 'now' | 'two' | 'five'; atMs: number }) => {
+    if (startMs === null) return;
+    setPicking(false);
+    setLastTapAt(Date.now());
+    tapSaved();
+    applyRun(
+      jumpTo(phase === 'ask' ? EMPTY : run, {
+        index,
+        atMs: choice.atMs,
+        kind: choice.kind,
+        startMs,
+        keys: segKeys,
+        plannedSec: segments.map((x) => x.partMin * 60),
+      }),
+    );
+  };
   const closePause = (at: number) =>
     run.pausedSec + (run.pausedAt !== null ? (at - run.pausedAt) / 1000 : 0);
   const resume = () => {
@@ -1167,6 +1286,9 @@ export default function ConductScreen({
     const starts = run.starts.slice(0, nextIndex);
     while (starts.length < nextIndex) starts.push(null);
     if (!last) starts.push(calls ? null : at);
+    // Ended with no link: that stretch goes into the result with the rest.
+    const dropFrom = last ? noLinkSince.current : null;
+    if (last) noLinkSince.current = null;
     applyRun({
       ...run,
       index: nextIndex,
@@ -1182,6 +1304,7 @@ export default function ConductScreen({
       finishedAt: last ? at : null,
       saved: false,
       pending: null,
+      ...(dropFrom !== null && !practice ? { link: addDrop(run.link, dropFrom, at) } : {}),
       prev: snapshot(run),
     });
   };
@@ -1304,24 +1427,23 @@ export default function ConductScreen({
   // ask (every two seconds) — not at once, which would hammer a dead network.
   useEffect(() => {
     if (!controlling || !loaded) return;
-    if (live && !live.mine) return;
-    if (!live && state.meetingStartedAt === null) return; // nothing to say yet
+    if (live && !live.mine && !claimable) return;
+    if (ownIsTryOut) return; // not the meeting's
+    // nothing to say yet
+    if ((!live || claimable) && state.meetingStartedAt === null && (state.heldFrom == null || othersWord)) return;
     const json = JSON.stringify(toWire(state, 0));
     if (json === pushedRef.current || pushingRef.current) return;
     // Just opened, with a run kept here and one on the server: an older kept
     // run is not sent up — the server's is taken below (18 October 2026).
-    if (pushedRef.current === null && live && !keptRunIsNewer(state, fromWire(live.state, serverClockOffset()))) return;
+    if (pushedRef.current === null && live && !claimable && !keptRunIsNewer(state, fromWire(live.state, serverClockOffset()))) return;
     pushingRef.current = true;
-    conductLiveApi
-      .put(
-        {
-          weekStartDate: week,
-          epoch: live ? live.epoch : 0,
-          // Beside the run: how long the part on screen is, for the home card.
-          state: { ...toWire(state, serverClockOffset()), partMin: segments[state.index]?.minutes ?? null },
-        },
-        kind,
-      )
+    // Beside the run: how long the part on screen is, for the home card.
+    const wire = { ...toWire(state, serverClockOffset()), partMin: segments[state.index]?.minutes ?? null };
+    (claimable
+      ? // The first tap over a row in which the meeting is not begun.
+        conductLiveApi.take(week, kind, undefined, { state: wire })
+      : conductLiveApi.put({ weekStartDate: week, epoch: live ? live.epoch : 0, state: wire }, kind)
+    )
       .then((ans) => {
         pushedRef.current = json;
         wasMine.current = true;
@@ -1338,7 +1460,7 @@ export default function ConductScreen({
       });
     // liveQuery is a new object every render; its two moments are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controlling, loaded, state, live, week, pushTick, putLive, liveQuery.dataUpdatedAt, liveQuery.errorUpdatedAt]);
+  }, [controlling, loaded, state, live, claimable, othersWord, ownIsTryOut, week, pushTick, putLive, liveQuery.dataUpdatedAt, liveQuery.errorUpdatedAt]);
 
   // OURS ON THE SERVER IS NEWER THAN OURS HERE — the same account on another
   // device, or this one reloaded: taken from the server, unless there are
@@ -1355,7 +1477,7 @@ export default function ConductScreen({
     // the phone's half-hour-old run went up over the iPad's, 18 October).
     const dirty = pushedRef.current !== null ? here !== pushedRef.current : keptRunIsNewer(state, theirs);
     if (dirty) return;
-    const next: RunState = { ...theirs, prev: null };
+    const next: RunState = { ...theirs, link: state.link ?? null, prev: null };
     pushedRef.current = JSON.stringify(toWire(next, 0));
     apply(next);
     // state is read, not followed: a tap here must not pull the server's back.
@@ -1367,7 +1489,7 @@ export default function ConductScreen({
   // meeting: it is let go, so it can neither come back as «Продолжить» nor be
   // sent as the result.
   useEffect(() => {
-    if (!heard || !loaded || practice || !live || live.mine) return;
+    if (!heard || !loaded || practice || !live || live.mine || claimable) return;
     if (
       state.meetingStartedAt !== null &&
       !meetingOver &&
@@ -1409,7 +1531,7 @@ export default function ConductScreen({
     }
     // Asked again with every answer while the own run waits to go up.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [heard, live, loaded, practice, state.meetingStartedAt, apply, t, liveQuery.dataUpdatedAt]);
+  }, [heard, live, claimable, loaded, practice, state.meetingStartedAt, apply, t, liveQuery.dataUpdatedAt]);
 
   /** «Взять ведение»: the taps move to this device; the server refuses the other's. */
   const takeOver = async () => {
@@ -1461,6 +1583,7 @@ export default function ConductScreen({
     // Parts timed by the version before 14 October hold the counsel minute
     // inside: they are compared with part + counsel, and carry no counsel.
     const legacy = new Set(run.legacyKeys);
+    const missed = new Set(run.missed);
     const meetingStart = run.meetingStartedAt;
     const segs: ConductRunSegment[] = segments.map((s, i) => {
       // The weekend song is the study conductor's line (19 October 2026): it is
@@ -1490,7 +1613,9 @@ export default function ConductScreen({
             : null,
         // When the part began, seconds from the meeting's start — where the
         // pauses between parts fell (16 October 2026). Null when not known.
-        startSec: typeof began === 'number' ? Math.max(0, Math.round((began - meetingStart) / 1000)) : null,
+        startSec:
+          typeof began === 'number' && !missed.has(s.key) ? Math.max(0, Math.round((began - meetingStart) / 1000)) : null,
+        ...(missed.has(s.key) ? { measured: false } : {}),
       };
     });
     return {
@@ -1498,8 +1623,9 @@ export default function ConductScreen({
       totalSec: Math.round((run.finishedAt - run.meetingStartedAt) / 1000),
       plannedSec: totalRunMinutes(segments) * 60,
       startedAt: new Date(run.meetingStartedAt).toISOString(),
+      ...(practice || watching ? {} : { linkDrops: run.link?.n ?? 0, linkDropSec: run.link?.sec ?? 0 }),
     };
-  }, [finished, run, segments, byId, weekend, rows]);
+  }, [finished, run, segments, byId, weekend, rows, practice, watching]);
 
   // Kept with the run until it reaches the server, so it can go from any
   // screen the moment there is a signal (lib/conduct-resend.ts).
@@ -1803,7 +1929,8 @@ export default function ConductScreen({
   // The remote result is what a reader sees; the menu is the runner's.
   const remote = runQuery.data ?? null;
   // An appointed brother watching a meeting that is running sees it run.
-  const watchingLive = watching && !!live && !meetingOver;
+  // By the programme too, before anybody taps (R-84) — if the server lets him watch.
+  const watchingLive = watching && !meetingOver && (!!live || (phase === 'programme' && !!liveData));
   const showLocal = !meetingOver && !!local && (canRun || !!practice || watchingLive);
   // The screen on the stage (app/stage.tsx) is opened only on the meeting's
   // day and only to watch: before the timekeeper starts it shows the
@@ -1835,6 +1962,8 @@ export default function ConductScreen({
   // «⋯» in the header: practice, and «Начать заново» — away from «Вернуть»,
   // which is pressed often, while this wipes the meeting.
   const navigation = useNavigation();
+  // From its hour on there is the meeting itself, and no rehearsal of it.
+  const meetingHour = !!autoSteps && now >= autoSteps[0].startMs && now < autoSteps[autoSteps.length - 1].endMs;
   const menuOpen = (canRun || watching) && !reading && segments.length > 0;
   useEffect(() => {
     navigation.setOptions({
@@ -1869,6 +1998,8 @@ export default function ConductScreen({
                       subtitle: t('conduct.practice.endHint'),
                       onPress: () => setPractice(null),
                     }
+                  : meetingHour
+                  ? null
                   : {
                       key: 'practice',
                       icon: 'school-outline' as const,
@@ -1876,7 +2007,19 @@ export default function ConductScreen({
                       subtitle: t('conduct.practice.hint'),
                       onPress: () => setPractice(EMPTY),
                     },
-                ] : []),
+                ].filter((x) => x !== null) : []),
+                // A tap or two missed (R-84): say what is on, the taps go on from there.
+                ...(canRun && !watching && !practice && startMs !== null && phase === 'none' && run.finishedAt === null
+                  ? [
+                      {
+                        key: 'other-part',
+                        icon: 'swap-vertical-outline' as const,
+                        title: t('conduct.auto.otherPart'),
+                        subtitle: t('conduct.auto.otherPartHint'),
+                        onPress: () => setPicking(true),
+                      },
+                    ]
+                  : []),
                 // Practice: this device's run. For real: until the day is over,
                 // also from another device once that run has ended there (a
                 // trial finished on the iPad, wiped from the phone).
@@ -1884,7 +2027,7 @@ export default function ConductScreen({
                 (practice
                   ? !watching && run.meetingStartedAt !== null
                   : !meetingOver &&
-                    (run.meetingStartedAt !== null || !!runQuery.data) &&
+                    ((run.meetingStartedAt !== null && phase !== 'first') || !!runQuery.data) &&
                     (!watching || run.finishedAt !== null))
                   ? [
                       {
@@ -1904,7 +2047,7 @@ export default function ConductScreen({
     });
     // reset is recreated each render; what it reads is in the deps below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navigation, menuOpen, practice, run.meetingStartedAt, run.finishedAt, watching, check, canRun, t, meetingOver, runQuery.data]);
+  }, [navigation, menuOpen, practice, run.meetingStartedAt, run.finishedAt, watching, check, canRun, t, meetingOver, runQuery.data, phase, meetingHour, startMs === null]);
 
   // The line that says who runs the meeting and whether everybody is there.
   const serverNowEst = Date.now() + offset;
@@ -1978,7 +2121,7 @@ export default function ConductScreen({
         const since = clockOf(new Date(Date.parse(live.controllerSeenAt) - offset));
         liveLines.push({ text: t('conduct.live.controllerSilent', { time: since }), tone: 'warn' });
       }
-    } else if (watching) {
+    } else if (watching && phase !== 'programme') {
       liveLines.push({
         text: roles?.timekeeperName
           ? t('conduct.live.waitingTimekeeper', { name: roles.timekeeperName })
@@ -1988,6 +2131,7 @@ export default function ConductScreen({
     }
     if (takeFailed) liveLines.push({ text: t('conduct.live.takeFailed'), tone: 'warn' });
   }
+  if (rehearsalCut && !practice) liveLines.push({ text: t('conduct.auto.rehearsalCut'), tone: 'muted' });
   const liveStrip =
     liveLines.length > 0 ? (
       <View style={styles.liveStrip}>
@@ -2153,31 +2297,102 @@ export default function ConductScreen({
   // only the small «Продолжить» said that it was not counting.
   const pausedText = started && !counselling && run.pausedAt !== null ? t('conduct.pausedSince', { time: clockOf(new Date(run.pausedAt)) }) : null;
 
-  // BEFORE THE START (25 October 2026): not «Сейчас · 0:00» over a meeting
-  // nothing of which is on yet, but when it begins and how soon.
+  // BEFORE THE START (R-84): when it begins and that it does so by itself —
+  // and, for a rehearsal or another day, only when.
   const untilStart = !started ? untilStartSec(meetingTime, meetingDay, now) : null;
-  const startLine = (() => {
-    if (started || !meetingTime) return null;
-    if (untilStart !== null && untilStart > 0 && untilStart <= 6 * 3600) {
-      const m = Math.ceil(untilStart / 60);
-      const inText =
-        m >= 60
-          ? t('conduct.inHours', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') })
-          : t('conduct.inMinutes', { m });
-      return t('conduct.startsIn', { time: meetingTime, in: inText });
-    }
-    if (untilStart !== null && untilStart <= 0 && untilStart > -2 * 3600) {
-      return t('conduct.startsLate', { time: meetingTime, m: Math.floor(-untilStart / 60) });
-    }
-    return t('conduct.startsAt', { time: meetingTime });
-  })();
+  const soonSec = startMs !== null ? Math.ceil((startMs - now) / 1000) : null;
+  const startLine =
+    started || !meetingTime
+      ? null
+      : phase === 'before'
+        ? t('conduct.auto.beginsAt', { time: meetingTime })
+        : phase === 'held'
+          ? t('conduct.auto.held')
+          : phase === 'ended'
+            ? t('conduct.auto.ended', { time: plannedEnd ?? '' })
+            : untilStart !== null && untilStart > 0 && untilStart <= 6 * 3600
+              ? t('conduct.startsIn', { time: meetingTime, in: inWords(untilStart, t) })
+              : t('conduct.startsAt', { time: meetingTime });
+  // What has to be true for the start to need nobody: said before it.
+  const stageSeenAt = roles?.stageSeenAt ?? null;
+  const ready: { ok: boolean; text: string }[] =
+    phase === 'before'
+      ? [
+          { ok: rows.length > 0, text: t('conduct.auto.readyProgramme') },
+          ...(heard
+            ? [
+                stageSeenAt && !isSilent(stageSeenAt, liveQuery.dataUpdatedAt + offset)
+                  ? { ok: true, text: t('conduct.auto.readyStage') }
+                  : { ok: false, text: t('conduct.auto.noStage') },
+              ]
+            : [{ ok: false, text: t('conduct.auto.noLink') }]),
+          awakeOk === false
+            ? { ok: false, text: t('conduct.auto.mayDarken') }
+            : { ok: true, text: t('conduct.auto.readyAwake') },
+        ]
+      : [];
+
+  const fixBlock = (
+    <View style={styles.fix}>
+      <Text style={styles.fixText}>{t('conduct.auto.beganAt', { time: meetingTime ?? '' })}</Text>
+      {fixing ? (
+        <View style={styles.fixChoices}>
+          {(
+            [
+              ['now', 0],
+              ['two', 2],
+              ['five', 5],
+            ] as const
+          )
+            .filter(([, m]) => startMs !== null && now - m * 60_000 > startMs)
+            .map(([k, m]) => (
+              <Pressable key={k} style={styles.fixChip} onPress={() => fixStart(Date.now() - m * 60_000)} accessibilityRole="button">
+                <Text style={styles.fixChipText}>{t(`conduct.auto.began.${k}`)}</Text>
+              </Pressable>
+            ))}
+          <Pressable
+            style={styles.fixChip}
+            onPress={() => {
+              setFixing(false);
+              hold();
+            }}
+            accessibilityRole="button"
+          >
+            <Text style={styles.fixChipText}>{t('conduct.auto.notBegun')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable onPress={() => setFixing(true)} hitSlop={10} accessibilityRole="button">
+          <Text style={styles.fixLink}>{t('conduct.auto.fix')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
 
   const nowCard = current ? (
     !started ? (
       <View style={styles.nowCard}>
         <Text style={styles.overline}>{startLine ?? t('conduct.first')}</Text>
-        <SegmentHeadline view={headView(current)} big whatFirst />
-        <Text style={[styles.planned, { marginTop: 14 }]}>{t('conduct.countAfterStart')}</Text>
+        {phase === 'before' && soonSec !== null ? (
+          <>
+            <Text style={big}>{soonSec <= 3600 ? mmss(soonSec) : inWords(soonSec, t)}</Text>
+            <Text style={styles.stateLine}>{t('conduct.auto.nothingToTap')}</Text>
+            <View style={styles.ready}>
+              {ready.map((x) => (
+                <View key={x.text} style={styles.readyRow}>
+                  <Ionicons name={x.ok ? 'checkmark-circle' : 'alert-circle-outline'} size={20} color={x.ok ? '#15803d' : '#b45309'} />
+                  <Text style={styles.readyText}>{x.text}</Text>
+                </View>
+              ))}
+            </View>
+          </>
+        ) : phase === 'held' ? (
+          <Text style={styles.heldText}>{t('conduct.auto.heldNote')}</Text>
+        ) : phase === 'ended' ? (
+          <Text style={styles.heldText}>{t('conduct.auto.endedNote')}</Text>
+        ) : (
+          <SegmentHeadline view={headView(current)} big whatFirst />
+        )}
       </View>
     ) : counselling ? (
       <View style={[styles.nowCard, styles.counselCard]}>
@@ -2247,6 +2462,7 @@ export default function ConductScreen({
         <Text style={[...big, styles.countdownPaused]}>{mmss(currentElapsed)}</Text>
         {unsureLine}
         <Text style={styles.planned}>{t('conduct.soft.note', { minutes: current.partMin })}</Text>
+        {beganByItself ? fixBlock : null}
       </View>
     ) : (
       <View style={styles.nowCard}>
@@ -2294,7 +2510,7 @@ export default function ConductScreen({
   const primaryBase: { label: string; sub: string | null; onPress: () => void } = !started
     ? beforeDay && !practice
       ? { label: t('conduct.practice.startLabel'), sub: t('conduct.practice.beforeDay'), onPress: start }
-      : { label: t('conduct.start'), sub: t('conduct.startSub'), onPress: start }
+      : { label: t('conduct.start'), sub: practice ? null : t('conduct.startSub'), onPress: start }
     : entering && current
       ? {
           label: current.soft
@@ -2363,6 +2579,19 @@ export default function ConductScreen({
     <View style={styles.controls}>
       {watching ? (
         takeButton
+      ) : phase === 'before' || phase === 'ended' ? (
+        // It begins by itself: no big button to forget. The two exceptions, small.
+        <View style={styles.rowBtns}>
+          {phase === 'before' && startMs !== null && startMs - now <= HOLD_FROM_MS ? (
+            <Pressable style={styles.holdBtn} onPress={hold} accessibilityRole="button">
+              <Text style={styles.holdText}>{t('conduct.auto.notYet')}</Text>
+              <Text style={styles.holdHint}>{t('conduct.auto.notYetHint')}</Text>
+            </Pressable>
+          ) : null}
+          <Pressable style={styles.ghostBtn} onPress={() => void startNow()} accessibilityRole="button">
+            <Text style={styles.ghostBtnText}>{t('conduct.auto.startNow')}</Text>
+          </Pressable>
+        </View>
       ) : (
       <Pressable
         style={[
@@ -2383,6 +2612,12 @@ export default function ConductScreen({
         ) : null}
       </Pressable>
       )}
+
+      {phase === 'held' && !watching && startMs !== null && now < startMs ? (
+        <Pressable style={styles.ghostBtn} onPress={unhold} accessibilityRole="button">
+          <Text style={styles.ghostBtnText}>{t('conduct.auto.unhold', { time: meetingTime ?? '' })}</Text>
+        </Pressable>
+      ) : null}
 
       {started && !watching ? (
         <View style={styles.rowBtns}>
@@ -2423,11 +2658,13 @@ export default function ConductScreen({
 
   // What comes next, said once, under the button — also during the counsel:
   // the button no longer names it (25 October 2026).
-  const upcoming = next;
+  // Before the start it is the first step that comes.
+  const early = phase === 'before' || phase === 'held';
+  const upcoming = phase === 'ended' ? null : early ? current : next;
   const upNext = upcoming ? (
     <View style={styles.nextCard}>
-      <Text style={styles.overline}>{t('conduct.next')}</Text>
-      <SegmentHeadline view={headView(upcoming)} whatFirst comesOut={!!entranceAt[run.index + 1]} />
+      <Text style={styles.overline}>{t(early ? 'conduct.stage.first' : 'conduct.next')}</Text>
+      <SegmentHeadline view={headView(upcoming)} whatFirst comesOut={!early && !!entranceAt[run.index + 1]} />
     </View>
   ) : null;
 
@@ -2645,6 +2882,35 @@ export default function ConductScreen({
     </View>
   );
 
+  // «ЧТО СЕЙЧАС ИДЁТ?» (R-84): the one who may run it came late, or says
+  // himself that another part is on.
+  if (!watching && canRun && !practice && autoSteps && startMs !== null && (phase === 'ask' || (picking && phase === 'none' && !finished))) {
+    const asked = phase === 'ask';
+    let at = 0;
+    const pickRows = segments.map((seg, i) => {
+      const time = meetingTime ? (addMinutes(meetingTime, at) ?? '') : '';
+      at += seg.minutes;
+      const v = runView(seg);
+      return { index: i, time, label: v.label, person: v.person };
+    });
+    return (
+      <ScrollView key={`${week}-${kind}-pick`} style={styles.container} contentContainerStyle={styles.content}>
+        <View testID="conduct-top" style={styles.topMark} />
+        {liveStrip}
+        <ConductPicker
+          title={t('conduct.auto.askTitle')}
+          lead={asked ? t('conduct.auto.askLead', { time: meetingTime ?? '' }) : t('conduct.auto.otherLead')}
+          rows={asked ? pickRows : pickRows.filter((x) => x.index >= run.index)}
+          programmeIndex={programmeAt(autoSteps, now)}
+          choicesOf={(index) => beganChoices({ index, steps: autoSteps, run: asked ? null : run, nowMs: now })}
+          onPick={pickStep}
+          onNotYet={asked ? hold : null}
+          onClose={asked ? null : () => setPicking(false)}
+        />
+      </ScrollView>
+    );
+  }
+
   // The one who ran a hanging run finishes it on the timekeeper's screen.
   if (!practice && onStage && !ownHanging) {
     const whoName = live?.controllerName ?? roles?.timekeeperName ?? null;
@@ -2659,6 +2925,8 @@ export default function ConductScreen({
         }
       : !watching
       ? { text: t('conduct.stage.youRun'), tone: 'mine' as const }
+      : phase === 'programme'
+        ? { text: t('conduct.stage.byItself'), tone: 'muted' as const }
       : whoName
         ? {
             text: live?.mineElsewhere ? t('conduct.stage.youRunElsewhere') : t('conduct.stage.runBy', { name: whoName }),
@@ -2677,7 +2945,14 @@ export default function ConductScreen({
           ? t('conduct.live.controllerSilent', { time: clockOf(new Date(Date.parse(live.controllerSeenAt) - offset)) })
           : null;
     const lastPart = run.index === segments.length - 1;
+    // Nobody has tapped: where the programme is now, and until when.
+    const byProgramme = phase === 'programme' && autoSteps ? programmeAt(autoSteps, now) : null;
+    const programmeClock = (upTo: number) =>
+      meetingTime ? addMinutes(meetingTime, segments.slice(0, upTo + 1).reduce((n, x) => n + x.minutes, 0)) : null;
     const controls =
+      !watching && (phase === 'before' || phase === 'ended')
+        ? null
+        :
       !watching && started
         ? {
             primary: {
@@ -2699,11 +2974,12 @@ export default function ConductScreen({
         clock={stageClock}
         who={who}
         banner={banner}
-        phase={!started ? 'before' : onForecast ? 'projected' : counselDue || counselling ? 'counsel' : entering ? 'entrance' : 'part'}
+        phase={byProgramme !== null ? 'projected' : !started ? 'before' : onForecast ? 'projected' : counselDue || counselling ? 'counsel' : entering ? 'entrance' : 'part'}
         startAt={meetingTime}
         untilStart={!started ? untilStartSec(meetingTime, meetingDay, now) : null}
-        current={stagePart(onForecast ? segments[onForecast.index] : current)}
-        until={onForecast ? clockOf(new Date(onForecast.endsAtMs)) : null}
+        current={stagePart(byProgramme !== null ? segments[byProgramme] : onForecast ? segments[onForecast.index] : current)}
+        until={byProgramme !== null ? programmeClock(byProgramme) : onForecast ? clockOf(new Date(onForecast.endsAtMs)) : null}
+        nobodyRuns={byProgramme !== null}
         counselFor={
           counselDue || counselling
             ? (() => {
@@ -2722,8 +2998,8 @@ export default function ConductScreen({
         leftSec={left}
         unsure={unsure}
         paused={pausedText}
-        next={stagePart(!started ? segments[0] : onForecast ? segments[onForecast.index + 1] : next)}
-        then={counselling || counselDue ? null : stagePart(!started ? segments[1] : onForecast ? segments[onForecast.index + 2] : afterNext)}
+        next={stagePart(byProgramme !== null ? segments[byProgramme + 1] : !started ? segments[0] : onForecast ? segments[onForecast.index + 1] : next)}
+        then={counselling || counselDue ? null : stagePart(byProgramme !== null ? segments[byProgramme + 2] : !started ? segments[1] : onForecast ? segments[onForecast.index + 2] : afterNext)}
         endsAt={onForecast && projectedEndMs !== null ? clockOf(new Date(projectedEndMs)) : started ? endsAtAdj : null}
         plannedEnd={plannedEnd}
         drift={
@@ -2740,7 +3016,10 @@ export default function ConductScreen({
         onTake={watching && canRun && liveData ? () => void takeOver() : null}
         controls={controls}
         check={null}
-        extra={annKind ? <ReadList week={week} kind={annKind} hideWhenEmpty tick={!practice} /> : null}
+        extra={(() => {
+          const here = byProgramme !== null ? readsAnnouncements(segments[byProgramme]?.key) : annKind;
+          return here ? <ReadList week={week} kind={here} hideWhenEmpty tick={!practice} /> : null;
+        })()}
       />
     );
   }
@@ -2903,6 +3182,14 @@ function Notice({
       ) : null}
     </View>
   );
+}
+
+/** «через 1 ч 05 мин», «через 12 мин». */
+function inWords(sec: number, t: TFunction): string {
+  const m = Math.ceil(sec / 60);
+  return m >= 60
+    ? t('conduct.inHours', { h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0') })
+    : t('conduct.inMinutes', { m });
 }
 
 function driftLabel(sec: number, t: TFunction): string {
@@ -3116,6 +3403,28 @@ const styles = StyleSheet.create({
   resultWrap: { width: '100%', maxWidth: 1180, alignSelf: 'center' },
   keepNote: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#64748b', marginTop: 10, textAlign: 'center' },
   keepNoteError: { color: '#b91c1c' },
+
+  ready: { marginTop: 14, gap: 8 },
+  readyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  readyText: { flex: 1, fontFamily: 'Manrope_500Medium', fontSize: 15, lineHeight: 20, color: '#334155' },
+  heldText: { fontFamily: 'Manrope_600SemiBold', fontSize: 18, lineHeight: 25, color: '#0f172a' },
+  holdBtn: {
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+    backgroundColor: '#ffffff',
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+  },
+  holdText: { fontFamily: 'Manrope_700Bold', fontSize: 17, color: '#0f172a' },
+  holdHint: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#64748b', marginTop: 1 },
+  fix: { marginTop: 14, borderTopWidth: 1, borderTopColor: '#e2e8f0', paddingTop: 12, gap: 6 },
+  fixText: { fontFamily: 'Manrope_500Medium', fontSize: 14, color: '#475569' },
+  fixLink: { fontFamily: 'Manrope_700Bold', fontSize: 15, color: '#0369a1' },
+  fixChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  fixChip: { borderWidth: 1, borderColor: '#bae6fd', borderRadius: 12, minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
+  fixChipText: { fontFamily: 'Manrope_600SemiBold', fontSize: 15, color: '#0369a1' },
 
   notice: { fontFamily: 'Manrope_400Regular', fontSize: 16, color: '#475569', textAlign: 'center' },
   stageDark: { backgroundColor: '#0b1220' },

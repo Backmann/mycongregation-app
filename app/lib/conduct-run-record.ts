@@ -84,6 +84,9 @@ export interface PendingResult {
   plannedSec: number;
   /** When the first part began, ISO (16 October 2026); absent in older records. */
   startedAt?: string | null;
+  /** How the link did (R-84); absent in older records. */
+  linkDrops?: number | null;
+  linkDropSec?: number | null;
 }
 
 export interface RunState {
@@ -136,6 +139,19 @@ export interface RunState {
   legacyKeys: string[];
   /** What changed in the programme while the meeting ran. */
   changed: ProgrammeChange | null;
+  /**
+   * Parts nobody timed (R-85, 29 December 2026): the one who keeps the time
+   * came later, or missed a tap (lib/conduct-auto.ts jumpTo). Their seconds
+   * here are the programme's; the result says «не измерено».
+   */
+  missed: string[];
+  /**
+   * «Ещё не начинаем» (R-84): tapped then, the meeting not begun. Optional:
+   * runs kept before it had none.
+   */
+  heldFrom?: number | null;
+  /** How this device's link to the server did while it ran the meeting. */
+  link?: { n: number; sec: number } | null;
   /** The state before the last tap, for «Вернуть». One step, never a chain. */
   prev: RunSnapshot | null;
 }
@@ -161,6 +177,9 @@ export const EMPTY_RUN: RunState = {
   keys: null,
   legacyKeys: [],
   changed: null,
+  missed: [],
+  heldFrom: null,
+  link: null,
   prev: null,
 };
 
@@ -254,16 +273,6 @@ export function undoRun(kept: RunState, now: number): RunState | null {
   return inEntrance(back) ? recall(back, now) : back;
 }
 
-/**
- * «Да, в 19:00» (R-78): the meeting began at the programme's start, not at
- * the tap — its first part, and the meeting, count from `at`. Only while the
- * first part runs; anything later is left as it is.
- */
-export function startFrom(s: RunState, at: number): RunState {
-  if (s.index !== 0 || s.meetingStartedAt === null || s.startedAt === null || at >= s.meetingStartedAt) return s;
-  return { ...s, meetingStartedAt: at, startedAt: at, starts: [at, ...s.starts.slice(1)] };
-}
-
 export type RecordVerdict =
   /** Nothing kept for this week. */
   | 'none'
@@ -336,6 +345,8 @@ export function readRunRecord(
     if (!Array.isArray(state.legacyKeys)) state.legacyKeys = [];
     state.starts = moments(state.starts);
     state.enteringFrom = isNum(state.enteringFrom) ? state.enteringFrom : null;
+    state.heldFrom = isNum(state.heldFrom) ? state.heldFrom : null;
+    if (!Array.isArray(state.missed)) state.missed = [];
     if (state.pending === undefined) state.pending = null;
     if (v !== RUN_RECORD_VERSION) state = v2ToV3(state, now);
     return { state, verdict: 'current' };
@@ -448,7 +459,10 @@ export function reconcileKeys(state: RunState, keys: string[], now: number): Run
   const upTo = Math.min(index, keys.length);
   const spent: number[] = [];
   const counsel: (number | null)[] = [];
+  // One that appeared behind the running one was not timed (R-85).
+  const missed = new Set(state.missed ?? []);
   for (let j = 0; j < upTo; j++) {
+    if (!spentBy.has(keys[j]) && !old.includes(keys[j])) missed.add(keys[j]);
     // A part that appeared behind the running one was never timed: 0 s.
     spent.push(spentBy.get(keys[j]) ?? 0);
     counsel.push(counselBy.has(keys[j]) ? (counselBy.get(keys[j]) ?? null) : null);
@@ -472,6 +486,7 @@ export function reconcileKeys(state: RunState, keys: string[], now: number): Run
     starts,
     keys: [...keys],
     legacyKeys: state.legacyKeys.filter((k) => keys.includes(k)),
+    missed: keys.filter((k) => missed.has(k)),
     changed: {
       added: union(state.changed?.added ?? [], added),
       removed: union(state.changed?.removed ?? [], removed),

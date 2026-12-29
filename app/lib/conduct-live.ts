@@ -58,10 +58,10 @@ export function linkLost(input: {
 }
 
 /** The run's fields that are moments, not durations. */
-const MOMENTS = ['startedAt', 'counselFrom', 'enteringFrom', 'meetingStartedAt', 'pausedAt', 'finishedAt'] as const;
+const MOMENTS = ['startedAt', 'counselFrom', 'enteringFrom', 'meetingStartedAt', 'pausedAt', 'finishedAt', 'heldFrom'] as const;
 
 /** What goes to the server: the run without the device's own bookkeeping. */
-export type WireState = Omit<RunState, 'prev' | 'pending' | 'saved'> & { v: 1 };
+export type WireState = Omit<RunState, 'prev' | 'pending' | 'saved' | 'link'> & { v: 1 };
 
 function shift(n: unknown, by: number): number | null {
   return typeof n === 'number' && Number.isFinite(n) ? n + by : null;
@@ -69,7 +69,7 @@ function shift(n: unknown, by: number): number | null {
 
 /** Local run → what the server keeps. `offsetMs` = server clock − local clock. */
 export function toWire(s: RunState, offsetMs: number): WireState {
-  const { prev: _p, pending: _q, saved: _s, ...rest } = s;
+  const { prev: _p, pending: _q, saved: _s, link: _l, ...rest } = s;
   const out = { ...rest, v: 1 as const };
   for (const k of MOMENTS) out[k] = shift(s[k], offsetMs);
   // When each part began — moments too, so shifted the same way.
@@ -113,17 +113,19 @@ export function fromWire(raw: unknown, offsetMs: number): RunState | null {
       changed && typeof changed === 'object' && Array.isArray(changed.added) && Array.isArray(changed.removed)
         ? { added: strs(changed.added), removed: strs(changed.removed) }
         : null,
+    missed: strs(o.missed),
+    heldFrom: shift(o.heldFrom, -offsetMs),
     prev: null,
   };
 }
 
 /**
  * The latest moment a run records — its last tap, near enough: a part begun,
- * a pause, a counsel, the end. Null for a run not begun.
+ * a pause, a counsel, «Ещё не начинаем», the end. Null for a run not begun.
  */
-export function lastMoment(s: Pick<RunState, 'startedAt' | 'counselFrom' | 'enteringFrom' | 'meetingStartedAt' | 'pausedAt' | 'finishedAt' | 'starts'>): number | null {
+export function lastMoment(s: Pick<RunState, 'startedAt' | 'counselFrom' | 'enteringFrom' | 'heldFrom' | 'meetingStartedAt' | 'pausedAt' | 'finishedAt' | 'starts'>): number | null {
   let best: number | null = null;
-  for (const m of [s.startedAt, s.counselFrom, s.enteringFrom ?? null, s.meetingStartedAt, s.pausedAt, s.finishedAt, ...(s.starts ?? [])]) {
+  for (const m of [s.startedAt, s.counselFrom, s.enteringFrom ?? null, s.heldFrom ?? null, s.meetingStartedAt, s.pausedAt, s.finishedAt, ...(s.starts ?? [])]) {
     if (typeof m === 'number' && Number.isFinite(m) && (best === null || m > best)) best = m;
   }
   return best;
@@ -225,6 +227,8 @@ export interface LiveRoles {
   isTimekeeper: boolean;
   hasTimekeeper: boolean;
   timekeeperName: string | null;
+  /** When the stage screen last asked (R-84); absent from a server before it. */
+  stageSeenAt?: string | null;
 }
 
 /**

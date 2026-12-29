@@ -39,6 +39,8 @@ export interface ReportSegmentIn {
   counselSec: number | null;
   /** When it began, seconds from the meeting's start; null/absent when not known. */
   startSec?: number | null;
+  /** False: nobody timed it (R-85). */
+  measured?: boolean;
 }
 
 export interface ReportRow {
@@ -48,6 +50,8 @@ export interface ReportRow {
   section: ReportSection;
   plannedSec: number;
   actualSec: number;
+  /** Nobody timed it: no seconds and no difference are shown (R-85). */
+  unmeasured: boolean;
   /** actual − planned, the part alone. */
   devSec: number;
   /** The programme's counsel after it (60 for a student part), else 0. */
@@ -87,6 +91,8 @@ export interface ConductReport {
   plannedSec: number;
   /** total − planned: the meeting over (positive) or under its programme. */
   overSec: number;
+  /** How many parts nobody timed: with any, there is no curve and no `betweenSec`. */
+  unmeasured: number;
   /** The time in no part: pauses and moments between parts. */
   betweenSec: number;
   /** Whether every part knows when it began — the pauses are placed. */
@@ -120,7 +126,8 @@ export function buildReport(input: {
   const rows: ReportRow[] = segments.map((s, i) => {
     const known = input.counselPlannedOf(s.key);
     const counselPlannedSec = known ?? (s.counselSec != null ? 60 : 0);
-    const devSec = s.actualSec - s.plannedSec;
+    const unmeasured = s.measured === false;
+    const devSec = unmeasured ? 0 : s.actualSec - s.plannedSec;
     const counselDevSec = s.counselSec != null ? s.counselSec - counselPlannedSec : null;
     let pauseAfterSec: number | null = null;
     if (timed) {
@@ -138,7 +145,8 @@ export function buildReport(input: {
       key: s.key,
       section: input.sectionOf(s.key),
       plannedSec: s.plannedSec,
-      actualSec: s.actualSec,
+      actualSec: unmeasured ? 0 : s.actualSec,
+      unmeasured,
       devSec,
       counselPlannedSec,
       counselSec: s.counselSec,
@@ -149,7 +157,10 @@ export function buildReport(input: {
   });
 
   const inParts = rows.reduce((sum, r) => sum + r.actualSec + (r.counselSec ?? 0), 0);
-  const betweenSec = Math.max(0, totalSec - inParts);
+  const unmeasured = rows.filter((r) => r.unmeasured).length;
+  // What passed between the parts cannot be told from what passed in one
+  // nobody timed.
+  const betweenSec = unmeasured ? 0 : Math.max(0, totalSec - inParts);
 
   // THE CURVE: how far behind the programme the meeting was, after each part
   // (and, when timed, after each pause). The programme's clock counts a
@@ -157,7 +168,7 @@ export function buildReport(input: {
   const points: ReportPoint[] = [{ x: 0, y: 0, index: -1, pause: false }];
   let planCum = 0;
   let actCum = 0;
-  rows.forEach((r, i) => {
+  if (!unmeasured) rows.forEach((r, i) => {
     const s = segments[i];
     planCum += r.plannedSec + r.counselPlannedSec;
     if (timed) {
@@ -174,7 +185,7 @@ export function buildReport(input: {
       points.push({ x: actCum, y: actCum - planCum, index: i, pause: false });
     }
   });
-  if (timed) {
+  if (timed && !unmeasured) {
     // After the last part, up to the end of the meeting — the closing pause.
     const last = points[points.length - 1];
     if (totalSec - last.x >= 1) {
@@ -188,7 +199,7 @@ export function buildReport(input: {
   const order: ReportSection[] = ['treasures', 'apply_yourself', 'christian_life'];
   const sections = order
     .map((section) => {
-      const in_ = rows.filter((r) => r.section === section);
+      const in_ = rows.filter((r) => r.section === section && !r.unmeasured);
       return {
         section,
         plannedSec: in_.reduce((a, r) => a + r.plannedSec + r.counselPlannedSec, 0),
@@ -205,6 +216,7 @@ export function buildReport(input: {
     totalSec,
     plannedSec,
     overSec: totalSec - plannedSec,
+    unmeasured,
     betweenSec,
     timed,
     points,
