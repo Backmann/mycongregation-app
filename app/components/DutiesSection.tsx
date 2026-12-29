@@ -22,6 +22,7 @@ import {
   MEMORIAL_NOT_BAPTIZED,
 } from '../lib/memorial-people';
 import { countDuties } from '../lib/duty-count';
+import { zoomStandsIn } from '../lib/duty-autofill';
 import { capabilityOfOwnPlace, isVirtualDuty, placeKey } from '../lib/duty-places';
 import type { DutyPlace } from '../lib/api';
 
@@ -559,6 +560,9 @@ export function DutiesSection({
                           </Pressable>
                         ) : null}
                       </View>
+                      {group[0].dutyType === 'timekeeper' && zoomStandsIn(list, (id) => !!publishersById.get(id)?.userId) ? (
+                        <Text style={styles.dutyNote}>{t('duties.keeperStandIn')}</Text>
+                      ) : null}
                       {group.map((d, i) => (
                         <View key={d.id} style={styles.groupRow}>
                           {/* The number only means something when there are
@@ -683,6 +687,9 @@ export function DutiesSection({
                             row and shown nowhere. */}
                         {d.notes ? (
                           <Text style={styles.dutyNote}>{d.notes}</Text>
+                        ) : null}
+                        {d.dutyType === 'timekeeper' && zoomStandsIn(list) ? (
+                          <Text style={styles.dutyNote}>{t('duties.keeperStandIn')}</Text>
                         ) : null}
                       </View>
                       <ChipRow>

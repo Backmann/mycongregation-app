@@ -20,9 +20,17 @@ import { placeKey } from './duty-places';
  * Never proposed: a person away that day, one already at a place or with a
  * part in that meeting, one whose card does not carry the place's mark (or a
  * sister where the place has no mark), a meeting already held, a filled
- * place, the timekeeper (a place a congregation may leave empty), and the
- * first microphone of a midweek meeting where the congregation's rule hands
- * it to the brother with the Treasures talk.
+ * place, and the first microphone of a midweek meeting where the
+ * congregation's rule hands it to the brother with the Treasures talk.
+ *
+ * THE TIMEKEEPER (R-86, 29 December 2026) is proposed since the meeting began
+ * to start by itself — but only a brother whose card carries the mark: for
+ * the other places «nobody marked yet» means any baptised brother, and here
+ * that would put the meeting's clock into the hands of one who was never
+ * shown it. With nobody marked, or none of the marked free, the place stays
+ * empty and the brother on the Zoom stands in (zoomStandsIn). His place is
+ * chosen first of the meeting's: the marked are few, and the queue for a
+ * microphone must not take the only one.
  */
 
 export interface AutofillInput {
@@ -74,6 +82,25 @@ export interface AutofillResult {
   skipped: number[];
 }
 
+/** Whether anybody's card carries the timekeeper's mark. */
+export function keepersMarked(publishers: Publisher[]): boolean {
+  return publishers.some((p) => isServing(p) && !!p.capabilities?.duty_timekeeper);
+}
+
+/**
+ * Nobody is named to keep the time, and somebody runs the Zoom: he stands in
+ * (the server's rule, common/timekeeper.ts). `hasAccount` — without a sign-in
+ * he cannot.
+ */
+export function zoomStandsIn(
+  rows: readonly { dutyType: string; publisherId: string | null }[],
+  hasAccount: (publisherId: string) => boolean = () => true,
+): boolean {
+  if (rows.some((r) => r.dutyType === 'timekeeper' && r.publisherId)) return false;
+  const zoom = rows.find((r) => r.dutyType === 'zoom' && r.publisherId);
+  return !!zoom?.publisherId && hasAccount(zoom.publisherId);
+}
+
 /** The rows of a meeting with their table key, `<place>#<n>`, in sheet order. */
 export function rowKeysOf(m: MonthDutyMeeting): { key: string; row: MonthDutyRow; ordinal: number }[] {
   const seen = new Map<string, number>();
@@ -94,6 +121,7 @@ export function autofill(input: AutofillInput): AutofillResult {
   const proposals = new Map<string, string>();
   const nobody = new Set<string>();
   const skipped: number[] = [];
+  const marked = keepersMarked(publishers);
 
   // When each person last stood at each place: the history before the month,
   // then — as the month is walked in order — its own filled places and the
@@ -137,13 +165,16 @@ export function autofill(input: AutofillInput): AutofillResult {
       }
     }
     const fillable = !m.locked && programmeReady(m);
-    if (!m.locked && !fillable && rows.some((r) => !r.row.publisherId && r.row.dutyType !== 'timekeeper')) {
+    if (!m.locked && !fillable && rows.some((r) => !r.row.publisherId && (r.row.dutyType !== 'timekeeper' || marked))) {
       skipped.push(i);
     }
     if (fillable) {
-      for (const r of rows) {
+      const keeperFirst = [...rows].sort(
+        (a, b) => Number(b.row.dutyType === 'timekeeper') - Number(a.row.dutyType === 'timekeeper'),
+      );
+      for (const r of keeperFirst) {
         if (r.row.publisherId) continue;
-        if (r.row.dutyType === 'timekeeper') continue;
+        if (r.row.dutyType === 'timekeeper' && !marked) continue;
         if (input.treasuresMicRule && m.eventType === 'midweek' && r.row.dutyType === 'microphone' && r.ordinal === 0) {
           continue;
         }
@@ -155,7 +186,8 @@ export function autofill(input: AutofillInput): AutofillResult {
         const chosen = queueOrder(pool, place, { last, monthCount, previous: before })[0];
         const id = cellId(i, r.key);
         if (!chosen) {
-          nobody.add(id);
+          // A place that may stay empty is not short of anybody.
+          if (r.row.dutyType !== 'timekeeper') nobody.add(id);
           continue;
         }
         proposals.set(id, chosen.id);

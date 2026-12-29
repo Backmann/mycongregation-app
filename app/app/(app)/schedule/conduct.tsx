@@ -127,6 +127,7 @@ import {
   HOLD_FROM_MS,
   isTryOut,
   jumpTo,
+  keepsTime,
   moveStart,
   programmeAt,
   programmeStartMs,
@@ -566,13 +567,9 @@ export default function ConductScreen({
     if (refused) return false;
     // The newer of the two kept says it: he may have been named, or replaced, since.
     if (keptDuties && (!roles || keptDuties.at > liveQuery.dataUpdatedAt))
-      return keptDuties.rows.some(
-        (d) =>
-          d.weekStartDate === week &&
-          d.eventType === kind &&
-          d.dutyType === 'timekeeper' &&
-          !!d.publisherId &&
-          d.publisherId === myPublisherId,
+      return keepsTime(
+        keptDuties.rows.filter((d) => d.weekStartDate === week && d.eventType === kind),
+        myPublisherId,
       );
     return !!roles?.mayRun;
   })();
@@ -2161,6 +2158,9 @@ export default function ConductScreen({
         tone: 'muted',
       });
     }
+    // Why it is he: he was given the Zoom, not this (R-86).
+    if (roles?.isTimekeeper && roles.timekeeperReserve && base.meetingStartedAt === null && !watching)
+      liveLines.push({ text: t('conduct.live.standIn'), tone: 'muted' });
     if (takeFailed) liveLines.push({ text: t('conduct.live.takeFailed'), tone: 'warn' });
   }
   if (rehearsalCut && !practice) liveLines.push({ text: t('conduct.auto.rehearsalCut'), tone: 'muted' });
