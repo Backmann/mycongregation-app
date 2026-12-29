@@ -3152,6 +3152,7 @@ export default function ConductScreen({
         <QuickReplaceSheet
           visible={replaceOpen}
           weekStartDate={week}
+          replacesGuest={rows.some((a) => a.partKey === 'public_talk_speaker' && !a.publisherId && !!a.speakerName?.trim())}
           currentName={(() => {
             // The man alone, without his congregation: «… — did not come».
             const r = rows.find((a) => a.partKey === 'public_talk_speaker');

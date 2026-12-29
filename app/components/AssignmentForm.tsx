@@ -1019,6 +1019,7 @@ export function AssignmentForm({
                 <QuickReplaceSheet
                   visible={quickReplaceOpen}
                   weekStartDate={form.weekStartDate}
+                  replacesGuest={!!form.speakerName?.trim() && !form.publisherId}
                   currentName={
                     form.speakerName ??
                     (form.publisherId
