@@ -274,6 +274,26 @@ export function liveMode(input: {
   return 'run';
 }
 
+/**
+ * A meeting counted on this device with no signal, and the server names
+ * another device: whose is it (R-82)? The other's — it was heard all along —
+ * unless it was abandoned: a trial begun at noon and never ended, a phone
+ * that died. Then this one, tapped later, is the meeting: it goes up in its
+ * place instead of being thrown away with its result (review, 29 December
+ * 2026).
+ */
+export function offlineRunStands(input: {
+  own: Parameters<typeof lastMoment>[0];
+  theirs: Parameters<typeof runLeftHanging>[0];
+  theirsPartMin: number | null;
+  controllerSilent: boolean;
+  nowMs: number;
+}): boolean {
+  if (input.theirs.finishedAt !== null) return false;
+  if (!keptRunIsNewer(input.own, input.theirs)) return false;
+  return input.controllerSilent || runLeftHanging(input.theirs, input.nowMs, input.theirsPartMin);
+}
+
 /** The responsibilities that oversee how the midweek meeting runs. */
 export const CONDUCT_OVERSEER_RESPONSIBILITIES = ['adviser', 'life_ministry_overseer'] as const;
 

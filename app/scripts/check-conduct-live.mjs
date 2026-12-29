@@ -190,6 +190,20 @@ check('an answer kept on the device shuts nobody out of a hall without a signal'
   assert.equal(L.liveMode({ ...kept, canRunLocally: false }), 'watch');
 });
 
+check('a meeting counted with no signal is not thrown away for an abandoned run', () => {
+  const h = 3_600_000;
+  const own = { ...EMPTY_RUN, meetingStartedAt: T, startedAt: T + h, starts: [T, T + h], finishedAt: T + 2 * h };
+  const noon = { ...EMPTY_RUN, meetingStartedAt: T - 7 * h, startedAt: T - 7 * h, starts: [T - 7 * h] };
+  const ask = { own, theirs: noon, theirsPartMin: 5, controllerSilent: false, nowMs: T + 2 * h };
+  assert.equal(L.offlineRunStands(ask), true, 'a trial of noon, never ended');
+  const running = { ...noon, meetingStartedAt: T, startedAt: T + 1.9 * h, starts: [T, T + 1.9 * h] };
+  const mid = { ...own, finishedAt: null };
+  assert.equal(L.offlineRunStands({ ...ask, own: mid, theirs: running }), false, 'the other was heard all along');
+  assert.equal(L.offlineRunStands({ ...ask, theirs: running }), false, 'and still taps: its is the meeting');
+  assert.equal(L.offlineRunStands({ ...ask, theirs: running, controllerSilent: true }), true, 'the other phone died');
+  assert.equal(L.offlineRunStands({ ...ask, theirs: { ...running, finishedAt: T + 1.95 * h }, controllerSilent: true }), false, 'the other finished it');
+});
+
 check('a lost link is said after its time, not after one missed ask (29 December 2026)', () => {
   const ok = { lastGoodAtMs: T, nowMs: T + 3000, controllerSilent: false };
   assert.equal(L.linkLost(ok), false, 'a fresh answer three seconds ago');

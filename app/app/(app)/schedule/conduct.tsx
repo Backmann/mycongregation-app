@@ -45,6 +45,8 @@ import {
   LIVE_POLL_MS,
   toWire,
   linkLost,
+  offlineRunStands,
+  wirePartMin,
 } from '../../../lib/conduct-live';
 import { usePermissions } from '../../../lib/permissions';
 import { useAuth } from '../../../lib/auth';
@@ -294,6 +296,8 @@ export default function ConductScreen({
     queryFn: () =>
       assignmentsApi.list({ weekStart: week, eventType: kind, limit: 200 }),
     enabled: week.length > 0,
+    // Asked every time the screen opens: a fresh answer ends «показано то, что было».
+    refetchOnMount: 'always',
   });
   const meQuery = useQuery({
     queryKey: ['me-publisher'],
@@ -679,8 +683,11 @@ export default function ConductScreen({
   const offset =
     serverClockOffset() || (liveData && liveQuery.dataUpdatedAt ? liveData.serverNowMs - liveQuery.dataUpdatedAt : 0);
   const watched = useMemo(() => (live ? fromWire(live.state, offset) : null) ?? EMPTY, [live, offset]);
+  // «Взять ведение» with no signal: this device goes on by itself.
+  const [runAnyway, setRunAnyway] = useState(false);
   const keptRunning =
     !heard &&
+    !runAnyway &&
     !!live &&
     !live.mine &&
     watched.meetingStartedAt !== null &&
@@ -1355,11 +1362,41 @@ export default function ConductScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heard, live, loaded, practice, apply]);
 
+  const sendingOwn = useRef(false);
   // SOMEBODY ELSE RUNS IT NOW. What this device counted is no longer the
   // meeting: it is let go, so it can neither come back as «Продолжить» nor be
   // sent as the result.
   useEffect(() => {
     if (!heard || !loaded || practice || !live || live.mine) return;
+    if (
+      state.meetingStartedAt !== null &&
+      !meetingOver &&
+      canRun &&
+      offlineRunStands({
+        own: state,
+        theirs: watched,
+        theirsPartMin: wirePartMin(live.state),
+        controllerSilent: isSilent(live.controllerSeenAt, liveQuery.dataUpdatedAt + offset),
+        nowMs: Date.now(),
+      })
+    ) {
+      // The other's was abandoned: this one goes up in its place.
+      if (sendingOwn.current) return;
+      sendingOwn.current = true;
+      conductLiveApi
+        .take(week, kind, undefined, { state: { ...toWire(state, offset), partMin: segments[state.index]?.minutes ?? null } })
+        .then((ans) => {
+          pushedRef.current = JSON.stringify(toWire(state, 0));
+          wasMine.current = true;
+          if (ans.live) knownUpdatedAt.current = ans.live.updatedAt;
+          putLive(ans);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          sendingOwn.current = false;
+        });
+      return;
+    }
     // Also a run counted here with no signal while another device ran it: said, not dropped in silence.
     if (wasMine.current || state.meetingStartedAt !== null) {
       wasMine.current = false;
@@ -1370,7 +1407,9 @@ export default function ConductScreen({
       pushedRef.current = null;
       apply(EMPTY);
     }
-  }, [heard, live, loaded, practice, state.meetingStartedAt, apply, t]);
+    // Asked again with every answer while the own run waits to go up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heard, live, loaded, practice, state.meetingStartedAt, apply, t, liveQuery.dataUpdatedAt]);
 
   /** «Взять ведение»: the taps move to this device; the server refuses the other's. */
   const takeOver = async () => {
@@ -1403,7 +1442,14 @@ export default function ConductScreen({
       putLive(ans);
       if (watching && !roles?.isTimekeeper) setStageRun(true);
       return true;
-    } catch {
+    } catch (e) {
+      // No signal, and what this device last knew was another's run: he has
+      // said that he takes it, so it goes on here from where it was known.
+      if (!heard && canRun && statusOf(e) === undefined) {
+        if (watched.meetingStartedAt !== null && watched.finishedAt === null) apply({ ...watched, prev: null });
+        setRunAnyway(true);
+        return true;
+      }
       setTakeFailed(true);
       return false;
     }
