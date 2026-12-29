@@ -5106,7 +5106,8 @@
       "weekFrom": "Von der Woche",
       "placeKind": "Wo",
       "placeTyped": "Ort",
-      "signupUntil": "Eintragen bis"
+      "signupUntil": "Eintragen bis",
+      "speakerStays": "Redner bleibt bis zum Schluss"
     },
     "noValue": "leer",
     "values": {
@@ -7377,7 +7378,9 @@
       "SPECIAL_MEETING_VISIT_GONE": "Der Besuch selbst wurde entfernt — holen Sie ihn zuerst zurück.",
       "SPECIAL_MEETING_OWN": "Eine Sonderzusammenkunft wird auf der Seite ihres Besuchs geändert.",
       "SPECIAL_MEETING_LATE": "Die Zusammenkunft ist vorbei: nachträglich eintragen kann sie nur ein Administrator.",
-      "CART_ALREADY_OFF": "Diese Zeit ist bereits abgesagt."
+      "CART_ALREADY_OFF": "Diese Zeit ist bereits abgesagt.",
+      "CLOSING_PRAYER_NO_GUEST": "Bei dieser Zusammenkunft spricht kein Gastredner das Schlussgebet.",
+      "CLOSING_PRAYER_OTHER_GUEST": "Der Redner wurde gerade ausgetauscht. Sehen Sie sich den Namen an und antworten Sie dann noch einmal."
     }
   },
   "stage": {
@@ -10789,5 +10792,40 @@
       "place": "Diese Adresse liegt außerhalb unserer Gebiete und erscheint nicht auf der Karte."
     },
     "placeAsk": "In diesem Ort gibt es dieses Haus in unseren Gebieten nicht."
+  },
+  "closingPrayer": {
+    "either": "{{guest}}, falls er geht – {{second}}",
+    "ifLeavesShort": "falls der Redner geht",
+    "ifLeavesLabel": "Falls der Redner geht:",
+    "pick": "Falls er geht – Bruder wählen",
+    "nobody": "kein zweiter Bruder gewählt",
+    "missing": "zweiter Bruder für das Schlussgebet",
+    "partSecond": "Schlussgebet, falls der Redner nicht bleibt",
+    "mineSecond": "Falls der Redner nicht bleibt. Bitte halten Sie sich bereit.",
+    "mineFree": "Der Redner bleibt – er betet.",
+    "mineToo": "Am Ende der Zusammenkunft – Schlussgebet.",
+    "formByProgramme": "Der Redner betet",
+    "formAlways": "Steht immer. Wechselt der Redner, wechselt es auch hier.",
+    "formOurs": "Unser eigener Redner betet selbst. Wählen Sie unten nur dann einen Bruder, wenn ein anderer betet.",
+    "formSection": "Falls der Redner nicht bleibt",
+    "formField": "Bruder aus unserer Versammlung",
+    "ask": "Bleibt der Redner bis zum Schluss?",
+    "askNow": "Ist der Redner geblieben?",
+    "yes": "Ja, er bleibt",
+    "no": "Nein, er geht",
+    "yesNow": "Ja, er ist da",
+    "noNow": "Nein, er ist weg",
+    "ifNo": "Bei „Nein“ betet {{name}}. Sein Name erscheint auf dem Bühnenbildschirm.",
+    "ifNoNobody": "Kein zweiter Bruder gewählt. Bei „Nein“ entscheiden Sie, wer betet.",
+    "prays": "{{name}} betet",
+    "decide": "Entscheiden Sie, wer betet",
+    "stays": "Der Redner bleibt bis zum Schluss",
+    "leaves": "Der Redner geht früher",
+    "change": "Antwort ändern",
+    "failed": "Die Antwort wurde nicht gespeichert. Prüfen Sie die Verbindung und tippen Sie noch einmal.",
+    "ifLeaves": "falls er geht – {{name}}",
+    "mark": "Gebet",
+    "check": "Schlussgebet – kein zweiter Bruder gewählt, falls der Redner geht",
+    "stage": "Gebet: {{name}}"
   }
 }

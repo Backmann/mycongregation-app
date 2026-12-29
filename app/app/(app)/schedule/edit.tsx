@@ -93,6 +93,9 @@ import { CollapsibleMeetingBlock } from "../../../components/CollapsibleMeetingB
 import { ConductEntry } from "../../../components/ConductEntry";
 import { HospitalityZone } from "../../../components/HospitalityZone";
 import { AssignmentSheet } from "../../../components/AssignmentSheet";
+import { CLOSING_PRAYER_PART, closingPrayerOf, prayerLine } from "../../../lib/closing-prayer";
+import { useAllPublishers } from "../../../lib/useAllPublishers";
+import { useWeekRows } from "../../../lib/useWeekRows";
 import {
   ProgrammeLockNote,
   ProgrammeRetroBar,
@@ -698,7 +701,12 @@ function ProgrammeEditor() {
     // A visiting speaker is written by name, with no card of ours: filled all
     // the same (25 September; the server counts him since then too).
     badgeParts(list).filter(
-      (x) => (x.publisherId || x.speakerName?.trim()) && x.status !== "cancelled",
+      (x) =>
+        (x.publisherId ||
+          x.speakerName?.trim() ||
+          // Our own speaker prays himself (R-87).
+          (x.partKey === CLOSING_PRAYER_PART && closingPrayerOf(list)?.who === "ours")) &&
+        x.status !== "cancelled",
     ).length;
   const meetingDateLabel = (kind: DutyMeeting): string | null => {
     if (kind === "memorial") {
@@ -975,6 +983,15 @@ function ProgrammeEditor() {
             : a.speakerName;
         } else {
           name = nameOf(a.publisherId);
+        }
+        // On the notice board too: the guest closes, the second stands ready.
+        if (partKey === CLOSING_PRAYER_PART) {
+          const closing = closingPrayerOf(
+            ["public_talk_speaker", CLOSING_PRAYER_PART, "co_concluding_talk"]
+              .map((k) => byWeekPart.get(`${weekStart}|${k}`))
+              .filter((x): x is Assignment => !!x),
+          );
+          if (closing) name = prayerLine(closing, nameOf, t);
         }
         const assistant = nameOf(a.assistantPublisherId);
         return {
@@ -2014,6 +2031,14 @@ function AssignmentRow({
     (enrichSongRef(rawPartLabel, songTitles) ?? rawPartLabel) + durationSuffix;
   const subtitle = enrichSongRef(rawSubtitle, songTitles);
 
+  // The closing prayer at the weekend: the guest, and behind him the second
+  // brother — this line's own (R-87). The week as this screen keeps it.
+  const weekRows = useWeekRows(assignment.weekStartDate, assignment.partKey === CLOSING_PRAYER_PART);
+  const closing = weekRows ? closingPrayerOf(weekRows) : null;
+  const roster = useAllPublishers({ enabled: closing?.who === "ours" });
+  const speaker =
+    closing?.who === "ours" ? (roster.data?.data.find((p) => p.id === closing.speakerId) ?? null) : null;
+
   // Resolve who is assigned: local publisher OR invited speaker fallback
   const hasInvitedSpeaker = !publisher && !!assignment.speakerName;
 
@@ -2131,8 +2156,31 @@ function AssignmentRow({
             {subtitle}
           </Text>
         )}
+        {closing && !(closing.who === "guest" && closing.stays === false) ? (
+          <View style={styles.pairRow}>
+            <View style={[styles.chip, closing.who === "guest" ? styles.chipSpeaker : styles.chipMain]}>
+              <Text style={closing.who === "guest" ? styles.chipSpeakerText : styles.chipMainText}>
+                {closing.who === "guest" ? closing.guest : (speaker?.displayName ?? "")}
+                {closing.who === "guest" && closing.from ? (
+                  <Text style={styles.chipSpeakerCong}>{` · ${closing.from}`}</Text>
+                ) : null}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+        {closing?.who === "guest" && closing.stays === null && publisher ? (
+          <Text style={styles.songHint}>{t("closingPrayer.ifLeavesLabel")}</Text>
+        ) : null}
+        {closing?.who === "guest" && closing.stays === true ? (
+          <Text style={styles.songHint}>{t("closingPrayer.stays")}</Text>
+        ) : null}
         <View style={styles.pairRow}>
-          {publisher ? (
+          {closing?.who === "ours" ? null : closing && !publisher ? (
+            <View style={[styles.chip, styles.chipPick]}>
+              <Ionicons name="person-add-outline" size={13} color="#92400e" />
+              <Text style={styles.chipPickText}>{t("closingPrayer.pick")}</Text>
+            </View>
+          ) : publisher ? (
             <View style={[styles.chip, styles.chipMain]}>
               <Ionicons name="person-outline" size={13} color="#0c4a6e" />
               <Text style={styles.chipMainText}>{publisher.displayName}</Text>
@@ -2517,6 +2565,8 @@ const styles = StyleSheet.create({
     color: "#9b7fd4",
     fontFamily: "Manrope_400Regular",
   },
+  chipPick: { backgroundColor: "#fffbeb", borderWidth: 1, borderColor: "#fcd34d" },
+  chipPickText: { fontFamily: "Manrope_600SemiBold", fontSize: 13, color: "#92400e" },
   chipEmpty: {
     backgroundColor: "transparent",
     borderWidth: 1,

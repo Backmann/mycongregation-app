@@ -52,6 +52,11 @@ export interface StagePart {
   sectionColor: string;
   title: string;
   person: string | null;
+  /**
+   * The weekend's closing prayer (R-87): whom to announce, large — the guest,
+   * and under him the second brother while nobody has said whether he stays.
+   */
+  prays?: { name: string; second: string | null; announcer: string | null } | null;
   minutes: number;
   /** A song: counted up, never amber or red (22 October 2026). */
   soft?: boolean;
@@ -510,9 +515,17 @@ export function ConductStage(p: StageProps) {
         {p.next.title}
       </Text>
       {p.next.setting ? <Text style={s.nextSetting}>{p.next.setting}</Text> : null}
+      {p.next.prays ? (
+        <>
+          <Text style={s.nextPrays}>{t('closingPrayer.stage', { name: p.next.prays.name })}</Text>
+          {p.next.prays.second ? (
+            <Text style={s.nextSecond}>{t('closingPrayer.ifLeaves', { name: p.next.prays.second })}</Text>
+          ) : null}
+        </>
+      ) : null}
       <View style={s.nextRow}>
         <Text style={s.nextPerson}>
-          {p.next.person ?? ''}
+          {(p.next.prays ? p.next.prays.announcer : p.next.person) ?? ''}
         </Text>
         <Text style={s.nextMin}>{stepMinutes(t, p.next)}</Text>
       </View>
@@ -779,6 +792,8 @@ const s = StyleSheet.create({
   small: { fontFamily: 'Manrope_700Bold', fontSize: 14, letterSpacing: 1.6, color: C.muted },
   nextTitle: { fontFamily: 'Manrope_700Bold', fontSize: 27, lineHeight: 33, color: '#f1f5f9', marginTop: 10 },
   nextSetting: { fontFamily: 'Manrope_500Medium', fontSize: 19, color: C.textMid, marginTop: 4 },
+  nextPrays: { fontFamily: 'Manrope_700Bold', fontSize: 24, lineHeight: 31, color: '#f1f5f9', marginTop: 12 },
+  nextSecond: { fontFamily: 'Manrope_500Medium', fontSize: 20, lineHeight: 27, color: C.textMid, marginTop: 4 },
   nextRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 8 },
   nextPerson: { flex: 1, fontFamily: 'Manrope_500Medium', fontSize: 19, color: C.muted },
   nextMin: { fontFamily: 'Manrope_600SemiBold', fontSize: 19, color: C.muted, fontVariant: ['tabular-nums'] },

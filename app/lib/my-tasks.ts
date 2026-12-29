@@ -341,7 +341,7 @@ export function myPartLine(
   return {
     label: it.asAssistant ? `${label} — ${t('home.meeting.asAssistant')}` : label,
     topic,
-    note: partNote(it),
+    note: closingPrayerNote(it, t) ?? partNote(it),
   };
 }
 
@@ -360,6 +360,14 @@ export function partNote(it: MyAssignmentItem): string | null {
   const idx = it.label.indexOf(': ');
   if (idx <= 0) return null;
   return it.label.slice(idx + 2).trim() || null;
+}
+
+/** What the weekend's closing prayer asks of him, under his line (R-87). */
+export function closingPrayerNote(it: MyAssignmentItem, t: TFunc): string | null {
+  if (it.closingPrayer === 'second') return t('closingPrayer.mineSecond');
+  if (it.closingPrayer === 'free') return t('closingPrayer.mineFree');
+  if (it.closingPrayer === 'too') return t('closingPrayer.mineToo');
+  return null;
 }
 
 export function taskTitle(item: MyAssignmentItem, t: TFunc): string {
@@ -393,7 +401,8 @@ export function taskTitle(item: MyAssignmentItem, t: TFunc): string {
     // ": "), to match the schedule's clean look. Songs keep their full
     // label (the song name IS the content); everything else is trimmed.
     // Prayers: clean name only, ignore the joined imported title.
-    const label = meetingPartLabel(item);
+    const own = meetingPartLabel(item);
+    const label = item.closingPrayer === 'second' ? t('closingPrayer.partSecond') : own;
     // Who the pair is, not merely that there is one. «Оттачиваем навыки
     // (напарник)» left the brother to guess whom he is helping, and the pair
     // is half of what he needs to know before the meeting.
