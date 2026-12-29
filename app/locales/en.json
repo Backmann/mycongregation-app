@@ -6245,7 +6245,8 @@
       "cardChairmanAlone": "No timekeeper assigned — you keep time.",
       "standIn": "No timekeeper is assigned, so you keep the time: you are on Zoom. The meeting begins by itself.",
       "cardStandInToday": "Today you keep the time",
-      "cardStandInTomorrow": "Tomorrow you keep the time"
+      "cardStandInTomorrow": "Tomorrow you keep the time",
+      "standInWhy": "No timekeeper is assigned, so you keep the time: you are on Zoom."
     },
     "report": {
       "took": "Meeting took",
@@ -7546,7 +7547,7 @@
     "takeLatestHas": "It has: {{list}}",
     "offerMark": "own place · offer: {{name}}",
     "offerBrothers": "own place · offer all brothers",
-    "optional": "may stay empty — then the brother on Zoom keeps the time",
+    "optional": "may stay empty — the brother on Zoom stands in, if one is assigned",
     "fewer": "Fewer",
     "more": "More",
     "name": "Name",
@@ -7629,7 +7630,7 @@
       "noOne": "nobody",
       "proposal": "Proposal",
       "skipped": "Meetings skipped: {{count}} — the program is not complete yet ({{list}}). Their places once the program is ready.",
-      "noKeepers": "No timekeeper proposed: nobody’s card has this ability marked. While the place is empty, the brother on Zoom keeps the time."
+      "noKeepers": "No timekeeper proposed: nobody’s card has this ability marked. Where the place is empty, the brother on Zoom stands in, if one is assigned."
     },
     "programmeOf": "program {{assigned}}/{{total}}",
     "programmeNone": "no program",

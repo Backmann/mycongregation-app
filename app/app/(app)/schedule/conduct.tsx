@@ -2159,8 +2159,8 @@ export default function ConductScreen({
       });
     }
     // Why it is he: he was given the Zoom, not this (R-86).
-    if (roles?.isTimekeeper && roles.timekeeperReserve && base.meetingStartedAt === null && !watching)
-      liveLines.push({ text: t('conduct.live.standIn'), tone: 'muted' });
+    if (roles?.isTimekeeper && roles.timekeeperReserve && base.meetingStartedAt === null && !watching && phase !== 'ended')
+      liveLines.push({ text: t(phase === 'before' ? 'conduct.live.standIn' : 'conduct.live.standInWhy'), tone: 'muted' });
     if (takeFailed) liveLines.push({ text: t('conduct.live.takeFailed'), tone: 'warn' });
   }
   if (rehearsalCut && !practice) liveLines.push({ text: t('conduct.auto.rehearsalCut'), tone: 'muted' });

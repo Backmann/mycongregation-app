@@ -80,6 +80,15 @@ check('the marked one has a part, or is away: the place stays empty and is no sh
   assert.equal(got(away, 0, 'timekeeper#0'), undefined);
 });
 
+check('the only one who can do the sound is left to the sound', () => {
+  const rows = [row('av', 1), row('timekeeper', 3)];
+  const r = fill([meeting('2027-01-06', rows)], [brother('a', 'av', 'timekeeper'), brother('b', 'zoom')]);
+  assert.equal(got(r, 0, 'av#0'), 'a');
+  assert.equal(got(r, 0, 'timekeeper#0'), undefined);
+  const two = fill([meeting('2027-01-06', rows)], [brother('a', 'av', 'timekeeper'), brother('b', 'av')]);
+  assert.deepEqual([got(two, 0, 'timekeeper#0'), got(two, 0, 'av#0')], ['a', 'b']);
+});
+
 check('two marked brothers take turns', () => {
   const people = [brother('a', 'timekeeper'), brother('b', 'timekeeper')];
   const r = fill(['2027-01-06', '2027-01-13', '2027-01-20'].map((d) => meeting(d, [row('timekeeper', 3)])), people);

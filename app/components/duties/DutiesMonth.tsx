@@ -643,7 +643,7 @@ export function DutiesMonth({
                           <Text style={styles.noOne}>{t('dutiesMonth.fill.noOne')}</Text>
                         ) : empty ? (
                           <Text style={optional ? styles.standIn : styles.dash} numberOfLines={1}>
-                            {!optional ? '—' : zoomStandsIn(m.rows, (id) => !!byId.get(id)?.userId) ? t('dutiesMonth.standIn') : ''}
+                            {!optional ? '—' : !m.locked && zoomStandsIn(m.rows, (id) => !!byId.get(id)?.userId) ? t('dutiesMonth.standIn') : ''}
                           </Text>
                         ) : (
                           <View style={styles.cellRow}>

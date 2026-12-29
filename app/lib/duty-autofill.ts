@@ -172,6 +172,16 @@ export function autofill(input: AutofillInput): AutofillResult {
       const keeperFirst = [...rows].sort(
         (a, b) => Number(b.row.dutyType === 'timekeeper') - Number(a.row.dutyType === 'timekeeper'),
       );
+      // …but never at the cost of a place that must be filled: whoever is the
+      // last one free for it is left to it.
+      const isFree = (p: Publisher) => isServing(p) && !busy.has(p.id) && !absenceOn(absences, p.id, m.date);
+      const needed = new Set<string>();
+      const open = rows.filter((r) => !r.row.publisherId && r.row.dutyType !== 'timekeeper');
+      for (const r of open) {
+        const able = candidatesFor(r.row.capability, publishers).filter(isFree);
+        const places = open.filter((o) => o.row.capability === r.row.capability).length;
+        if (able.length <= places) for (const p of able) needed.add(p.id);
+      }
       for (const r of keeperFirst) {
         if (r.row.publisherId) continue;
         if (r.row.dutyType === 'timekeeper' && !marked) continue;
@@ -181,7 +191,7 @@ export function autofill(input: AutofillInput): AutofillResult {
         const place = r.key.split('#')[0];
         const before = previousAt.get(m.eventType ?? '')?.get(place) ?? new Set<string>();
         const pool = candidatesFor(r.row.capability, publishers).filter(
-          (p) => isServing(p) && !busy.has(p.id) && !absenceOn(absences, p.id, m.date),
+          (p) => isFree(p) && !(r.row.dutyType === 'timekeeper' && needed.has(p.id)),
         );
         const chosen = queueOrder(pool, place, { last, monthCount, previous: before })[0];
         const id = cellId(i, r.key);

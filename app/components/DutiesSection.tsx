@@ -688,7 +688,7 @@ export function DutiesSection({
                         {d.notes ? (
                           <Text style={styles.dutyNote}>{d.notes}</Text>
                         ) : null}
-                        {d.dutyType === 'timekeeper' && zoomStandsIn(list) ? (
+                        {!locked && d.dutyType === 'timekeeper' && zoomStandsIn(list, (id) => publishersById.get(id)?.userId !== null) ? (
                           <Text style={styles.dutyNote}>{t('duties.keeperStandIn')}</Text>
                         ) : null}
                       </View>
