@@ -283,6 +283,9 @@ export function QuickReplaceSheet({
             </View>
           )}
 
+          {/* One of ours prays himself; the second brother is taken off (R-88). */}
+          {pick?.kind === "ours" ? <Text style={s.hint}>{t("quickReplace.oursPrays")}</Text> : null}
+
           <Text style={s.step}>{t("quickReplace.talk")}</Text>
           <View style={s.chips}>
             {chips.map((n) => {

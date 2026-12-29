@@ -7500,7 +7500,8 @@
     "retry": "Send again",
     "offline": "Not sent — no connection. Check the internet and tap again.",
     "done": "Done — on every screen",
-    "undoHint": "A mistake? “Undo” on his visit in the talk log, one tap"
+    "undoHint": "A mistake? “Undo” on his visit in the talk log, one tap",
+    "oursPrays": "He will also say the closing prayer. If a second brother was chosen for it, the app takes him off and tells him."
   },
   "guestField": {
     "fromJournal": "FROM THE TALK LOG",
