@@ -1950,7 +1950,8 @@
     "removePlace": "Remove duty",
     "removePlaceAsk": "Remove “{{label}}” along with everyone assigned to it?",
     "onlyThisMeeting": "Only at this meeting",
-    "warningsTitleNamed": "{{name}} — worth a check"
+    "warningsTitleNamed": "{{name}} — worth a check",
+    "keeperStandIn": "While the place is empty, the brother on Zoom keeps the time."
   },
   "publisherActivity": {
     "thisMeeting": "This meeting:"
@@ -6241,7 +6242,11 @@
       "cardChairman": "You are chairman today",
       "cardChairmanKeeper": "{{name}} keeps time. The stage display will show the countdown.",
       "cardChairmanKeeperNoName": "The timekeeper keeps time. The stage display will show the countdown.",
-      "cardChairmanAlone": "No timekeeper assigned — you keep time."
+      "cardChairmanAlone": "No timekeeper assigned — you keep time.",
+      "standIn": "No timekeeper is assigned, so you keep the time: you are on Zoom. The meeting begins by itself.",
+      "cardStandInToday": "Today you keep the time",
+      "cardStandInTomorrow": "Tomorrow you keep the time",
+      "standInWhy": "No timekeeper is assigned, so you keep the time: you are on Zoom."
     },
     "report": {
       "took": "Meeting took",
@@ -7542,7 +7547,7 @@
     "takeLatestHas": "It has: {{list}}",
     "offerMark": "own place · offer: {{name}}",
     "offerBrothers": "own place · offer all brothers",
-    "optional": "may stay empty",
+    "optional": "may stay empty — the brother on Zoom stands in, if one is assigned",
     "fewer": "Fewer",
     "more": "More",
     "name": "Name",
@@ -7624,7 +7629,8 @@
       "none": "There are no empty places that can be filled.",
       "noOne": "nobody",
       "proposal": "Proposal",
-      "skipped": "Meetings skipped: {{count}} — the program is not complete yet ({{list}}). Their places once the program is ready."
+      "skipped": "Meetings skipped: {{count}} — the program is not complete yet ({{list}}). Their places once the program is ready.",
+      "noKeepers": "No timekeeper proposed: nobody’s card has this ability marked. Where the place is empty, the brother on Zoom stands in, if one is assigned."
     },
     "programmeOf": "program {{assigned}}/{{total}}",
     "programmeNone": "no program",
@@ -7639,7 +7645,8 @@
       "neverHere": "never here yet",
       "repeat": "stood here at the last such meeting"
     },
-    "advance": "After choosing, go to the next empty cell"
+    "advance": "After choosing, go to the next empty cell",
+    "standIn": "Zoom"
   },
   "publisherCard": {
     "brother": "Brother",

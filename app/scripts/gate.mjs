@@ -168,6 +168,7 @@ const STEPS = [
   ['Запись хода встречи', 'node', ['scripts/check-conduct-record.mjs']],
   ['Ход встречи вживую', 'node', ['scripts/check-conduct-live.mjs']],
   ['Встреча начинается сама', 'node', ['scripts/check-conduct-auto.mjs']],
+  ['Ведущий времени и запасной', 'node', ['scripts/check-timekeeper.mjs']],
   // The chairman's screen at the lectern (18.10.2026): amber, the start, «Проверить экран».
   ['Экран председателя', 'node', ['scripts/check-conduct-stage.mjs']],
   // A map anyone reads (R-67, 23 November 2026): pair colours apart for every

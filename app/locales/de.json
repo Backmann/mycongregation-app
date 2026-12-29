@@ -1950,7 +1950,8 @@
     "removePlace": "Dienst entfernen",
     "removePlaceAsk": "„{{label}}“ mitsamt allen Zugeteilten entfernen?",
     "onlyThisMeeting": "Nur bei dieser Zusammenkunft",
-    "warningsTitleNamed": "{{name}} – bitte prüfen"
+    "warningsTitleNamed": "{{name}} – bitte prüfen",
+    "keeperStandIn": "Solange der Platz leer ist, führt der Bruder an Zoom die Zeit."
   },
   "publisherActivity": {
     "thisMeeting": "Diese Zusammenkunft:"
@@ -6241,7 +6242,11 @@
       "cardChairman": "Heute sind Sie Vorsitzender",
       "cardChairmanKeeper": "Die Zeit führt {{name}}. Der Bühnenbildschirm zeigt den Countdown.",
       "cardChairmanKeeperNoName": "Die Zeit führt der Zeitnehmer. Der Bühnenbildschirm zeigt den Countdown.",
-      "cardChairmanAlone": "Kein Zeitnehmer eingeteilt — Sie führen die Zeit."
+      "cardChairmanAlone": "Kein Zeitnehmer eingeteilt — Sie führen die Zeit.",
+      "standIn": "Es ist kein Zeitnehmer eingeteilt, daher führen Sie die Zeit: Sie sind an Zoom. Die Zusammenkunft beginnt von selbst.",
+      "cardStandInToday": "Heute führen Sie die Zeit",
+      "cardStandInTomorrow": "Morgen führen Sie die Zeit",
+      "standInWhy": "Es ist kein Zeitnehmer eingeteilt, daher führen Sie die Zeit: Sie sind an Zoom."
     },
     "report": {
       "took": "Dauer der Zusammenkunft",
@@ -7542,7 +7547,7 @@
     "takeLatestHas": "Dort gibt es: {{list}}",
     "offerMark": "eigener Platz · vorschlagen: {{name}}",
     "offerBrothers": "eigener Platz · alle Brüder vorschlagen",
-    "optional": "darf leer bleiben",
+    "optional": "darf leer bleiben — der Bruder an Zoom vertritt ihn, falls einer eingeteilt ist",
     "fewer": "Weniger",
     "more": "Mehr",
     "name": "Name",
@@ -7624,7 +7629,8 @@
       "none": "Keine leeren Plätze, die sich füllen lassen.",
       "noOne": "niemand",
       "proposal": "Vorschlag",
-      "skipped": "Übersprungene Zusammenkünfte: {{count}} — das Programm ist noch nicht vollständig ({{list}}). Die Plätze dort, sobald das Programm steht."
+      "skipped": "Übersprungene Zusammenkünfte: {{count}} — das Programm ist noch nicht vollständig ({{list}}). Die Plätze dort, sobald das Programm steht.",
+      "noKeepers": "Kein Zeitnehmer vorgeschlagen: Bei niemandem ist diese Fähigkeit markiert. Auf dem leeren Platz vertritt ihn der Bruder an Zoom, falls einer eingeteilt ist."
     },
     "programmeOf": "Programm {{assigned}}/{{total}}",
     "programmeNone": "kein Programm",
@@ -7639,7 +7645,8 @@
       "neverHere": "hier noch nie",
       "repeat": "stand hier schon bei der letzten solchen Zusammenkunft"
     },
-    "advance": "Nach der Auswahl zum nächsten leeren Feld"
+    "advance": "Nach der Auswahl zum nächsten leeren Feld",
+    "standIn": "Zoom"
   },
   "publisherCard": {
     "brother": "Bruder",

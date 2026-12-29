@@ -224,6 +224,11 @@ function routeForNotification(data) {
     // on Home takes it in one field.
     case 'attendance_due':
       return { path: '/home', params: {} };
+    // A quarter of an hour before the meeting, to whoever keeps its time.
+    case 'timekeeper_soon':
+      return data.week
+        ? { path: '/schedule/conduct', params: { week: data.week, kind: data.kind === 'weekend' ? 'weekend' : 'midweek' } }
+        : { path: '/home', params: {} };
     // A month became auxiliary after his report came without hours.
     case 'aux_report_hours':
       return data.reportId

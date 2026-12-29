@@ -270,3 +270,17 @@ export function tickDrop(
 export function addDrop(a: LinkStats | null | undefined, sec: number): LinkStats {
   return { n: (a?.n ?? 0) + 1, sec: (a?.sec ?? 0) + sec };
 }
+
+/**
+ * With no signal, whether this brother keeps the time of the meeting whose
+ * duties these are — the server's rule (common/timekeeper.ts, R-86): the one
+ * named, and where nobody is, the one on the Zoom.
+ */
+export function keepsTime(
+  duties: readonly { dutyType: string; publisherId: string | null }[],
+  myPublisherId: string | null,
+): boolean {
+  if (!myPublisherId) return false;
+  const at = (type: string) => duties.find((d) => d.dutyType === type && d.publisherId)?.publisherId ?? null;
+  return (at('timekeeper') ?? at('zoom')) === myPublisherId;
+}

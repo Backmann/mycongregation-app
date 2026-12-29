@@ -127,6 +127,7 @@ import {
   HOLD_FROM_MS,
   isTryOut,
   jumpTo,
+  keepsTime,
   moveStart,
   programmeAt,
   programmeStartMs,
@@ -566,13 +567,9 @@ export default function ConductScreen({
     if (refused) return false;
     // The newer of the two kept says it: he may have been named, or replaced, since.
     if (keptDuties && (!roles || keptDuties.at > liveQuery.dataUpdatedAt))
-      return keptDuties.rows.some(
-        (d) =>
-          d.weekStartDate === week &&
-          d.eventType === kind &&
-          d.dutyType === 'timekeeper' &&
-          !!d.publisherId &&
-          d.publisherId === myPublisherId,
+      return keepsTime(
+        keptDuties.rows.filter((d) => d.weekStartDate === week && d.eventType === kind),
+        myPublisherId,
       );
     return !!roles?.mayRun;
   })();
@@ -884,7 +881,9 @@ export default function ConductScreen({
   // The timekeeper's own second device (his phone while the iPad taps) is not
   // the chairman's: it watches on the timekeeper's screen (18 October 2026).
   const onStage =
-    (watching && !live?.mineElsewhere) || stageRun || (!!live?.mine && !!roles?.hasTimekeeper && !roles?.isTimekeeper);
+    (watching && !live?.mineElsewhere) || stageRun || 
+    // The chairman's, or an admin's — not that of a brother who ran it before another was named.
+    (!!live?.mine && !!roles?.hasTimekeeper && !roles?.isTimekeeper && (isChairman || isAdmin));
   const stageClockOn = onStage || waiting;
   useEffect(() => {
     if (!stageClockOn || ticking) return;
@@ -2161,6 +2160,9 @@ export default function ConductScreen({
         tone: 'muted',
       });
     }
+    // Why it is he: he was given the Zoom, not this (R-86).
+    if (roles?.isTimekeeper && roles.timekeeperReserve && base.meetingStartedAt === null && !watching && phase !== 'ended')
+      liveLines.push({ text: t(phase === 'before' ? 'conduct.live.standIn' : 'conduct.live.standInWhy'), tone: 'muted' });
     if (takeFailed) liveLines.push({ text: t('conduct.live.takeFailed'), tone: 'warn' });
   }
   if (rehearsalCut && !practice) liveLines.push({ text: t('conduct.auto.rehearsalCut'), tone: 'muted' });

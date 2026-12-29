@@ -11,7 +11,7 @@ import { HOLD_MS, isTryOut, programmeStartMs } from '../lib/conduct-auto';
 import { usePermissions } from '../lib/permissions';
 import { clock } from './ConductSummary';
 import { useAuth } from '../lib/auth';
-import { formatDateISO, startOfWeekMonday } from '../lib/dates';
+import { addDays, formatDateISO, parseISODate, startOfWeekMonday } from '../lib/dates';
 import { useMeetingMoves } from '../lib/useMeetingMoves';
 import type { RoutePath } from '../lib/route-path';
 
@@ -222,7 +222,8 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
     (it) =>
       it.weekStartDate === week &&
       ((it.kind === 'meeting' && it.partKey === `${kind}_chairman`) ||
-        (it.kind === 'duty' && it.eventType === kind && it.label === 'timekeeper')),
+        // The Zoom stands in where no timekeeper is named (R-86): the server says.
+        (it.kind === 'duty' && it.eventType === kind && (it.label === 'timekeeper' || it.label === 'zoom'))),
   );
   const mayAsk =
     role === 'admin' ||
@@ -298,8 +299,10 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
       action: t('conduct.live.open'),
     },
     keeper: {
-      title: t('conduct.live.cardKeeper'),
-      sub: t('conduct.live.cardKeeperHint'),
+      title: data.roles?.timekeeperReserve
+        ? t(meetingDay === formatDateISO(new Date()) ? 'conduct.live.cardStandInToday' : 'conduct.live.cardStandInTomorrow')
+        : t('conduct.live.cardKeeper'),
+      sub: data.roles?.timekeeperReserve ? t('conduct.live.standIn') : t('conduct.live.cardKeeperHint'),
       action: t('conduct.live.open'),
     },
     chairman: {
@@ -340,6 +343,11 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
 /** After this long the meeting is over, whoever ran it: no «Встреча идёт» all evening. */
 const CARD_BEGUN_MS = 105 * 60_000;
 
+/** The day before, «YYYY-MM-DD». */
+function dayBefore(iso: string): string {
+  return formatDateISO(addDays(parseISODate(iso), -1));
+}
+
 type LiveCardKind = 'running' | 'hanging' | 'begun' | 'keeper' | 'chairman';
 
 /**
@@ -361,7 +369,7 @@ export function liveCardOf(input: {
   run: (Parameters<typeof runLeftHanging>[0] & { index: number }) | null;
   /** How long the part on screen is, as the running device said. */
   partMin?: number | null;
-  roles: { isTimekeeper: boolean; isChairman: boolean; hasTimekeeper?: boolean } | null;
+  roles: { isTimekeeper: boolean; isChairman: boolean; hasTimekeeper?: boolean; timekeeperReserve?: boolean } | null;
   today: string;
   meetingDay: string | null;
   /** The programme's start, when the meeting is held (lib/conduct-auto.ts). */
@@ -400,7 +408,8 @@ export function liveCardOf(input: {
     (roles?.isTimekeeper || (roles?.isChairman && !roles.hasTimekeeper))
   )
     return 'begun';
-  if (roles?.isTimekeeper && today <= meetingDay) return 'keeper';
+  // The stand-in from the day before: until then somebody may still be named.
+  if (roles?.isTimekeeper && today <= meetingDay && (!roles.timekeeperReserve || today >= dayBefore(meetingDay))) return 'keeper';
   if (roles?.isChairman && today === meetingDay) return 'chairman';
   return null;
 }

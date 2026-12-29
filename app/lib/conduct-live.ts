@@ -228,6 +228,8 @@ export interface LiveRoles {
   isTimekeeper: boolean;
   hasTimekeeper: boolean;
   timekeeperName: string | null;
+  /** Nobody is named: he stands in from the Zoom (R-86); absent from an older server. */
+  timekeeperReserve?: boolean;
   /** When the stage screen last asked (R-84); absent from a server before it. */
   stageSeenAt?: string | null;
 }
