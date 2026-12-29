@@ -2108,7 +2108,7 @@ export default function ConductScreen({
       }
     } else if (live && runEnded && run.finishedAt !== null) {
       liveLines.push({ text: t('conduct.live.ended', { time: clockOf(new Date(run.finishedAt)) }), tone: 'muted' });
-    } else if (live) {
+    } else if (live && !claimable) {
       const name = live.controllerName ?? t('conduct.live.someone');
       const silent = controllerGone;
       // No green dot for a device that has stopped answering — nor while
