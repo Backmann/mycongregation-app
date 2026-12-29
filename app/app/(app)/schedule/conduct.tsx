@@ -2937,7 +2937,8 @@ export default function ConductScreen({
 
   // The one who ran a hanging run finishes it on the timekeeper's screen.
   if (!practice && onStage && !ownHanging) {
-    const whoName = (claimable ? null : live?.controllerName) ?? roles?.timekeeperName ?? null;
+    // One without a card runs it: «другой брат», never the name of him who was to.
+    const whoName = live && !claimable ? (live.controllerName ?? t('conduct.live.someone')) : (roles?.timekeeperName ?? null);
     const lostAt = controllerGone && live ? Date.parse(live.controllerSeenAt) - offset : liveQuery.dataUpdatedAt;
     const who = lost
       ? {
