@@ -1,6 +1,7 @@
 # Ведение встречи и карточки на Главной (20 октября 2026) — на телефоне, на
 # живых данных, ТОЛЬКО СМОТРИТ: открывает экраны, ничего не нажимает
-# («Начать встречу» не трогается).
+# («Начать встречу» не трогается). С 29 декабря встреча начинается сама (R-84):
+# до начала экран говорит «Начнётся сама в 19:00», кнопки может не быть.
 # БЕЗ ПЕРЕЗАПУСКА ПРИЛОЖЕНИЯ (20 октября 2026): при новом запуске оно просит
 # PIN телефона (своя блокировка, components/AppLock.tsx), и дальше сценарий
 # пройти не может. Перед запуском приложение открывают и разблокируют сами;
@@ -32,7 +33,7 @@ name: Ведение встречи — только смотреть
 # result — before the scenario asks which (25 October 2026: asked at once,
 # the result was not drawn yet and the run sheet was looked for in vain).
 - extendedWaitUntil:
-    visible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
+    visible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Начнётся сама|Begins by itself|Beginnt von selbst|Началась сама|Began by itself|von selbst begonnen|Что сейчас идёт|What is on now|Was läuft gerade|Вы ведёте время|You are keeping time|Sie führen die Zeit|По программе закончилась|Ended at|Laut Programm um|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
     timeout: 30000
 - takeScreenshot: 02-conduct-midweek
 # After the meeting's day the screen is its result, which has no run sheet
@@ -55,7 +56,7 @@ name: Ведение встречи — только смотреть
 # result — before the scenario asks which (25 October 2026: asked at once,
 # the result was not drawn yet and the run sheet was looked for in vain).
 - extendedWaitUntil:
-    visible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
+    visible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Начнётся сама|Begins by itself|Beginnt von selbst|Началась сама|Began by itself|von selbst begonnen|Что сейчас идёт|What is on now|Was läuft gerade|Вы ведёте время|You are keeping time|Sie führen die Zeit|По программе закончилась|Ended at|Laut Programm um|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
     timeout: 30000
 - takeScreenshot: 04-conduct-weekend
 - runFlow:
