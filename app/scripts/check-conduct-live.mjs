@@ -180,14 +180,16 @@ check('who oversees the WEEKEND meeting — as on the server (18 October 2026)',
   assert.equal(L.isConductOverseer('admin', [], 'weekend'), true);
 });
 
-check('a watching screen that cannot be trusted says so (17 October 2026)', () => {
-  const ok = { failed: false, lastGoodAtMs: T, nowMs: T + 3000, controllerSilent: false };
-  assert.equal(L.watchUnsure(ok), false, 'a fresh answer three seconds ago');
-  assert.equal(L.watchUnsure({ ...ok, failed: true }), true, 'the last ask failed');
-  assert.equal(L.watchUnsure({ ...ok, nowMs: T + L.LIVE_STALE_MS + 1 }), true, 'an ask still out, nothing new for too long');
-  assert.equal(L.watchUnsure({ ...ok, nowMs: T + L.LIVE_STALE_MS }), false, 'right at the limit is still fine');
-  assert.equal(L.watchUnsure({ ...ok, controllerSilent: true }), true, 'the running device went silent');
-  assert.equal(L.watchUnsure({ ...ok, lastGoodAtMs: 0 }), true, 'never had a good answer');
+check('a lost link is said after its time, not after one missed ask (29 December 2026)', () => {
+  const ok = { lastGoodAtMs: T, sinceMs: T - 60_000, nowMs: T + 3000, controllerSilent: false };
+  assert.equal(L.linkLost(ok), false, 'a fresh answer three seconds ago');
+  assert.equal(L.linkLost({ ...ok, nowMs: T + 11_000 }), false, 'the server replaced: eleven seconds');
+  assert.equal(L.linkLost({ ...ok, nowMs: T + L.LIVE_STALE_MS + 1 }), true, 'nothing new for too long');
+  assert.equal(L.linkLost({ ...ok, controllerSilent: true }), true, 'the running device went silent');
+  // Just opened with an answer kept from an hour ago: it has its time first.
+  const opened = { ...ok, lastGoodAtMs: T - 3_600_000, sinceMs: T };
+  assert.equal(L.linkLost(opened), false);
+  assert.equal(L.linkLost({ ...opened, nowMs: T + L.LIVE_STALE_MS + 1 }), true);
   // A hung ask must fail before the screen calls itself stale, or the next
   // ask never goes out: the library waits for the one still out.
   assert.ok(L.LIVE_REQUEST_TIMEOUT_MS < L.LIVE_STALE_MS);

@@ -6128,8 +6128,6 @@
     "open": "Zusammenkunft leiten",
     "noWeek": "Keine Woche angegeben",
     "noProgramme": "Für diese Woche gibt es kein Programm",
-    "noChairman": "Kein Vorsitzender zugeteilt — es gibt nichts zu leiten",
-    "toSchedule": "Zurück zum Programm",
     "notChairman": "Nur der Vorsitzende dieser Woche kann die Zusammenkunft leiten",
     "now": "Jetzt",
     "next": "Danach",
@@ -6161,7 +6159,9 @@
       "long": "Rat länger als eine Minute",
       "note": "zählt aufwärts · startet nichts von selbst",
       "short": "Rat",
-      "lesson": "Lektion für den Rat"
+      "lesson": "Lektion für den Rat",
+      "walk": "Weg",
+      "minute": "Minute für den Rat"
     },
     "practice": {
       "start": "Übung",
@@ -6211,8 +6211,8 @@
       "controllerSilent": "Zeitnehmer seit {{time}} nicht verbunden",
       "ended": "Die Zusammenkunft endete um {{time}}",
       "chairmanWatching": "Vorsitzender: {{name}} · schaut zu",
-      "offlineWatch": "Keine Verbindung zum Server · Stand {{time}}. Vielleicht ist der Programmpunkt schon zu Ende.",
-      "offlineRun": "Keine Verbindung zum Server. Der Verlauf wird auf diesem Gerät gespeichert und gesendet, sobald die Verbindung zurück ist.",
+      "offlineWatch": "Verbindung weg seit {{time}} · die Zeit läuft",
+      "offlineRun": "Kein Netz. Die Zeit läuft wie gewohnt: Was Sie antippen, ist auf diesem Gerät gespeichert und wird von selbst gesendet.",
       "unsure": "Keine aktuellen Daten – die Zeitanzeige stimmt vielleicht nicht",
       "waitingTimekeeper": "Die Zeit führt {{name}}. Der Countdown erscheint hier, sobald er „Zusammenkunft beginnen“ tippt.",
       "waitingNobody": "Die Zusammenkunft hat noch nicht begonnen.",
@@ -6325,7 +6325,13 @@
       "startsWithHim": "die Zeit läuft, wenn er beginnt",
       "going": "läuft",
       "aboutMinutes": "Lied · etwa {{minutes}} Min.",
-      "songWithHim": "das Lied folgt, wenn er es ansagt"
+      "songWithHim": "das Lied folgt, wenn er es ansagt",
+      "youComeUp": "Sie gehen vor",
+      "linkLost": "Verbindung weg seit {{time}} · die Zeit läuft",
+      "keeperLost": "Zeitnehmer nicht verbunden seit {{time}} · die Zeit läuft",
+      "until": "bis {{time}}",
+      "byForecast": "laut Programm",
+      "exactWithLink": "die genaue Zeit kommt mit der Verbindung zurück"
     },
     "pausedSince": "Pause seit {{time}}",
     "weekendRun": {
@@ -6439,7 +6445,8 @@
       },
       "more": "Rest jeweils etwas",
       "stage": "Aufholen: {{lag}}"
-    }
+    },
+    "noSignalYet": "Keine Verbindung zum Server, und auf diesem Gerät sind noch keine Daten zu dieser Zusammenkunft. Der Bildschirm öffnet sich von selbst, sobald die Verbindung zurück ist."
   },
   "serviceHub": {
     "sections": {

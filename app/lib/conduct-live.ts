@@ -25,29 +25,36 @@ export const LIVE_SILENT_MS = 20_000;
  * the next ask while one is still out. For that minute a watching device
  * went on drawing the old part in colour as if nothing were wrong.
  */
-export const LIVE_REQUEST_TIMEOUT_MS = 5000;
+export const LIVE_REQUEST_TIMEOUT_MS = 8000;
 /**
- * A watching device with no good answer for longer than this no longer
- * knows where the meeting is: two missed asks and a little slack.
+ * With no good answer for longer than this the link counts as lost. Twelve
+ * seconds, not seven, and one failed ask alone says nothing (29 December
+ * 2026): replacing the server takes three to eleven, a hall's Wi-Fi drops an
+ * ask now and then, and each time the whole screen went grey in front of the
+ * chairman.
  */
-export const LIVE_STALE_MS = 7000;
+export const LIVE_STALE_MS = 12_000;
 
 /**
- * Whether what this device shows of somebody else's run can still be
- * trusted (17 October 2026). Not when the last ask failed, not when no good
- * answer came for LIVE_STALE_MS (an ask still out), and not when the device
- * that runs it has gone silent — then its «Следующая» does not reach the
- * server either. A screen that cannot be trusted greys the countdown and
- * says so in words, instead of turning red at somebody on the stage.
+ * Whether the link to the running meeting is lost: no good answer for
+ * LIVE_STALE_MS, or the device that runs it has gone silent — then its taps
+ * do not reach the server either. `sinceMs`: when this screen began to ask;
+ * an answer kept from before counts for nothing until it has had its time.
+ *
+ * LOST IS NOT WRONG (29 December 2026). The part goes on by the same wall
+ * clock on every device, so the countdown stays as it is, with a word beside
+ * it. Only once the part's own time is up does the screen stop knowing — and
+ * then it goes on by the programme (projectRun), never red at somebody who
+ * may have finished long ago.
  */
-export function watchUnsure(input: {
-  failed: boolean;
+export function linkLost(input: {
   lastGoodAtMs: number;
+  sinceMs: number;
   nowMs: number;
   controllerSilent: boolean;
 }): boolean {
-  if (input.failed || input.controllerSilent) return true;
-  return !(input.lastGoodAtMs > 0) || input.nowMs - input.lastGoodAtMs > LIVE_STALE_MS;
+  if (input.controllerSilent) return true;
+  return input.nowMs - Math.max(input.lastGoodAtMs, input.sinceMs) > LIVE_STALE_MS;
 }
 
 /** The run's fields that are moments, not durations. */

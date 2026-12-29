@@ -44,7 +44,7 @@ import {
   runLeftHanging,
   LIVE_POLL_MS,
   toWire,
-  watchUnsure,
+  linkLost,
 } from '../../../lib/conduct-live';
 import { usePermissions } from '../../../lib/permissions';
 import { useAuth } from '../../../lib/auth';
@@ -70,6 +70,9 @@ import {
   FLEX_FROM_SEC,
   flexKindOf,
   correctionOf,
+  betweenSec,
+  counselShares,
+  projectRun,
   quoteOnce,
   ownSecOf,
   startLagSec,
@@ -89,6 +92,7 @@ import {
 import { resolveSubsection, SUBSECTIONS } from '../../../lib/parts';
 import {
   EMPTY_RUN as EMPTY,
+  ENTRANCE_AUTO_MS,
   inCounsel,
   isExpiredRecord,
   beginPart,
@@ -163,6 +167,14 @@ import { useMeetingMoves } from '../../../lib/useMeetingMoves';
  * With no answer from the server at all, the screen runs on the device as
  * before — the meeting does not wait for the network (lib/conduct-live.ts).
  */
+
+/** What is read of a kept duty: whose place it is, and which. */
+interface KeptDuty {
+  weekStartDate: string;
+  eventType: string;
+  dutyType: string;
+  publisherId: string | null;
+}
 
 /** An HTTP status out of a failed request, if there was one. */
 function statusOf(e: unknown): number | undefined {
@@ -478,11 +490,13 @@ export default function ConductScreen({
     });
     return () => sub.remove();
   }, [refetchLive, week, meetingOver]);
-  const liveData = liveQuery.data ?? null;
+  // An answer kept from earlier says nothing of a meeting whose day is over.
+  const liveData = meetingOver ? null : (liveQuery.data ?? null);
   const live = liveData?.live ?? null;
   const roles = liveData?.roles ?? null;
   // The first answer is waited for — briefly: with no signal the screen opens
   // without it, as before Live.
+  const [openedAt] = useState(() => Date.now());
   const [liveGaveUp, setLiveGaveUp] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setLiveGaveUp(true), LIVE_FIRST_WAIT_MS);
@@ -498,7 +512,25 @@ export default function ConductScreen({
   const isAdmin = user?.role === 'admin';
   const isChairman =
     !!chairmanRow?.publisherId && chairmanRow.publisherId === myPublisherId;
-  const canRun = isChairman || isAdmin || !!roles?.mayRun;
+  // The timekeeper is named in the duties, and the server says so. With no
+  // signal and no answer kept, the duties kept with the programme say it: a
+  // named timekeeper read «Нет доступа» in a hall with no signal (stand,
+  // 29 December 2026).
+  const keptKeeper = useMemo(() => {
+    if (liveData || !week) return false;
+    const mine = keptPieces<KeptDuty>('duties', user?.id)
+      .sort((a, b) => b.at - a.at)
+      .find((p) => p.from <= week && p.to > week);
+    return !!mine?.rows.some(
+      (d) =>
+        d.weekStartDate === week &&
+        d.eventType === kind &&
+        d.dutyType === 'timekeeper' &&
+        !!d.publisherId &&
+        d.publisherId === myPublisherId,
+    );
+  }, [liveData, week, kind, user?.id, myPublisherId]);
+  const canRun = isChairman || isAdmin || !!roles?.mayRun || keptKeeper;
   // The result is read by the admins, the counsel brother and the Life and
   // Ministry overseer — not by the chairman afterwards: he sees it here when
   // the meeting ends (the server says the same, common/conduct-overseer.ts).
@@ -626,7 +658,10 @@ export default function ConductScreen({
     beforeDay: beforeDay && !watchingRehearsal,
   });
   const watching = mode === 'watch';
-  const offset = serverClockOffset();
+  // Before the first answer of this session (opened with no signal) the
+  // difference the kept answer came with.
+  const offset =
+    serverClockOffset() || (liveData && liveQuery.dataUpdatedAt ? liveData.serverNowMs - liveQuery.dataUpdatedAt : 0);
   const watched = useMemo(() => (live ? fromWire(live.state, offset) : null) ?? EMPTY, [live, offset]);
   // A forgotten «Начал» has begun the part by itself (lib/conduct-run-record
   // settleEntrance): the same answer on every device, from the same run.
@@ -721,7 +756,11 @@ export default function ConductScreen({
   // somebody else runs, even before the first part has started (17 October
   // 2026): the chairman's iPad waiting for the timekeeper went dark before.
   // And during «Проверить экран», which shows that it is.
-  const keepAwake = ticking || (watching && !meetingOver) || check !== null;
+  // On the meeting's day the timekeeper's phone waits awake too (29 December
+  // 2026): it went dark before the start, and the start was forgotten.
+  const waiting =
+    !watching && canRun && !practice && !meetingOver && state.meetingStartedAt === null && meetingDay === formatDateISO(new Date());
+  const keepAwake = ticking || waiting || (watching && !meetingOver) || check !== null;
   // The chairman's screen shows the wall clock and the time to the start,
   // before anything ticks.
   // A chairman who took the taps over from the timekeeper keeps his screen —
@@ -730,7 +769,7 @@ export default function ConductScreen({
   // the chairman's: it watches on the timekeeper's screen (18 October 2026).
   const onStage =
     (watching && !live?.mineElsewhere) || stageRun || (!!live?.mine && !!roles?.hasTimekeeper && !roles?.isTimekeeper);
-  const stageClockOn = onStage;
+  const stageClockOn = onStage || waiting;
   useEffect(() => {
     if (!stageClockOn || ticking) return;
     const id = setInterval(() => setNow(Date.now()), TICK_MS);
@@ -876,15 +915,20 @@ export default function ConductScreen({
     const n = /(?:Песня|Song|Lied)\s*№?\s*(\d{1,3})/iu.exec(title ?? '')?.[1];
     return n ? (songLengths.get(parseInt(n, 10)) ?? null) : null;
   };
+  // What the programme has no minute for, as this congregation takes it (R-81).
+  const between = betweenSec(averagesQuery.data ?? null);
   const stepSec = (seg: RunSegment): number =>
-    songStepSec(seg.key, songSecOf(seg), averagesQuery.data ?? null) ?? seg.minutes * 60;
+    songStepSec(seg.key, songSecOf(seg), averagesQuery.data ?? null) ??
+    seg.partMin * 60 + (seg.counselMin > 0 ? between.counsel : 0);
+  const walkBefore = (i: number): number => (entranceAt[i] ? between.walk : 0);
   const remainingSec = current
     ? (counselling
-        ? Math.max(0, current.counselMin * 60 - counselElapsed)
+        ? Math.max(0, between.counsel - counselElapsed)
         : current.soft
           ? Math.max(0, stepSec(current) - currentElapsed)
-          : Math.max(0, current.partMin * 60 - currentElapsed) + current.counselMin * 60) +
-      segments.slice(run.index + 1).reduce((sum, s) => sum + stepSec(s), 0)
+          : Math.max(0, current.partMin * 60 - currentElapsed) + (current.counselMin > 0 ? between.counsel : 0)) +
+      (entering ? Math.max(0, between.walk - entranceElapsed) : 0) +
+      segments.slice(run.index + 1).reduce((sum, s, i) => sum + walkBefore(run.index + 1 + i) + stepSec(s), 0)
     : 0;
   // The hour the rules give — an event's changed hour included.
   // A rehearsal is measured from its own start (R-73): as if the meeting were now.
@@ -1763,10 +1807,10 @@ export default function ConductScreen({
   const hanging =
     !practice && check === null && segments.length > 0 && runLeftHanging(run, now, current ? current.minutes : null);
   const hangingSince = hanging ? lastMoment(run) : null;
-  // No good answer, or none for a while (an ask still out) — see watchUnsure.
-  const offline =
-    !!liveData &&
-    watchUnsure({ failed: liveQuery.isError, lastGoodAtMs: liveQuery.dataUpdatedAt, nowMs: Date.now(), controllerSilent: false });
+  // No good answer for a while — see linkLost.
+  const lostWhen = (controllerSilent: boolean) =>
+    linkLost({ lastGoodAtMs: liveQuery.dataUpdatedAt, sinceMs: openedAt, nowMs: Date.now(), controllerSilent });
+  const offline = !!liveData && lostWhen(false);
   // The device that runs it has gone silent: its taps do not arrive either.
   // Once «Завершить» is pressed the device that ran it rightly goes quiet:
   // that is the end of the meeting, not a lost timekeeper (21 October 2026 —
@@ -1774,8 +1818,37 @@ export default function ConductScreen({
   const runEnded = run.finishedAt !== null;
   const controllerGone =
     !!live && !live.mine && !offline && !runEnded && isSilent(live.controllerSeenAt, serverNowEst);
-  // What a watching device shows can no longer be trusted: grey, and words.
-  const unsure = watching && (offline || controllerGone || hanging);
+  // THE LINK IS LOST, THE CLOCK IS NOT (29 December 2026): the part goes on by
+  // the same wall clock here. Its own time up, the screen goes on by the
+  // programme (projectRun) — a tap it has not heard of may have come long ago.
+  const lost = watching && !!live && started && !runEnded && (offline || controllerGone);
+  const knownEndMs = ((): number | null => {
+    if (!lost || !current) return null;
+    const after = current.counselMin > 0 ? between.counsel * 1000 : 0;
+    if (counselling && run.counselFrom !== null) return run.counselFrom + after;
+    if (entering && run.enteringFrom != null) return run.enteringFrom + ENTRANCE_AUTO_MS + stepSec(current) * 1000;
+    if (run.startedAt === null) return null;
+    if (current.soft) return run.startedAt + stepSec(current) * 1000;
+    return run.startedAt + (current.partMin * 60 - (curFlex ? curCut : 0) - run.carried) * 1000 + after;
+  })();
+  const projected =
+    knownEndMs === null
+      ? null
+      : projectRun(
+          segments.map((seg, i) => ({ walkSec: walkBefore(i), lenSec: stepSec(seg) - cutOf(i) })),
+          run.index,
+          knownEndMs,
+          now,
+        );
+  // Grey, and words: only a run nobody has touched for far too long.
+  // — and, on a watching screen that is not the stage's, the part whose time is up.
+  const unsure = watching && (projected ? !onStage : hanging);
+  const projectedEndMs = projected
+    ? projected.endsAtMs +
+      segments
+        .slice(projected.index + 1)
+        .reduce((ms, seg, i) => ms + (walkBefore(projected.index + 1 + i) + stepSec(seg) - cutOf(projected.index + 1 + i)) * 1000, 0)
+    : null;
   const liveLines: { text: string; tone: 'live' | 'warn' | 'muted' }[] = [];
   if (!practice && liveData) {
     if (offline) {
@@ -1855,7 +1928,8 @@ export default function ConductScreen({
   }
   if (
     (assignmentsQuery.isLoading && !kept) ||
-    (meQuery.isLoading && !keptMyId) ||
+    // The stage's account has no card to wait for.
+    (meQuery.isLoading && !keptMyId && !stageDisplay && !liveGaveUp) ||
     (liveQuery.isLoading && !liveGaveUp)
   ) {
     return (
@@ -1871,6 +1945,10 @@ export default function ConductScreen({
   // The result: this device's own run, or the one saved on the server.
   if (reading) {
     // Said the way every refusal is (audit, 22 October 2026), with who may.
+    // Never answered, and nothing kept: not «no access» — it is not known yet.
+    // The asking goes on, and the screen opens by itself.
+    if (!canRead && !meetingOver && !liveData && statusOf(liveQuery.error) === undefined)
+      return <Notice text={t('conduct.noSignalYet')} />;
     if (!canRead)
       return (
         <View style={styles.center}>
@@ -1900,17 +1978,6 @@ export default function ConductScreen({
           <Text style={styles.keepNote}>{t(weekend ? 'conduct.result.keepWeekend' : 'conduct.result.keep')}</Text>
         </View>
       </ScrollView>
-    );
-  }
-
-  if (!chairmanRow?.publisherId) {
-    return (
-      <Notice
-        text={t('conduct.noChairman')}
-        dark={stageDisplay}
-        // The stage has no programme to go to: it would land on itself again.
-        action={stageDisplay ? undefined : { label: t('conduct.toSchedule'), onPress: () => goBack('/schedule') }}
-      />
     );
   }
 
@@ -1979,7 +2046,10 @@ export default function ConductScreen({
   // A flexible part counts down from its corrected minutes (R-74).
   const left = current ? current.partMin * 60 - (curFlex ? curCut : 0) - currentElapsed : 0;
   const tone = current ? stageTone(left, current.partMin) : 'calm';
-  const counselLong = !unsure && (current ? counselElapsed > current.counselMin * 60 : false);
+  // The link lost and a student's time up: by now his counsel is given.
+  const knownCounsel = lost && !projected && !!current && current.counselMin > 0 && !counselling && !entering && left < 0;
+  const counselBar = counselShares(counselElapsed, between.walk);
+  const counselLong = !unsure && counselling && counselBar.long;
   const big = [wide ? styles.countdownWide : styles.countdown, unsure && styles.countdownStale];
   // Instead of «сверх времени» on a screen that does not know.
   const unsureLine = unsure ? <Text style={[styles.stateLine, styles.unsureLine]}>{t('conduct.live.unsure')}</Text> : null;
@@ -2032,6 +2102,25 @@ export default function ConductScreen({
           {t('conduct.counsel.took', { time: mmss(run.spent[run.index] ?? 0) })}
         </Text>
         <Text style={[...big, counselLong && styles.toneSoon]}>{mmss(counselElapsed)}</Text>
+        <View style={styles.counselBar}>
+          <View style={[styles.counselPiece, { flex: 1 }]}>
+            <View style={styles.counselTrack}>
+              <View style={[styles.counselFill, { width: `${Math.round(counselBar.walk * 100)}%`, backgroundColor: '#64748b' }]} />
+            </View>
+            <Text style={styles.counselWord}>{t('conduct.counsel.walk')}</Text>
+          </View>
+          <View style={[styles.counselPiece, { flex: 3 }]}>
+            <View style={styles.counselTrack}>
+              <View
+                style={[
+                  styles.counselFill,
+                  { width: `${Math.round(counselBar.minute * 100)}%`, backgroundColor: counselLong ? '#d97706' : '#0369a1' },
+                ]}
+              />
+            </View>
+            <Text style={styles.counselWord}>{t('conduct.counsel.minute')}</Text>
+          </View>
+        </View>
         {counselLong ? <Text style={[styles.stateLine, styles.toneSoon]}>{t('conduct.counsel.long')}</Text> : null}
         {unsureLine}
         <Text style={styles.planned}>{t('conduct.counsel.note')}</Text>
@@ -2463,7 +2552,13 @@ export default function ConductScreen({
   // The one who ran a hanging run finishes it on the timekeeper's screen.
   if (!practice && onStage && !ownHanging) {
     const whoName = live?.controllerName ?? roles?.timekeeperName ?? null;
-    const who = !watching
+    const lostAt = controllerGone && live ? Date.parse(live.controllerSeenAt) - offset : liveQuery.dataUpdatedAt;
+    const who = lost
+      ? {
+          text: t(controllerGone ? 'conduct.stage.keeperLost' : 'conduct.stage.linkLost', { time: clockOf(new Date(lostAt)) }),
+          tone: 'lost' as const,
+        }
+      : !watching
       ? { text: t('conduct.stage.youRun'), tone: 'mine' as const }
       : whoName
         ? {
@@ -2473,7 +2568,9 @@ export default function ConductScreen({
         : null;
     const banner = watchingRehearsal
       ? t('conduct.practice.stageBanner')
-      : watching && hanging && hangingSince !== null
+      : lost && !unsure
+        ? null
+        : watching && hanging && hangingSince !== null
         ? t('conduct.hanging.watch', { time: clockOf(new Date(hangingSince)) })
         : watching && offline
         ? t('conduct.live.offlineWatch', { time: clockOf(new Date(liveQuery.dataUpdatedAt)) })
@@ -2503,12 +2600,13 @@ export default function ConductScreen({
         clock={stageClock}
         who={who}
         banner={banner}
-        phase={!started ? 'before' : counselling ? 'counsel' : entering ? 'entrance' : 'part'}
+        phase={!started ? 'before' : projected ? 'projected' : knownCounsel || counselling ? 'counsel' : entering ? 'entrance' : 'part'}
         startAt={meetingTime}
         untilStart={!started ? untilStartSec(meetingTime, meetingDay, now) : null}
-        current={stagePart(current)}
+        current={stagePart(projected ? segments[projected.index] : current)}
+        until={projected ? clockOf(new Date(projected.endsAtMs)) : null}
         counselFor={
-          counselling
+          knownCounsel || counselling
             ? (() => {
                 const sp = stagePart(current);
                 return sp
@@ -2516,7 +2614,7 @@ export default function ConductScreen({
                       title: sp.title,
                       person: sp.person,
                       lesson: sp.lesson ?? null,
-                      share: current && current.counselMin > 0 ? counselElapsed / (current.counselMin * 60) : undefined,
+                      bar: current && current.counselMin > 0 ? counselBar : undefined,
                     }
                   : null;
               })()
@@ -2525,12 +2623,12 @@ export default function ConductScreen({
         leftSec={left}
         unsure={unsure}
         paused={pausedText}
-        next={stagePart(!started ? segments[0] : next)}
-        then={counselling ? null : stagePart(!started ? segments[1] : afterNext)}
-        endsAt={started ? endsAtAdj : null}
+        next={stagePart(!started ? segments[0] : projected ? segments[projected.index + 1] : next)}
+        then={counselling || knownCounsel ? null : stagePart(!started ? segments[1] : projected ? segments[projected.index + 2] : afterNext)}
+        endsAt={projectedEndMs !== null ? clockOf(new Date(projectedEndMs)) : started ? endsAtAdj : null}
         plannedEnd={plannedEnd}
         drift={
-          started
+          started && !projected
             ? stageCatchingUp(correction, shownDriftSec)
               ? // On the stage only the word and the figure: the cuts stand on
                 // the parts themselves (23 November 2026: the whole line
@@ -2817,6 +2915,11 @@ const styles = StyleSheet.create({
   // R-74: «с поправкой −0:30» under a flexible part's countdown, and the lag line.
   flexLine: { color: '#0369a1', fontSize: 15 },
   flexNote: { textAlign: 'center', fontSize: 13.5, fontFamily: 'Manrope_500Medium', color: '#475569', marginTop: 4 },
+  counselBar: { flexDirection: 'row', gap: 6, marginTop: 6, marginBottom: 8 },
+  counselPiece: { gap: 4 },
+  counselTrack: { height: 10, borderRadius: 5, backgroundColor: '#dbe4ee', overflow: 'hidden' },
+  counselFill: { height: 10, borderRadius: 5 },
+  counselWord: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#52637a' },
   counselCard: { backgroundColor: '#f0f9ff', borderColor: '#bae6fd' },
   planned: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#64748b' },
 

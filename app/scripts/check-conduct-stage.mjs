@@ -43,6 +43,68 @@ check('amber: a minute on parts of five minutes and more, thirty seconds on shor
   assert.equal(S.stageTone(-1, 4), 'over');
 });
 
+check('a meeting run exactly to the programme reads the same from the first part to the last (R-81)', () => {
+  // Songs by their recording, ten walks of 20 s, four counsels of 92 s.
+  const avg = { prayer: 92, songLead: 18, walk: 20, counsel: 92 };
+  const b = S.betweenSec(avg);
+  const seg = (key, min, student, comes) => ({
+    walkSec: comes ? b.walk : 0,
+    lenSec: S.songStepSec(key, 151, avg) ?? min * 60 + (student ? b.counsel : 0),
+  });
+  const steps = [
+    seg('midweek_opening_prayer', 5),
+    seg('midweek_opening_words', 1),
+    seg('treasures_talk', 10, false, true),
+    seg('spiritual_gems', 10, false, true),
+    seg('bible_reading', 4, true, true),
+    seg('apply_yourself_1', 3, true, true),
+    seg('apply_yourself_2', 4, true, true),
+    seg('apply_yourself_3', 5, true, true),
+    seg('mid_song', 5),
+    seg('living_christians_1', 8, false, true),
+    seg('living_christians_2', 7, false, true),
+    seg('cbs_conductor', 30, false, true),
+    seg('midweek_closing_words', 3, false, true),
+    seg('midweek_closing_prayer', 6),
+  ];
+  const len = (s) => s.walkSec + s.lenSec;
+  const whole = steps.reduce((n, s) => n + len(s), 0);
+  let gone = 0;
+  for (let i = 0; i < steps.length; i++) {
+    const forecast = gone + steps.slice(i).reduce((n, s) => n + len(s), 0);
+    assert.equal(forecast, whole, `step ${i}`);
+    gone += len(steps[i]);
+  }
+  assert.ok(Math.abs(whole - 105 * 60) < 60, `within a minute of the programme: ${whole - 105 * 60}`);
+  // A congregation that has measured nothing yet.
+  assert.deepEqual(S.betweenSec(null), { walk: 20, counsel: 80 });
+  assert.deepEqual(S.betweenSec({ walk: 0, counsel: null }), { walk: 0, counsel: 80 });
+});
+
+check('the counsel: the chairman comes up, then his minute', () => {
+  assert.deepEqual(S.counselShares(0, 20), { walk: 0, minute: 0, long: false });
+  assert.deepEqual(S.counselShares(10, 20), { walk: 0.5, minute: 0, long: false });
+  assert.deepEqual(S.counselShares(50, 20), { walk: 1, minute: 0.5, long: false });
+  assert.deepEqual(S.counselShares(80, 20), { walk: 1, minute: 1, long: false });
+  assert.equal(S.counselShares(81, 20).long, true);
+  assert.deepEqual(S.counselShares(30, 0), { walk: 1, minute: 0.5, long: false });
+});
+
+check('with the link lost the meeting goes on by its forecast once the part is up', () => {
+  const steps = [
+    { walkSec: 0, lenSec: 600 },
+    { walkSec: 20, lenSec: 240 },
+    { walkSec: 0, lenSec: 170 },
+  ];
+  const T0 = 1_000_000;
+  assert.equal(S.projectRun(steps, 0, T0, T0 - 1), null, 'the part still has time');
+  assert.deepEqual(S.projectRun(steps, 0, T0, T0), { index: 1, endsAtMs: T0 + 260_000 });
+  assert.deepEqual(S.projectRun(steps, 0, T0, T0 + 259_999), { index: 1, endsAtMs: T0 + 260_000 });
+  assert.deepEqual(S.projectRun(steps, 0, T0, T0 + 260_000), { index: 2, endsAtMs: T0 + 430_000 });
+  assert.equal(S.projectRun(steps, 0, T0, T0 + 430_000), null, 'the meeting must be over: nothing is known');
+  assert.equal(S.projectRun(steps, 2, T0, T0 + 1), null);
+});
+
 check('the time to the start, on the meeting day; late is negative', () => {
   const at = new Date(2026, 9, 21, 18, 57, 17).getTime();
   assert.equal(S.untilStartSec('19:00', '2026-10-21', at), 163);
