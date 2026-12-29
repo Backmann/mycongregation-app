@@ -45,7 +45,7 @@ export function GuestStaysCard({
   const { t } = useTranslation();
   const qc = useQueryClient();
   const say = useMutation({
-    mutationFn: (stays: boolean | null) => conductLiveApi.guestStays(week, stays),
+    mutationFn: (stays: boolean | null) => conductLiveApi.guestStays(week, stays, closing.about),
     onSettled: () =>
       Promise.all([
         refreshProgramme(qc),

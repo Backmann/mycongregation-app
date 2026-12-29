@@ -7928,8 +7928,8 @@ export const conductLiveApi = {
     );
   },
   /** Whether the guest speaker stays for the closing prayer (R-87); null — not known after all. */
-  async guestStays(weekStartDate: string, stays: boolean | null): Promise<{ stays: boolean | null }> {
-    const { data } = await api.put<{ stays: boolean | null }>("/conduct-live/guest-stays", { weekStartDate, stays });
+  async guestStays(weekStartDate: string, stays: boolean | null, about: string): Promise<{ stays: boolean | null }> {
+    const { data } = await api.put<{ stays: boolean | null }>("/conduct-live/guest-stays", { weekStartDate, stays, about });
     return data;
   },
   /** «Взять ведение»: from now on this device's taps count. */

@@ -74,6 +74,7 @@ check('he leaves and nobody is chosen: said as it is', () => {
 check('another guest came: the answer about the first is no answer', () => {
   const other = guest({ speakerName: 'Guest Two', talkExchangeId: 'e2', visitingSpeakerId: null });
   assert.equal(closingPrayerOf([other, said(false)]).stays, null);
+  assert.equal(closingPrayerOf([other, said(false)]).about, 'e2:');
   assert.equal(line(other, said(false)), 'closingPrayer.either(Guest Two|Second Brother)');
 });
 check('our own speaker prays himself, unless another is named', () => {

@@ -36,6 +36,8 @@ export type ClosingPrayer =
       secondId: string | null;
       /** Said on the day: he stays, he leaves; null — nobody has said. */
       stays: boolean | null;
+      /** Which guest it is: an answer is given about him and no other. */
+      about: string;
     }
   | { who: 'ours'; speakerId: string };
 
@@ -59,6 +61,7 @@ export function closingPrayerOf(rows: readonly PrayerRow[]): ClosingPrayer | nul
     from: talk.speakerCongregation?.trim() || null,
     secondId: prayer.publisherId ?? null,
     stays: typeof prayer.speakerStays === 'boolean' && prayer.speakerStaysFor === about ? prayer.speakerStays : null,
+    about,
   };
 }
 

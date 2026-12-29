@@ -7379,7 +7379,8 @@
       "SPECIAL_MEETING_OWN": "A special meeting is changed on its visit’s page.",
       "SPECIAL_MEETING_LATE": "The meeting is over: only an administrator can enter it afterwards.",
       "CART_ALREADY_OFF": "This time is already called off.",
-      "CLOSING_PRAYER_NO_GUEST": "No visiting speaker says the closing prayer at this meeting."
+      "CLOSING_PRAYER_NO_GUEST": "No visiting speaker says the closing prayer at this meeting.",
+      "CLOSING_PRAYER_OTHER_GUEST": "The speaker has just been replaced. Look at the name and answer about him."
     }
   },
   "stage": {
