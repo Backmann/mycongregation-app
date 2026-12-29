@@ -58,7 +58,7 @@ export function linkLost(input: {
 }
 
 /** The run's fields that are moments, not durations. */
-const MOMENTS = ['startedAt', 'counselFrom', 'enteringFrom', 'meetingStartedAt', 'pausedAt', 'finishedAt', 'heldFrom'] as const;
+const MOMENTS = ['startedAt', 'counselFrom', 'enteringFrom', 'meetingStartedAt', 'pausedAt', 'finishedAt', 'heldFrom', 'releasedAt'] as const;
 
 /** What goes to the server: the run without the device's own bookkeeping. */
 export type WireState = Omit<RunState, 'prev' | 'pending' | 'saved' | 'link'> & { v: 1 };
@@ -115,6 +115,7 @@ export function fromWire(raw: unknown, offsetMs: number): RunState | null {
         : null,
     missed: strs(o.missed),
     heldFrom: shift(o.heldFrom, -offsetMs),
+    releasedAt: shift(o.releasedAt, -offsetMs),
     prev: null,
   };
 }
@@ -123,9 +124,9 @@ export function fromWire(raw: unknown, offsetMs: number): RunState | null {
  * The latest moment a run records — its last tap, near enough: a part begun,
  * a pause, a counsel, «Ещё не начинаем», the end. Null for a run not begun.
  */
-export function lastMoment(s: Pick<RunState, 'startedAt' | 'counselFrom' | 'enteringFrom' | 'heldFrom' | 'meetingStartedAt' | 'pausedAt' | 'finishedAt' | 'starts'>): number | null {
+export function lastMoment(s: Pick<RunState, 'startedAt' | 'counselFrom' | 'enteringFrom' | 'heldFrom' | 'releasedAt' | 'meetingStartedAt' | 'pausedAt' | 'finishedAt' | 'starts'>): number | null {
   let best: number | null = null;
-  for (const m of [s.startedAt, s.counselFrom, s.enteringFrom ?? null, s.heldFrom ?? null, s.meetingStartedAt, s.pausedAt, s.finishedAt, ...(s.starts ?? [])]) {
+  for (const m of [s.startedAt, s.counselFrom, s.enteringFrom ?? null, s.heldFrom ?? null, s.releasedAt ?? null, s.meetingStartedAt, s.pausedAt, s.finishedAt, ...(s.starts ?? [])]) {
     if (typeof m === 'number' && Number.isFinite(m) && (best === null || m > best)) best = m;
   }
   return best;

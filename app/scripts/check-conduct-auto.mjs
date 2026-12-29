@@ -81,7 +81,8 @@ check('whoever comes late is asked what is on — once the first step is over', 
   assert.equal(phase(at(19, 3), { openedAtMs: at(19, 3) }), 'first');
   assert.equal(phase(at(19, 5), { openedAtMs: at(19, 5) }), 'ask');
   assert.equal(phase(at(20, 0), { openedAtMs: at(20, 0) }), 'ask');
-  assert.equal(phase(at(20, 45), { openedAtMs: at(20, 45) }), 'ended');
+  assert.equal(phase(at(20, 46), { openedAtMs: at(20, 46) }), 'ask', 'the evening runs over: still asked');
+  assert.equal(phase(at(21, 0), { openedAtMs: at(21, 0) }), 'ended');
 });
 
 check('whoever watches goes by the programme from the first second to the last', () => {
@@ -202,6 +203,17 @@ check('missed in his counsel: the student’s own minutes stay', () => {
   assert.equal(j.spent[4], 236);
   assert.equal(j.counsel[4], null);
   assert.equal(j.counselFrom, null);
+  // Straight on to the next: the counsel ended now, and no walk is made up of it.
+  assert.equal(jump(s, 5, 'now', at(19, 31, 30)).counsel[4], 90);
+  assert.deepEqual(jump(s, 5, 'now', at(19, 31, 30)).missed, []);
+});
+
+check('«Всё же начать» on another device is later than the hold it lets go', () => {
+  const held = { ...R.EMPTY_RUN, heldFrom: at(18, 50) };
+  const freed = L.fromWire(L.toWire({ ...R.EMPTY_RUN, releasedAt: at(18, 51) }, 4000), 4000);
+  assert.equal(freed.heldFrom, null);
+  assert.equal(L.keptRunIsNewer(held, freed), false);
+  assert.equal(L.keptRunIsNewer({ ...held, heldFrom: at(18, 52) }, freed), true, 'held again');
 });
 
 check('when it may have begun: never in the future, never before what is known', () => {
@@ -260,10 +272,25 @@ check('the result: no seconds, no difference, no curve for what nobody timed', (
   assert.deepEqual(r.sections, [{ section: 'treasures', plannedSec: 600, actualSec: 640 }]);
 });
 
-check('the link: how often and how long', () => {
-  const one = A.addDrop(null, at(19, 10), at(19, 10, 40));
-  assert.deepEqual(one, { n: 1, sec: 40 });
-  assert.deepEqual(A.addDrop(one, at(19, 30), at(19, 31)), { n: 2, sec: 100 });
+check('the link: only what is known to have failed, never a phone asleep', () => {
+  const play = (looks) => {
+    let cur = null;
+    const out = [];
+    for (const [t, failing] of looks) {
+      const r = A.tickDrop(cur, failing, t);
+      cur = r.cur;
+      if (r.over !== null) out.push(r.over);
+    }
+    return out;
+  };
+  const secs = (from, n, failing) => Array.from({ length: n }, (_, i) => [from + i * 1000, failing]);
+  assert.deepEqual(play([...secs(0, 41, true), [41_000, false]]), [41]);
+  assert.deepEqual(play([...secs(0, 6, true), [6000, false]]), [], 'one lost ask is no lost link');
+  // Asleep for six hours, one failed ask on waking.
+  assert.deepEqual(play([[0, false], [6 * 3600_000, true], [6 * 3600_000 + 1000, false]]), []);
+  // Asleep in the middle of a stretch: the sleep is not counted.
+  assert.deepEqual(play([...secs(0, 21, true), ...secs(3600_000, 5, true), [3605_000, false]]), [28]);
+  assert.deepEqual(A.addDrop(A.addDrop(null, 40), 60), { n: 2, sec: 100 });
 });
 
 console.log(`conduct-auto: ${n} groups ok`);

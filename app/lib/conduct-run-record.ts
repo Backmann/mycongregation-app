@@ -150,6 +150,8 @@ export interface RunState {
    * runs kept before it had none.
    */
   heldFrom?: number | null;
+  /** «Всё же начать в 19:00»: when the hold was let go — later than it. */
+  releasedAt?: number | null;
   /** How this device's link to the server did while it ran the meeting. */
   link?: { n: number; sec: number } | null;
   /** The state before the last tap, for «Вернуть». One step, never a chain. */
@@ -179,6 +181,7 @@ export const EMPTY_RUN: RunState = {
   changed: null,
   missed: [],
   heldFrom: null,
+  releasedAt: null,
   link: null,
   prev: null,
 };
@@ -346,6 +349,7 @@ export function readRunRecord(
     state.starts = moments(state.starts);
     state.enteringFrom = isNum(state.enteringFrom) ? state.enteringFrom : null;
     state.heldFrom = isNum(state.heldFrom) ? state.heldFrom : null;
+    state.releasedAt = isNum(state.releasedAt) ? state.releasedAt : null;
     if (!Array.isArray(state.missed)) state.missed = [];
     if (state.pending === undefined) state.pending = null;
     if (v !== RUN_RECORD_VERSION) state = v2ToV3(state, now);

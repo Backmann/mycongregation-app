@@ -119,6 +119,8 @@ import { useMeetingMoves } from '../../../lib/useMeetingMoves';
 import { ConductPicker } from '../../../components/ConductPicker';
 import {
   addDrop,
+  tickDrop,
+  type DropUnderWay,
   autoPhase,
   autoRun,
   beganChoices,
@@ -126,7 +128,6 @@ import {
   isTryOut,
   jumpTo,
   moveStart,
-  PRESTART_MS,
   programmeAt,
   programmeStartMs,
   programmeSteps,
@@ -684,9 +685,16 @@ export default function ConductScreen({
   // ends by itself, and the screen turns to the meeting.
   const [rehearsalCut, setRehearsalCut] = useState(false);
   const practising = !!practice;
+  const practiceBegan = useRef<number | null>(null);
   const startsAtLocal = meeting?.held && meetingDay === formatDateISO(new Date()) ? programmeStartMs(meeting.time, meetingDay, serverClockOffset()) : null;
   useEffect(() => {
-    if (!practising || startsAtLocal === null) return;
+    if (!practising) {
+      practiceBegan.current = null;
+      return;
+    }
+    practiceBegan.current ??= Date.now();
+    // One begun once the meeting is over is let be.
+    if (startsAtLocal === null || practiceBegan.current >= startsAtLocal) return;
     const id = setTimeout(
       () => {
         setPractice(null);
@@ -718,7 +726,9 @@ export default function ConductScreen({
   // out for itself — with no signal too — and nothing is written until
   // somebody taps.
   const startMs =
-    !watchingRehearsal && meeting?.held && meetingDay === formatDateISO(new Date())
+    // Not before the events are known (or cannot be): a convention week would
+    // seem to have its meeting.
+    !watchingRehearsal && (!!eventsQuery.data || eventsQuery.isError || liveGaveUp) && meeting?.held && meetingDay === formatDateISO(new Date())
       ? programmeStartMs(meeting.time, meetingDay, offset)
       : null;
   const autoSteps = useMemo(
@@ -880,6 +890,15 @@ export default function ConductScreen({
     const id = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(id);
   }, [stageClockOn, ticking]);
+  // THE HOUR MUST COME ON AN OPEN SCREEN (review, 29 December 2026): one that
+  // shows the result of a try-out has no clock of its own going, and stood on
+  // it past the start.
+  const slowClock = startMs !== null && !ticking && !stageClockOn;
+  useEffect(() => {
+    if (!slowClock) return;
+    const id = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(id);
+  }, [slowClock]);
   // «Проверить экран» runs on its own clock.
   useEffect(() => {
     if (check === null) return;
@@ -1002,28 +1021,29 @@ export default function ConductScreen({
   const controllerGone =
     !!live &&
     !live.mine &&
+    // Nobody runs a meeting not begun: whoever held it, or tried it out, may be away.
+    !claimable &&
     !offline &&
     !runEnded &&
     // As of the last answer: one kept from before says nothing of now.
     isSilent(live.controllerSeenAt, liveQuery.dataUpdatedAt + offset);
   const lost = watching && !!live && run.meetingStartedAt !== null && !runEnded && (offline || controllerGone);
   // HOW THE HALL'S WI-FI DID (R-84): each stretch the running device had no
-  // link, counted into the result — a number, no names.
-  const noLink =
-    !watching && !practice && canRun && state.meetingStartedAt !== null && state.finishedAt === null && (liveData ? offline : !heard);
-  const noLinkSince = useRef<number | null>(null);
+  // link, counted into the result — a number, no names (tickDrop).
+  const drop = useRef<DropUnderWay | null>(null);
+  const runsHere = !watching && !practice && canRun && state.meetingStartedAt !== null && state.finishedAt === null;
+  const askFails = liveQuery.fetchStatus === 'paused' || liveQuery.errorUpdatedAt > liveQuery.dataUpdatedAt;
   useEffect(() => {
-    if (noLink) {
-      noLinkSince.current = Math.max(liveQuery.dataUpdatedAt, openedAt, state.meetingStartedAt ?? 0);
+    if (!runsHere) {
+      drop.current = null;
       return;
     }
-    const from = noLinkSince.current;
-    noLinkSince.current = null;
-    if (from === null || state.meetingStartedAt === null) return;
-    apply({ ...state, link: addDrop(state.link, from, state.finishedAt ?? Date.now()) });
-    // Only when the link goes or comes back; the run is read as it is then.
+    const { cur, over } = tickDrop(drop.current, askFails, now);
+    drop.current = cur;
+    if (over !== null) apply({ ...state, link: addDrop(state.link, over) });
+    // Once a second; the run is read as it is then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [noLink]);
+  }, [now, askFails, runsHere]);
   const dueMs = current ? stepDueMs(current, run, stepSec(current), between.counsel, ENTRANCE_AUTO_MS) : null;
   // Everything below is worked out by this clock, not by `now`.
   const clk = workingClock(now, lost, dueMs);
@@ -1173,10 +1193,11 @@ export default function ConductScreen({
     }
     applyRun(begun);
   };
-  // WELL BEFORE THE HOUR, OR AFTER THE MEETING, «Начать сейчас» asks first
+  // BEFORE THE HOUR, OR AFTER THE MEETING, «Начать сейчас» asks first
   // (R-84): try-outs begun this way stood in the way of the meeting itself.
   const startNow = async () => {
-    const early = startMs !== null && Date.now() < startMs - PRESTART_MS;
+    // Even a minute before: a try-out begun at 18:46 and left was the meeting at 19:00.
+    const early = startMs !== null && Date.now() < startMs;
     if ((early || phase === 'ended') && meeting?.time) {
       const ok = await confirm({
         title: t(early ? 'conduct.auto.earlyTitle' : 'conduct.auto.lateTitle'),
@@ -1196,12 +1217,12 @@ export default function ConductScreen({
     if (othersWord) {
       // Said on another device: this one says that the meeting begins after all.
       void conductLiveApi
-        .take(week, kind, undefined, { state: toWire(EMPTY, 0) })
+        .take(week, kind, undefined, { state: toWire({ ...EMPTY, releasedAt: Date.now() }, serverClockOffset()) }, live?.updatedAt)
         .then(putLive)
         .catch(() => setTakeFailed(true));
       return;
     }
-    applyRun(EMPTY);
+    applyRun({ ...EMPTY, releasedAt: Date.now() });
   };
   // «Началась позже? Исправить»: while the first step runs since the hour.
   const [fixing, setFixing] = useState(false);
@@ -1287,8 +1308,7 @@ export default function ConductScreen({
     while (starts.length < nextIndex) starts.push(null);
     if (!last) starts.push(calls ? null : at);
     // Ended with no link: that stretch goes into the result with the rest.
-    const dropFrom = last ? noLinkSince.current : null;
-    if (last) noLinkSince.current = null;
+    const dropped = last && !practice ? tickDrop(drop.current, false, Date.now()).over : null;
     applyRun({
       ...run,
       index: nextIndex,
@@ -1304,7 +1324,7 @@ export default function ConductScreen({
       finishedAt: last ? at : null,
       saved: false,
       pending: null,
-      ...(dropFrom !== null && !practice ? { link: addDrop(run.link, dropFrom, at) } : {}),
+      ...(dropped !== null ? { link: addDrop(run.link, dropped) } : {}),
       prev: snapshot(run),
     });
   };
@@ -1441,7 +1461,8 @@ export default function ConductScreen({
     const wire = { ...toWire(state, serverClockOffset()), partMin: segments[state.index]?.minutes ?? null };
     (claimable
       ? // The first tap over a row in which the meeting is not begun.
-        conductLiveApi.take(week, kind, undefined, { state: wire })
+        // Only as it was last seen: he may have begun since.
+        conductLiveApi.take(week, kind, undefined, { state: wire }, live?.updatedAt)
       : conductLiveApi.put({ weekStartDate: week, epoch: live ? live.epoch : 0, state: wire }, kind)
     )
       .then((ans) => {
@@ -1535,10 +1556,11 @@ export default function ConductScreen({
 
   /** «Взять ведение»: the taps move to this device; the server refuses the other's. */
   const takeOver = async () => {
-    const who = live?.controllerName ?? (live ? null : roles?.timekeeperName) ?? null;
+    // Not begun: the first tap decides, so no promise about another's taps.
+    const who = claimable || !live ? null : live.controllerName;
     const ok = await confirm({
       title: t('conduct.live.takeTitle'),
-      body: live?.mineElsewhere
+      body: live?.mineElsewhere && !claimable
         ? t('conduct.live.takeBodyElsewhere')
         : who
           ? t('conduct.live.takeBody', { name: who })
@@ -2326,9 +2348,10 @@ export default function ConductScreen({
                   : { ok: false, text: t('conduct.auto.noStage') },
               ]
             : [{ ok: false, text: t('conduct.auto.noLink') }]),
-          awakeOk === false
-            ? { ok: false, text: t('conduct.auto.mayDarken') }
-            : { ok: true, text: t('conduct.auto.readyAwake') },
+          // Said only once it is known.
+          ...(awakeOk === null
+            ? []
+            : [awakeOk ? { ok: true, text: t('conduct.auto.readyAwake') } : { ok: false, text: t('conduct.auto.mayDarken') }]),
         ]
       : [];
 
@@ -2902,6 +2925,7 @@ export default function ConductScreen({
           lead={asked ? t('conduct.auto.askLead', { time: meetingTime ?? '' }) : t('conduct.auto.otherLead')}
           rows={asked ? pickRows : pickRows.filter((x) => x.index >= run.index)}
           programmeIndex={programmeAt(autoSteps, now)}
+          overrun={now >= autoSteps[autoSteps.length - 1].endMs}
           choicesOf={(index) => beganChoices({ index, steps: autoSteps, run: asked ? null : run, nowMs: now })}
           onPick={pickStep}
           onNotYet={asked ? hold : null}
@@ -2913,7 +2937,7 @@ export default function ConductScreen({
 
   // The one who ran a hanging run finishes it on the timekeeper's screen.
   if (!practice && onStage && !ownHanging) {
-    const whoName = live?.controllerName ?? roles?.timekeeperName ?? null;
+    const whoName = (claimable ? null : live?.controllerName) ?? roles?.timekeeperName ?? null;
     const lostAt = controllerGone && live ? Date.parse(live.controllerSeenAt) - offset : liveQuery.dataUpdatedAt;
     const who = lost
       ? {

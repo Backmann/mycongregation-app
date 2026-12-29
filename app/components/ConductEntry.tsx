@@ -7,7 +7,7 @@ import { conductLiveApi, conductRunsApi, meApi, meetingSettingsApi, serverClockO
 import { effectiveVersionFor } from '../lib/meeting-schedule';
 import { weekRules } from '../lib/week-rules';
 import { fromWire, isConductOverseer, lastMoment, runLeftHanging, wirePartMin } from '../lib/conduct-live';
-import { isTryOut, programmeStartMs } from '../lib/conduct-auto';
+import { HOLD_MS, isTryOut, programmeStartMs } from '../lib/conduct-auto';
 import { usePermissions } from '../lib/permissions';
 import { clock } from './ConductSummary';
 import { useAuth } from '../lib/auth';
@@ -394,7 +394,8 @@ export function liveCardOf(input: {
   if (
     today === meetingDay &&
     startMs !== null &&
-    nowMs >= startMs &&
+    // Held back on somebody's word: not begun yet.
+    nowMs >= (run?.heldFrom ? Math.max(startMs, run.heldFrom) + HOLD_MS : startMs) &&
     nowMs < startMs + CARD_BEGUN_MS &&
     (roles?.isTimekeeper || (roles?.isChairman && !roles.hasTimekeeper))
   )

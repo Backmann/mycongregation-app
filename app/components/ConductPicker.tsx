@@ -26,6 +26,7 @@ export function ConductPicker({
   lead,
   rows,
   programmeIndex,
+  overrun,
   choicesOf,
   onPick,
   onNotYet,
@@ -36,6 +37,8 @@ export function ConductPicker({
   rows: PickerRow[];
   /** Where the programme is now. */
   programmeIndex: number | null;
+  /** The programme's end has passed: the last parts are the likely ones. */
+  overrun: boolean;
   choicesOf: (index: number) => { kind: BeganKind; atMs: number }[];
   onPick: (index: number, choice: { kind: BeganKind; atMs: number }) => void;
   /** «Ещё не началась» — only before anybody has run it. */
@@ -50,7 +53,7 @@ export function ConductPicker({
 
   // Three before the programme's place and two after it: a meeting is rarely
   // further off, and a phone shows six without scrolling.
-  const near = programmeIndex ?? rows[0]?.index ?? 0;
+  const near = programmeIndex ?? (overrun ? rows[rows.length - 1] : rows[0])?.index ?? 0;
   const short = rows.filter((r) => r.index >= near - 3 && r.index <= near + 2);
   // Once chosen, only the chosen one: on a phone the second question and the
   // button must not lie below the edge.

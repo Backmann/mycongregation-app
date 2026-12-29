@@ -25,6 +25,8 @@ export const PRESTART_MS = 15 * 60_000;
 export const HOLD_MS = 15 * 60_000;
 /** «Ещё не начинаем» is offered this long before the start. */
 export const HOLD_FROM_MS = 60 * 60_000;
+/** An evening that runs over: the late keeper is still asked, this long past the end. */
+export const OVERRUN_MS = 15 * 60_000;
 /** The first step stays on a screen that was open, this long over its time. */
 export const FIRST_STEP_GRACE_MS = 3 * 60_000;
 
@@ -88,7 +90,8 @@ export function autoPhase(input: {
   const start = steps[0].startMs;
   if (input.heldFromMs !== null && nowMs < Math.max(start, input.heldFromMs) + HOLD_MS) return 'held';
   if (nowMs < start) return 'before';
-  if (nowMs >= steps[steps.length - 1].endMs) return 'ended';
+  const end = steps[steps.length - 1].endMs;
+  if (nowMs >= end + (input.watching ? 0 : OVERRUN_MS)) return 'ended';
   if (input.watching) return 'programme';
   // Whoever had the screen open is waiting for the prayer to end: he is not
   // asked what is on the moment the programme's five minutes are up.
@@ -188,7 +191,11 @@ export function jumpTo(
     // In his counsel the student's own part was timed; the counsel was not.
     if (!fresh && i === base.index && inCounsel(base)) {
       spent.push(base.spent[i] ?? 0);
-      counsel.push(null);
+      // Straight on to the next part, begun this moment: the counsel ended
+      // now, as with «Следующая». Otherwise nobody knows how long it was.
+      counsel.push(
+        index === i + 1 && input.kind === 'now' && base.counselFrom !== null ? Math.max(0, (atMs - base.counselFrom) / 1000) : null,
+      );
       starts.push(base.starts[i] ?? null);
       continue;
     }
@@ -218,6 +225,7 @@ export function jumpTo(
     saved: false,
     pending: null,
     heldFrom: null,
+    releasedAt: null,
     keys: [...keys],
     missed: keys.filter((k) => missed.has(k)),
     prev: snapshot(s),
@@ -230,8 +238,35 @@ export interface LinkStats {
   sec: number;
 }
 
+/** A stretch shorter than this is one lost ask, not a lost link (LIVE_STALE_MS). */
+export const DROP_FROM_MS = 12_000;
+/** No more than this counts between two looks: the phone slept, or the tab was hidden. */
+const TICK_CAP_MS = 2500;
+
+/** A stretch under way: how long the link is known to have failed. */
+export interface DropUnderWay {
+  ms: number;
+  lastMs: number;
+}
+
+/**
+ * One look, once a second. `failing` — an ask has failed since the last good
+ * answer, or the device says it is offline; an old answer alone is not that:
+ * a phone asleep in a pocket asks nothing, and that says nothing of the Wi-Fi
+ * (review, 29 December 2026). `over` — the stretch has just ended, with its
+ * seconds, if it was long enough to count.
+ */
+export function tickDrop(
+  cur: DropUnderWay | null,
+  failing: boolean,
+  nowMs: number,
+): { cur: DropUnderWay | null; over: number | null } {
+  const ms = cur ? cur.ms + Math.min(TICK_CAP_MS, Math.max(0, nowMs - cur.lastMs)) : 0;
+  if (failing) return { cur: { ms, lastMs: nowMs }, over: null };
+  return { cur: null, over: cur && ms >= DROP_FROM_MS ? Math.round(ms / 1000) : null };
+}
+
 /** One more stretch, over. */
-export function addDrop(a: LinkStats | null | undefined, fromMs: number, toMs: number): LinkStats {
-  const sec = Math.max(0, Math.round((toMs - fromMs) / 1000));
+export function addDrop(a: LinkStats | null | undefined, sec: number): LinkStats {
   return { n: (a?.n ?? 0) + 1, sec: (a?.sec ?? 0) + sec };
 }

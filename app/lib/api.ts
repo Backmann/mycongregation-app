@@ -7919,6 +7919,11 @@ export const conductLiveApi = {
     rehearsal?: { state: unknown },
     /** The meeting as THIS device counted it with no signal goes on (R-82). */
     own?: { state: unknown },
+    /**
+     * A first tap over a row not begun (R-84): the row's updatedAt as last
+     * seen. 409 if it has changed — somebody began meanwhile.
+     */
+    seenUpdatedAt?: string,
   ): Promise<ConductLiveAnswer> {
     const device = await deviceId();
     return timed(() =>
@@ -7928,6 +7933,7 @@ export const conductLiveApi = {
           : { weekStartDate, deviceId: device }),
         // A rehearsal begun on this device: its row is taken with its run.
         ...(rehearsal ? { practice: true, state: rehearsal.state } : { practice: false, ...(own ? { state: own.state } : {}) }),
+        ...(seenUpdatedAt ? { seenUpdatedAt } : {}),
       }),
     );
   },
