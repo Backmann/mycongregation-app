@@ -483,7 +483,10 @@ export function AssignmentForm({
     partDef?.requiredAssistantCapability ??
     partDef?.requiredCapability;
   const requiredSkillLabel = requiredCap
-    ? t(`capabilities.items.${requiredCap}`)
+    ? // The mark is named after the opening prayer; at the closing one it misled.
+      form.partKey === CLOSING_PRAYER_PART
+      ? t("closingPrayer.mark")
+      : t(`capabilities.items.${requiredCap}`)
     : null;
 
   // Equivalent keys for "last did this part" suggestions: the whole
@@ -922,6 +925,7 @@ export function AssignmentForm({
 
         {closing ? (
           <FormSection title={t("closingPrayer.formByProgramme")}>
+            <View style={rp.prayerBox}>
             <Text style={rp.prayerName}>
               {closing.who === "guest"
                 ? [closing.guest, closing.from].filter(Boolean).join(" · ")
@@ -930,6 +934,7 @@ export function AssignmentForm({
             <Text style={rp.note}>
               {t(closing.who === "guest" ? "closingPrayer.formAlways" : "closingPrayer.formOurs")}
             </Text>
+            </View>
           </FormSection>
         ) : null}
 
@@ -1493,6 +1498,7 @@ const styles = StyleSheet.create({
  * было видно целиком, не листая файл на тысячу строк.
  */
 const rp = StyleSheet.create({
+  prayerBox: { paddingTop: 2, paddingBottom: 12, gap: 2 },
   prayerName: { fontSize: 17, lineHeight: 24, fontFamily: "Manrope_700Bold", color: "#0f172a" },
   /** Шапка окна: значок и название, чтобы панель читалась как отдельное дело. */
   head: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 2 },

@@ -118,7 +118,7 @@ import { NoAccess } from '../../../components/NoAccess';
 import { useMeetingMoves } from '../../../lib/useMeetingMoves';
 import { ConductPicker } from '../../../components/ConductPicker';
 import { GuestStaysCard } from '../../../components/ClosingPrayer';
-import { closingPrayerOf, prayerLine } from '../../../lib/closing-prayer';
+import { closingPrayerOf, prayerLine, prayerPeople } from '../../../lib/closing-prayer';
 import {
   addDrop,
   tickDrop,
@@ -2789,6 +2789,19 @@ export default function ConductScreen({
   // ── THE CHAIRMAN'S SCREEN AT THE LECTERN (18 October 2026) ──────────────
   // components/ConductStage.tsx. On a device that watches the timekeeper's
   // taps, after «Взять ведение» from it, and in «Проверить экран».
+  /** The closing step at the weekend: whom the conductor announces (R-87). */
+  const closingPraysOn = (seg: RunSegment): StagePart['prays'] => {
+    const closing = weekend && seg.key === 'weekend_closing_prayer' ? closingPrayerOf(rows) : null;
+    if (!closing) return null;
+    const who = prayerPeople(closing, (id) => nameById.get(id));
+    const study = rows.find((a) => a.partKey === 'watchtower_conductor')?.publisherId;
+    const announcer = study ? nameById.get(study) : null;
+    return {
+      name: who.name ?? t('closingPrayer.nobody'),
+      second: who.second?.name ?? null,
+      announcer: announcer ? t('conduct.weekendRun.announcedBy', { name: announcer }) : null,
+    };
+  };
   const stagePart = (seg: RunSegment | null | undefined): StagePart | null => {
     if (!seg) return null;
     const row = seg.assignmentId ? byId.get(seg.assignmentId) : undefined;
@@ -2841,6 +2854,7 @@ export default function ConductScreen({
       songLen: v.songLen ?? null,
       setting: v.setting ?? null,
       lesson: row?.lesson ?? null,
+      prays: closingPraysOn(seg),
     };
   };
   const stageHeading = (() => {

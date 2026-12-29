@@ -10821,6 +10821,9 @@
     "stays": "The speaker stays to the end",
     "leaves": "The speaker leaves early",
     "change": "Change the answer",
-    "failed": "The answer was not saved. Check the connection and tap again."
+    "failed": "The answer was not saved. Check the connection and tap again.",
+    "ifLeaves": "if he leaves — {{name}}",
+    "mark": "Prayer",
+    "check": "Closing prayer — no second brother chosen in case the speaker leaves"
   }
 }
