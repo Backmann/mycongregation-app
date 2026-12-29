@@ -8803,7 +8803,10 @@
       "reviewTitle_other": "«Do not call» addresses to review: {{count}}",
       "reviewLead": "Noted two years ago. Decide whether to keep them.",
       "keep": "Keep for 2 years",
-      "reviewRule": "Without a decision the address stays, and so does this card. Every decision is written to the log."
+      "reviewRule": "Without a decision the address stays, and so does this card. Every decision is written to the log.",
+      "notOnMap": "not on the map",
+      "mapKey": "Do not call: the address is in the list below",
+      "partlyOnMap": "not all houses are on the map"
     },
     "card": {
       "title": "Territory card",

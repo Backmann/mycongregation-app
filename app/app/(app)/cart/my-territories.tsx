@@ -9,6 +9,8 @@ import { failsScreen } from '../../../lib/screen-failure';
 import { LoadFailure } from '../../../components/LoadFailure';
 import { TerritoryMap } from '../../../components/territories/TerritoryMap';
 import { OpenMapButton, ShareLink } from '../../../components/territories/MapLinks';
+import { useNoCallPlaces } from '../../../components/territories/useNoCallPlaces';
+import { NoCallKey } from '../../../components/territories/NoCallKey';
 import { meetingDay, MyMeetings } from '../../../components/territories/MyMeetings';
 import {
   AssignmentSheet,
@@ -255,6 +257,7 @@ function Item({
   // A business territory: its list to walk and mark (13 November 2026).
   const business = item.category === 'business';
   const businessesQ = useBusinesses(item.id, business);
+  const noCallMarks = useNoCallPlaces(item.id, item.noCalls.length);
 
   return (
     <View style={s.item}>
@@ -263,11 +266,12 @@ function Item({
           shapes={[{ id: item.id, number: item.number, geometry: item.geometry, tone: 'mine' }]}
           focus={item.id}
           height={300}
-          points={business ? pointsOf(businessesQ.data) : undefined}
+          points={[...(business ? pointsOf(businessesQ.data) : []), ...noCallMarks.points]}
         />
       ) : (
         <OpenMapButton assignmentId={a.id} />
       )}
+      <NoCallKey shown={noCallMarks.points.length > 0} />
 
       <View style={[cardStyles.card, s.card]}>
         <Text style={s.kicker}>
@@ -347,6 +351,7 @@ function Item({
             <Text key={n.id} style={s.address}>
               {n.address}
               {n.surname ? ` · ${n.surname}` : ''}
+              {noCallMarks.said.has(n.id) ? ` · ${noCallMarks.said.get(n.id)}` : ''}
             </Text>
           ))}
           <Text style={s.small}>{t('territories.my.noCallsRule')}</Text>
