@@ -117,6 +117,8 @@ import { tapSaved } from '../../../lib/haptics';
 import { NoAccess } from '../../../components/NoAccess';
 import { useMeetingMoves } from '../../../lib/useMeetingMoves';
 import { ConductPicker } from '../../../components/ConductPicker';
+import { GuestStaysCard } from '../../../components/ClosingPrayer';
+import { closingPrayerOf, prayerLine } from '../../../lib/closing-prayer';
 import {
   addDrop,
   tickDrop,
@@ -1854,6 +1856,9 @@ export default function ConductScreen({
       const closingNo =
         (weekendSongs.length > 1 ? numberIn(weekendSongs[weekendSongs.length - 1].partTitle) : null) ??
         numberIn(rows.find((a) => a.partKey === 'weekend_closing_prayer')?.partTitle);
+      // The guest who spoke, or the second brother when he has left (R-87).
+      const closing = closingPrayerOf(rows);
+      const whoPrays = closing ? prayerLine(closing, (id) => nameById.get(id), t) : person;
       const closingSong = closingNo ? t('conduct.weekendRun.songNo', { n: closingNo }) : null;
       return {
         label: closingSong ? t('conduct.weekendRun.closingSong', { song: closingSong }) : t('conduct.weekendRun.closing'),
@@ -1861,7 +1866,7 @@ export default function ConductScreen({
         person:
           [
             announcer ? t('conduct.weekendRun.announcedBy', { name: announcer }) : null,
-            person ? t('conduct.weekendRun.prayerBy', { name: person }) : null,
+            whoPrays ? t('conduct.weekendRun.prayerBy', { name: whoPrays }) : null,
           ]
             .filter(Boolean)
             .join(' · ') || null,
@@ -2696,6 +2701,27 @@ export default function ConductScreen({
   // Before the start it is the first step that comes.
   const early = phase === 'before' || phase === 'held';
   const upcoming = phase === 'ended' ? null : early ? current : next;
+  // «Докладчик остался?» (R-87): from the study on, to whoever runs the
+  // meeting here, until somebody has said; then the answer, to be changed.
+  const guestAsk = (() => {
+    if (!weekend || practice || meetingOver || beforeDay || finished || !roles?.mayRun) return null;
+    const at = phase === 'programme' && autoSteps ? programmeAt(autoSteps, now) : run.meetingStartedAt !== null ? run.index : null;
+    const study = segKeys.indexOf('watchtower_conductor');
+    if (at === null || study < 0 || at < study) return null;
+    const closing = closingPrayerOf(rows);
+    if (closing?.who !== 'guest') return null;
+    return (
+      <View style={{ marginTop: 16 }}>
+        <GuestStaysCard
+          week={week}
+          closing={closing}
+          secondName={closing.secondId ? (nameById.get(closing.secondId) ?? null) : null}
+          now
+        />
+      </View>
+    );
+  })();
+
   const upNext = upcoming ? (
     <View style={styles.nextCard}>
       <Text style={styles.overline}>{t(early ? 'conduct.stage.first' : 'conduct.next')}</Text>
@@ -3099,6 +3125,7 @@ export default function ConductScreen({
               «Председатель закончил» under it — the order of the evening. */}
           {wide ? null : announcementsHere}
           {ownHanging ? null : controls}
+          {guestAsk}
           {upNext}
         </View>
         {/* On a wide screen it takes the side column's top, beside the clock. */}

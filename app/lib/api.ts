@@ -630,6 +630,13 @@ export interface Assignment {
    * speaks (23 October 2026). The line shows that entry.
    */
   talkExchangeId?: string | null;
+  /**
+   * On the weekend's closing prayer (R-87): the guest speaker stays for it,
+   * or leaves; and which guest that was said of (lib/closing-prayer.ts).
+   * Absent from a server before 30 December 2026.
+   */
+  speakerStays?: boolean | null;
+  speakerStaysFor?: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -3148,6 +3155,8 @@ export interface ReadinessProgramme {
   total: number;
   /** Part keys still without a person — name them with getPartLabel. */
   missing: string[];
+  /** The closing prayer among the missing is the second brother's place (R-87). */
+  secondPrayer?: true;
   /**
    * The server says nothing about the programme to this reader (the duties
    * coordinator): the four fields above are empty on purpose.
@@ -4827,6 +4836,12 @@ export interface MyAssignmentItem {
   mapUrl?: string;
   congregationName?: string;
   asAssistant?: boolean;
+  /**
+   * The weekend's closing prayer (R-87): «second» — his only if the guest
+   * speaker does not stay; «free» — the guest stays; «too» — he gives the
+   * talk and prays at the end.
+   */
+  closingPrayer?: 'second' | 'free' | 'too';
   /** The other person in a pair, by name. */
   partnerName?: string;
   /**
@@ -7911,6 +7926,11 @@ export const conductLiveApi = {
         practice,
       }),
     );
+  },
+  /** Whether the guest speaker stays for the closing prayer (R-87); null — not known after all. */
+  async guestStays(weekStartDate: string, stays: boolean | null): Promise<{ stays: boolean | null }> {
+    const { data } = await api.put<{ stays: boolean | null }>("/conduct-live/guest-stays", { weekStartDate, stays });
+    return data;
   },
   /** «Взять ведение»: from now on this device's taps count. */
   async take(

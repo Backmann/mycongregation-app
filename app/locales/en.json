@@ -5106,7 +5106,8 @@
       "weekFrom": "From the week",
       "placeKind": "Where",
       "placeTyped": "Place",
-      "signupUntil": "Sign up by"
+      "signupUntil": "Sign up by",
+      "speakerStays": "Speaker stays to the end"
     },
     "noValue": "empty",
     "values": {
@@ -7377,7 +7378,8 @@
       "SPECIAL_MEETING_VISIT_GONE": "The visit itself was removed — bring it back first.",
       "SPECIAL_MEETING_OWN": "A special meeting is changed on its visit’s page.",
       "SPECIAL_MEETING_LATE": "The meeting is over: only an administrator can enter it afterwards.",
-      "CART_ALREADY_OFF": "This time is already called off."
+      "CART_ALREADY_OFF": "This time is already called off.",
+      "CLOSING_PRAYER_NO_GUEST": "No visiting speaker says the closing prayer at this meeting."
     }
   },
   "stage": {
@@ -10789,5 +10791,36 @@
       "place": "This address is outside our territories and will not be on the map."
     },
     "placeAsk": "There is no such house in our territories in this town."
+  },
+  "closingPrayer": {
+    "either": "{{guest}}; if he leaves — {{second}}",
+    "ifLeavesShort": "if the speaker leaves",
+    "ifLeavesLabel": "If the speaker leaves:",
+    "pick": "If he leaves — choose a brother",
+    "nobody": "no second brother chosen",
+    "missing": "second brother for the closing prayer",
+    "partSecond": "Closing prayer, if the speaker does not stay",
+    "mineSecond": "If the speaker does not stay. Please be ready.",
+    "mineFree": "The speaker stays — he will pray.",
+    "mineToo": "Closing prayer at the end of the meeting.",
+    "formByProgramme": "The speaker will pray",
+    "formAlways": "Always set. When the speaker changes, it changes here too.",
+    "formOurs": "Our own speaker prays himself. Choose a brother below only if someone else will pray.",
+    "formSection": "If the speaker does not stay",
+    "formField": "Brother from our congregation",
+    "ask": "Will the speaker stay to the end?",
+    "askNow": "Did the speaker stay?",
+    "yes": "Yes, he will",
+    "no": "No, he leaves",
+    "yesNow": "Yes, he did",
+    "noNow": "No, he left",
+    "ifNo": "If “No”, {{name}} will pray. His name will show on the stage screen.",
+    "ifNoNobody": "No second brother is chosen. If “No”, decide who will pray.",
+    "prays": "{{name}} will pray",
+    "decide": "Decide who will pray",
+    "stays": "The speaker stays to the end",
+    "leaves": "The speaker leaves early",
+    "change": "Change the answer",
+    "failed": "The answer was not saved. Check the connection and tap again."
   }
 }

@@ -1,4 +1,6 @@
 import { useBottomRoom } from "./Sheet";
+import { CLOSING_PRAYER_PART, closingPrayerOf } from "../lib/closing-prayer";
+import { useWeekRows } from "../lib/useWeekRows";
 import { KeyboardScroll } from "./KeyboardScroll";
 import { useEffect, useMemo, useState } from "react";
 import { confirm } from "./ConfirmHost";
@@ -237,7 +239,13 @@ export function AssignmentForm({
   const perms = usePermissions();
   const { canManageLocalNeeds } = perms;
   const [quickReplaceOpen, setQuickReplaceOpen] = useState(false);
-  const allPublishersQuery = useAllPublishers({ enabled: form.partKey === "public_talk_speaker" });
+  // The weekend's closing prayer: the speaker prays, this part is the second
+  // brother's (R-87). In the visit's week the overseer closes the meeting.
+  const weekRows = useWeekRows(form.weekStartDate, form.partKey === CLOSING_PRAYER_PART);
+  const closing = weekRows && !circuitOverseer ? closingPrayerOf(weekRows) : null;
+  const allPublishersQuery = useAllPublishers({
+    enabled: form.partKey === "public_talk_speaker" || closing?.who === "ours",
+  });
   /**
    * The repertoire of the speaker of this public talk (1 December 2026): our
    * brother's from his card, a guest's from his — the talk picker puts it
@@ -912,6 +920,19 @@ export function AssignmentForm({
           </FormSection>
         )}
 
+        {closing ? (
+          <FormSection title={t("closingPrayer.formByProgramme")}>
+            <Text style={rp.prayerName}>
+              {closing.who === "guest"
+                ? [closing.guest, closing.from].filter(Boolean).join(" · ")
+                : ((allPublishersQuery.data?.data ?? []).find((p) => p.id === closing.speakerId)?.displayName ?? "")}
+            </Text>
+            <Text style={rp.note}>
+              {t(closing.who === "guest" ? "closingPrayer.formAlways" : "closingPrayer.formOurs")}
+            </Text>
+          </FormSection>
+        ) : null}
+
         {!isCoTalk && !(isPublicTalkSpeaker && isCoWeek) && (
           <FormSection
             title={
@@ -919,6 +940,8 @@ export function AssignmentForm({
                 ? t("assignments.form.section.speaker")
                 : isPrayer && isCoWeek
                   ? t("assignments.form.section.prayer")
+                  : closing?.who === "guest"
+                    ? t("closingPrayer.formSection")
                   : t("assignments.form.section.assignment")
             }
           >
@@ -1029,7 +1052,7 @@ export function AssignmentForm({
             ) : (
               <>
                 <PublisherSelector
-                  label={t("assignments.form.field.publisher")}
+                  label={closing?.who === "guest" ? t("closingPrayer.formField") : t("assignments.form.field.publisher")}
                   value={form.publisherId}
                   onChange={(id) => {
                     update("publisherId", id);
@@ -1470,6 +1493,7 @@ const styles = StyleSheet.create({
  * было видно целиком, не листая файл на тысячу строк.
  */
 const rp = StyleSheet.create({
+  prayerName: { fontSize: 17, lineHeight: 24, fontFamily: "Manrope_700Bold", color: "#0f172a" },
   /** Шапка окна: значок и название, чтобы панель читалась как отдельное дело. */
   head: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 2 },
   title: { fontSize: 14.5, fontFamily: "Manrope_700Bold", color: "#0c4a6e" },

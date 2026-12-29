@@ -86,19 +86,25 @@ export function PrayerLine({
   time,
   label,
   name,
+  extra,
+  helper,
   mine,
 }: {
   time?: string | null;
   label: string;
   name?: string | null;
+  /** A guest speaker who prays: his congregation (R-87). */
+  extra?: string | null;
+  /** The second brother, for when the guest has left. */
+  helper?: Helper | null;
   mine?: boolean;
 }) {
   return (
-    <View style={[styles.partRow, mine && styles.mineRow]}>
+    <View style={[styles.partRow, (mine || helper?.mine) && styles.mineRow]}>
       <When time={time} />
       <View style={styles.partBody}>
         <Text style={styles.plainTitle}>{label}</Text>
-        <Person name={name} mine={mine} />
+        <Person name={name} extra={extra} helper={helper} mine={mine} />
       </View>
     </View>
   );

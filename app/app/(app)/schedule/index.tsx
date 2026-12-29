@@ -44,6 +44,7 @@ import { MeetingChangeNote } from "../../../components/MeetingChangeNote";
 import { WindowsLine, WindowsPlanDialog } from "../../../components/WindowsPlan";
 import { effectiveVersionFor } from "../../../lib/meeting-schedule";
 import { addDays, formatDateISO, parseISODate, startOfWeekMonday } from "../../../lib/dates";
+import { CLOSING_PRAYER_PART, closingPrayerOf, prayerPeople } from "../../../lib/closing-prayer";
 import { partDisplay } from "../../../lib/part-display";
 import { readerTitle } from "../../../lib/reader-titles";
 import { MEETING_LENGTH_MIN } from "../../../lib/home-digest";
@@ -1967,9 +1968,12 @@ function Meeting({
   }
 
   // What is yours — parts (not chairing: the line above already says it) and duties.
+  const closing = closingPrayerOf(parts);
   const myParts = parts
     .filter((p) => !CHAIR_KEYS.has(p.partKey) && (p.publisherId === me || p.assistantPublisherId === me))
     .map((p) => {
+      if (p.partKey === CLOSING_PRAYER_PART && closing?.who === "guest" && closing.stays !== false)
+        return t("closingPrayer.partSecond");
       const label = ROLE_KEYS.has(p.partKey) ? getPartLabel(p.partKey) : partDisplay(p.partKey, p.partTitle).label;
       // Helping is not taking the part: say so, as Home does.
       return p.publisherId !== me ? t("feed.mineAsAssistant", { part: label }) : label;
@@ -1997,7 +2001,7 @@ function Meeting({
         : p.assigned === 0
           ? { c: SOFT, s: t("feed.noneYet") }
           : p.missing.length <= 3
-            ? { c: WARN, s: t("feed.missing", { parts: p.missing.map((k) => partDisplay(k, null).label).join(", ") }) }
+            ? { c: WARN, s: t("feed.missing", { parts: p.missing.map((k) => (k === CLOSING_PRAYER_PART && p.secondPrayer ? t("closingPrayer.missing") : partDisplay(k, null).label)).join(", ") }) }
             : { c: WARN, s: t("feed.missingCount", { count: p.missing.length, total: p.total }) };
     const duties = t("feed.dutiesShort", { assigned: readiness.duties.assigned, total: readiness.duties.total });
     // «Not loaded» is already the row's own line; saying it again here was a
@@ -2327,7 +2331,24 @@ function Programme({
       out.push(<SongLine key={p.id} time={start} text={enrichSongRef(text, songTitles) ?? text} />);
     } else if (PRAYER_KEYS.has(p.partKey)) {
       const text = [enrichSongRef(shown.subtitle, songTitles), shown.label].filter(Boolean).join(" · ");
-      out.push(<PrayerLine key={p.id} time={start} label={text} name={person} mine={mine} />);
+      // The guest closes with prayer; behind him the second brother (R-87).
+      const closing = p.partKey === CLOSING_PRAYER_PART ? closingPrayerOf(parts) : null;
+      const people = closing ? prayerPeople(closing, name) : null;
+      out.push(
+        <PrayerLine
+          key={p.id}
+          time={start}
+          label={text}
+          name={people ? people.name : person}
+          extra={people?.from ?? null}
+          helper={
+            people?.second
+              ? { label: t("closingPrayer.ifLeavesShort"), name: people.second.name, mine: !!me && people.second.id === me }
+              : null
+          }
+          mine={people ? !!me && people.id === me : mine}
+        />,
+      );
     } else if (p.partKey === "public_talk_speaker") {
       // The talk's theme in full here too (10 November 2026: «когда плашка
       // раскрывается, тоже информация нужна») — the open sheet is read on its

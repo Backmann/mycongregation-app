@@ -115,6 +115,7 @@ import {
 } from "../../../lib/parts";
 import { isCongressEvent } from "../../../lib/week-rules";
 import { ConductLiveCard } from "../../../components/ConductEntry";
+import { GuestStaysHome } from "../../../components/ClosingPrayer";
 import { useCartSignupLine } from "../../../lib/useCartSignup";
 import { formatDayRange as cartDayRange } from "../../../lib/date-range";
 import { ChairAnnouncementsLine, useAnnouncementsToDecide } from "../../../components/announcements/HomeCard";
@@ -3589,6 +3590,7 @@ export default function HomeScreen() {
                 <ReportDone />
                 <ConductLiveCard />
                 <ConductLiveCard kind="weekend" />
+                <GuestStaysHome />
                 {next}
                 {weeklyCleaning}
                 {removedBlock}
@@ -3608,6 +3610,7 @@ export default function HomeScreen() {
               <ReportDone />
               <ConductLiveCard />
               <ConductLiveCard kind="weekend" />
+              <GuestStaysHome />
               {next}
               {weeklyCleaning}
               {removedBlock}
