@@ -78,11 +78,18 @@ export interface StageProps {
   /** The wall clock, «19:12». */
   clock: string;
   /** Who taps: «Время ведёт Лионель». */
-  who: { text: string; tone: 'live' | 'muted' | 'mine' } | null;
+  /** «lost»: the link is gone, the clock goes on (29 December 2026). */
+  who: { text: string; tone: 'live' | 'muted' | 'mine' | 'lost' } | null;
   /** A warning across the top: no connection to the server. */
   banner: string | null;
-  /** «entrance»: the next brother has been called up, his clock not begun. */
-  phase: 'before' | 'part' | 'counsel' | 'entrance';
+  /**
+   * «entrance»: the next brother has been called up, his clock not begun.
+   * «projected»: the link is lost and the known part is over — where the
+   * meeting must be by now, until `until`, with no countdown and no colour.
+   */
+  phase: 'before' | 'part' | 'counsel' | 'entrance' | 'projected';
+  /** «projected» only: «19:31». */
+  until?: string | null;
   /** Before the first tap. */
   startAt: string | null;
   untilStart: number | null;
@@ -93,10 +100,10 @@ export interface StageProps {
     person: string | null;
     lesson?: string | null;
     /**
-     * R-75: how much of the counsel's minute has gone, 0…1 and past it. A thin
-     * bar without numbers fills over the minute and turns amber after it.
+     * R-75, R-81: a thin bar without numbers — first the chairman's walk up,
+     * then his minute; past the minute it turns amber.
      */
-    share?: number;
+    bar?: { walk: number; minute: number; long: boolean };
   } | null;
   leftSec: number;
   /** The number cannot be trusted — grey, and words instead of a colour. */
@@ -345,6 +352,29 @@ export function ConductStage(p: StageProps) {
         <View style={s.track} />
       </View>
     );
+  } else if (p.phase === 'projected' && p.current) {
+    const size = Math.round(digits * 0.7);
+    main = (
+      <View style={s.mainCol}>
+        {p.current.section ? (
+          <View style={s.sectionRow}>
+            <View style={[s.sectionBar, { backgroundColor: p.current.sectionColor }]} />
+            <Text style={s.overline}>{p.current.section.toUpperCase()}</Text>
+          </View>
+        ) : null}
+        <Text style={s.title}>{p.current.title}</Text>
+        {p.current.song ? <Text style={s.song}>{quotedSong(t, p.current.song, p.current.songLen)}</Text> : null}
+        {p.current.person ? <Text style={s.person}>{p.current.person}</Text> : null}
+        <View style={{ flex: 1, minHeight: 16 }} />
+        <Text style={[s.digits, { fontSize: size, lineHeight: size * 1.1, color: C.textSoft }]} numberOfLines={1} adjustsFontSizeToFit>
+          {t('conduct.stage.until', { time: p.until ?? '' })}
+        </Text>
+        <View style={s.stateRow}>
+          <Text style={s.leftWord}>{t('conduct.stage.byForecast')}</Text>
+          <Text style={s.ofMinutes}>{t('conduct.stage.exactWithLink')}</Text>
+        </View>
+      </View>
+    );
   } else if (p.phase === 'counsel' && p.counselFor) {
     main = (
       <View style={s.counselBox}>
@@ -353,17 +383,28 @@ export function ConductStage(p: StageProps) {
         </Text>
         <Text style={s.counselWord}>{t('conduct.stage.counsel')}</Text>
         {p.counselFor.lesson ? <Text style={s.counselLesson}>{p.counselFor.lesson}</Text> : null}
-        {typeof p.counselFor.share === 'number' && !p.unsure ? (
-          <View style={s.counselTrack}>
-            <View
-              style={[
-                s.counselFill,
-                {
-                  width: `${Math.round(Math.min(1, Math.max(0, p.counselFor.share)) * 100)}%`,
-                  backgroundColor: p.counselFor.share >= 1 ? C.amber : '#38bdf8',
-                },
-              ]}
-            />
+        {p.counselFor.bar && !p.unsure ? (
+          <View style={s.counselBar}>
+            <View style={{ flex: 1 }}>
+              <View style={s.counselTrack}>
+                <View style={[s.counselFill, { width: `${Math.round(p.counselFor.bar.walk * 100)}%`, backgroundColor: C.muted }]} />
+              </View>
+              <Text style={s.counselPiece}>{t('conduct.stage.youComeUp')}</Text>
+            </View>
+            <View style={{ flex: 3 }}>
+              <View style={s.counselTrack}>
+                <View
+                  style={[
+                    s.counselFill,
+                    {
+                      width: `${Math.round(p.counselFor.bar.minute * 100)}%`,
+                      backgroundColor: p.counselFor.bar.long ? C.amber : '#38bdf8',
+                    },
+                  ]}
+                />
+              </View>
+              <Text style={s.counselPiece}>{t('conduct.counsel.minute')}</Text>
+            </View>
           </View>
         ) : null}
       </View>
@@ -601,7 +642,7 @@ export function ConductStage(p: StageProps) {
   );
 }
 
-function WhoPill({ who }: { who: { text: string; tone: 'live' | 'muted' | 'mine' } }) {
+function WhoPill({ who }: { who: { text: string; tone: 'live' | 'muted' | 'mine' | 'lost' } }) {
   const mine = who.tone === 'mine';
   return (
     <View style={[s.whoPill, mine && { backgroundColor: '#0c2f3a', borderColor: '#155e75' }]}>
@@ -609,6 +650,7 @@ function WhoPill({ who }: { who: { text: string; tone: 'live' | 'muted' | 'mine'
         style={[
           s.dot,
           who.tone === 'live' && { backgroundColor: C.live },
+          who.tone === 'lost' && { backgroundColor: C.amber },
           mine && { backgroundColor: C.mine },
           who.tone === 'muted' && { borderWidth: 2, borderColor: '#64748b' },
         ]}
@@ -724,7 +766,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 44,
   },
   counselWord: { fontFamily: 'Manrope_800ExtraBold', fontSize: 112, lineHeight: 120, color: '#a5d8e6', marginTop: 14 },
-  counselTrack: { height: 8, borderRadius: 4, backgroundColor: '#1e293b', marginTop: 36, overflow: 'hidden' },
+  counselBar: { flexDirection: 'row', gap: 6, marginTop: 36 },
+  counselPiece: { fontFamily: 'Manrope_600SemiBold', fontSize: 18, lineHeight: 26, color: C.muted, marginTop: 8 },
+  counselTrack: { height: 8, borderRadius: 4, backgroundColor: '#1e293b', overflow: 'hidden' },
   counselFill: { height: 8, borderRadius: 4 },
   counselLesson: { fontFamily: 'Manrope_600SemiBold', fontSize: 34, color: C.textMid, marginTop: 10 },
   nextCard: { backgroundColor: C.panel, borderWidth: 1, borderColor: C.line, borderRadius: 20, paddingVertical: 22, paddingHorizontal: 24 },

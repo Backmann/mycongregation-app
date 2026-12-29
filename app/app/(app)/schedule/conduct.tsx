@@ -44,7 +44,9 @@ import {
   runLeftHanging,
   LIVE_POLL_MS,
   toWire,
-  watchUnsure,
+  linkLost,
+  offlineRunStands,
+  wirePartMin,
 } from '../../../lib/conduct-live';
 import { usePermissions } from '../../../lib/permissions';
 import { useAuth } from '../../../lib/auth';
@@ -70,6 +72,11 @@ import {
   FLEX_FROM_SEC,
   flexKindOf,
   correctionOf,
+  betweenSec,
+  stepDueMs,
+  workingClock,
+  counselShares,
+  projectRun,
   quoteOnce,
   ownSecOf,
   startLagSec,
@@ -89,6 +96,7 @@ import {
 import { resolveSubsection, SUBSECTIONS } from '../../../lib/parts';
 import {
   EMPTY_RUN as EMPTY,
+  ENTRANCE_AUTO_MS,
   inCounsel,
   isExpiredRecord,
   beginPart,
@@ -163,6 +171,14 @@ import { useMeetingMoves } from '../../../lib/useMeetingMoves';
  * With no answer from the server at all, the screen runs on the device as
  * before — the meeting does not wait for the network (lib/conduct-live.ts).
  */
+
+/** What is read of a kept duty: whose place it is, and which. */
+interface KeptDuty {
+  weekStartDate: string;
+  eventType: string;
+  dutyType: string;
+  publisherId: string | null;
+}
 
 /** An HTTP status out of a failed request, if there was one. */
 function statusOf(e: unknown): number | undefined {
@@ -280,6 +296,8 @@ export default function ConductScreen({
     queryFn: () =>
       assignmentsApi.list({ weekStart: week, eventType: kind, limit: 200 }),
     enabled: week.length > 0,
+    // Asked every time the screen opens: a fresh answer ends «показано то, что было».
+    refetchOnMount: 'always',
   });
   const meQuery = useQuery({
     queryKey: ['me-publisher'],
@@ -301,13 +319,18 @@ export default function ConductScreen({
     staleTime: 60 * 60 * 1000,
   });
 
-  const fromKept = !assignmentsQuery.data && !!kept;
+  // Until the server has answered on this screen, the newest of what is kept:
+  // the feed read at noon knows a replacement this screen's own answer from
+  // Monday does not (review, 29 December 2026).
+  const [openedAt] = useState(() => Date.now());
+  const askedNow = !!assignmentsQuery.data && assignmentsQuery.dataUpdatedAt >= openedAt;
+  const fromKept = !askedNow && !!kept && (!assignmentsQuery.data || kept.at > assignmentsQuery.dataUpdatedAt);
   const rows: Assignment[] = useMemo(
     () =>
-      assignmentsQuery.data
+      assignmentsQuery.data && !fromKept
         ? assignmentsQuery.data.data.filter((a) => a.weekStartDate === week && !a.deletedAt)
         : (kept?.rows ?? []),
-    [assignmentsQuery.data, week, kept],
+    [assignmentsQuery.data, week, kept, fromKept],
   );
 
   const segments: RunSegment[] = useMemo(
@@ -478,7 +501,16 @@ export default function ConductScreen({
     });
     return () => sub.remove();
   }, [refetchLive, week, meetingOver]);
-  const liveData = liveQuery.data ?? null;
+  // The server refuses this account (another was named), or knows no Live:
+  // what was kept from before no longer counts.
+  const refused = [403, 404].includes(statusOf(liveQuery.error) ?? 0);
+  // HEARD ON THIS SCREEN, or only kept on the device from before (review, 29
+  // December 2026)? What is kept is shown and says who one is; only an answer
+  // heard now decides who runs the meeting, and only then is a run sent up,
+  // taken over from the server or let go.
+  const heard = !refused && !!liveQuery.data && liveQuery.dataUpdatedAt >= openedAt;
+  // An answer kept from earlier says nothing of a meeting whose day is over.
+  const liveData = meetingOver || refused ? null : (liveQuery.data ?? null);
   const live = liveData?.live ?? null;
   const roles = liveData?.roles ?? null;
   // The first answer is waited for — briefly: with no signal the screen opens
@@ -490,15 +522,47 @@ export default function ConductScreen({
   }, []);
   /** An answer from put/take carries no roles: keep the ones read before. */
   const putLive = useCallback(
-    (ans: ConductLiveAnswer) =>
-      queryClient.setQueryData<ConductLiveAnswer>(liveKey, (old) => ({ ...ans, roles: ans.roles ?? old?.roles })),
-    [queryClient, liveKey],
+    (ans: ConductLiveAnswer) => {
+      queryClient.setQueryData<ConductLiveAnswer>(liveKey, (old) => ({ ...ans, roles: ans.roles ?? old?.roles }));
+      // «Главная» knows it too, at once: it asks once a minute, and a meeting
+      // just finished must not stand there as running.
+      if (!watchingRehearsal)
+        queryClient.setQueryData<ConductLiveAnswer>(['conduct-live-home', week, kind], (old) => (old ? { ...old, live: ans.live } : old));
+    },
+    [queryClient, liveKey, week, kind, watchingRehearsal],
   );
 
   const isAdmin = user?.role === 'admin';
   const isChairman =
     !!chairmanRow?.publisherId && chairmanRow.publisherId === myPublisherId;
-  const canRun = isChairman || isAdmin || !!roles?.mayRun;
+  // The timekeeper is named in the duties, and the server says so. With no
+  // signal and no answer kept, the duties kept with the programme say it: a
+  // named timekeeper read «Нет доступа» in a hall with no signal (stand,
+  // 29 December 2026).
+  const keptDuties = useMemo(() => {
+    if (!week) return null;
+    return (
+      keptPieces<KeptDuty>('duties', user?.id)
+        .sort((a, b) => b.at - a.at)
+        .find((p) => p.from <= week && p.to > week) ?? null
+    );
+  }, [week, user?.id]);
+  const mayRunHere = ((): boolean => {
+    if (heard) return !!roles?.mayRun;
+    if (refused) return false;
+    // The newer of the two kept says it: he may have been named, or replaced, since.
+    if (keptDuties && (!roles || keptDuties.at > liveQuery.dataUpdatedAt))
+      return keptDuties.rows.some(
+        (d) =>
+          d.weekStartDate === week &&
+          d.eventType === kind &&
+          d.dutyType === 'timekeeper' &&
+          !!d.publisherId &&
+          d.publisherId === myPublisherId,
+      );
+    return !!roles?.mayRun;
+  })();
+  const canRun = isChairman || isAdmin || mayRunHere;
   // The result is read by the admins, the counsel brother and the Life and
   // Ministry overseer — not by the chairman afterwards: he sees it here when
   // the meeting ends (the server says the same, common/conduct-overseer.ts).
@@ -616,18 +680,30 @@ export default function ConductScreen({
   // WHO TAPS ON THIS DEVICE (lib/conduct-live.ts liveMode). Watching, the run
   // shown is the controller's, read from the server and moved to this
   // device's clock; nothing of it is kept here.
+  const offset =
+    serverClockOffset() || (liveData && liveQuery.dataUpdatedAt ? liveData.serverNowMs - liveQuery.dataUpdatedAt : 0);
+  const watched = useMemo(() => (live ? fromWire(live.state, offset) : null) ?? EMPTY, [live, offset]);
+  // «Взять ведение» with no signal: this device goes on by itself.
+  const [runAnyway, setRunAnyway] = useState(false);
+  const keptRunning =
+    !heard &&
+    !runAnyway &&
+    !!live &&
+    !live.mine &&
+    watched.meetingStartedAt !== null &&
+    watched.finishedAt === null &&
+    !runLeftHanging(watched, Date.now(), null);
   const mode = liveMode({
     practice: !!practice,
     canRunLocally: canRun,
-    answered: !!liveData,
+    answered: heard,
     live,
     roles,
     localStarted: state.meetingStartedAt !== null,
     beforeDay: beforeDay && !watchingRehearsal,
+    keptRunning,
   });
   const watching = mode === 'watch';
-  const offset = serverClockOffset();
-  const watched = useMemo(() => (live ? fromWire(live.state, offset) : null) ?? EMPTY, [live, offset]);
   // A forgotten «Начал» has begun the part by itself (lib/conduct-run-record
   // settleEntrance): the same answer on every device, from the same run.
   const stored = practice ?? (watching ? watched : state);
@@ -721,7 +797,11 @@ export default function ConductScreen({
   // somebody else runs, even before the first part has started (17 October
   // 2026): the chairman's iPad waiting for the timekeeper went dark before.
   // And during «Проверить экран», which shows that it is.
-  const keepAwake = ticking || (watching && !meetingOver) || check !== null;
+  // On the meeting's day the timekeeper's phone waits awake too (29 December
+  // 2026): it went dark before the start, and the start was forgotten.
+  const waiting =
+    !watching && canRun && !practice && !meetingOver && state.meetingStartedAt === null && meetingDay === formatDateISO(new Date());
+  const keepAwake = ticking || waiting || (watching && !meetingOver) || check !== null;
   // The chairman's screen shows the wall clock and the time to the start,
   // before anything ticks.
   // A chairman who took the taps over from the timekeeper keeps his screen —
@@ -730,7 +810,7 @@ export default function ConductScreen({
   // the chairman's: it watches on the timekeeper's screen (18 October 2026).
   const onStage =
     (watching && !live?.mineElsewhere) || stageRun || (!!live?.mine && !!roles?.hasTimekeeper && !roles?.isTimekeeper);
-  const stageClockOn = onStage;
+  const stageClockOn = onStage || waiting;
   useEffect(() => {
     if (!stageClockOn || ticking) return;
     const id = setInterval(() => setNow(Date.now()), TICK_MS);
@@ -833,9 +913,43 @@ export default function ConductScreen({
   const next = finished ? null : (segments[run.index + 1] ?? null);
   const afterNext = finished ? null : (segments[run.index + 2] ?? null);
 
-  const counselElapsed = counselling && run.counselFrom !== null ? Math.max(0, (now - run.counselFrom) / 1000) : 0;
+  // A song step by its song (R-77): the number from its programme row.
+  const songSecOf = (seg: RunSegment): number | null => {
+    if (!songIsProgrammes(seg.key, segKeys)) return null;
+    const title = seg.assignmentId ? byId.get(seg.assignmentId)?.partTitle : null;
+    const n = /(?:Песня|Song|Lied)\s*№?\s*(\d{1,3})/iu.exec(title ?? '')?.[1];
+    return n ? (songLengths.get(parseInt(n, 10)) ?? null) : null;
+  };
+  // What the programme has no minute for, as this congregation takes it (R-81).
+  const between = betweenSec(averagesQuery.data ?? null);
+  const stepSec = (seg: RunSegment): number =>
+    songStepSec(seg.key, songSecOf(seg), averagesQuery.data ?? null) ??
+    seg.partMin * 60 + (seg.counselMin > 0 ? between.counsel : 0);
+  const walkBefore = (i: number): number => (entranceAt[i] ? between.walk : 0);
+  // THE LINK IS LOST, THE CLOCK IS NOT (29 December 2026): the part goes on by
+  // the same wall clock here. Its own time up, the screen goes on by the
+  // programme (projectRun) — a tap it has not heard of may have come long ago.
+  const offline = !!liveData && linkLost({ lastGoodAtMs: liveQuery.dataUpdatedAt, nowMs: Date.now(), controllerSilent: false });
+  // The device that runs it has gone silent: its taps do not arrive either.
+  // Once «Завершить» is pressed the device that ran it rightly goes quiet:
+  // that is the end of the meeting, not a lost timekeeper (21 October 2026 —
+  // «Ведущий не на связи с 20:44» stood over the finished meeting).
+  const runEnded = run.finishedAt !== null;
+  const controllerGone =
+    !!live &&
+    !live.mine &&
+    !offline &&
+    !runEnded &&
+    // As of the last answer: one kept from before says nothing of now.
+    isSilent(live.controllerSeenAt, liveQuery.dataUpdatedAt + offset);
+  const lost = watching && !!live && run.meetingStartedAt !== null && !runEnded && (offline || controllerGone);
+  const dueMs = current ? stepDueMs(current, run, stepSec(current), between.counsel, ENTRANCE_AUTO_MS) : null;
+  // Everything below is worked out by this clock, not by `now`.
+  const clk = workingClock(now, lost, dueMs);
+
+  const counselElapsed = counselling && run.counselFrom !== null ? Math.max(0, (clk - run.counselFrom) / 1000) : 0;
   const currentElapsed =
-    run.carried + (run.startedAt !== null && now > run.startedAt ? (now - run.startedAt) / 1000 : 0);
+    run.carried + (run.startedAt !== null && clk > run.startedAt ? (clk - run.startedAt) / 1000 : 0);
   const isStudent = !!current && current.counselMin > 0;
 
   /**
@@ -849,9 +963,9 @@ export default function ConductScreen({
   const done = segments.slice(0, run.index);
   let plannedSoFar = done.reduce((sum, s) => sum + (s.partMin + s.counselMin) * 60, 0);
   let actualSoFar = done.reduce((sum, _s, i) => sum + (run.spent[i] ?? 0) + (run.counsel[i] ?? 0), 0);
-  actualSoFar += run.pausedSec + (run.pausedAt !== null ? (now - run.pausedAt) / 1000 : 0);
+  actualSoFar += run.pausedSec + (run.pausedAt !== null ? (clk - run.pausedAt) / 1000 : 0);
   // The walk to the platform is meeting time the programme has no minute for.
-  const entranceElapsed = entering && run.enteringFrom != null ? Math.max(0, (now - run.enteringFrom) / 1000) : 0;
+  const entranceElapsed = entering && run.enteringFrom != null ? Math.max(0, (clk - run.enteringFrom) / 1000) : 0;
   actualSoFar += entranceElapsed;
   if (counselling && current) {
     plannedSoFar += current.partMin * 60 + Math.min(counselElapsed, current.counselMin * 60);
@@ -869,22 +983,17 @@ export default function ConductScreen({
    * абстрактное «отстаём на 2 минуты». Рядом мелко — когда по программе:
    * время начала из настроек встреч плюс вся программа.
    */
-  // A song step by its song (R-77): the number from its programme row.
-  const songSecOf = (seg: RunSegment): number | null => {
-    if (!songIsProgrammes(seg.key, segKeys)) return null;
-    const title = seg.assignmentId ? byId.get(seg.assignmentId)?.partTitle : null;
-    const n = /(?:Песня|Song|Lied)\s*№?\s*(\d{1,3})/iu.exec(title ?? '')?.[1];
-    return n ? (songLengths.get(parseInt(n, 10)) ?? null) : null;
-  };
-  const stepSec = (seg: RunSegment): number =>
-    songStepSec(seg.key, songSecOf(seg), averagesQuery.data ?? null) ?? seg.minutes * 60;
   const remainingSec = current
-    ? (counselling
-        ? Math.max(0, current.counselMin * 60 - counselElapsed)
+    ? (lost && dueMs !== null
+        ? // To the moment it has to be over, whatever it is in now: the forecast stands still.
+          (dueMs - clk) / 1000
+        : counselling
+        ? Math.max(0, between.counsel - counselElapsed)
         : current.soft
           ? Math.max(0, stepSec(current) - currentElapsed)
-          : Math.max(0, current.partMin * 60 - currentElapsed) + current.counselMin * 60) +
-      segments.slice(run.index + 1).reduce((sum, s) => sum + stepSec(s), 0)
+          : Math.max(0, current.partMin * 60 - currentElapsed) + (current.counselMin > 0 ? between.counsel : 0)) +
+      (entering && !(lost && dueMs !== null) ? Math.max(0, between.walk - entranceElapsed) : 0) +
+      segments.slice(run.index + 1).reduce((sum, s, i) => sum + walkBefore(run.index + 1 + i) + stepSec(s), 0)
     : 0;
   // The hour the rules give — an event's changed hour included.
   // A rehearsal is measured from its own start (R-73): as if the meeting were now.
@@ -893,7 +1002,7 @@ export default function ConductScreen({
   const plannedEnd = meetingTime ? addMinutes(meetingTime, totalRunMinutes(segments)) : null;
   // Behind or ahead of the programme's END — a late start counts (18 October 2026).
   // As things go now, before any correction: what the correction takes up.
-  const lagDriftSec = endDriftSec(now + remainingSec * 1000, plannedEnd, anchor?.day ?? meetingDay, driftSec);
+  const lagDriftSec = endDriftSec(clk + remainingSec * 1000, plannedEnd, anchor?.day ?? meetingDay, driftSec);
 
   /**
    * TIME WITH A CORRECTION (R-74). The lag goes to the flexible parts still
@@ -907,8 +1016,8 @@ export default function ConductScreen({
   const curFlex = !!current && !counselling && isFlexible(current);
   // Its overtime and its pauses, off the end: the lag when it began. From the
   // unrounded end, so the cut does not flicker on a rounding edge.
-  const curOwnSec = curFlex && current ? ownSecOf(current.partMin, currentElapsed, run.starts[run.index] ?? null, now) : 0;
-  const lagAtStartDriftSec = startLagSec(now, remainingSec, curOwnSec, plannedEnd, anchor?.day ?? meetingDay, driftRaw);
+  const curOwnSec = curFlex && current ? ownSecOf(current.partMin, currentElapsed, run.starts[run.index] ?? null, clk) : 0;
+  const lagAtStartDriftSec = startLagSec(clk, remainingSec, curOwnSec, plannedEnd, anchor?.day ?? meetingDay, driftRaw);
   const correcting = started && !finished && forecastReady;
   const correction = correctionOf(
     segments,
@@ -921,9 +1030,9 @@ export default function ConductScreen({
   const { lagSec, curCut, rest: restPlan, futureCut, curCutLeft, hasCuts } = correction;
   const cutOf = (i: number): number => (i === run.index ? curCut : i > run.index ? (restPlan.cut.get(i) ?? 0) : 0);
   const remainingAdjSec = Math.max(0, remainingSec - curCutLeft - futureCut);
-  const endsAtAdj = clockOf(new Date(now + remainingAdjSec * 1000));
+  const endsAtAdj = clockOf(new Date(clk + remainingAdjSec * 1000));
   // The end as it will be if the cuts are kept — what the chairman works to.
-  const shownDriftSec = endDriftSec(now + remainingAdjSec * 1000, plannedEnd, anchor?.day ?? meetingDay, driftSec);
+  const shownDriftSec = endDriftSec(clk + remainingAdjSec * 1000, plannedEnd, anchor?.day ?? meetingDay, driftSec);
   // «отставание 1:47 · здесь −0:30, изучение −1:00»: where the lag is taken.
   // Called at render: keyLabel is declared further down.
   const correctionLineOf = (): string | null => {
@@ -1189,7 +1298,7 @@ export default function ConductScreen({
   const [takeFailed, setTakeFailed] = useState(false);
   // Before the meeting's day the meeting itself is not sent (R-73): the server
   // would refuse it, and asking again after each refusal is a loop.
-  const controlling = !!liveData && !practice && !meetingOver && !beforeDay && !watchingRehearsal && mode === 'run';
+  const controlling = heard && !practice && !meetingOver && !beforeDay && !watchingRehearsal && mode === 'run';
 
   // Every change of the run goes up. A failure is tried again on the next
   // ask (every two seconds) — not at once, which would hammer a dead network.
@@ -1235,7 +1344,7 @@ export default function ConductScreen({
   // device, or this one reloaded: taken from the server, unless there are
   // taps here it has not had yet (those go up next).
   useEffect(() => {
-    if (!loaded || practice || !live?.mine) return;
+    if (!heard || !loaded || practice || !live?.mine) return;
     if (knownUpdatedAt.current !== null && live.updatedAt <= knownUpdatedAt.current) return;
     knownUpdatedAt.current = live.updatedAt;
     wasMine.current = true;
@@ -1251,14 +1360,45 @@ export default function ConductScreen({
     apply(next);
     // state is read, not followed: a tap here must not pull the server's back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [live, loaded, practice, apply]);
+  }, [heard, live, loaded, practice, apply]);
 
+  const sendingOwn = useRef(false);
   // SOMEBODY ELSE RUNS IT NOW. What this device counted is no longer the
   // meeting: it is let go, so it can neither come back as «Продолжить» nor be
   // sent as the result.
   useEffect(() => {
-    if (!loaded || practice || !live || live.mine) return;
-    if (wasMine.current) {
+    if (!heard || !loaded || practice || !live || live.mine) return;
+    if (
+      state.meetingStartedAt !== null &&
+      !meetingOver &&
+      canRun &&
+      offlineRunStands({
+        own: state,
+        theirs: watched,
+        theirsPartMin: wirePartMin(live.state),
+        controllerSilent: isSilent(live.controllerSeenAt, liveQuery.dataUpdatedAt + offset),
+        nowMs: Date.now(),
+      })
+    ) {
+      // The other's was abandoned: this one goes up in its place.
+      if (sendingOwn.current) return;
+      sendingOwn.current = true;
+      conductLiveApi
+        .take(week, kind, undefined, { state: { ...toWire(state, offset), partMin: segments[state.index]?.minutes ?? null } })
+        .then((ans) => {
+          pushedRef.current = JSON.stringify(toWire(state, 0));
+          wasMine.current = true;
+          if (ans.live) knownUpdatedAt.current = ans.live.updatedAt;
+          putLive(ans);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          sendingOwn.current = false;
+        });
+      return;
+    }
+    // Also a run counted here with no signal while another device ran it: said, not dropped in silence.
+    if (wasMine.current || state.meetingStartedAt !== null) {
       wasMine.current = false;
       // To another of this account's devices: not «Ведение взял Лионель» to Lionel.
       setTakenBy(live.mineElsewhere ? '' : (live.controllerName ?? t('conduct.live.someone')));
@@ -1267,7 +1407,9 @@ export default function ConductScreen({
       pushedRef.current = null;
       apply(EMPTY);
     }
-  }, [live, loaded, practice, state.meetingStartedAt, apply, t]);
+    // Asked again with every answer while the own run waits to go up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [heard, live, loaded, practice, state.meetingStartedAt, apply, t, liveQuery.dataUpdatedAt]);
 
   /** «Взять ведение»: the taps move to this device; the server refuses the other's. */
   const takeOver = async () => {
@@ -1300,7 +1442,14 @@ export default function ConductScreen({
       putLive(ans);
       if (watching && !roles?.isTimekeeper) setStageRun(true);
       return true;
-    } catch {
+    } catch (e) {
+      // No signal, and what this device last knew was another's run: he has
+      // said that he takes it, so it goes on here from where it was known.
+      if (!heard && canRun && statusOf(e) === undefined) {
+        if (watched.meetingStartedAt !== null && watched.finishedAt === null) apply({ ...watched, prev: null });
+        setRunAnyway(true);
+        return true;
+      }
       setTakeFailed(true);
       return false;
     }
@@ -1763,25 +1912,36 @@ export default function ConductScreen({
   const hanging =
     !practice && check === null && segments.length > 0 && runLeftHanging(run, now, current ? current.minutes : null);
   const hangingSince = hanging ? lastMoment(run) : null;
-  // No good answer, or none for a while (an ask still out) — see watchUnsure.
-  const offline =
-    !!liveData &&
-    watchUnsure({ failed: liveQuery.isError, lastGoodAtMs: liveQuery.dataUpdatedAt, nowMs: Date.now(), controllerSilent: false });
-  // The device that runs it has gone silent: its taps do not arrive either.
-  // Once «Завершить» is pressed the device that ran it rightly goes quiet:
-  // that is the end of the meeting, not a lost timekeeper (21 October 2026 —
-  // «Ведущий не на связи с 20:44» stood over the finished meeting).
-  const runEnded = run.finishedAt !== null;
-  const controllerGone =
-    !!live && !live.mine && !offline && !runEnded && isSilent(live.controllerSeenAt, serverNowEst);
-  // What a watching device shows can no longer be trusted: grey, and words.
-  const unsure = watching && (offline || controllerGone || hanging);
+  // The step's end with its cut: from there on by the forecast.
+  const knownEndMs = lost && dueMs !== null ? dueMs - (curFlex ? curCut : 0) * 1000 : null;
+  const projected =
+    knownEndMs === null
+      ? null
+      : projectRun(
+          segments.map((seg, i) => ({ walkSec: walkBefore(i), lenSec: stepSec(seg) - cutOf(i) })),
+          run.index,
+          knownEndMs,
+          now,
+        );
+  // Its time up and the link lost: a student has had his, and his counsel is given.
+  const counselDue =
+    lost && !projected && !!current && current.counselMin > 0 && !counselling && !entering && currentElapsed >= current.partMin * 60;
+  // Grey, and words: a run nobody has touched for far too long, its programme over.
+  // — and, on a watching screen that is not the stage's, the part whose time is up.
+  const unsure = watching && ((!onStage && (!!projected || counselDue)) || (hanging && (!projected || projected.over)));
+  const onForecast = projected && !(projected.over && hanging) ? projected : null;
+  const projectedEndMs = projected
+    ? projected.endsAtMs +
+      segments
+        .slice(projected.index + 1)
+        .reduce((ms, seg, i) => ms + (walkBefore(projected.index + 1 + i) + stepSec(seg) - cutOf(projected.index + 1 + i)) * 1000, 0)
+    : null;
   const liveLines: { text: string; tone: 'live' | 'warn' | 'muted' }[] = [];
   if (!practice && liveData) {
     if (offline) {
       const at = clockOf(new Date(liveQuery.dataUpdatedAt));
       liveLines.push({
-        text: watching ? t('conduct.live.offlineWatch', { time: at }) : t('conduct.live.offlineRun'),
+        text: watching ? (heard ? t('conduct.live.offlineWatch', { time: at }) : t('conduct.stage.linkNone')) : t('conduct.live.offlineRun'),
         tone: 'warn',
       });
     }
@@ -1792,7 +1952,10 @@ export default function ConductScreen({
         text: takenBy === '' ? t('conduct.live.takenElsewhere') : t('conduct.live.taken', { name: takenBy }),
         tone: 'muted',
       });
-    if (live?.mine) {
+    // Going on here with no signal: the kept answer still names another.
+    const onOwn = !watching && !heard && state.meetingStartedAt !== null;
+    if (onOwn && !live?.mine) liveLines.push({ text: t('conduct.live.runningYou'), tone: 'muted' });
+    else if (live?.mine) {
       liveLines.push({ text: t('conduct.live.runningYou'), tone: 'live' });
       // Whether the chairman looks is his affair (Lionel, 18 October 2026): he
       // opens the screen when he wants, and it must then simply be right. No
@@ -1855,8 +2018,11 @@ export default function ConductScreen({
   }
   if (
     (assignmentsQuery.isLoading && !kept) ||
-    (meQuery.isLoading && !keptMyId) ||
-    (liveQuery.isLoading && !liveGaveUp)
+    // The stage's account has no card to wait for.
+    (meQuery.isLoading && !keptMyId && !stageDisplay && !liveGaveUp) ||
+    // What was kept may be hours old: the first answer is waited for a moment
+    // before anything is counted from it.
+    (!heard && !meetingOver && !liveQuery.isError && !liveGaveUp)
   ) {
     return (
       <View style={[styles.center, stageDisplay && styles.stageDark]}>
@@ -1871,6 +2037,10 @@ export default function ConductScreen({
   // The result: this device's own run, or the one saved on the server.
   if (reading) {
     // Said the way every refusal is (audit, 22 October 2026), with who may.
+    // Never answered, and nothing kept: not «no access» — it is not known yet.
+    // The asking goes on, and the screen opens by itself.
+    if (!canRead && !meetingOver && !liveData && statusOf(liveQuery.error) === undefined)
+      return <Notice text={t('conduct.noSignalYet')} />;
     if (!canRead)
       return (
         <View style={styles.center}>
@@ -1900,17 +2070,6 @@ export default function ConductScreen({
           <Text style={styles.keepNote}>{t(weekend ? 'conduct.result.keepWeekend' : 'conduct.result.keep')}</Text>
         </View>
       </ScrollView>
-    );
-  }
-
-  if (!chairmanRow?.publisherId) {
-    return (
-      <Notice
-        text={t('conduct.noChairman')}
-        dark={stageDisplay}
-        // The stage has no programme to go to: it would land on itself again.
-        action={stageDisplay ? undefined : { label: t('conduct.toSchedule'), onPress: () => goBack('/schedule') }}
-      />
     );
   }
 
@@ -1979,7 +2138,14 @@ export default function ConductScreen({
   // A flexible part counts down from its corrected minutes (R-74).
   const left = current ? current.partMin * 60 - (curFlex ? curCut : 0) - currentElapsed : 0;
   const tone = current ? stageTone(left, current.partMin) : 'calm';
-  const counselLong = !unsure && (current ? counselElapsed > current.counselMin * 60 : false);
+  // The counsel nobody told of runs from the end of his part.
+  const counselBar = counselShares(
+    counselDue && current && run.startedAt !== null
+      ? Math.max(0, (now - run.startedAt) / 1000 + run.carried - current.partMin * 60)
+      : counselElapsed,
+    between.walk,
+  );
+  const counselLong = !unsure && counselling && counselBar.long;
   const big = [wide ? styles.countdownWide : styles.countdown, unsure && styles.countdownStale];
   // Instead of «сверх времени» on a screen that does not know.
   const unsureLine = unsure ? <Text style={[styles.stateLine, styles.unsureLine]}>{t('conduct.live.unsure')}</Text> : null;
@@ -2032,6 +2198,25 @@ export default function ConductScreen({
           {t('conduct.counsel.took', { time: mmss(run.spent[run.index] ?? 0) })}
         </Text>
         <Text style={[...big, counselLong && styles.toneSoon]}>{mmss(counselElapsed)}</Text>
+        <View style={styles.counselBar}>
+          <View style={[styles.counselPiece, { flex: 1 }]}>
+            <View style={styles.counselTrack}>
+              <View style={[styles.counselFill, { width: `${Math.round(counselBar.walk * 100)}%`, backgroundColor: '#64748b' }]} />
+            </View>
+            <Text style={styles.counselWord}>{t('conduct.counsel.walk')}</Text>
+          </View>
+          <View style={[styles.counselPiece, { flex: 3 }]}>
+            <View style={styles.counselTrack}>
+              <View
+                style={[
+                  styles.counselFill,
+                  { width: `${Math.round(counselBar.minute * 100)}%`, backgroundColor: counselLong ? '#d97706' : '#0369a1' },
+                ]}
+              />
+            </View>
+            <Text style={styles.counselWord}>{t('conduct.counsel.minute')}</Text>
+          </View>
+        </View>
         {counselLong ? <Text style={[styles.stateLine, styles.toneSoon]}>{t('conduct.counsel.long')}</Text> : null}
         {unsureLine}
         <Text style={styles.planned}>{t('conduct.counsel.note')}</Text>
@@ -2463,7 +2648,16 @@ export default function ConductScreen({
   // The one who ran a hanging run finishes it on the timekeeper's screen.
   if (!practice && onStage && !ownHanging) {
     const whoName = live?.controllerName ?? roles?.timekeeperName ?? null;
-    const who = !watching
+    const lostAt = controllerGone && live ? Date.parse(live.controllerSeenAt) - offset : liveQuery.dataUpdatedAt;
+    const who = lost
+      ? {
+          // Opened with no signal: when the link went is not known.
+          text: !heard
+            ? t('conduct.stage.linkNone')
+            : t(controllerGone ? 'conduct.stage.keeperLost' : 'conduct.stage.linkLost', { time: clockOf(new Date(lostAt)) }),
+          tone: 'lost' as const,
+        }
+      : !watching
       ? { text: t('conduct.stage.youRun'), tone: 'mine' as const }
       : whoName
         ? {
@@ -2473,7 +2667,9 @@ export default function ConductScreen({
         : null;
     const banner = watchingRehearsal
       ? t('conduct.practice.stageBanner')
-      : watching && hanging && hangingSince !== null
+      : lost && !unsure
+        ? null
+        : watching && hanging && hangingSince !== null
         ? t('conduct.hanging.watch', { time: clockOf(new Date(hangingSince)) })
         : watching && offline
         ? t('conduct.live.offlineWatch', { time: clockOf(new Date(liveQuery.dataUpdatedAt)) })
@@ -2503,12 +2699,13 @@ export default function ConductScreen({
         clock={stageClock}
         who={who}
         banner={banner}
-        phase={!started ? 'before' : counselling ? 'counsel' : entering ? 'entrance' : 'part'}
+        phase={!started ? 'before' : onForecast ? 'projected' : counselDue || counselling ? 'counsel' : entering ? 'entrance' : 'part'}
         startAt={meetingTime}
         untilStart={!started ? untilStartSec(meetingTime, meetingDay, now) : null}
-        current={stagePart(current)}
+        current={stagePart(onForecast ? segments[onForecast.index] : current)}
+        until={onForecast ? clockOf(new Date(onForecast.endsAtMs)) : null}
         counselFor={
-          counselling
+          counselDue || counselling
             ? (() => {
                 const sp = stagePart(current);
                 return sp
@@ -2516,7 +2713,7 @@ export default function ConductScreen({
                       title: sp.title,
                       person: sp.person,
                       lesson: sp.lesson ?? null,
-                      share: current && current.counselMin > 0 ? counselElapsed / (current.counselMin * 60) : undefined,
+                      bar: current && current.counselMin > 0 ? counselBar : undefined,
                     }
                   : null;
               })()
@@ -2525,12 +2722,12 @@ export default function ConductScreen({
         leftSec={left}
         unsure={unsure}
         paused={pausedText}
-        next={stagePart(!started ? segments[0] : next)}
-        then={counselling ? null : stagePart(!started ? segments[1] : afterNext)}
-        endsAt={started ? endsAtAdj : null}
+        next={stagePart(!started ? segments[0] : onForecast ? segments[onForecast.index + 1] : next)}
+        then={counselling || counselDue ? null : stagePart(!started ? segments[1] : onForecast ? segments[onForecast.index + 2] : afterNext)}
+        endsAt={onForecast && projectedEndMs !== null ? clockOf(new Date(projectedEndMs)) : started ? endsAtAdj : null}
         plannedEnd={plannedEnd}
         drift={
-          started
+          started && !onForecast
             ? stageCatchingUp(correction, shownDriftSec)
               ? // On the stage only the word and the figure: the cuts stand on
                 // the parts themselves (23 November 2026: the whole line
@@ -2817,6 +3014,11 @@ const styles = StyleSheet.create({
   // R-74: «с поправкой −0:30» under a flexible part's countdown, and the lag line.
   flexLine: { color: '#0369a1', fontSize: 15 },
   flexNote: { textAlign: 'center', fontSize: 13.5, fontFamily: 'Manrope_500Medium', color: '#475569', marginTop: 4 },
+  counselBar: { flexDirection: 'row', gap: 6, marginTop: 6, marginBottom: 8 },
+  counselPiece: { gap: 4 },
+  counselTrack: { height: 10, borderRadius: 5, backgroundColor: '#dbe4ee', overflow: 'hidden' },
+  counselFill: { height: 10, borderRadius: 5 },
+  counselWord: { fontFamily: 'Manrope_600SemiBold', fontSize: 13, color: '#52637a' },
   counselCard: { backgroundColor: '#f0f9ff', borderColor: '#bae6fd' },
   planned: { fontFamily: 'Manrope_400Regular', fontSize: 13, color: '#64748b' },
 

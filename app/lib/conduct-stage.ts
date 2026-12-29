@@ -202,6 +202,87 @@ export function songStepSec(
   return song + (averages?.prayer ?? DEFAULT_PRAYER_SEC);
 }
 
+/** Until the congregation has its own (R-76): the walk up, the counsel with it. */
+export const DEFAULT_WALK_SEC = 20;
+export const DEFAULT_COUNSEL_SEC = 80;
+/** The counsel itself, by the guidelines. */
+export const COUNSEL_MINUTE_SEC = 60;
+
+/**
+ * THE MEETING'S OWN TIME BETWEEN THE PARTS (R-81, 29 December 2026). The
+ * programme has no minute for a brother walking up, and one for a counsel
+ * that takes a minute and a half with the chairman's own walk. They were
+ * measured (R-76) and not counted: a meeting run exactly to the programme
+ * began «five minutes ahead» and lost them all the way to the end — «копится
+ * отставание», with nobody late. Counted in, it reads the same from the
+ * first part to the last.
+ */
+export function betweenSec(averages: { walk: number | null; counsel: number | null } | null): {
+  walk: number;
+  counsel: number;
+} {
+  return { walk: averages?.walk ?? DEFAULT_WALK_SEC, counsel: averages?.counsel ?? DEFAULT_COUNSEL_SEC };
+}
+
+/**
+ * The counsel's bar: first the chairman comes up, then his minute. How much
+ * of each has gone, 0…1; past the minute the bar is full and amber.
+ */
+export function counselShares(elapsedSec: number, walkSec: number): { walk: number; minute: number; long: boolean } {
+  const walk = walkSec > 0 ? Math.min(1, Math.max(0, elapsedSec / walkSec)) : 1;
+  const m = (elapsedSec - walkSec) / COUNSEL_MINUTE_SEC;
+  return { walk, minute: Math.min(1, Math.max(0, m)), long: m > 1 };
+}
+
+/**
+ * When the step under way must be over (its counsel included), by what is
+ * known of it — before any correction. Null when it is not running.
+ */
+export function stepDueMs(
+  step: { soft?: boolean; counselMin: number; partMin: number },
+  run: { startedAt: number | null; carried: number; counselFrom: number | null; enteringFrom?: number | null },
+  lenSec: number,
+  counselSec: number,
+  entranceAutoMs: number,
+): number | null {
+  if (run.counselFrom !== null && run.startedAt === null) return run.counselFrom + counselSec * 1000;
+  if (typeof run.enteringFrom === 'number' && run.startedAt === null) return run.enteringFrom + entranceAutoMs + lenSec * 1000;
+  if (run.startedAt === null) return null;
+  return run.startedAt + (lenSec - run.carried) * 1000;
+}
+
+/**
+ * The clock everything is worked out by. With the link lost it stops at the
+ * moment the known step had to be over: going on, that step would seem to run
+ * over more and more — red at a brother who has long sat down — and the lag
+ * made of it would shorten every part ahead, so that the forecast ran away
+ * (review, 29 December 2026: a study shown over eight minutes early).
+ */
+export function workingClock(nowMs: number, lost: boolean, dueMs: number | null): number {
+  return lost && dueMs !== null ? Math.min(nowMs, dueMs) : nowMs;
+}
+
+/**
+ * WITH THE LINK LOST and the step's own time up, where the meeting must be by
+ * now: from the end of the last known step on, each as long as it is forecast
+ * to be, the walk before it included. Null while the known step still has
+ * time. Past the last one it stays there (`over`): nothing more is known.
+ */
+export function projectRun(
+  steps: readonly { walkSec: number; lenSec: number }[],
+  index: number,
+  endsAtMs: number,
+  nowMs: number,
+): { index: number; endsAtMs: number; over: boolean } | null {
+  if (nowMs < endsAtMs) return null;
+  let end = endsAtMs;
+  for (let i = index + 1; i < steps.length; i++) {
+    end += (steps[i].walkSec + steps[i].lenSec) * 1000;
+    if (nowMs < end) return { index: i, endsAtMs: end, over: false };
+  }
+  return { index: steps.length - 1, endsAtMs: end, over: true };
+}
+
 /**
  * Whether the programme's song is the one sung at this step. In the week of
  * the circuit overseer's visit he chooses the closing song (run-order), so the

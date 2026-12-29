@@ -6128,8 +6128,6 @@
     "open": "Conduct the meeting",
     "noWeek": "No week given",
     "noProgramme": "There is no program for this week",
-    "noChairman": "No chairman is assigned — there is nothing to conduct",
-    "toSchedule": "Back to the schedule",
     "notChairman": "Only this week's chairman can conduct the meeting",
     "now": "Now",
     "next": "Next",
@@ -6161,7 +6159,9 @@
       "long": "counsel over a minute",
       "note": "counts up · does not start anything automatically",
       "short": "counsel",
-      "lesson": "lesson for the counsel"
+      "lesson": "lesson for the counsel",
+      "walk": "walk up",
+      "minute": "minute of counsel"
     },
     "practice": {
       "start": "Practice",
@@ -6211,8 +6211,8 @@
       "controllerSilent": "Timekeeper offline since {{time}}",
       "ended": "The meeting ended at {{time}}",
       "chairmanWatching": "Chairman: {{name}} · watching",
-      "offlineWatch": "No connection to the server · updated at {{time}}. The part may already be over.",
-      "offlineRun": "No connection to the server. The run is kept on this device and will be sent once the connection is back.",
+      "offlineWatch": "Connection lost at {{time}} · the clock goes on",
+      "offlineRun": "No network. The clock goes on as usual: your taps are kept on this device and will be sent by themselves.",
       "unsure": "No fresh data — the countdown may be wrong",
       "waitingTimekeeper": "{{name}} keeps the time. The countdown appears here once he taps “Start the meeting”.",
       "waitingNobody": "The meeting has not started yet.",
@@ -6325,7 +6325,14 @@
       "startsWithHim": "the countdown starts when he begins",
       "going": "running",
       "aboutMinutes": "song · about {{minutes}} min",
-      "songWithHim": "the song starts when he announces it"
+      "songWithHim": "the song starts when he announces it",
+      "youComeUp": "you come up",
+      "linkLost": "Connection lost at {{time}} · the clock goes on",
+      "keeperLost": "Timekeeper offline since {{time}} · the clock goes on",
+      "until": "until {{time}}",
+      "byForecast": "by the program",
+      "exactWithLink": "the exact time returns with the connection",
+      "linkNone": "No connection · the clock goes on"
     },
     "pausedSince": "Paused since {{time}}",
     "weekendRun": {
@@ -6439,7 +6446,8 @@
       },
       "more": "a little from the rest",
       "stage": "catching up: {{lag}}"
-    }
+    },
+    "noSignalYet": "No connection to the server, and this device has no data on this meeting yet. The screen will open by itself once the connection is back."
   },
   "serviceHub": {
     "sections": {

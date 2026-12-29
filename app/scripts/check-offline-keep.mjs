@@ -26,7 +26,7 @@ const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const js = ts.transpileModule(read('lib/offline-keep-rules.ts'), {
   compilerOptions: { module: ts.ModuleKind.ES2020, target: ts.ScriptTarget.ES2020 },
 }).outputText;
-const { keptName, pruneKept, keptIdentity, mondayOf, KEEP_DAYS, keptMeetingRows, rowsFromEarlierPiece, rangeSpan } = await import(
+const { keptName, pruneKept, keptIdentity, mondayOf, KEEP_DAYS, keptMeetingRows, rowsFromEarlierPiece, rangeSpan, keptIsSame } = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString('base64')}`
 );
 
@@ -49,8 +49,16 @@ const KEPT = [
   ['уборка с этого понедельника', ['cleaning', 'range', MON, '2026-11-30']],
   ['проповедь с этого понедельника (лента)', ['field-service', 'range', MON, '2026-11-30']],
   ['проповедь с этого понедельника (Главная)', ['field-service', 'range', MON]],
+  ['переносы встреч', ['meeting-moves']],
+  ['встреча этой недели: программа', ['conduct-assignments', MON, 'midweek']],
+  ['встреча этой недели: ход и кто я для неё', ['conduct-live', MON, 'weekend', false]],
+  ['встреча этой недели: карточка на Главной', ['conduct-live-home', MON, 'midweek']],
+  ['средние собрания', ['conduct-averages', 'midweek']],
 ];
 const NEVER = [
+  ['ход прошлой недели', ['conduct-live', '2026-09-28', 'midweek', false]],
+  ['ход тренировки', ['conduct-live', MON, 'midweek', true]],
+  ['программа ведения другой недели', ['conduct-assignments', '2026-10-12', 'midweek']],
   ['своя карточка с контактами', ['me-publisher']],
   ['итог ведения встречи (7 дней на сервере)', ['conduct-run', MON]],
   ['карточка человека', ['publisher', 'x']],
@@ -79,6 +87,17 @@ for (const [name, key] of NEVER) {
 }
 const names = KEPT.map(([, k]) => keptName(k, MON));
 if (new Set(names).size !== names.length) problems.push('два разных запроса сохраняются под одним именем');
+
+// --- the running meeting is written when it moves on, not every two seconds ----
+{
+  const ans = (updatedAt, seen, mine = true) => ({ live: { updatedAt, epoch: 1, mine, controllerSeenAt: seen }, roles: { mayRun: true }, serverNowMs: seen });
+  const n = `conduct-live/${MON}/midweek`;
+  if (!keptIsSame(n, ans('t1', 1), ans('t1', 2))) problems.push('ход встречи переписывается на каждый опрос');
+  if (keptIsSame(n, ans('t1', 1), ans('t2', 2))) problems.push('новое нажатие не сохраняется');
+  if (keptIsSame(n, ans('t1', 1), ans('t1', 1, false))) problems.push('«ведение взял другой» не сохраняется');
+  if (keptIsSame(n, undefined, ans('t1', 1))) problems.push('первый ответ не сохраняется');
+  if (keptIsSame('meeting-settings', { a: 1 }, { a: 1 })) problems.push('обычный ответ должен обновлять своё время');
+}
 
 // --- what stays of what was kept ----------------------------------------------
 const now = Date.parse('2026-10-08T12:00:00Z');
