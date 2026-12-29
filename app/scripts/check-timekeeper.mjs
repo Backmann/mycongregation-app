@@ -89,6 +89,32 @@ check('the only one who can do the sound is left to the sound', () => {
   assert.deepEqual([got(two, 0, 'timekeeper#0'), got(two, 0, 'av#0')], ['a', 'b']);
 });
 
+check('no other place goes short for the timekeeper, even by a chain', () => {
+  const rows = [row('av', 1), row('zoom', 2), row('timekeeper', 3)];
+  const r = fill([meeting('2027-01-06', rows)], [brother('a', 'av', 'timekeeper'), brother('b', 'av', 'zoom')]);
+  assert.deepEqual([got(r, 0, 'av#0'), got(r, 0, 'zoom#0'), got(r, 0, 'timekeeper#0')], ['a', 'b', undefined]);
+  // Another marked one who costs nothing is taken instead.
+  const c = fill([meeting('2027-01-06', rows)], [brother('a', 'av', 'timekeeper'), brother('b', 'av', 'zoom'), brother('c', 'timekeeper')]);
+  assert.equal(got(c, 0, 'timekeeper#0'), 'c');
+  assert.equal(c.nobody.size, 0);
+});
+
+check('the microphone left to the Treasures talk holds nobody back', () => {
+  const rows = [row('microphone', 1), row('microphone', 1, null, 1), row('timekeeper', 3)];
+  const r = F.autofill({ month: { month: '2027-01', meetings: [meeting('2027-01-06', rows)], load: [] }, publishers: [brother('a', 'microphone', 'timekeeper'), brother('b', 'microphone')], absences: [], history: [], treasuresMicRule: true });
+  assert.deepEqual([got(r, 0, 'timekeeper#0'), got(r, 0, 'microphone#1'), got(r, 0, 'microphone#0')], ['a', 'b', undefined]);
+});
+
+check('with nobody marked every place is filled exactly as before', () => {
+  const people = [brother('a', 'microphone', 'av'), brother('b', 'microphone'), brother('c', 'zoom', 'av'), brother('d', 'zoom')];
+  const rows = () => [row('microphone', 1), row('microphone', 1, null, 1), row('av', 2), row('zoom', 3), row('timekeeper', 4)];
+  const r = fill([meeting('2027-01-06', rows()), meeting('2027-01-13', rows())], people);
+  assert.deepEqual(
+    [0, 1].map((i) => ['microphone#0', 'microphone#1', 'av#0', 'zoom#0'].map((k) => got(r, i, k))),
+    [['a', 'b', 'c', 'd'], ['a', 'b', 'c', 'd']],
+  );
+});
+
 check('two marked brothers take turns', () => {
   const people = [brother('a', 'timekeeper'), brother('b', 'timekeeper')];
   const r = fill(['2027-01-06', '2027-01-13', '2027-01-20'].map((d) => meeting(d, [row('timekeeper', 3)])), people);

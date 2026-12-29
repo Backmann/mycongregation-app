@@ -29,8 +29,9 @@ import { placeKey } from './duty-places';
  * that would put the meeting's clock into the hands of one who was never
  * shown it. With nobody marked, or none of the marked free, the place stays
  * empty and the brother on the Zoom stands in (zoomStandsIn). His place is
- * chosen first of the meeting's: the marked are few, and the queue for a
- * microphone must not take the only one.
+ * chosen first of the meeting's — the marked are few, and the queue for a
+ * microphone must not take the only one — but never where another place would
+ * go short for it.
  */
 
 export interface AutofillInput {
@@ -169,42 +170,56 @@ export function autofill(input: AutofillInput): AutofillResult {
       skipped.push(i);
     }
     if (fillable) {
-      const keeperFirst = [...rows].sort(
-        (a, b) => Number(b.row.dutyType === 'timekeeper') - Number(a.row.dutyType === 'timekeeper'),
-      );
-      // …but never at the cost of a place that must be filled: whoever is the
-      // last one free for it is left to it.
       const isFree = (p: Publisher) => isServing(p) && !busy.has(p.id) && !absenceOn(absences, p.id, m.date);
-      const needed = new Set<string>();
-      const open = rows.filter((r) => !r.row.publisherId && r.row.dutyType !== 'timekeeper');
-      for (const r of open) {
-        const able = candidatesFor(r.row.capability, publishers).filter(isFree);
-        const places = open.filter((o) => o.row.capability === r.row.capability).length;
-        if (able.length <= places) for (const p of able) needed.add(p.id);
-      }
-      for (const r of keeperFirst) {
-        if (r.row.publisherId) continue;
-        if (r.row.dutyType === 'timekeeper' && !marked) continue;
-        if (input.treasuresMicRule && m.eventType === 'midweek' && r.row.dutyType === 'microphone' && r.ordinal === 0) {
-          continue;
-        }
+      const queueFor = (r: (typeof rows)[number], taken: Set<string>) => {
         const place = r.key.split('#')[0];
         const before = previousAt.get(m.eventType ?? '')?.get(place) ?? new Set<string>();
-        const pool = candidatesFor(r.row.capability, publishers).filter(
-          (p) => isFree(p) && !(r.row.dutyType === 'timekeeper' && needed.has(p.id)),
-        );
-        const chosen = queueOrder(pool, place, { last, monthCount, previous: before })[0];
+        const pool = candidatesFor(r.row.capability, publishers).filter((p) => isFree(p) && !taken.has(p.id));
+        return queueOrder(pool, place, { last, monthCount, previous: before });
+      };
+      const others = rows.filter(
+        (r) =>
+          !r.row.publisherId &&
+          r.row.dutyType !== 'timekeeper' &&
+          !(input.treasuresMicRule && m.eventType === 'midweek' && r.row.dutyType === 'microphone' && r.ordinal === 0),
+      );
+      /** The places that must be filled, with this brother left out. */
+      const fillOthers = (without: string | null) => {
+        const taken = new Set(without ? [without] : []);
+        const picks = others.map((r) => {
+          const p = queueFor(r, taken)[0] ?? null;
+          if (p) taken.add(p.id);
+          return { r, p };
+        });
+        return { picks, short: picks.filter((x) => !x.p).length };
+      };
+      // The timekeeper is chosen first — and only if no other place goes
+      // short for it: his may stay empty, theirs may not.
+      let filled = fillOthers(null);
+      let keeper: Publisher | null = null;
+      const keeperRow = rows.find((r) => r.row.dutyType === 'timekeeper' && !r.row.publisherId);
+      if (keeperRow && marked) {
+        for (const p of queueFor(keeperRow, new Set())) {
+          const rest = fillOthers(p.id);
+          if (rest.short > filled.short) continue;
+          keeper = p;
+          filled = rest;
+          break;
+        }
+      }
+      const picks = keeperRow && keeper ? [{ r: keeperRow, p: keeper as Publisher | null }, ...filled.picks] : filled.picks;
+      for (const { r, p } of picks) {
+        const place = r.key.split('#')[0];
         const id = cellId(i, r.key);
-        if (!chosen) {
-          // A place that may stay empty is not short of anybody.
-          if (r.row.dutyType !== 'timekeeper') nobody.add(id);
+        if (!p) {
+          nobody.add(id);
           continue;
         }
-        proposals.set(id, chosen.id);
-        busy.add(chosen.id);
-        stand(place, chosen.id);
-        note(chosen.id, place, m.weekStartDate);
-        monthCount.set(chosen.id, (monthCount.get(chosen.id) ?? 0) + 1);
+        proposals.set(id, p.id);
+        busy.add(p.id);
+        stand(place, p.id);
+        note(p.id, place, m.weekStartDate);
+        monthCount.set(p.id, (monthCount.get(p.id) ?? 0) + 1);
       }
     }
     previousAt.set(m.eventType ?? '', here);

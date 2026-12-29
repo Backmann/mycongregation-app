@@ -881,7 +881,9 @@ export default function ConductScreen({
   // The timekeeper's own second device (his phone while the iPad taps) is not
   // the chairman's: it watches on the timekeeper's screen (18 October 2026).
   const onStage =
-    (watching && !live?.mineElsewhere) || stageRun || (!!live?.mine && !!roles?.hasTimekeeper && !roles?.isTimekeeper);
+    (watching && !live?.mineElsewhere) || stageRun || 
+    // The chairman's, or an admin's — not that of a brother who ran it before another was named.
+    (!!live?.mine && !!roles?.hasTimekeeper && !roles?.isTimekeeper && (isChairman || isAdmin));
   const stageClockOn = onStage || waiting;
   useEffect(() => {
     if (!stageClockOn || ticking) return;
