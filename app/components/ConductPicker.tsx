@@ -52,7 +52,10 @@ export function ConductPicker({
   // further off, and a phone shows six without scrolling.
   const near = programmeIndex ?? rows[0]?.index ?? 0;
   const short = rows.filter((r) => r.index >= near - 3 && r.index <= near + 2);
-  const shown = all || short.length === 0 ? rows : short;
+  // Once chosen, only the chosen one: on a phone the second question and the
+  // button must not lie below the edge.
+  const chosenRow = rows.find((r) => r.index === picked) ?? null;
+  const shown = chosenRow ? [chosenRow] : all || short.length === 0 ? rows : short;
 
   const choices = picked === null ? [] : choicesOf(picked);
   const chosen = choices.find((c) => c.kind === kind) ?? null;
@@ -98,7 +101,11 @@ export function ConductPicker({
           );
         })}
       </View>
-      {!all && shown.length < rows.length ? (
+      {chosenRow ? (
+        <Pressable style={s.ghost} onPress={() => setPicked(null)} accessibilityRole="button">
+          <Text style={s.ghostText}>{t('conduct.auto.another')}</Text>
+        </Pressable>
+      ) : !all && shown.length < rows.length ? (
         <Pressable style={s.ghost} onPress={() => setAll(true)} accessibilityRole="button">
           <Text style={s.ghostText}>{t('conduct.auto.showAll')}</Text>
         </Pressable>
@@ -130,6 +137,7 @@ export function ConductPicker({
           </View>
         </View>
       ) : null}
+      {picked !== null ? (
       <Pressable
         style={[s.primary, !chosen && s.primaryOff]}
         disabled={!chosen || picked === null}
@@ -141,6 +149,7 @@ export function ConductPicker({
       >
         <Text style={s.primaryText}>{t('conduct.auto.go')}</Text>
       </Pressable>
+      ) : null}
       {onNotYet ? (
         <Pressable style={s.ghost} onPress={onNotYet} accessibilityRole="button">
           <Text style={s.ghostText}>{t('conduct.auto.notBegun')}</Text>

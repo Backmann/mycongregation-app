@@ -2976,6 +2976,7 @@ export default function ConductScreen({
         banner={banner}
         phase={byProgramme !== null ? 'projected' : !started ? 'before' : onForecast ? 'projected' : counselDue || counselling ? 'counsel' : entering ? 'entrance' : 'part'}
         startAt={meetingTime}
+        held={phase === 'held'}
         untilStart={!started ? untilStartSec(meetingTime, meetingDay, now) : null}
         current={stagePart(byProgramme !== null ? segments[byProgramme] : onForecast ? segments[onForecast.index] : current)}
         until={byProgramme !== null ? programmeClock(byProgramme) : onForecast ? clockOf(new Date(onForecast.endsAtMs)) : null}

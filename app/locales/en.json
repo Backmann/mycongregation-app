@@ -6339,7 +6339,8 @@
       "exactWithLink": "the exact time returns with the connection",
       "linkNone": "No connection · the clock goes on",
       "byItself": "The time goes by the program",
-      "nobodyYet": "the exact countdown starts with the timekeeper’s first tap"
+      "nobodyYet": "the exact countdown starts with the timekeeper’s first tap",
+      "heldHint": "The start is held back: the timekeeper begins when all is ready"
     },
     "pausedSince": "Paused since {{time}}",
     "weekendRun": {
@@ -6488,7 +6489,8 @@
       "otherPartHint": "If a tap was missed: choose what is on",
       "rehearsalCut": "The rehearsal has ended: the meeting has begun.",
       "cardBegun": "The meeting began at {{time}}",
-      "cardBegunSub": "Nobody keeps the time yet. Open it and mark what is on now."
+      "cardBegunSub": "Nobody keeps the time yet. Open it and mark what is on now.",
+      "another": "Choose another part"
     }
   },
   "serviceHub": {

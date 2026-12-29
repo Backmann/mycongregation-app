@@ -95,6 +95,8 @@ export interface StageProps {
   /** Before the first tap. */
   startAt: string | null;
   untilStart: number | null;
+  /** «Ещё не начинаем»: the start is held back (R-84). */
+  held?: boolean;
   current: StagePart | null;
   /** The part whose counsel is being given. */
   counselFor: {
@@ -306,7 +308,7 @@ export function ConductStage(p: StageProps) {
             : t('conduct.live.waitingNobody')}
         </Text>
         <Text style={s.person}>
-          {late ? t('conduct.stage.lateHint') : t('conduct.stage.startHint')}
+          {p.held ? t('conduct.stage.heldHint') : late ? t('conduct.stage.lateHint') : t('conduct.stage.startHint')}
         </Text>
         <View style={{ flex: 1, minHeight: 16 }} />
         {p.untilStart !== null && p.untilStart > COUNTDOWN_FROM_SEC && p.startAt ? (
