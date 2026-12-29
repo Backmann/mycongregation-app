@@ -7380,7 +7380,7 @@
       "SPECIAL_MEETING_LATE": "Die Zusammenkunft ist vorbei: nachträglich eintragen kann sie nur ein Administrator.",
       "CART_ALREADY_OFF": "Diese Zeit ist bereits abgesagt.",
       "CLOSING_PRAYER_NO_GUEST": "Bei dieser Zusammenkunft spricht kein Gastredner das Schlussgebet.",
-      "CLOSING_PRAYER_OTHER_GUEST": "Der Redner wurde gerade ausgetauscht. Sehen Sie den Namen an und antworten Sie für ihn."
+      "CLOSING_PRAYER_OTHER_GUEST": "Der Redner wurde gerade ausgetauscht. Sehen Sie sich den Namen an und antworten Sie dann noch einmal."
     }
   },
   "stage": {
