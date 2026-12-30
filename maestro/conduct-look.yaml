@@ -33,14 +33,15 @@ name: Ведение встречи — только смотреть
 # result — before the scenario asks which (25 October 2026: asked at once,
 # the result was not drawn yet and the run sheet was looked for in vain).
 - extendedWaitUntil:
-    visible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Начнётся сама|Begins by itself|Beginnt von selbst|Началась сама|Began by itself|von selbst begonnen|Что сейчас идёт|What is on now|Was läuft gerade|Вы ведёте время|You are keeping time|Sie führen die Zeit|По программе закончилась|Ended at|Laut Programm um|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
+    visible: ".*(Начать тренировку|Start practice|Übung beginnen|Встреча на экране начнётся сама|The meeting begins on the screen by itself|Die Zusammenkunft beginnt auf dem Bildschirm von selbst|Взять ведение|Take over|Zeitführung übernehmen|Окончание по программе|Ends by the program|Ende laut Programm|Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Начнётся сама|Begins by itself|Beginnt von selbst|Началась сама|Began by itself|von selbst begonnen|Что сейчас идёт|What is on now|Was läuft gerade|Вы ведёте время|You are keeping time|Sie führen die Zeit|По программе закончилась|Ended at|Laut Programm um|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
     timeout: 30000
 - takeScreenshot: 02-conduct-midweek
 # After the meeting's day the screen is its result, which has no run sheet
-# (25 October 2026): scrolled only while the meeting is still to come.
+# (25 October 2026): scrolled only while the meeting is still to come. Nor has
+# the stage view, shown to whoever does not keep the time (30 December 2026).
 - runFlow:
     when:
-      notVisible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|MEETING RESULT|Встреча шла|Meeting took|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
+      notVisible: ".*(Встреча на экране начнётся сама|The meeting begins on the screen by itself|Die Zusammenkunft beginnt auf dem Bildschirm von selbst|Взять ведение|Take over|Zeitführung übernehmen|Окончание по программе|Ends by the program|Ende laut Programm|Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|MEETING RESULT|Встреча шла|Meeting took|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
     commands:
       - scrollUntilVisible:
           element: "Ход встречи|ХОД ВСТРЕЧИ|Run sheet|RUN SHEET|Ablauf|ABLAUF"
@@ -56,12 +57,12 @@ name: Ведение встречи — только смотреть
 # result — before the scenario asks which (25 October 2026: asked at once,
 # the result was not drawn yet and the run sheet was looked for in vain).
 - extendedWaitUntil:
-    visible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Начнётся сама|Begins by itself|Beginnt von selbst|Началась сама|Began by itself|von selbst begonnen|Что сейчас идёт|What is on now|Was läuft gerade|Вы ведёте время|You are keeping time|Sie führen die Zeit|По программе закончилась|Ended at|Laut Programm um|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
+    visible: ".*(Начать тренировку|Start practice|Übung beginnen|Встреча на экране начнётся сама|The meeting begins on the screen by itself|Die Zusammenkunft beginnt auf dem Bildschirm von selbst|Взять ведение|Take over|Zeitführung übernehmen|Окончание по программе|Ends by the program|Ende laut Programm|Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|Начать встречу|Start the meeting|Zusammenkunft beginnen|Начнётся сама|Begins by itself|Beginnt von selbst|Началась сама|Began by itself|von selbst begonnen|Что сейчас идёт|What is on now|Was läuft gerade|Вы ведёте время|You are keeping time|Sie führen die Zeit|По программе закончилась|Ended at|Laut Programm um|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
     timeout: 30000
 - takeScreenshot: 04-conduct-weekend
 - runFlow:
     when:
-      notVisible: ".*(Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|MEETING RESULT|Встреча шла|Meeting took|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
+      notVisible: ".*(Встреча на экране начнётся сама|The meeting begins on the screen by itself|Die Zusammenkunft beginnt auf dem Bildschirm von selbst|Взять ведение|Take over|Zeitführung übernehmen|Окончание по программе|Ends by the program|Ende laut Programm|Итог встречи|ИТОГ ВСТРЕЧИ|Meeting result|MEETING RESULT|Встреча шла|Meeting took|Итога этой встречи нет|There is no result|gibt es kein Ergebnis).*"
     commands:
       - scrollUntilVisible:
           element: "Заключительная.*|Closing.*|Schluss.*"
