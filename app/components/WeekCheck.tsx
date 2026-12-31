@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { publisherActivityApi, type Assignment, type Publisher } from "../lib/api";
 import { partDisplay } from "../lib/part-display";
+import { CLOSING_PRAYER_PART, closingPrayerOf } from "../lib/closing-prayer";
 import { buildMidweekRunOrder, totalRunMinutes } from "../lib/run-order";
 import { checkWeek, type CheckLine, type CheckRow } from "../lib/week-check";
 
@@ -94,12 +95,16 @@ export function WeekCheck({
   const short = (iso: string) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString(i18n.language, { day: "numeric", month: "short" });
   const byRow = new Map(items.map((a) => [a.id, a]));
+  const closing = closingPrayerOf(items);
 
   const text = (l: CheckLine): string => {
     switch (l.kind) {
       case "late":
         return t("schedule.weekCheck.late", { part: part(l.row), count: l.days });
       case "empty":
+        // A guest speaks: he prays, and it is the second brother who is missing (R-87).
+        if (l.row.partKey === CLOSING_PRAYER_PART && closing?.who === "guest")
+          return t("closingPrayer.check");
         return t("schedule.weekCheck.empty", { part: part(l.row) });
       case "away":
         return t("schedule.weekCheck.away", {

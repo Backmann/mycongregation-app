@@ -46,6 +46,7 @@ export function QuickReplaceSheet({
   visible,
   weekStartDate,
   currentName,
+  replacesGuest = false,
   onClose,
   onDone,
 }: {
@@ -53,6 +54,8 @@ export function QuickReplaceSheet({
   weekStartDate: string;
   /** Who the programme names now — he is the one marked «did not come». */
   currentName: string | null;
+  /** A visiting speaker is being replaced, not one of ours. */
+  replacesGuest?: boolean;
   onClose: () => void;
   onDone?: () => void;
 }) {
@@ -282,6 +285,9 @@ export function QuickReplaceSheet({
               </Pressable>
             </View>
           )}
+
+          {/* One of ours prays himself; the second brother is taken off (R-88). */}
+          {pick?.kind === "ours" && replacesGuest ? <Text style={s.hint}>{t("quickReplace.oursPrays")}</Text> : null}
 
           <Text style={s.step}>{t("quickReplace.talk")}</Text>
           <View style={s.chips}>

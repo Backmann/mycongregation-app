@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   keptIdentity as pickIdentity,
+  keptIsSame,
   keptName,
   mondayOf,
   pruneKept,
@@ -131,7 +132,7 @@ export function startKeeping(qc: QueryClient, userId: string): () => void {
       return;
     }
     const name = keptName(queryKey, mondayOf(new Date()));
-    if (!name) return;
+    if (!name || keptIsSame(name, s.entries[name]?.data, data)) return;
     s.entries[name] = { key: queryKey, data, at: dataUpdatedAt || Date.now() };
     scheduleWrite();
   });

@@ -50,6 +50,7 @@ import {
   EventFormValue,
   CIRCUIT_OVERSEER_VISIT_TYPE,
   meetingPayload,
+  quietlyChanged,
 } from './SpecialEventForm';
 import { EventFormScreen } from './EventFormScreen';
 import { failsScreen } from '../lib/screen-failure';
@@ -82,6 +83,7 @@ function toForm(e: SpecialEvent): EventFormValue {
     coMidweekDow: visitMidweekDowOf(e),
     auxReducedHours: e.auxReducedHours ?? false,
     elsewhere: e.elsewhere ?? false,
+    tell: false,
   };
 }
 
@@ -123,6 +125,10 @@ export function SpecialEventDetail({
   const updateM = useMutation({
     mutationFn: () =>
       specialEventsApi.update(id!, {
+        // Only when asked: a server older than the switch refuses the word.
+        ...(form!.tell && quietlyChanged(toForm(event!), form!)
+          ? { tell: true }
+          : {}),
         // An emptied field is sent as null — cleared — not left out, which
         // the server reads as «unchanged».
         title: form!.title.trim(),
@@ -274,6 +280,7 @@ export function SpecialEventDetail({
         onChange={setForm}
         pastLocked={isOver}
         selfId={event.id}
+        original={toForm(event)}
         saving={updateM.isPending}
         errorText={updateM.isError ? eventErrorMessage(updateM.error, t) : null}
         onSave={() => updateM.mutate()}

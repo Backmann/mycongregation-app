@@ -1950,7 +1950,8 @@
     "removePlace": "Remove duty",
     "removePlaceAsk": "Remove “{{label}}” along with everyone assigned to it?",
     "onlyThisMeeting": "Only at this meeting",
-    "warningsTitleNamed": "{{name}} — worth a check"
+    "warningsTitleNamed": "{{name}} — worth a check",
+    "keeperStandIn": "While the place is empty, the brother on Zoom keeps the time."
   },
   "publisherActivity": {
     "thisMeeting": "This meeting:"
@@ -3007,7 +3008,8 @@
         "pastNotice": "The date is past: the event is recorded for history. Nobody is notified and the program does not change.",
         "needWeek": "Choose the week",
         "memorialTaken": "This service year's Memorial is already recorded — {{when}}",
-        "visitTaken": "A visit is already recorded for this week — {{when}}"
+        "visitTaken": "A visit is already recorded for this week — {{when}}",
+        "tooLong": "Too long: check the last day"
       },
       "changeKind": "Change type",
       "kindHint": "Looks like “{{kind}}” — choose this kind?",
@@ -3057,8 +3059,9 @@
         "visitMidweek": "Midweek meeting — {{day}}{{time}}",
         "visitProgramme": "At the midweek meeting, his service talk replaces the Congregation Bible Study; at the weekend meeting, he gives the public talk and the concluding talk",
         "noMeetings": "No meeting on: {{days}}",
-        "notifyNew": "Everyone is notified, and reminded the evening before",
-        "notifyEdit": "If the days, time, place or meeting change, everyone is notified"
+        "notifyNew": "Everyone gets one notification, a few minutes after your last edit, and a reminder the evening before",
+        "notifyEdit": "If the days, time, place or meeting change, everyone gets one notification, a few minutes after your last edit",
+        "notifyAsked": "This change is told in one notification, a few minutes after your last edit"
       },
       "titleExample": "For example, grounds cleaning",
       "midweekHeld": "The midweek meeting ({{day}}) is already past — its program stays as it was.",
@@ -3073,7 +3076,10 @@
       "inOurHall": "In our hall",
       "elsewhere": "Elsewhere",
       "placeLater": "The address can be added later — until then everywhere says “place to be announced”.",
-      "later": "Later"
+      "later": "Later",
+      "tell": "Tell everyone about this change",
+      "tellInvited": "Tell the invited about this change",
+      "tellHint": "A new title, note or link does not send a notification by itself. The reminder the evening before includes the note."
     },
     "types": {
       "regional_convention": "Regional convention",
@@ -3114,7 +3120,10 @@
       "EVENT_SPECIAL_TALK_IN_JOURNAL": "A special talk is recorded in the talk log — under “Incoming”, with its speaker.",
       "EVENT_MEMORIAL_NEEDS_TIME": "The Memorial needs its starting time — without it no reminder is sent.",
       "EVENT_MEMORIAL_TAKEN": "This service year already has a Memorial.",
-      "EVENT_TYPE_LOCKED": "The kind of this event cannot change: the invitations have gone out. Delete it and enter it again."
+      "EVENT_TYPE_LOCKED": "The kind of this event cannot change: the invitations have gone out. Delete it and enter it again.",
+      "EVENT_DATE_INVALID": "Check the date: there is no such day in the calendar.",
+      "EVENT_TOO_LONG": "The event is too long. Check the last day.",
+      "EVENT_TITLE_NEEDED": "Enter a title for the event."
     },
     "remove": {
       "title": "Remove “{{title}}”?",
@@ -3263,7 +3272,9 @@
       },
       "formReminders": "The invited are reminded a week ahead and the evening before; it appears in their phone calendar.",
       "busy": "busy {{range}}: {{what}}",
-      "busySelected": "Invited on those days: {{what}}, {{range}}"
+      "busySelected": "Invited on those days: {{what}}, {{range}}",
+      "none": "nobody to invite yet",
+      "noneNow": "There is nobody to invite at present: no card has the appointment or service needed. Only those who manage events will see it."
     },
     "strip": {
       "title": "Upcoming events",
@@ -5095,7 +5106,8 @@
       "weekFrom": "From the week",
       "placeKind": "Where",
       "placeTyped": "Place",
-      "signupUntil": "Sign up by"
+      "signupUntil": "Sign up by",
+      "speakerStays": "Speaker stays to the end"
     },
     "noValue": "empty",
     "values": {
@@ -6118,8 +6130,6 @@
     "open": "Conduct the meeting",
     "noWeek": "No week given",
     "noProgramme": "There is no program for this week",
-    "noChairman": "No chairman is assigned — there is nothing to conduct",
-    "toSchedule": "Back to the schedule",
     "notChairman": "Only this week's chairman can conduct the meeting",
     "now": "Now",
     "next": "Next",
@@ -6151,7 +6161,9 @@
       "long": "counsel over a minute",
       "note": "counts up · does not start anything automatically",
       "short": "counsel",
-      "lesson": "lesson for the counsel"
+      "lesson": "lesson for the counsel",
+      "walk": "walk up",
+      "minute": "minute of counsel"
     },
     "practice": {
       "start": "Practice",
@@ -6201,10 +6213,10 @@
       "controllerSilent": "Timekeeper offline since {{time}}",
       "ended": "The meeting ended at {{time}}",
       "chairmanWatching": "Chairman: {{name}} · watching",
-      "offlineWatch": "No connection to the server · updated at {{time}}. The part may already be over.",
-      "offlineRun": "No connection to the server. The run is kept on this device and will be sent once the connection is back.",
+      "offlineWatch": "Connection lost at {{time}} · the clock goes on",
+      "offlineRun": "No network. The clock goes on as usual: your taps are kept on this device and will be sent by themselves.",
       "unsure": "No fresh data — the countdown may be wrong",
-      "waitingTimekeeper": "{{name}} keeps the time. The countdown appears here once he taps “Start the meeting”.",
+      "waitingTimekeeper": "{{name}} keeps the time. The meeting begins here by itself.",
       "waitingNobody": "The meeting has not started yet.",
       "take": "Take over",
       "takeTitle": "Take over timekeeping?",
@@ -6218,7 +6230,7 @@
       "cardBy": "Keeping time: {{name}}",
       "cardYou": "You are keeping time",
       "cardKeeper": "This week you are the timekeeper",
-      "cardKeeperHint": "Open timekeeping in the hall before the meeting — the chairman will see the countdown on his screen.",
+      "cardKeeperHint": "The meeting begins by itself. Open timekeeping before the start to mark the parts.",
       "watch": "Watch",
       "open": "Open timekeeping",
       "runningYouElsewhere": "You are keeping time — on another device. This one only shows it.",
@@ -6231,7 +6243,11 @@
       "cardChairman": "You are chairman today",
       "cardChairmanKeeper": "{{name}} keeps time. The stage display will show the countdown.",
       "cardChairmanKeeperNoName": "The timekeeper keeps time. The stage display will show the countdown.",
-      "cardChairmanAlone": "No timekeeper assigned — you keep time."
+      "cardChairmanAlone": "No timekeeper assigned — you keep time.",
+      "standIn": "No timekeeper is assigned, so you keep the time: you are on Zoom. The meeting begins by itself.",
+      "cardStandInToday": "Today you keep the time",
+      "cardStandInTomorrow": "Tomorrow you keep the time",
+      "standInWhy": "No timekeeper is assigned, so you keep the time: you are on Zoom."
     },
     "report": {
       "took": "Meeting took",
@@ -6266,7 +6282,12 @@
         "applyYourself": "Ministry",
         "christianLife": "Christian life"
       },
-      "noteWeekend": "A part’s time runs from one tap on “Next part” to the next; beside it, who was on the platform."
+      "noteWeekend": "A part’s time runs from one tap on “Next part” to the next; beside it, who was on the platform.",
+      "notTimed": "not timed",
+      "unmeasured": "parts not timed: {{n}}",
+      "curveUnmeasured": "No curve: some of the program was not timed.",
+      "linkGood": "The link to the server held for the whole meeting.",
+      "linkDrops": "Link to the server lost: {{n}} · {{time}} without it in all. The clock was not affected."
     },
     "stage": {
       "midweek": "Midweek meeting",
@@ -6278,7 +6299,7 @@
       "notRunHint": "The run appears here when the timekeeper taps “Start the meeting”.",
       "startsAt": "Starts at {{time}}",
       "byProgrammeAt": "By the program — at {{time}}",
-      "startHint": "The countdown begins when the timekeeper taps “Start the meeting”",
+      "startHint": "The meeting begins on the screen by itself",
       "lateHint": "The delay counts as running behind: the end moves back by the same amount",
       "delayed": "start delayed",
       "in": "in",
@@ -6315,7 +6336,17 @@
       "startsWithHim": "the countdown starts when he begins",
       "going": "running",
       "aboutMinutes": "song · about {{minutes}} min",
-      "songWithHim": "the song starts when he announces it"
+      "songWithHim": "the song starts when he announces it",
+      "youComeUp": "you come up",
+      "linkLost": "Connection lost at {{time}} · the clock goes on",
+      "keeperLost": "Timekeeper offline since {{time}} · the clock goes on",
+      "until": "until {{time}}",
+      "byForecast": "by the program",
+      "exactWithLink": "the exact time returns with the connection",
+      "linkNone": "No connection · the clock goes on",
+      "byItself": "The time goes by the program",
+      "nobodyYet": "the exact countdown starts with the timekeeper’s first tap",
+      "heldHint": "The start is held back: the timekeeper begins when all is ready"
     },
     "pausedSince": "Paused since {{time}}",
     "weekendRun": {
@@ -6376,10 +6407,8 @@
       "counsel": "Counsel finished"
     },
     "startSub": "tap when the chairman is at the lectern",
-    "countAfterStart": "The time runs after “Start the meeting”",
     "startsIn": "Starts at {{time}} · {{in}}",
     "startsAt": "Starts at {{time}}",
-    "startsLate": "Starts at {{time}} · {{m}} min late",
     "inMinutes": "in {{m}} min",
     "inHours": "in {{h}} h {{m}} min",
     "first": "Opening of the meeting",
@@ -6402,12 +6431,6 @@
       "keep": "kept until {{day}}",
       "who": "Meeting results are seen by the admins and the brothers responsible for these meetings."
     },
-    "startAsk": {
-      "title": "Did the meeting start at {{time}}?",
-      "body": "It is {{now}} now. If the song began on time, the count runs from {{time}} — and the screen shows no false lateness.",
-      "yes": "Yes, at {{time}}",
-      "no": "No — it just began, at {{now}}"
-    },
     "setting": {
       "house": "House to house",
       "informal": "Informal witnessing",
@@ -6429,6 +6452,51 @@
       },
       "more": "a little from the rest",
       "stage": "catching up: {{lag}}"
+    },
+    "noSignalYet": "No connection to the server, and this device has no data on this meeting yet. The screen will open by itself once the connection is back.",
+    "auto": {
+      "beginsAt": "Begins by itself at {{time}}",
+      "nothingToTap": "Nothing to tap",
+      "readyProgramme": "The program is saved, no network needed",
+      "readyStage": "The platform screen is connected",
+      "noStage": "The platform screen is not connected",
+      "noLink": "No network now. The meeting will begin anyway",
+      "readyAwake": "The screen stays on",
+      "mayDarken": "The screen may go dark. Keep it awake",
+      "notYet": "Not starting yet",
+      "notYetHint": "if the meeting is delayed",
+      "startNow": "Start now",
+      "held": "The start is delayed",
+      "heldNote": "When the chairman comes up, tap “Start the meeting”. If nobody taps, the platform screen goes by the program after 15 minutes.",
+      "unhold": "Begin at {{time}} after all",
+      "ended": "Ended at {{time}} by the program",
+      "endedNote": "Nobody kept the time, so there is no result.",
+      "earlyTitle": "Start the meeting early?",
+      "earlyBody": "The meeting begins by itself at {{time}}. To try the screen, open the rehearsal in the “⋯” menu: it saves nothing.",
+      "lateTitle": "Is the meeting over already?",
+      "lateBody": "By the program it is over. Start only if it is going on now.",
+      "beganAt": "Began by itself at {{time}}",
+      "fix": "Began later? Correct it",
+      "notBegun": "Has not begun yet",
+      "askTitle": "What is on now?",
+      "askLead": "The meeting began by itself at {{time}}. Tap the part that is on the platform now.",
+      "otherLead": "Tap the part that is on the platform now. The parts you skip are marked “not timed” in the result.",
+      "byProgrammeNow": "now by the program",
+      "showAll": "Show the whole program",
+      "whenTitle": "When did this part begin?",
+      "began": {
+        "programme": "By the program, {{time}}",
+        "now": "Just now",
+        "two": "2 minutes ago",
+        "five": "5 minutes ago"
+      },
+      "go": "Go on counting",
+      "otherPart": "Another part is on now",
+      "otherPartHint": "If a tap was missed: choose what is on",
+      "rehearsalCut": "The rehearsal has ended: the meeting has begun.",
+      "cardBegun": "The meeting began at {{time}}",
+      "cardBegunSub": "Nobody keeps the time yet. Open it and mark what is on now.",
+      "another": "Choose another part"
     }
   },
   "serviceHub": {
@@ -7310,7 +7378,9 @@
       "SPECIAL_MEETING_VISIT_GONE": "The visit itself was removed — bring it back first.",
       "SPECIAL_MEETING_OWN": "A special meeting is changed on its visit’s page.",
       "SPECIAL_MEETING_LATE": "The meeting is over: only an administrator can enter it afterwards.",
-      "CART_ALREADY_OFF": "This time is already called off."
+      "CART_ALREADY_OFF": "This time is already called off.",
+      "CLOSING_PRAYER_NO_GUEST": "No visiting speaker says the closing prayer at this meeting.",
+      "CLOSING_PRAYER_OTHER_GUEST": "The speaker has just been replaced. Look at the name and answer about him."
     }
   },
   "stage": {
@@ -7430,7 +7500,8 @@
     "retry": "Send again",
     "offline": "Not sent — no connection. Check the internet and tap again.",
     "done": "Done — on every screen",
-    "undoHint": "A mistake? “Undo” on his visit in the talk log, one tap"
+    "undoHint": "A mistake? “Undo” on his visit in the talk log, one tap",
+    "oursPrays": "He will also say the closing prayer. If a second brother was chosen for it, the app takes him off and tells him."
   },
   "guestField": {
     "fromJournal": "FROM THE TALK LOG",
@@ -7480,7 +7551,7 @@
     "takeLatestHas": "It has: {{list}}",
     "offerMark": "own place · offer: {{name}}",
     "offerBrothers": "own place · offer all brothers",
-    "optional": "may stay empty",
+    "optional": "may stay empty — the brother on Zoom stands in, if one is assigned",
     "fewer": "Fewer",
     "more": "More",
     "name": "Name",
@@ -7562,7 +7633,8 @@
       "none": "There are no empty places that can be filled.",
       "noOne": "nobody",
       "proposal": "Proposal",
-      "skipped": "Meetings skipped: {{count}} — the program is not complete yet ({{list}}). Their places once the program is ready."
+      "skipped": "Meetings skipped: {{count}} — the program is not complete yet ({{list}}). Their places once the program is ready.",
+      "noKeepers": "No timekeeper proposed: nobody’s card has this ability marked. Where the place is empty, the brother on Zoom stands in, if one is assigned."
     },
     "programmeOf": "program {{assigned}}/{{total}}",
     "programmeNone": "no program",
@@ -7577,7 +7649,8 @@
       "neverHere": "never here yet",
       "repeat": "stood here at the last such meeting"
     },
-    "advance": "After choosing, go to the next empty cell"
+    "advance": "After choosing, go to the next empty cell",
+    "standIn": "Zoom"
   },
   "publisherCard": {
     "brother": "Brother",
@@ -8793,7 +8866,10 @@
       "reviewTitle_other": "«Do not call» addresses to review: {{count}}",
       "reviewLead": "Noted two years ago. Decide whether to keep them.",
       "keep": "Keep for 2 years",
-      "reviewRule": "Without a decision the address stays, and so does this card. Every decision is written to the log."
+      "reviewRule": "Without a decision the address stays, and so does this card. Every decision is written to the log.",
+      "notOnMap": "not on the map",
+      "mapKey": "Do not call: the address is in the list below",
+      "partlyOnMap": "not all houses are on the map"
     },
     "card": {
       "title": "Territory card",
@@ -10717,5 +10793,40 @@
       "place": "This address is outside our territories and will not be on the map."
     },
     "placeAsk": "There is no such house in our territories in this town."
+  },
+  "closingPrayer": {
+    "either": "{{guest}}; if he leaves — {{second}}",
+    "ifLeavesShort": "if the speaker leaves",
+    "ifLeavesLabel": "If the speaker leaves:",
+    "pick": "If he leaves — choose a brother",
+    "nobody": "no second brother chosen",
+    "missing": "second brother for the closing prayer",
+    "partSecond": "Closing prayer, if the speaker does not stay",
+    "mineSecond": "If the speaker does not stay. Please be ready.",
+    "mineFree": "The speaker stays — he will pray.",
+    "mineToo": "Closing prayer at the end of the meeting.",
+    "formByProgramme": "The speaker will pray",
+    "formAlways": "Always set. When the speaker changes, it changes here too.",
+    "formOurs": "Our own speaker prays himself. Choose a brother below only if someone else will pray.",
+    "formSection": "If the speaker does not stay",
+    "formField": "Brother from our congregation",
+    "ask": "Will the speaker stay to the end?",
+    "askNow": "Did the speaker stay?",
+    "yes": "Yes, he will",
+    "no": "No, he leaves",
+    "yesNow": "Yes, he did",
+    "noNow": "No, he left",
+    "ifNo": "If “No”, {{name}} will pray. His name will show on the stage screen.",
+    "ifNoNobody": "No second brother is chosen. If “No”, decide who will pray.",
+    "prays": "{{name}} will pray",
+    "decide": "Decide who will pray",
+    "stays": "The speaker stays to the end",
+    "leaves": "The speaker leaves early",
+    "change": "Change the answer",
+    "failed": "The answer was not saved. Check the connection and tap again.",
+    "ifLeaves": "if he leaves — {{name}}",
+    "mark": "Prayer",
+    "check": "Closing prayer — no second brother chosen in case the speaker leaves",
+    "stage": "Prayer: {{name}}"
   }
 }

@@ -20,9 +20,18 @@ import { placeKey } from './duty-places';
  * Never proposed: a person away that day, one already at a place or with a
  * part in that meeting, one whose card does not carry the place's mark (or a
  * sister where the place has no mark), a meeting already held, a filled
- * place, the timekeeper (a place a congregation may leave empty), and the
- * first microphone of a midweek meeting where the congregation's rule hands
- * it to the brother with the Treasures talk.
+ * place, and the first microphone of a midweek meeting where the
+ * congregation's rule hands it to the brother with the Treasures talk.
+ *
+ * THE TIMEKEEPER (R-86, 29 December 2026) is proposed since the meeting began
+ * to start by itself — but only a brother whose card carries the mark: for
+ * the other places «nobody marked yet» means any baptised brother, and here
+ * that would put the meeting's clock into the hands of one who was never
+ * shown it. With nobody marked, or none of the marked free, the place stays
+ * empty and the brother on the Zoom stands in (zoomStandsIn). His place is
+ * chosen first of the meeting's — the marked are few, and the queue for a
+ * microphone must not take the only one — but never where another place would
+ * go short for it.
  */
 
 export interface AutofillInput {
@@ -74,6 +83,25 @@ export interface AutofillResult {
   skipped: number[];
 }
 
+/** Whether anybody's card carries the timekeeper's mark. */
+export function keepersMarked(publishers: Publisher[]): boolean {
+  return publishers.some((p) => isServing(p) && !!p.capabilities?.duty_timekeeper);
+}
+
+/**
+ * Nobody is named to keep the time, and somebody runs the Zoom: he stands in
+ * (the server's rule, common/timekeeper.ts). `hasAccount` — without a sign-in
+ * he cannot.
+ */
+export function zoomStandsIn(
+  rows: readonly { dutyType: string; publisherId: string | null }[],
+  hasAccount: (publisherId: string) => boolean = () => true,
+): boolean {
+  if (rows.some((r) => r.dutyType === 'timekeeper' && r.publisherId)) return false;
+  const zoom = rows.find((r) => r.dutyType === 'zoom' && r.publisherId);
+  return !!zoom?.publisherId && hasAccount(zoom.publisherId);
+}
+
 /** The rows of a meeting with their table key, `<place>#<n>`, in sheet order. */
 export function rowKeysOf(m: MonthDutyMeeting): { key: string; row: MonthDutyRow; ordinal: number }[] {
   const seen = new Map<string, number>();
@@ -94,6 +122,7 @@ export function autofill(input: AutofillInput): AutofillResult {
   const proposals = new Map<string, string>();
   const nobody = new Set<string>();
   const skipped: number[] = [];
+  const marked = keepersMarked(publishers);
 
   // When each person last stood at each place: the history before the month,
   // then — as the month is walked in order — its own filled places and the
@@ -137,32 +166,60 @@ export function autofill(input: AutofillInput): AutofillResult {
       }
     }
     const fillable = !m.locked && programmeReady(m);
-    if (!m.locked && !fillable && rows.some((r) => !r.row.publisherId && r.row.dutyType !== 'timekeeper')) {
+    if (!m.locked && !fillable && rows.some((r) => !r.row.publisherId && (r.row.dutyType !== 'timekeeper' || marked))) {
       skipped.push(i);
     }
     if (fillable) {
-      for (const r of rows) {
-        if (r.row.publisherId) continue;
-        if (r.row.dutyType === 'timekeeper') continue;
-        if (input.treasuresMicRule && m.eventType === 'midweek' && r.row.dutyType === 'microphone' && r.ordinal === 0) {
-          continue;
-        }
+      const isFree = (p: Publisher) => isServing(p) && !busy.has(p.id) && !absenceOn(absences, p.id, m.date);
+      const queueFor = (r: (typeof rows)[number], taken: Set<string>) => {
         const place = r.key.split('#')[0];
         const before = previousAt.get(m.eventType ?? '')?.get(place) ?? new Set<string>();
-        const pool = candidatesFor(r.row.capability, publishers).filter(
-          (p) => isServing(p) && !busy.has(p.id) && !absenceOn(absences, p.id, m.date),
-        );
-        const chosen = queueOrder(pool, place, { last, monthCount, previous: before })[0];
+        const pool = candidatesFor(r.row.capability, publishers).filter((p) => isFree(p) && !taken.has(p.id));
+        return queueOrder(pool, place, { last, monthCount, previous: before });
+      };
+      const others = rows.filter(
+        (r) =>
+          !r.row.publisherId &&
+          r.row.dutyType !== 'timekeeper' &&
+          !(input.treasuresMicRule && m.eventType === 'midweek' && r.row.dutyType === 'microphone' && r.ordinal === 0),
+      );
+      /** The places that must be filled, with this brother left out. */
+      const fillOthers = (without: string | null) => {
+        const taken = new Set(without ? [without] : []);
+        const picks = others.map((r) => {
+          const p = queueFor(r, taken)[0] ?? null;
+          if (p) taken.add(p.id);
+          return { r, p };
+        });
+        return { picks, short: picks.filter((x) => !x.p).length };
+      };
+      // The timekeeper is chosen first — and only if no other place goes
+      // short for it: his may stay empty, theirs may not.
+      let filled = fillOthers(null);
+      let keeper: Publisher | null = null;
+      const keeperRow = rows.find((r) => r.row.dutyType === 'timekeeper' && !r.row.publisherId);
+      if (keeperRow && marked) {
+        for (const p of queueFor(keeperRow, new Set())) {
+          const rest = fillOthers(p.id);
+          if (rest.short > filled.short) continue;
+          keeper = p;
+          filled = rest;
+          break;
+        }
+      }
+      const picks = keeperRow && keeper ? [{ r: keeperRow, p: keeper as Publisher | null }, ...filled.picks] : filled.picks;
+      for (const { r, p } of picks) {
+        const place = r.key.split('#')[0];
         const id = cellId(i, r.key);
-        if (!chosen) {
+        if (!p) {
           nobody.add(id);
           continue;
         }
-        proposals.set(id, chosen.id);
-        busy.add(chosen.id);
-        stand(place, chosen.id);
-        note(chosen.id, place, m.weekStartDate);
-        monthCount.set(chosen.id, (monthCount.get(chosen.id) ?? 0) + 1);
+        proposals.set(id, p.id);
+        busy.add(p.id);
+        stand(place, p.id);
+        note(p.id, place, m.weekStartDate);
+        monthCount.set(p.id, (monthCount.get(p.id) ?? 0) + 1);
       }
     }
     previousAt.set(m.eventType ?? '', here);

@@ -630,6 +630,13 @@ export interface Assignment {
    * speaks (23 October 2026). The line shows that entry.
    */
   talkExchangeId?: string | null;
+  /**
+   * On the weekend's closing prayer (R-87): the guest speaker stays for it,
+   * or leaves; and which guest that was said of (lib/closing-prayer.ts).
+   * Absent from a server before 30 December 2026.
+   */
+  speakerStays?: boolean | null;
+  speakerStaysFor?: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -3148,6 +3155,8 @@ export interface ReadinessProgramme {
   total: number;
   /** Part keys still without a person — name them with getPartLabel. */
   missing: string[];
+  /** The closing prayer among the missing is the second brother's place (R-87). */
+  secondPrayer?: true;
   /**
    * The server says nothing about the programme to this reader (the duties
    * coordinator): the four fields above are empty on purpose.
@@ -4691,6 +4700,9 @@ export type MeetingMode = "usual" | "changed" | "none";
  */
 export type UpdateSpecialEventInput = {
   [K in keyof CreateSpecialEventInput]?: CreateSpecialEventInput[K] | null;
+} & {
+  /** Tell a new title, note or programme link too (28 December 2026). */
+  tell?: boolean;
 };
 
 export type CircuitOverseerRole = "overseer" | "substitute";
@@ -4824,6 +4836,12 @@ export interface MyAssignmentItem {
   mapUrl?: string;
   congregationName?: string;
   asAssistant?: boolean;
+  /**
+   * The weekend's closing prayer (R-87): «second» — his only if the guest
+   * speaker does not stay; «free» — the guest stays; «too» — he gives the
+   * talk and prays at the end.
+   */
+  closingPrayer?: 'second' | 'free' | 'too';
   /** The other person in a pair, by name. */
   partnerName?: string;
   /**
@@ -5800,6 +5818,14 @@ export const specialEventsApi = {
       params: { from, to },
     });
     return data;
+  },
+  /** How many an event of this kind would invite on this day — for its form. */
+  async invitedCount(type: string, date: string): Promise<number> {
+    const { data } = await api.get<{ count: number }>(
+      "/special-events/invited-count",
+      { params: { type, date } },
+    );
+    return data.count;
   },
   /**
    * Upcoming events by default; `all` for everything ever recorded; `since`
@@ -7724,6 +7750,8 @@ export interface ConductRunSegment {
    * 2026) — where the pauses between parts fell. Absent in older results.
    */
   startSec?: number | null;
+  /** False: nobody timed this part (R-85). Absent: measured. */
+  measured?: boolean;
 }
 
 export interface ConductRun {
@@ -7735,6 +7763,9 @@ export interface ConductRun {
   plannedSec: number;
   /** When the first part began (16 October 2026); null in older results. */
   startedAt?: string | null;
+  /** How often the running device lost the server, and its seconds (R-84). */
+  linkDrops?: number | null;
+  linkDropSec?: number | null;
   savedAt: string;
   /**
    * The last day it is kept (YYYY-MM-DD): the 4th day after the meeting, in
@@ -7792,6 +7823,8 @@ export const conductRunsApi = {
     totalSec: number;
     plannedSec: number;
     startedAt?: string | null;
+    linkDrops?: number | null;
+    linkDropSec?: number | null;
     /** The weekend meeting (18 October 2026); none — midweek. */
     eventType?: "weekend";
   }): Promise<void> {
@@ -7894,11 +7927,23 @@ export const conductLiveApi = {
       }),
     );
   },
+  /** Whether the guest speaker stays for the closing prayer (R-87); null — not known after all. */
+  async guestStays(weekStartDate: string, stays: boolean | null, about: string): Promise<{ stays: boolean | null }> {
+    const { data } = await api.put<{ stays: boolean | null }>("/conduct-live/guest-stays", { weekStartDate, stays, about });
+    return data;
+  },
   /** «Взять ведение»: from now on this device's taps count. */
   async take(
     weekStartDate: string,
     kind: ConductKindWire = "midweek",
     rehearsal?: { state: unknown },
+    /** The meeting as THIS device counted it with no signal goes on (R-82). */
+    own?: { state: unknown },
+    /**
+     * A first tap over a row not begun (R-84): the row's updatedAt as last
+     * seen. 409 if it has changed — somebody began meanwhile.
+     */
+    seenUpdatedAt?: string,
   ): Promise<ConductLiveAnswer> {
     const device = await deviceId();
     return timed(() =>
@@ -7907,7 +7952,8 @@ export const conductLiveApi = {
           ? { weekStartDate, eventType: kind, deviceId: device }
           : { weekStartDate, deviceId: device }),
         // A rehearsal begun on this device: its row is taken with its run.
-        ...(rehearsal ? { practice: true, state: rehearsal.state } : { practice: false }),
+        ...(rehearsal ? { practice: true, state: rehearsal.state } : { practice: false, ...(own ? { state: own.state } : {}) }),
+        ...(seenUpdatedAt ? { seenUpdatedAt } : {}),
       }),
     );
   },
@@ -8764,6 +8810,13 @@ export interface TerritoryNoCallRow {
   reviewOn?: string;
 }
 
+/** Where one stands (29 December 2026): a point a house; `missing` — not all, or none, found. */
+export interface TerritoryNoCallPlace {
+  id: string;
+  at: [number, number][];
+  missing: boolean;
+}
+
 /** A «не посещать» address up for review, with its territory. */
 export interface TerritoryNoCallReview extends TerritoryNoCallRow {
   territoryId: string;
@@ -9556,6 +9609,12 @@ export const territoriesApi = {
   /** «Отменить» after removing a line, within minutes: the same line. */
   restoreAssignment: async (assignmentId: string) =>
     (await api.post(`/territories/assignments/${assignmentId}/restore`)).data,
+  /** Where the «не посещать» addresses stand on the map; a 404 from an older server. */
+  noCallPlaces: async (territoryId: string) =>
+    (await api.get<TerritoryNoCallPlace[]>(`/territories/${territoryId}/no-call-places`)).data,
+  /** The map of a territory, given out or not, for those who see all of them. */
+  territoryViewLink: async (territoryId: string) =>
+    (await api.post<{ path: string }>(`/territories/${territoryId}/view-link`)).data,
   /** A two-hour link to open the map in the phone's browser. */
   viewLink: async (assignmentId: string) =>
     (

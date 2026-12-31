@@ -6,11 +6,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { conductLiveApi, conductRunsApi, meApi, meetingSettingsApi, serverClockOffset, specialEventsApi } from '../lib/api';
 import { effectiveVersionFor } from '../lib/meeting-schedule';
 import { weekRules } from '../lib/week-rules';
-import { fromWire, isConductOverseer, runLeftHanging, wirePartMin } from '../lib/conduct-live';
+import { fromWire, isConductOverseer, lastMoment, runLeftHanging, wirePartMin } from '../lib/conduct-live';
+import { HOLD_MS, isTryOut, programmeStartMs } from '../lib/conduct-auto';
 import { usePermissions } from '../lib/permissions';
 import { clock } from './ConductSummary';
 import { useAuth } from '../lib/auth';
-import { formatDateISO, startOfWeekMonday } from '../lib/dates';
+import { addDays, formatDateISO, parseISODate, startOfWeekMonday } from '../lib/dates';
 import { useMeetingMoves } from '../lib/useMeetingMoves';
 import type { RoutePath } from '../lib/route-path';
 
@@ -221,7 +222,8 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
     (it) =>
       it.weekStartDate === week &&
       ((it.kind === 'meeting' && it.partKey === `${kind}_chairman`) ||
-        (it.kind === 'duty' && it.eventType === kind && it.label === 'timekeeper')),
+        // The Zoom stands in where no timekeeper is named (R-86): the server says.
+        (it.kind === 'duty' && it.eventType === kind && (it.label === 'timekeeper' || it.label === 'zoom'))),
   );
   const mayAsk =
     role === 'admin' ||
@@ -256,12 +258,14 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
     staleTime: 60 * 60 * 1000,
   });
   if (!data) return null;
-  const meetingDay = weekRules({
+  const rules = weekRules({
     weekStartISO: week,
     version: effectiveVersionFor(settings?.versions, week),
     events: events ?? [],
     moves,
-  }).dateOf(kind);
+  });
+  const meetingDay = rules.dateOf(kind);
+  const meeting = rules.meetingOf(kind);
   const card = liveCardOf({
     live: data.live,
     run: data.live ? fromWire(data.live.state, serverClockOffset()) : null,
@@ -269,6 +273,7 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
     roles: data.roles ?? null,
     today: formatDateISO(new Date()),
     meetingDay,
+    startMs: meeting.held ? programmeStartMs(meeting.time, meeting.date, serverClockOffset()) : null,
     nowMs: Date.now(),
   });
   if (!card) return null;
@@ -288,9 +293,16 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
       sub: t('conduct.live.cardHangingSub'),
       action: t('conduct.live.open'),
     },
+    begun: {
+      title: t('conduct.auto.cardBegun', { time: meeting.time ?? '' }),
+      sub: t('conduct.auto.cardBegunSub'),
+      action: t('conduct.live.open'),
+    },
     keeper: {
-      title: t('conduct.live.cardKeeper'),
-      sub: t('conduct.live.cardKeeperHint'),
+      title: data.roles?.timekeeperReserve
+        ? t(meetingDay === formatDateISO(new Date()) ? 'conduct.live.cardStandInToday' : 'conduct.live.cardStandInTomorrow')
+        : t('conduct.live.cardKeeper'),
+      sub: data.roles?.timekeeperReserve ? t('conduct.live.standIn') : t('conduct.live.cardKeeperHint'),
       action: t('conduct.live.open'),
     },
     chairman: {
@@ -311,7 +323,7 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
       accessibilityRole="button"
     >
       <View style={styles.liveHead}>
-        {card === 'running' ? (
+        {card === 'running' || card === 'begun' ? (
           <View style={styles.liveDot} />
         ) : (
           <Ionicons
@@ -328,7 +340,15 @@ export function ConductLiveCard({ kind = 'midweek' }: { kind?: Kind }) {
   );
 }
 
-type LiveCardKind = 'running' | 'hanging' | 'keeper' | 'chairman';
+/** After this long the meeting is over, whoever ran it: no «Встреча идёт» all evening. */
+const CARD_BEGUN_MS = 105 * 60_000;
+
+/** The day before, «YYYY-MM-DD». */
+function dayBefore(iso: string): string {
+  return formatDateISO(addDays(parseISODate(iso), -1));
+}
+
+type LiveCardKind = 'running' | 'hanging' | 'begun' | 'keeper' | 'chairman';
 
 /**
  * WHICH CARD, IF ANY (Lionel, 18 October 2026):
@@ -341,18 +361,37 @@ type LiveCardKind = 'running' | 'hanging' | 'keeper' | 'chairman';
  *   card said «Идёт встреча» until midnight.
  * - Before the start: the timekeeper's card for his week, as before; the
  *   chairman's on the meeting's day only — «Сегодня вы председатель».
+ * - The hour has come and nobody has tapped (R-84): «Встреча началась в
+ *   19:00» — to the timekeeper, or to the chairman where none is named.
  */
 export function liveCardOf(input: {
   live: { mine: boolean; mineElsewhere?: boolean } | null;
-  run: Parameters<typeof runLeftHanging>[0] | null;
+  run: (Parameters<typeof runLeftHanging>[0] & { index: number }) | null;
   /** How long the part on screen is, as the running device said. */
   partMin?: number | null;
-  roles: { isTimekeeper: boolean; isChairman: boolean } | null;
+  roles: { isTimekeeper: boolean; isChairman: boolean; hasTimekeeper?: boolean; timekeeperReserve?: boolean } | null;
   today: string;
   meetingDay: string | null;
+  /** The programme's start, when the meeting is held (lib/conduct-auto.ts). */
+  startMs?: number | null;
   nowMs: number;
 }): LiveCardKind | null {
-  const { live, run, roles, today, meetingDay, nowMs, partMin } = input;
+  const { live, roles, today, meetingDay, nowMs, partMin } = input;
+  const startMs = input.startMs ?? null;
+  // A run tried out earlier today is not the meeting.
+  const run =
+    input.run &&
+    isTryOut({
+      run: input.run,
+      lastMs: lastMoment(input.run),
+      hanging: runLeftHanging(input.run, nowMs, partMin),
+      startMs,
+      nowMs,
+    })
+      ? null
+      : input.run;
+  // A kept answer outlives the meeting: once its day is over, no card.
+  if (meetingDay && today > meetingDay) return null;
   const started = !!run && run.meetingStartedAt !== null;
   const finished = !!run && run.finishedAt !== null;
   if (started && !finished) {
@@ -360,7 +399,17 @@ export function liveCardOf(input: {
     return live && (live.mine || live.mineElsewhere) ? 'hanging' : null;
   }
   if (finished || !meetingDay) return null;
-  if (roles?.isTimekeeper && today <= meetingDay) return 'keeper';
+  if (
+    today === meetingDay &&
+    startMs !== null &&
+    // Held back on somebody's word: not begun yet.
+    nowMs >= (run?.heldFrom ? Math.max(startMs, run.heldFrom) + HOLD_MS : startMs) &&
+    nowMs < startMs + CARD_BEGUN_MS &&
+    (roles?.isTimekeeper || (roles?.isChairman && !roles.hasTimekeeper))
+  )
+    return 'begun';
+  // The stand-in from the day before: until then somebody may still be named.
+  if (roles?.isTimekeeper && today <= meetingDay && (!roles.timekeeperReserve || today >= dayBefore(meetingDay))) return 'keeper';
   if (roles?.isChairman && today === meetingDay) return 'chairman';
   return null;
 }

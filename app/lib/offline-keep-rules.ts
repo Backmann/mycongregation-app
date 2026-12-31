@@ -15,7 +15,10 @@
  *     from this Monday — the first piece of the feed and of «Главная»;
  *   • meeting times and special events;
  *   • names of people and of groups — what every publisher sees anyway;
- *   • one's own hours log — the overview and the months one opened.
+ *   • one's own hours log — the overview and the months one opened;
+ *   • this week's meeting as it is run (29 December 2026): its programme, how
+ *     far it is and who this person is for it, and the congregation's three
+ *     averages — so that the timekeeper and the stage go on without a signal.
  *
  * NEVER: anybody's phone, e-mail or address (one's own included — see
  * keptIdentity), reports, absences, the elders' tasks, the journal, anything
@@ -57,11 +60,41 @@ export function keptName(queryKey: readonly unknown[], mondayISO: string): strin
   if (a === 'service-log' && b === 'month' && queryKey.length === 3 && typeof c === 'string') {
     return `service-log/month/${c}`;
   }
+  if (a === 'meeting-moves' && queryKey.length === 1) return 'meeting-moves';
+  if (a === 'conduct-averages' && queryKey.length === 2 && isMeeting(b)) return `conduct-averages/${b}`;
+  // This week's meeting only: last week's says nothing any more. A rehearsal
+  // (the fourth word true) is nobody's meeting and is never kept.
+  if (b === mondayISO && isMeeting(c)) {
+    if ((a === 'conduct-assignments' || a === 'conduct-live-home') && queryKey.length === 3) return `${a}/${b}/${c}`;
+    if (a === 'conduct-live' && queryKey.length === 4 && d === false) return `${a}/${b}/${c}`;
+  }
   if (typeof a === 'string' && RANGE_KINDS.includes(a) && b === 'range' && c === mondayISO) {
     if (queryKey.length === 3) return `${a}/${c}`;
     if (queryKey.length === 4 && typeof d === 'string') return `${a}/${c}/${d}`;
   }
   return null;
+}
+
+const isMeeting = (x: unknown): x is string => x === 'midweek' || x === 'weekend';
+
+/**
+ * Whether an answer is worth writing down again. The meeting as it runs is
+ * asked every two seconds, and all that is kept is written as one piece: it
+ * is written when the meeting itself moved on, not for «seen just now».
+ */
+export function keptIsSame(name: string, before: unknown, now: unknown): boolean {
+  if (!name.startsWith('conduct-live')) return false;
+  const what = (x: unknown): string | null => {
+    if (!x || typeof x !== 'object') return null;
+    const { live, roles, programmeStamp } = x as {
+      live?: { updatedAt?: unknown; epoch?: unknown; mine?: unknown } | null;
+      roles?: unknown;
+      programmeStamp?: unknown;
+    };
+    return JSON.stringify([live ? [live.updatedAt, live.epoch, live.mine] : null, roles ?? null, programmeStamp ?? null]);
+  };
+  const a = what(before);
+  return a !== null && a === what(now);
 }
 
 export interface KeptEntry {

@@ -21,6 +21,7 @@ import {
   meetingSettingsApi,
   MeetingMode,
   SpecialEvent,
+  specialEventsApi,
 } from '../lib/api';
 import { meetingDaysCovered, takesMeetingMode } from '../lib/event-meeting';
 import { effectiveVersionFor } from '../lib/meeting-schedule';
@@ -106,7 +107,22 @@ export interface EventFormValue {
   auxReducedHours: boolean;
   /** The Memorial somewhere other than the hall (27 November 2026). */
   elsewhere: boolean;
+  /** An edit: tell a new title, note or programme link too. */
+  tell: boolean;
 }
+
+/** Whether something changed that is not told by itself: title, note, link. */
+export function quietlyChanged(was: EventFormValue, is: EventFormValue): boolean {
+  return (
+    was.title.trim() !== is.title.trim() ||
+    was.note.trim() !== is.note.trim() ||
+    was.programUrl.trim() !== is.programUrl.trim()
+  );
+}
+
+/** The longest an event may last — the server's rule (event-shape.ts). */
+const longestDays = (type: string) =>
+  !type || type === 'other' || type === 'campaign' ? 100 : 14;
 
 const CIRCUIT_OVERSEER_VISIT_TYPE_KEY = 'circuit_overseer_visit';
 export const CIRCUIT_OVERSEER_VISIT_TYPE = CIRCUIT_OVERSEER_VISIT_TYPE_KEY;
@@ -136,6 +152,7 @@ export function emptyEventForm(): EventFormValue {
     coMidweekDow: 2,
     auxReducedHours: false,
     elsewhere: false,
+    tell: false,
   };
 }
 
@@ -178,7 +195,14 @@ export function eventFormProblem(
   }
   if (multiDay && !v.endDate.trim()) return p('needEnd');
   // The Memorial's hour may come later (27 November 2026).
-  if (v.time && v.timeEnd && v.timeEnd <= v.time) return p('timeOrder');
+  if (
+    v.endDate &&
+    dayjs(v.endDate).diff(dayjs(v.date), 'day') + 1 > longestDays(v.type)
+  )
+    return p('tooLong');
+  // Over several days the end is on the last of them (28 December 2026).
+  const several = !!v.endDate && v.endDate !== v.date;
+  if (v.time && v.timeEnd && v.timeEnd <= v.time && !several) return p('timeOrder');
   const bad = (u: string) => !!u.trim() && !/^https?:\/\/\S+$/i.test(u.trim());
   if (bad(v.mapUrl) || bad(v.programUrl)) return p('linkInvalid');
   if (
@@ -362,6 +386,7 @@ export function SpecialEventForm({
   isNew = false,
   others,
   selfId = null,
+  original,
 }: {
   value: EventFormValue;
   onChange: (v: EventFormValue) => void;
@@ -379,6 +404,8 @@ export function SpecialEventForm({
    */
   others?: SpecialEvent[];
   selfId?: string | null;
+  /** An edit: the event as it was opened, to see what this edit changes. */
+  original?: EventFormValue;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -1324,6 +1351,29 @@ export function SpecialEventForm({
             <RichText text={value.note} style={styles.notePreviewText} />
           </View>
         ) : null}
+        {original && !pastLocked && quietlyChanged(original, value) ? (
+          <>
+            <View style={[styles.switchRow, { marginTop: 12 }]}>
+              <Text style={[styles.switchLabel, { flex: 1 }]}>
+                {t(
+                  inviteesOf(value.type)
+                    ? 'specialEvents.form.tellInvited'
+                    : 'specialEvents.form.tell',
+                )}
+              </Text>
+              <Switch
+                value={value.tell}
+                onValueChange={(on) => set({ tell: on })}
+                accessibilityLabel={t(
+                  inviteesOf(value.type)
+                    ? 'specialEvents.form.tellInvited'
+                    : 'specialEvents.form.tell',
+                )}
+              />
+            </View>
+            <Text style={styles.calendarHint}>{t('specialEvents.form.tellHint')}</Text>
+          </>
+        ) : null}
       </Section>
 
       <Summary
@@ -1333,6 +1383,7 @@ export function SpecialEventForm({
         others={others}
         selfId={selfId}
         midweekTime={version?.midweekTime ?? null}
+        asked={!!original && !pastLocked && value.tell && quietlyChanged(original, value)}
       />
     </View>
   );
@@ -1346,6 +1397,7 @@ function Summary({
   others,
   selfId,
   midweekTime,
+  asked,
 }: {
   value: EventFormValue;
   versions: Parameters<typeof meetingDaysCovered>[2];
@@ -1353,6 +1405,8 @@ function Summary({
   others?: SpecialEvent[];
   selfId: string | null;
   midweekTime: string | null;
+  /** The keeper asked to tell this edit. */
+  asked: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -1362,7 +1416,16 @@ function Summary({
     ? effectOf({ kind: 'event', key: '', date: ev.date, end: ev.endDate ?? ev.date, event: ev })
     : null;
   const effectText = useEffectText(kind === 'circuit_overseer_visit' ? null : effect);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date)) return null;
+  // Nobody to invite is said before the event is saved, not found out after
+  // (28 December 2026). An older server does not answer: nothing is said.
+  const dated = /^\d{4}-\d{2}-\d{2}$/.test(value.date);
+  const countQ = useQuery({
+    queryKey: ['special-events', 'invited-count', kind, value.date],
+    queryFn: () => specialEventsApi.invitedCount(kind, value.date),
+    enabled: dated && !!inviteesOf(kind),
+    retry: false,
+  });
+  if (!dated) return null;
   const day = (iso: string, f: string) => dayjs(iso).locale(locale).format(f);
   const today = dayjs().format('YYYY-MM-DD');
   const past = (value.endDate || value.date) < today;
@@ -1400,14 +1463,23 @@ function Summary({
   // reminder (10 November 2026).
   const invited = inviteesOf(kind);
   if (invited && !past) {
+    if (countQ.data === 0)
+      lines.push({
+        icon: 'alert-circle-outline',
+        text: t('specialEvents.invited.noneNow'),
+        warn: true,
+      });
     lines.push({ icon: 'people-outline', text: t(`specialEvents.invited.formSees.${invited}`) });
     lines.push({ icon: 'notifications-outline', text: t('specialEvents.invited.formReminders') });
+    if (asked) lines.push({ icon: 'megaphone-outline', text: t('specialEvents.form.sum.notifyAsked') });
   } else lines.push({
     icon: past ? 'archive-outline' : 'notifications-outline',
     text: past
       ? t('specialEvents.form.problem.pastNotice')
       : isNew
         ? t('specialEvents.form.sum.notifyNew')
+        : asked
+        ? t('specialEvents.form.sum.notifyAsked')
         : t('specialEvents.form.sum.notifyEdit'),
   });
 

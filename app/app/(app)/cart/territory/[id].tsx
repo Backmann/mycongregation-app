@@ -25,6 +25,8 @@ import { TerritoryCardSheet } from '../../../../components/territories/Territory
 import { streetsOfTerritory } from '../../../../lib/map-snapshot';
 import { useAuth } from '../../../../lib/auth';
 import { OpenMapButton, ShareLink } from '../../../../components/territories/MapLinks';
+import { useNoCallPlaces } from '../../../../components/territories/useNoCallPlaces';
+import { NoCallKey } from '../../../../components/territories/NoCallKey';
 import { DivisionButton } from '../../../../components/territories/DivisionButton';
 import { HomesCard } from '../../../../components/territories/HomesCard';
 import { RecutWaitingCard } from '../../../../components/territories/RecutWaitingCard';
@@ -145,6 +147,7 @@ export default function TerritoryScreen() {
   // A business territory's list (13 November 2026): its dots on the map too.
   const business = d?.category === 'business';
   const businessesQ = useBusinesses(id, open && business);
+  const noCallMarks = useNoCallPlaces(open && !d?.archivedAt ? d?.id : undefined, d?.noCalls.length ?? 0);
   const lastDone = useMemo(() => {
     if (!d) return null;
     // The server's count first: a joined territory counts only from the join.
@@ -188,12 +191,15 @@ export default function TerritoryScreen() {
           shapes={[{ id: d.id, number: d.number, geometry: d.geometry, tone }]}
           focus={d.id}
           height={280}
-          points={business ? pointsOf(businessesQ.data) : undefined}
+          points={[...(business ? pointsOf(businessesQ.data) : []), ...noCallMarks.points]}
           homes={homeMarks}
         />
       ) : current ? (
         <OpenMapButton assignmentId={current.id} />
+      ) : !d.archivedAt ? (
+        <OpenMapButton territoryId={d.id} />
       ) : null}
+      <NoCallKey shown={noCallMarks.points.length > 0} />
 
       <View style={s.titleRow}>
         {/* The number is the screen's title above; here only where it is. */}
@@ -388,6 +394,7 @@ export default function TerritoryScreen() {
                           date: formatMonthYear(n.reviewOn, lang),
                         })}`
                       : ''}
+                    {noCallMarks.said.has(n.id) ? ` · ${noCallMarks.said.get(n.id)}` : ''}
                   </Text>
                 </View>
                 {a.keeps ? <Ionicons name="create-outline" size={16} color={MUTED} /> : null}

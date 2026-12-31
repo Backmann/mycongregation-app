@@ -1950,7 +1950,8 @@
     "removePlace": "Dienst entfernen",
     "removePlaceAsk": "„{{label}}“ mitsamt allen Zugeteilten entfernen?",
     "onlyThisMeeting": "Nur bei dieser Zusammenkunft",
-    "warningsTitleNamed": "{{name}} – bitte prüfen"
+    "warningsTitleNamed": "{{name}} – bitte prüfen",
+    "keeperStandIn": "Solange der Platz leer ist, führt der Bruder an Zoom die Zeit."
   },
   "publisherActivity": {
     "thisMeeting": "Diese Zusammenkunft:"
@@ -3007,7 +3008,8 @@
         "pastNotice": "Das Datum ist vorbei: Das Ereignis wird nur zur Dokumentation eingetragen. Niemand wird benachrichtigt, das Programm ändert sich nicht.",
         "needWeek": "Woche wählen",
         "memorialTaken": "Das Gedächtnismahl dieses Dienstjahres ist schon eingetragen — {{when}}",
-        "visitTaken": "Für diese Woche ist schon ein Besuch eingetragen — {{when}}"
+        "visitTaken": "Für diese Woche ist schon ein Besuch eingetragen — {{when}}",
+        "tooLong": "Zu lang: Bitte den letzten Tag prüfen"
       },
       "changeKind": "Art ändern",
       "kindHint": "Sieht aus wie „{{kind}}“ – diese Art wählen?",
@@ -3057,8 +3059,9 @@
         "visitMidweek": "Zusammenkunft unter der Woche — {{day}}{{time}}",
         "visitProgramme": "Unter der Woche ersetzt seine Dienstansprache das Versammlungsbibelstudium; am Wochenende hält er den öffentlichen Vortrag und den Schlussvortrag",
         "noMeetings": "Keine Zusammenkunft: {{days}}",
-        "notifyNew": "Alle werden benachrichtigt und am Vorabend erinnert",
-        "notifyEdit": "Ändern sich Tage, Uhrzeit, Ort oder Zusammenkunft, werden alle benachrichtigt"
+        "notifyNew": "Alle erhalten eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung – und am Vorabend eine Erinnerung",
+        "notifyEdit": "Ändern sich Tage, Uhrzeit, Ort oder Zusammenkunft, erhalten alle eine Benachrichtigung – einige Minuten nach Ihrer letzten Änderung",
+        "notifyAsked": "Über diese Änderung wird einmal benachrichtigt – einige Minuten nach Ihrer letzten Änderung"
       },
       "titleExample": "Zum Beispiel Grundstückspflege",
       "midweekHeld": "Die Zusammenkunft unter der Woche ({{day}}) ist schon vorbei – ihr Programm bleibt unverändert.",
@@ -3073,7 +3076,10 @@
       "inOurHall": "In unserem Saal",
       "elsewhere": "An einem anderen Ort",
       "placeLater": "Die Adresse kann später eingetragen werden — bis dahin steht überall „Ort folgt“.",
-      "later": "Später"
+      "later": "Später",
+      "tell": "Alle über diese Änderung informieren",
+      "tellInvited": "Die Eingeladenen über diese Änderung informieren",
+      "tellHint": "Ein neuer Titel, eine Notiz oder ein Link allein lösen keine Benachrichtigung aus. Die Erinnerung am Vorabend enthält die Notiz."
     },
     "types": {
       "regional_convention": "Regionaler Kongress",
@@ -3114,7 +3120,10 @@
       "EVENT_SPECIAL_TALK_IN_JOURNAL": "Ein Sondervortrag wird im Vortragsprotokoll eingetragen — „Zu uns“, mit dem Redner.",
       "EVENT_MEMORIAL_NEEDS_TIME": "Das Gedächtnismahl braucht eine Anfangszeit — sonst kommt keine Erinnerung.",
       "EVENT_MEMORIAL_TAKEN": "In diesem Dienstjahr ist das Gedächtnismahl schon eingetragen.",
-      "EVENT_TYPE_LOCKED": "Die Art dieses Ereignisses lässt sich nicht ändern: Die Einladungen sind verschickt. Löschen Sie es bitte und legen Sie es neu an."
+      "EVENT_TYPE_LOCKED": "Die Art dieses Ereignisses lässt sich nicht ändern: Die Einladungen sind verschickt. Löschen Sie es bitte und legen Sie es neu an.",
+      "EVENT_DATE_INVALID": "Bitte das Datum prüfen: Diesen Tag gibt es im Kalender nicht.",
+      "EVENT_TOO_LONG": "Das Ereignis dauert zu lange. Bitte den letzten Tag prüfen.",
+      "EVENT_TITLE_NEEDED": "Bitte einen Titel eingeben."
     },
     "remove": {
       "title": "„{{title}}“ entfernen?",
@@ -3263,7 +3272,9 @@
       },
       "formReminders": "Die Eingeladenen werden eine Woche vorher und am Vorabend erinnert; es erscheint in ihrem Handykalender.",
       "busy": "verhindert {{range}}: {{what}}",
-      "busySelected": "An diesen Tagen eingeladen: {{what}}, {{range}}"
+      "busySelected": "An diesen Tagen eingeladen: {{what}}, {{range}}",
+      "none": "noch niemand einzuladen",
+      "noneNow": "Zurzeit gibt es niemanden einzuladen: Bei niemandem ist die passende Aufgabe oder der passende Dienst eingetragen. Das Ereignis sehen nur diejenigen, die die Termine verwalten."
     },
     "strip": {
       "title": "Nächste Ereignisse",
@@ -5095,7 +5106,8 @@
       "weekFrom": "Von der Woche",
       "placeKind": "Wo",
       "placeTyped": "Ort",
-      "signupUntil": "Eintragen bis"
+      "signupUntil": "Eintragen bis",
+      "speakerStays": "Redner bleibt bis zum Schluss"
     },
     "noValue": "leer",
     "values": {
@@ -6118,8 +6130,6 @@
     "open": "Zusammenkunft leiten",
     "noWeek": "Keine Woche angegeben",
     "noProgramme": "Für diese Woche gibt es kein Programm",
-    "noChairman": "Kein Vorsitzender zugeteilt — es gibt nichts zu leiten",
-    "toSchedule": "Zurück zum Programm",
     "notChairman": "Nur der Vorsitzende dieser Woche kann die Zusammenkunft leiten",
     "now": "Jetzt",
     "next": "Danach",
@@ -6151,7 +6161,9 @@
       "long": "Rat länger als eine Minute",
       "note": "zählt aufwärts · startet nichts von selbst",
       "short": "Rat",
-      "lesson": "Lektion für den Rat"
+      "lesson": "Lektion für den Rat",
+      "walk": "Weg",
+      "minute": "Minute für den Rat"
     },
     "practice": {
       "start": "Übung",
@@ -6201,10 +6213,10 @@
       "controllerSilent": "Zeitnehmer seit {{time}} nicht verbunden",
       "ended": "Die Zusammenkunft endete um {{time}}",
       "chairmanWatching": "Vorsitzender: {{name}} · schaut zu",
-      "offlineWatch": "Keine Verbindung zum Server · Stand {{time}}. Vielleicht ist der Programmpunkt schon zu Ende.",
-      "offlineRun": "Keine Verbindung zum Server. Der Verlauf wird auf diesem Gerät gespeichert und gesendet, sobald die Verbindung zurück ist.",
+      "offlineWatch": "Verbindung weg seit {{time}} · die Zeit läuft",
+      "offlineRun": "Kein Netz. Die Zeit läuft wie gewohnt: Was Sie antippen, ist auf diesem Gerät gespeichert und wird von selbst gesendet.",
       "unsure": "Keine aktuellen Daten – die Zeitanzeige stimmt vielleicht nicht",
-      "waitingTimekeeper": "Die Zeit führt {{name}}. Der Countdown erscheint hier, sobald er „Zusammenkunft beginnen“ tippt.",
+      "waitingTimekeeper": "Die Zeit führt {{name}}. Die Zusammenkunft beginnt hier von selbst.",
       "waitingNobody": "Die Zusammenkunft hat noch nicht begonnen.",
       "take": "Zeitführung übernehmen",
       "takeTitle": "Zeitführung übernehmen?",
@@ -6218,7 +6230,7 @@
       "cardBy": "Zeit führt: {{name}}",
       "cardYou": "Sie führen die Zeit",
       "cardKeeper": "Diese Woche sind Sie Zeitnehmer",
-      "cardKeeperHint": "Öffnen Sie die Zeitführung im Saal vor der Zusammenkunft – der Vorsitzende sieht den Countdown bei sich.",
+      "cardKeeperHint": "Die Zusammenkunft beginnt von selbst. Öffnen Sie die Zeitführung vor Beginn, um die Punkte zu markieren.",
       "watch": "Ansehen",
       "open": "Zeitführung öffnen",
       "runningYouElsewhere": "Sie führen die Zeit — auf einem anderen Gerät. Hier wird nur angezeigt.",
@@ -6231,7 +6243,11 @@
       "cardChairman": "Heute sind Sie Vorsitzender",
       "cardChairmanKeeper": "Die Zeit führt {{name}}. Der Bühnenbildschirm zeigt den Countdown.",
       "cardChairmanKeeperNoName": "Die Zeit führt der Zeitnehmer. Der Bühnenbildschirm zeigt den Countdown.",
-      "cardChairmanAlone": "Kein Zeitnehmer eingeteilt — Sie führen die Zeit."
+      "cardChairmanAlone": "Kein Zeitnehmer eingeteilt — Sie führen die Zeit.",
+      "standIn": "Es ist kein Zeitnehmer eingeteilt, daher führen Sie die Zeit: Sie sind an Zoom. Die Zusammenkunft beginnt von selbst.",
+      "cardStandInToday": "Heute führen Sie die Zeit",
+      "cardStandInTomorrow": "Morgen führen Sie die Zeit",
+      "standInWhy": "Es ist kein Zeitnehmer eingeteilt, daher führen Sie die Zeit: Sie sind an Zoom."
     },
     "report": {
       "took": "Dauer der Zusammenkunft",
@@ -6266,7 +6282,12 @@
         "applyYourself": "Dienst",
         "christianLife": "Leben als Christ"
       },
-      "noteWeekend": "Die Zeit eines Programmpunkts reicht von einem Tippen auf „Nächster Teil“ bis zum nächsten; daneben, wer auf der Bühne stand."
+      "noteWeekend": "Die Zeit eines Programmpunkts reicht von einem Tippen auf „Nächster Teil“ bis zum nächsten; daneben, wer auf der Bühne stand.",
+      "notTimed": "nicht gemessen",
+      "unmeasured": "nicht gemessene Punkte: {{n}}",
+      "curveUnmeasured": "Kein Verlauf: Ein Teil des Programms wurde nicht gemessen.",
+      "linkGood": "Die Verbindung zum Server hielt die ganze Zeit.",
+      "linkDrops": "Verbindung zum Server unterbrochen: {{n}} · insgesamt {{time}} ohne Verbindung. Die Zeitmessung war davon nicht betroffen."
     },
     "stage": {
       "midweek": "Zusammenkunft unter der Woche",
@@ -6278,7 +6299,7 @@
       "notRunHint": "Der Ablauf erscheint hier, sobald der Zeitnehmer „Zusammenkunft beginnen“ drückt.",
       "startsAt": "Beginn um {{time}}",
       "byProgrammeAt": "Laut Programm um {{time}}",
-      "startHint": "Die Zeit läuft, sobald der Zeitnehmer „Zusammenkunft beginnen“ tippt",
+      "startHint": "Die Zusammenkunft beginnt auf dem Bildschirm von selbst",
       "lateHint": "Die Verspätung zählt zum Rückstand: Das Ende verschiebt sich um dieselbe Zeit",
       "delayed": "Beginn verzögert sich",
       "in": "in",
@@ -6315,7 +6336,17 @@
       "startsWithHim": "die Zeit läuft, wenn er beginnt",
       "going": "läuft",
       "aboutMinutes": "Lied · etwa {{minutes}} Min.",
-      "songWithHim": "das Lied folgt, wenn er es ansagt"
+      "songWithHim": "das Lied folgt, wenn er es ansagt",
+      "youComeUp": "Sie gehen vor",
+      "linkLost": "Verbindung weg seit {{time}} · die Zeit läuft",
+      "keeperLost": "Zeitnehmer nicht verbunden seit {{time}} · die Zeit läuft",
+      "until": "bis {{time}}",
+      "byForecast": "laut Programm",
+      "exactWithLink": "die genaue Zeit kommt mit der Verbindung zurück",
+      "linkNone": "Keine Verbindung · die Zeit läuft",
+      "byItself": "Die Zeit läuft laut Programm",
+      "nobodyYet": "der genaue Countdown startet, sobald der Zeitnehmer zum ersten Mal tippt",
+      "heldHint": "Der Beginn wird abgewartet: Der Zeitnehmer startet, wenn alles bereit ist"
     },
     "pausedSince": "Pause seit {{time}}",
     "weekendRun": {
@@ -6376,10 +6407,8 @@
       "counsel": "Rat zu Ende"
     },
     "startSub": "tippen, wenn der Vorsitzende vorn ist",
-    "countAfterStart": "Die Zeit läuft nach „Zusammenkunft beginnen“",
     "startsIn": "Beginn um {{time}} · {{in}}",
     "startsAt": "Beginn um {{time}}",
-    "startsLate": "Beginn um {{time}} · {{m}} Min. verspätet",
     "inMinutes": "in {{m}} Min.",
     "inHours": "in {{h}} Std. {{m}} Min.",
     "first": "Beginn der Zusammenkunft",
@@ -6402,12 +6431,6 @@
       "keep": "aufbewahrt bis {{day}}",
       "who": "Die Ergebnisse sehen die Administratoren und die Brüder, die für diese Zusammenkünfte verantwortlich sind."
     },
-    "startAsk": {
-      "title": "Hat die Zusammenkunft um {{time}} begonnen?",
-      "body": "Jetzt ist es {{now}}. Begann das Lied pünktlich, zählt die Zeit ab {{time}} – und der Bildschirm zeigt keine falsche Verspätung.",
-      "yes": "Ja, um {{time}}",
-      "no": "Nein – gerade eben, um {{now}}"
-    },
     "setting": {
       "house": "Von Haus zu Haus",
       "informal": "Informelles Zeugnisgeben",
@@ -6429,6 +6452,51 @@
       },
       "more": "Rest jeweils etwas",
       "stage": "Aufholen: {{lag}}"
+    },
+    "noSignalYet": "Keine Verbindung zum Server, und auf diesem Gerät sind noch keine Daten zu dieser Zusammenkunft. Der Bildschirm öffnet sich von selbst, sobald die Verbindung zurück ist.",
+    "auto": {
+      "beginsAt": "Beginnt von selbst um {{time}}",
+      "nothingToTap": "Sie müssen nichts antippen",
+      "readyProgramme": "Programm gespeichert, Netz nicht nötig",
+      "readyStage": "Bildschirm auf der Bühne ist verbunden",
+      "noStage": "Bildschirm auf der Bühne ist nicht verbunden",
+      "noLink": "Gerade kein Netz. Die Zusammenkunft beginnt trotzdem",
+      "readyAwake": "Der Bildschirm bleibt an",
+      "mayDarken": "Der Bildschirm kann ausgehen. Halten Sie ihn wach",
+      "notYet": "Wir beginnen noch nicht",
+      "notYetHint": "falls es sich verzögert",
+      "startNow": "Jetzt beginnen",
+      "held": "Der Beginn verzögert sich",
+      "heldNote": "Wenn der Vorsitzende nach vorn kommt, tippen Sie „Zusammenkunft beginnen“. Tippt niemand, läuft der Bildschirm nach 15 Minuten laut Programm.",
+      "unhold": "Doch um {{time}} beginnen",
+      "ended": "Laut Programm um {{time}} beendet",
+      "endedNote": "Niemand hat die Zeit geführt, daher gibt es kein Ergebnis.",
+      "earlyTitle": "Früher beginnen?",
+      "earlyBody": "Die Zusammenkunft beginnt um {{time}} von selbst. Zum Ausprobieren öffnen Sie die Übung im Menü „⋯“: Sie speichert nichts.",
+      "lateTitle": "Ist die Zusammenkunft schon vorbei?",
+      "lateBody": "Laut Programm ist sie vorbei. Beginnen Sie nur, wenn sie gerade stattfindet.",
+      "beganAt": "Hat um {{time}} von selbst begonnen",
+      "fix": "Später begonnen? Berichtigen",
+      "notBegun": "Hat noch nicht begonnen",
+      "askTitle": "Was läuft gerade?",
+      "askLead": "Die Zusammenkunft hat um {{time}} von selbst begonnen. Tippen Sie auf den Programmpunkt, der gerade läuft.",
+      "otherLead": "Tippen Sie auf den Programmpunkt, der gerade läuft. Übersprungene Punkte stehen im Ergebnis als „nicht gemessen“.",
+      "byProgrammeNow": "laut Programm jetzt",
+      "showAll": "Ganzes Programm zeigen",
+      "whenTitle": "Wann hat dieser Punkt begonnen?",
+      "began": {
+        "programme": "Laut Programm, {{time}}",
+        "now": "Gerade eben",
+        "two": "Vor 2 Minuten",
+        "five": "Vor 5 Minuten"
+      },
+      "go": "Weiterzählen",
+      "otherPart": "Gerade läuft ein anderer Punkt",
+      "otherPartHint": "Falls ein Tippen fehlt: wählen, was läuft",
+      "rehearsalCut": "Die Übung ist beendet: Die Zusammenkunft hat begonnen.",
+      "cardBegun": "Die Zusammenkunft hat um {{time}} begonnen",
+      "cardBegunSub": "Noch führt niemand die Zeit. Öffnen Sie und wählen Sie, was gerade läuft.",
+      "another": "Anderen Punkt wählen"
     }
   },
   "serviceHub": {
@@ -7310,7 +7378,9 @@
       "SPECIAL_MEETING_VISIT_GONE": "Der Besuch selbst wurde entfernt — holen Sie ihn zuerst zurück.",
       "SPECIAL_MEETING_OWN": "Eine Sonderzusammenkunft wird auf der Seite ihres Besuchs geändert.",
       "SPECIAL_MEETING_LATE": "Die Zusammenkunft ist vorbei: nachträglich eintragen kann sie nur ein Administrator.",
-      "CART_ALREADY_OFF": "Diese Zeit ist bereits abgesagt."
+      "CART_ALREADY_OFF": "Diese Zeit ist bereits abgesagt.",
+      "CLOSING_PRAYER_NO_GUEST": "Bei dieser Zusammenkunft spricht kein Gastredner das Schlussgebet.",
+      "CLOSING_PRAYER_OTHER_GUEST": "Der Redner wurde gerade ausgetauscht. Sehen Sie sich den Namen an und antworten Sie dann noch einmal."
     }
   },
   "stage": {
@@ -7430,7 +7500,8 @@
     "retry": "Erneut senden",
     "offline": "Nicht gesendet – keine Verbindung. Internet prüfen und erneut tippen.",
     "done": "Erledigt – auf allen Bildschirmen sichtbar",
-    "undoHint": "Vertan? „Zurücknehmen“ bei seinem Besuch im Vortragsplan, mit einem Tipp"
+    "undoHint": "Vertan? „Zurücknehmen“ bei seinem Besuch im Vortragsplan, mit einem Tipp",
+    "oursPrays": "Er spricht auch das Schlussgebet. War dafür ein zweiter Bruder gewählt, nimmt die App ihn heraus und teilt es ihm mit."
   },
   "guestField": {
     "fromJournal": "AUS DEM VORTRAGSPLAN",
@@ -7480,7 +7551,7 @@
     "takeLatestHas": "Dort gibt es: {{list}}",
     "offerMark": "eigener Platz · vorschlagen: {{name}}",
     "offerBrothers": "eigener Platz · alle Brüder vorschlagen",
-    "optional": "darf leer bleiben",
+    "optional": "darf leer bleiben — der Bruder an Zoom vertritt ihn, falls einer eingeteilt ist",
     "fewer": "Weniger",
     "more": "Mehr",
     "name": "Name",
@@ -7562,7 +7633,8 @@
       "none": "Keine leeren Plätze, die sich füllen lassen.",
       "noOne": "niemand",
       "proposal": "Vorschlag",
-      "skipped": "Übersprungene Zusammenkünfte: {{count}} — das Programm ist noch nicht vollständig ({{list}}). Die Plätze dort, sobald das Programm steht."
+      "skipped": "Übersprungene Zusammenkünfte: {{count}} — das Programm ist noch nicht vollständig ({{list}}). Die Plätze dort, sobald das Programm steht.",
+      "noKeepers": "Kein Zeitnehmer vorgeschlagen: Bei niemandem ist diese Fähigkeit markiert. Auf dem leeren Platz vertritt ihn der Bruder an Zoom, falls einer eingeteilt ist."
     },
     "programmeOf": "Programm {{assigned}}/{{total}}",
     "programmeNone": "kein Programm",
@@ -7577,7 +7649,8 @@
       "neverHere": "hier noch nie",
       "repeat": "stand hier schon bei der letzten solchen Zusammenkunft"
     },
-    "advance": "Nach der Auswahl zum nächsten leeren Feld"
+    "advance": "Nach der Auswahl zum nächsten leeren Feld",
+    "standIn": "Zoom"
   },
   "publisherCard": {
     "brother": "Bruder",
@@ -8793,7 +8866,10 @@
       "reviewTitle_other": "«Nicht besuchen»-Adressen zur Prüfung: {{count}}",
       "reviewLead": "Vor zwei Jahren vermerkt. Entscheidet, ob sie bleiben.",
       "keep": "2 Jahre behalten",
-      "reviewRule": "Ohne Entscheidung bleibt die Adresse — und diese Karte. Jede Entscheidung wird protokolliert."
+      "reviewRule": "Ohne Entscheidung bleibt die Adresse — und diese Karte. Jede Entscheidung wird protokolliert.",
+      "notOnMap": "nicht auf der Karte",
+      "mapKey": "Nicht besuchen: die Adresse steht unten in der Liste",
+      "partlyOnMap": "nicht alle Häuser auf der Karte"
     },
     "card": {
       "title": "Gebietskarte",
@@ -10717,5 +10793,40 @@
       "place": "Diese Adresse liegt außerhalb unserer Gebiete und erscheint nicht auf der Karte."
     },
     "placeAsk": "In diesem Ort gibt es dieses Haus in unseren Gebieten nicht."
+  },
+  "closingPrayer": {
+    "either": "{{guest}}, falls er geht – {{second}}",
+    "ifLeavesShort": "falls der Redner geht",
+    "ifLeavesLabel": "Falls der Redner geht:",
+    "pick": "Falls er geht – Bruder wählen",
+    "nobody": "kein zweiter Bruder gewählt",
+    "missing": "zweiter Bruder für das Schlussgebet",
+    "partSecond": "Schlussgebet, falls der Redner nicht bleibt",
+    "mineSecond": "Falls der Redner nicht bleibt. Bitte halten Sie sich bereit.",
+    "mineFree": "Der Redner bleibt – er betet.",
+    "mineToo": "Am Ende der Zusammenkunft – Schlussgebet.",
+    "formByProgramme": "Der Redner betet",
+    "formAlways": "Steht immer. Wechselt der Redner, wechselt es auch hier.",
+    "formOurs": "Unser eigener Redner betet selbst. Wählen Sie unten nur dann einen Bruder, wenn ein anderer betet.",
+    "formSection": "Falls der Redner nicht bleibt",
+    "formField": "Bruder aus unserer Versammlung",
+    "ask": "Bleibt der Redner bis zum Schluss?",
+    "askNow": "Ist der Redner geblieben?",
+    "yes": "Ja, er bleibt",
+    "no": "Nein, er geht",
+    "yesNow": "Ja, er ist da",
+    "noNow": "Nein, er ist weg",
+    "ifNo": "Bei „Nein“ betet {{name}}. Sein Name erscheint auf dem Bühnenbildschirm.",
+    "ifNoNobody": "Kein zweiter Bruder gewählt. Bei „Nein“ entscheiden Sie, wer betet.",
+    "prays": "{{name}} betet",
+    "decide": "Entscheiden Sie, wer betet",
+    "stays": "Der Redner bleibt bis zum Schluss",
+    "leaves": "Der Redner geht früher",
+    "change": "Antwort ändern",
+    "failed": "Die Antwort wurde nicht gespeichert. Prüfen Sie die Verbindung und tippen Sie noch einmal.",
+    "ifLeaves": "falls er geht – {{name}}",
+    "mark": "Gebet",
+    "check": "Schlussgebet – kein zweiter Bruder gewählt, falls der Redner geht",
+    "stage": "Gebet: {{name}}"
   }
 }

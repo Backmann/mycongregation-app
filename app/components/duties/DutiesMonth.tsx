@@ -31,6 +31,8 @@ import { countDuties } from '../../lib/duty-count';
 import {
   autofill,
   cellId,
+  keepersMarked,
+  zoomStandsIn,
   programmeForDuties,
   programmeReady,
   queueContextAt,
@@ -313,7 +315,7 @@ export function DutiesMonth({
     const at = table.rows.findIndex((r) => r.key === from.row);
     for (const r of table.rows.slice(at + 1)) {
       const c = table.cells[from.meeting].get(r.key);
-      if (!c || c.row.publisherId || c.row.dutyType === 'timekeeper') continue;
+      if (!c || c.row.publisherId || (c.row.dutyType === 'timekeeper' && !keepersMarked(publishers))) continue;
       if (proposals?.has(cellId(from.meeting, r.key))) continue;
       return { meeting: from.meeting, row: r.key };
     }
@@ -482,6 +484,9 @@ export function DutiesMonth({
                 })}
               </Text>
             ) : null}
+            {!keepersMarked(publishers) && meetings.some((m) => m.held && !m.locked && m.rows.some((r) => r.dutyType === 'timekeeper' && !r.publisherId)) ? (
+              <Text style={styles.proposalHint}>{t('dutiesMonth.fill.noKeepers')}</Text>
+            ) : null}
             <Text style={styles.proposalHint}>{t('dutiesMonth.fill.hint')}</Text>
             <View style={styles.proposalBtns}>
               <Pressable
@@ -637,7 +642,9 @@ export function DutiesMonth({
                         ) : noOne ? (
                           <Text style={styles.noOne}>{t('dutiesMonth.fill.noOne')}</Text>
                         ) : empty ? (
-                          <Text style={styles.dash}>{optional ? '' : '—'}</Text>
+                          <Text style={optional ? styles.standIn : styles.dash} numberOfLines={1}>
+                            {!optional ? '—' : !m.locked && zoomStandsIn(m.rows, (id) => !!byId.get(id)?.userId) ? t('dutiesMonth.standIn') : ''}
+                          </Text>
                         ) : (
                           <View style={styles.cellRow}>
                             {absent ? <View style={[styles.mark, styles.markAbsent]} /> : null}
@@ -897,6 +904,9 @@ function CellPanel({
         <Text style={styles.panelHint}>
           {markName ? t('dutiesMonth.byMark', { name: markName }) : t('dutiesMonth.byBrothers')}
         </Text>
+        {entry.row.dutyType === 'timekeeper' && !current && zoomStandsIn(meeting.rows, (id) => !!byId.get(id)?.userId) ? (
+          <Text style={styles.panelHint}>{t('duties.keeperStandIn')}</Text>
+        ) : null}
         {current ? (
           <View style={styles.current}>
             <View style={styles.flex}>
@@ -1011,6 +1021,8 @@ const styles = StyleSheet.create({
   tdPast: { backgroundColor: '#fafafa' },
   tdSel: { backgroundColor: '#e0f2fe', borderWidth: 2, borderColor: '#38bdf8' },
   dash: { fontFamily: FONT.bold, fontSize: 13, color: '#b45309', textAlign: 'center' },
+  // The Zoom keeps the time where nobody is named: said, not alarming.
+  standIn: { fontSize: 12, color: SOFT, fontFamily: FONT.medium },
   cellRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   name: { fontFamily: FONT.semibold, fontSize: 12.5, color: INK, flexShrink: 1 },
   namePast: { color: FAINT },

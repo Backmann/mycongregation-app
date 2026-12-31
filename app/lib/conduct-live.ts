@@ -25,36 +25,43 @@ export const LIVE_SILENT_MS = 20_000;
  * the next ask while one is still out. For that minute a watching device
  * went on drawing the old part in colour as if nothing were wrong.
  */
-export const LIVE_REQUEST_TIMEOUT_MS = 5000;
+export const LIVE_REQUEST_TIMEOUT_MS = 8000;
 /**
- * A watching device with no good answer for longer than this no longer
- * knows where the meeting is: two missed asks and a little slack.
+ * With no good answer for longer than this the link counts as lost. Twelve
+ * seconds, not seven, and one failed ask alone says nothing (29 December
+ * 2026): replacing the server takes three to eleven, a hall's Wi-Fi drops an
+ * ask now and then, and each time the whole screen went grey in front of the
+ * chairman.
  */
-export const LIVE_STALE_MS = 7000;
+export const LIVE_STALE_MS = 12_000;
 
 /**
- * Whether what this device shows of somebody else's run can still be
- * trusted (17 October 2026). Not when the last ask failed, not when no good
- * answer came for LIVE_STALE_MS (an ask still out), and not when the device
- * that runs it has gone silent — then its «Следующая» does not reach the
- * server either. A screen that cannot be trusted greys the countdown and
- * says so in words, instead of turning red at somebody on the stage.
+ * Whether the link to the running meeting is lost: no good answer for
+ * LIVE_STALE_MS, or the device that runs it has gone silent — then its taps
+ * do not reach the server either. The screen waits for its first answer
+ * before it asks this (a kept one may be hours old). A device whose clock was
+ * set back holds an answer «from the future»: that is no fresh answer.
+ *
+ * LOST IS NOT WRONG (29 December 2026). The part goes on by the same wall
+ * clock on every device, so the countdown stays as it is, with a word beside
+ * it. Only once the part's own time is up does the screen stop knowing — and
+ * then it goes on by the programme (projectRun), never red at somebody who
+ * may have finished long ago.
  */
-export function watchUnsure(input: {
-  failed: boolean;
+export function linkLost(input: {
   lastGoodAtMs: number;
   nowMs: number;
   controllerSilent: boolean;
 }): boolean {
-  if (input.failed || input.controllerSilent) return true;
-  return !(input.lastGoodAtMs > 0) || input.nowMs - input.lastGoodAtMs > LIVE_STALE_MS;
+  if (input.controllerSilent) return true;
+  return Math.abs(input.nowMs - input.lastGoodAtMs) > LIVE_STALE_MS;
 }
 
 /** The run's fields that are moments, not durations. */
-const MOMENTS = ['startedAt', 'counselFrom', 'enteringFrom', 'meetingStartedAt', 'pausedAt', 'finishedAt'] as const;
+const MOMENTS = ['startedAt', 'counselFrom', 'enteringFrom', 'meetingStartedAt', 'pausedAt', 'finishedAt', 'heldFrom', 'releasedAt'] as const;
 
 /** What goes to the server: the run without the device's own bookkeeping. */
-export type WireState = Omit<RunState, 'prev' | 'pending' | 'saved'> & { v: 1 };
+export type WireState = Omit<RunState, 'prev' | 'pending' | 'saved' | 'link'> & { v: 1 };
 
 function shift(n: unknown, by: number): number | null {
   return typeof n === 'number' && Number.isFinite(n) ? n + by : null;
@@ -62,7 +69,7 @@ function shift(n: unknown, by: number): number | null {
 
 /** Local run → what the server keeps. `offsetMs` = server clock − local clock. */
 export function toWire(s: RunState, offsetMs: number): WireState {
-  const { prev: _p, pending: _q, saved: _s, ...rest } = s;
+  const { prev: _p, pending: _q, saved: _s, link: _l, ...rest } = s;
   const out = { ...rest, v: 1 as const };
   for (const k of MOMENTS) out[k] = shift(s[k], offsetMs);
   // When each part began — moments too, so shifted the same way.
@@ -106,17 +113,20 @@ export function fromWire(raw: unknown, offsetMs: number): RunState | null {
       changed && typeof changed === 'object' && Array.isArray(changed.added) && Array.isArray(changed.removed)
         ? { added: strs(changed.added), removed: strs(changed.removed) }
         : null,
+    missed: strs(o.missed),
+    heldFrom: shift(o.heldFrom, -offsetMs),
+    releasedAt: shift(o.releasedAt, -offsetMs),
     prev: null,
   };
 }
 
 /**
  * The latest moment a run records — its last tap, near enough: a part begun,
- * a pause, a counsel, the end. Null for a run not begun.
+ * a pause, a counsel, «Ещё не начинаем», the end. Null for a run not begun.
  */
-export function lastMoment(s: Pick<RunState, 'startedAt' | 'counselFrom' | 'enteringFrom' | 'meetingStartedAt' | 'pausedAt' | 'finishedAt' | 'starts'>): number | null {
+export function lastMoment(s: Pick<RunState, 'startedAt' | 'counselFrom' | 'enteringFrom' | 'heldFrom' | 'releasedAt' | 'meetingStartedAt' | 'pausedAt' | 'finishedAt' | 'starts'>): number | null {
   let best: number | null = null;
-  for (const m of [s.startedAt, s.counselFrom, s.enteringFrom ?? null, s.meetingStartedAt, s.pausedAt, s.finishedAt, ...(s.starts ?? [])]) {
+  for (const m of [s.startedAt, s.counselFrom, s.enteringFrom ?? null, s.heldFrom ?? null, s.releasedAt ?? null, s.meetingStartedAt, s.pausedAt, s.finishedAt, ...(s.starts ?? [])]) {
     if (typeof m === 'number' && Number.isFinite(m) && (best === null || m > best)) best = m;
   }
   return best;
@@ -218,6 +228,10 @@ export interface LiveRoles {
   isTimekeeper: boolean;
   hasTimekeeper: boolean;
   timekeeperName: string | null;
+  /** Nobody is named: he stands in from the Zoom (R-86); absent from an older server. */
+  timekeeperReserve?: boolean;
+  /** When the stage screen last asked (R-84); absent from a server before it. */
+  stageSeenAt?: string | null;
 }
 
 /**
@@ -231,8 +245,12 @@ export interface LiveRoles {
  *   tapping is the timekeeper's (Lionel, 15 October 2026); «Взять ведение» is
  *   there if he does not come. Without one, the chairman runs it as before.
  * - A device that started counting already (no signal at the start) goes on.
- * - No answer from the server at all (no signal, an older server): as before
- *   Live existed — whoever may run it, runs it on his own device.
+ * - No answer from the server in this session (no signal, an older server): as
+ *   before Live existed — whoever may run it, runs it on his own device. Only
+ *   when the answer kept on this device says that somebody else was running
+ *   it (keptRunning) does it open watching: two hands offline would count two
+ *   meetings. A kept answer in which nobody runs it must not shut the door on
+ *   the one who has to start (review, 29 December 2026).
  */
 export function liveMode(input: {
   practice: boolean;
@@ -249,15 +267,38 @@ export function liveMode(input: {
    * now refuses before the day. Absent: as before.
    */
   beforeDay?: boolean;
+  /** Not answered, but kept: another device was running the meeting. */
+  keptRunning?: boolean;
 }): 'run' | 'watch' {
   if (input.practice) return 'run';
   if (input.beforeDay) return input.canRunLocally || !!input.roles?.mayRun ? 'run' : 'watch';
-  if (!input.answered || !input.roles) return input.canRunLocally ? 'run' : 'watch';
+  if (!input.answered) return input.canRunLocally && !input.keptRunning ? 'run' : 'watch';
+  if (!input.roles) return input.canRunLocally ? 'run' : 'watch';
   if (input.live) return input.live.mine ? 'run' : 'watch';
   if (!input.roles.mayRun) return 'watch';
   if (input.localStarted) return 'run';
   if (input.roles.hasTimekeeper && !input.roles.isTimekeeper) return 'watch';
   return 'run';
+}
+
+/**
+ * A meeting counted on this device with no signal, and the server names
+ * another device: whose is it (R-82)? The other's — it was heard all along —
+ * unless it was abandoned: a trial begun at noon and never ended, a phone
+ * that died. Then this one, tapped later, is the meeting: it goes up in its
+ * place instead of being thrown away with its result (review, 29 December
+ * 2026).
+ */
+export function offlineRunStands(input: {
+  own: Parameters<typeof lastMoment>[0];
+  theirs: Parameters<typeof runLeftHanging>[0];
+  theirsPartMin: number | null;
+  controllerSilent: boolean;
+  nowMs: number;
+}): boolean {
+  if (input.theirs.finishedAt !== null) return false;
+  if (!keptRunIsNewer(input.own, input.theirs)) return false;
+  return input.controllerSilent || runLeftHanging(input.theirs, input.nowMs, input.theirsPartMin);
 }
 
 /** The responsibilities that oversee how the midweek meeting runs. */

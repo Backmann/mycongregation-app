@@ -180,14 +180,38 @@ check('who oversees the WEEKEND meeting — as on the server (18 October 2026)',
   assert.equal(L.isConductOverseer('admin', [], 'weekend'), true);
 });
 
-check('a watching screen that cannot be trusted says so (17 October 2026)', () => {
-  const ok = { failed: false, lastGoodAtMs: T, nowMs: T + 3000, controllerSilent: false };
-  assert.equal(L.watchUnsure(ok), false, 'a fresh answer three seconds ago');
-  assert.equal(L.watchUnsure({ ...ok, failed: true }), true, 'the last ask failed');
-  assert.equal(L.watchUnsure({ ...ok, nowMs: T + L.LIVE_STALE_MS + 1 }), true, 'an ask still out, nothing new for too long');
-  assert.equal(L.watchUnsure({ ...ok, nowMs: T + L.LIVE_STALE_MS }), false, 'right at the limit is still fine');
-  assert.equal(L.watchUnsure({ ...ok, controllerSilent: true }), true, 'the running device went silent');
-  assert.equal(L.watchUnsure({ ...ok, lastGoodAtMs: 0 }), true, 'never had a good answer');
+check('an answer kept on the device shuts nobody out of a hall without a signal', () => {
+  const chairman = { mayRun: true, isChairman: true, isTimekeeper: false, hasTimekeeper: true, timekeeperName: 'X' };
+  const kept = { practice: false, canRunLocally: true, answered: false, live: null, roles: chairman, localStarted: false };
+  assert.equal(L.liveMode(kept), 'run', 'the timekeeper has not come, there is no signal: the chairman starts');
+  assert.equal(L.liveMode({ ...kept, answered: true }), 'watch', 'with an answer the timekeeper runs it');
+  assert.equal(L.liveMode({ ...kept, live: { mine: false }, keptRunning: true }), 'watch', 'another device was running it');
+  assert.equal(L.liveMode({ ...kept, live: { mine: true } }), 'run', 'his own, reloaded');
+  assert.equal(L.liveMode({ ...kept, canRunLocally: false }), 'watch');
+});
+
+check('a meeting counted with no signal is not thrown away for an abandoned run', () => {
+  const h = 3_600_000;
+  const own = { ...EMPTY_RUN, meetingStartedAt: T, startedAt: T + h, starts: [T, T + h], finishedAt: T + 2 * h };
+  const noon = { ...EMPTY_RUN, meetingStartedAt: T - 7 * h, startedAt: T - 7 * h, starts: [T - 7 * h] };
+  const ask = { own, theirs: noon, theirsPartMin: 5, controllerSilent: false, nowMs: T + 2 * h };
+  assert.equal(L.offlineRunStands(ask), true, 'a trial of noon, never ended');
+  const running = { ...noon, meetingStartedAt: T, startedAt: T + 1.9 * h, starts: [T, T + 1.9 * h] };
+  const mid = { ...own, finishedAt: null };
+  assert.equal(L.offlineRunStands({ ...ask, own: mid, theirs: running }), false, 'the other was heard all along');
+  assert.equal(L.offlineRunStands({ ...ask, theirs: running }), false, 'and still taps: its is the meeting');
+  assert.equal(L.offlineRunStands({ ...ask, theirs: running, controllerSilent: true }), true, 'the other phone died');
+  assert.equal(L.offlineRunStands({ ...ask, theirs: { ...running, finishedAt: T + 1.95 * h }, controllerSilent: true }), false, 'the other finished it');
+});
+
+check('a lost link is said after its time, not after one missed ask (29 December 2026)', () => {
+  const ok = { lastGoodAtMs: T, nowMs: T + 3000, controllerSilent: false };
+  assert.equal(L.linkLost(ok), false, 'a fresh answer three seconds ago');
+  assert.equal(L.linkLost({ ...ok, nowMs: T + 11_000 }), false, 'the server replaced: eleven seconds');
+  assert.equal(L.linkLost({ ...ok, nowMs: T + L.LIVE_STALE_MS + 1 }), true, 'nothing new for too long');
+  assert.equal(L.linkLost({ ...ok, controllerSilent: true }), true, 'the running device went silent');
+  assert.equal(L.linkLost({ ...ok, lastGoodAtMs: T - 3_600_000 }), true, 'kept from an hour ago');
+  assert.equal(L.linkLost({ ...ok, lastGoodAtMs: T + 3_600_000 }), true, 'the clock was set back');
   // A hung ask must fail before the screen calls itself stale, or the next
   // ask never goes out: the library waits for the one still out.
   assert.ok(L.LIVE_REQUEST_TIMEOUT_MS < L.LIVE_STALE_MS);

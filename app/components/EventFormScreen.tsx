@@ -31,6 +31,7 @@ export function EventFormScreen({
   pastLocked = false,
   isNew = false,
   selfId = null,
+  original,
   saving,
   errorText,
   onSave,
@@ -41,6 +42,8 @@ export function EventFormScreen({
   pastLocked?: boolean;
   isNew?: boolean;
   selfId?: string | null;
+  /** An edit: the event as it was opened. */
+  original?: EventFormValue;
   saving: boolean;
   errorText: string | null;
   onSave: () => void;
@@ -79,6 +82,7 @@ export function EventFormScreen({
           isNew={isNew}
           others={othersQ.data}
           selfId={selfId}
+          original={original}
         />
       </KeyboardScroll>
       <View style={styles.bar}>

@@ -177,7 +177,7 @@ export function ConductReport({
           <Text style={styles.tileSub}>
             {report.peak && report.peak.index >= 0
               ? t('conduct.report.peakAfter', { part: labelOf(report.rows[report.peak.index]) })
-              : t('conduct.report.peakNone')}
+              : t(report.unmeasured ? 'conduct.report.unmeasured' : 'conduct.report.peakNone', { n: report.unmeasured })}
           </Text>
         }
         wide={wide}
@@ -194,7 +194,7 @@ export function ConductReport({
       />
       <Tile
         label={t('conduct.report.between')}
-        value={mmss(report.betweenSec)}
+        value={report.unmeasured ? '—' : mmss(report.betweenSec)}
         sub={<Text style={styles.tileSub}>{t('conduct.report.betweenSub')}</Text>}
         wide={wide}
       />
@@ -205,9 +205,11 @@ export function ConductReport({
     <View style={styles.card}>
       <Text style={styles.h3}>{t('conduct.report.curve')}</Text>
       <Text style={styles.cardSub}>{t('conduct.report.curveSub')}</Text>
-      <Curve report={report} startMs={startMs} />
+      {report.unmeasured ? null : <Curve report={report} startMs={startMs} />}
       <Text style={styles.note}>
-        {report.timed
+        {report.unmeasured
+          ? t('conduct.report.curveUnmeasured')
+          : report.timed
           ? t('conduct.report.curvePauses')
           : t('conduct.report.curveNoPauses', { time: mmss(report.betweenSec) })}
       </Text>
@@ -280,6 +282,13 @@ export function ConductReport({
           {table}
         </View>
       )}
+      {data.linkDrops != null ? (
+        <Text style={styles.note}>
+          {data.linkDrops === 0
+            ? t('conduct.report.linkGood')
+            : t('conduct.report.linkDrops', { n: data.linkDrops, time: mmss(data.linkDropSec ?? 0) })}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -487,12 +496,13 @@ function PartsTable({
                   <Text style={styles.partLabel}>{labelOf(r)}</Text>
                 </View>
                 {people.length ? <Text style={styles.people}>{people.join(' · ')}</Text> : null}
+                {r.unmeasured ? <Text style={styles.people}>{t('conduct.report.notTimed')}</Text> : null}
               </View>
               <Text style={[styles.num, styles.cNum]}>{mmss(r.plannedSec)}</Text>
-              <Text style={[styles.num, styles.cNum]}>{mmss(r.actualSec)}</Text>
+              <Text style={[styles.num, styles.cNum]}>{r.unmeasured ? '—' : mmss(r.actualSec)}</Text>
               <View style={[wide ? styles.cDevWide : styles.cDev, styles.devCell]}>
-                {wide ? <DevBar sec={r.devSec} neutral={neutral} /> : null}
-                <Text style={[styles.dev, toneOf(r.devSec, neutral)]}>{signed(r.devSec)}</Text>
+                {wide && !r.unmeasured ? <DevBar sec={r.devSec} neutral={neutral} /> : null}
+                <Text style={[styles.dev, toneOf(r.devSec, neutral)]}>{r.unmeasured ? '' : signed(r.devSec)}</Text>
               </View>
             </View>
             {r.counselSec !== null ? (
